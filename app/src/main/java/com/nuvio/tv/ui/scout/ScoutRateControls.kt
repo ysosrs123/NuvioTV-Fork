@@ -3,12 +3,12 @@
 package com.nuvio.tv.ui.scout
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.runtime.Composable
@@ -25,14 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
+import com.nuvio.tv.ui.light.Button
+import com.nuvio.tv.ui.light.ButtonDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.LocalContentColor
@@ -80,13 +80,12 @@ fun ScoutRateChip(
     val requester = if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier
     val secondary = NuvioTheme.colors.Secondary
     if (LocalV2Appearance.current != null) {
-        val shape = RoundedCornerShape(NuvioTheme.radii.md)
         NuvioActionPill(
             onClick = onClick,
             stationary = true,
+            selected = selected,
             modifier = modifier.then(requester)
-                .then(if (selected) Modifier.background(secondary.copy(alpha = .34f), shape).border(1.dp, secondary, shape) else Modifier)
-        ) { ChipContent(rating, 17.dp, MaterialTheme.typography.labelMedium) }
+        ) { ChipContent(rating, selected, 17.dp, MaterialTheme.typography.labelMedium) }
         return
     }
     val shape = RoundedCornerShape(NuvioTheme.radii.full)
@@ -106,14 +105,18 @@ fun ScoutRateChip(
             focusedBorder = Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
         ),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
-    ) { ChipContent(rating, 18.dp, MaterialTheme.typography.labelLarge) }
+    ) { ChipContent(rating, selected, 18.dp, MaterialTheme.typography.labelLarge) }
 }
 
 @Composable
-private fun ChipContent(rating: ScoutRating, icon: Dp, style: androidx.compose.ui.text.TextStyle) {
+private fun RowScope.ChipContent(rating: ScoutRating, selected: Boolean, icon: Dp, style: androidx.compose.ui.text.TextStyle) {
     ScoutRatingIcon(rating, icon)
     Spacer(Modifier.width(8.dp))
-    Text(stringResource(rating.labelRes()), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(stringResource(rating.labelRes()), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+    if (selected) {
+        Spacer(Modifier.width(6.dp))
+        Icon(Icons.Default.Check, null, Modifier.size(icon * .9f))
+    }
 }
 
 /** The line of three in a dialog: long-press menu, the question after a film, Your thumbs. */

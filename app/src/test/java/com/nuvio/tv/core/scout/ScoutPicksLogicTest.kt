@@ -255,6 +255,30 @@ class ScoutPicksLogicTest {
     }
 
     @Test
+    fun `because you watched keeps its order, drops low ratings and keeps unrated titles`() {
+        val titles = listOf(pick(1, rating = 6.1f), pick(2, rating = 5.9f), pick(3, rating = 8.4f), pick(4, rating = 0f, votes = 0), pick(5, rating = 8.9f))
+        val row = scoutBecauseRow(titles, 30) { it.tmdbId != 5 }
+        assertEquals(listOf(1, 3, 4), row.map { it.tmdbId })
+        assertEquals(listOf(1), scoutBecauseRow(titles, 1) { it.tmdbId != 5 }.map { it.tmdbId })
+    }
+
+    @Test
+    fun `because you watched reads a rating from a handful of votes as no rating yet`() {
+        val titles = listOf(pick(1, rating = 7f), pick(2, rating = 4f, votes = 2), pick(3, rating = 10f, votes = 2), pick(4, rating = 4f, votes = 50))
+        assertEquals(listOf(1, 2, 3), scoutBecauseRow(titles, 30) { true }.map { it.tmdbId })
+        assertEquals(10f, scoutBecauseRow(titles, 30) { true }.last().rating)
+    }
+
+    @Test
+    fun `the fresh and popular rows leave out what rates under the minimum`() {
+        val taste = scoutTasteVector(listOf(facts("a", listOf("space", "ai"), listOf(9)) to 6.0))
+        val titles = (1..12).map { pick(it, votes = 100) } + pick(60, rating = 5.2f, votes = 100)
+        val all = titles.associate { it.key to facts(it.key, listOf("space", "ai")) }
+        assertFalse(scoutFreshRow(titles, all, taste, emptyMap(), ScoutExclusions(), emptySet()).any { it.tmdbId == 60 })
+        assertFalse(scoutPopularRow(titles, ScoutExclusions()) { true }.any { it.tmdbId == 60 })
+    }
+
+    @Test
     fun `facts become a pick only with a name and a poster`() {
         val full = facts("movie:5").copy(name = "Five", poster = "p", rating = 7f)
         assertEquals("Five", full.toScoutPick(5, false)?.name)

@@ -1,11 +1,12 @@
 package com.nuvio.tv.core.scout
 
 import com.nuvio.tv.domain.model.MetaPreview
+import com.nuvio.tv.domain.model.SCOUT_MIN_RATING
 import com.nuvio.tv.domain.model.ScoutSettings
 import com.nuvio.tv.domain.model.TmdbCollectionFilters
 
-/** Leave out genres and Leave out languages, as saved rows and tile pages apply them. */
-data class ScoutLeaveOut(val genres: Set<Int> = emptySet(), val languages: Set<String> = emptySet()) {
+/** Leave out genres, Leave out languages and a raised Minimum rating, as saved rows and tile pages apply them. */
+data class ScoutLeaveOut(val genres: Set<Int> = emptySet(), val languages: Set<String> = emptySet(), val minRating: Float = SCOUT_MIN_RATING) {
     val isEmpty: Boolean get() = genres.isEmpty() && languages.isEmpty()
 
     /** True when everything the tile asks for is left out, such as Japanese with Japanese left out. */
@@ -15,7 +16,8 @@ data class ScoutLeaveOut(val genres: Set<Int> = emptySet(), val languages: Set<S
         return asked.isNotEmpty() && asked.all { languageLeftOut(it.withOriginalLanguage) || genresLeftOut(it.withGenres) }
     }
 
-    fun applyTo(filters: TmdbCollectionFilters): TmdbCollectionFilters {
+    fun applyTo(asked: TmdbCollectionFilters): TmdbCollectionFilters {
+        val filters = asked.atLeastRated(minRating)
         if (genres.isEmpty()) return filters
         val without = (filters.withoutGenres?.split(',').orEmpty().map(String::trim).filter(String::isNotEmpty) +
             genres.sorted().map(Int::toString)).distinct()
@@ -46,7 +48,8 @@ data class ScoutLeaveOut(val genres: Set<Int> = emptySet(), val languages: Set<S
     companion object {
         fun of(settings: ScoutSettings) = ScoutLeaveOut(
             genres = settings.leaveOutGenres.flatMapTo(HashSet(), ::scoutGenreLeaveOutIds),
-            languages = scoutLeaveOutLanguageCodes(settings.leaveOutLanguages)
+            languages = scoutLeaveOutLanguageCodes(settings.leaveOutLanguages),
+            minRating = settings.minRating
         )
     }
 }

@@ -197,7 +197,7 @@ class ScoutEngine @Inject constructor(
             val watching = scoutWatchingSeeds(started, signals)
             val seeds = scoutSignalSeeds(signals, watching)
             val limitCode = runCatching { ratingLimits.get().limitFor(profileId)?.code }.getOrNull().orEmpty()
-            val signature = scoutLimitSignature(scoutHistorySignature(seeds, profile.settings.leaveOutGenres, profile.settings.leaveOutLanguages), limitCode)
+            val signature = scoutLimitSignature(scoutHistorySignature(seeds, profile.settings.leaveOutGenres, profile.settings.leaveOutLanguages, profile.settings.minRating), limitCode)
             val limitChanged = scoutLimitChanged(_pool.value, limitCode)
             if (!limitChanged && !scoutShouldRefresh(_pool.value, signature, now)) return@withContext
             try {
@@ -231,7 +231,7 @@ class ScoutEngine @Inject constructor(
         val seeds = scoutSignalSeeds(finished, watching)
         if (seeds.isEmpty()) return@withContext ScoutGroupMember(saved, exclusions)
         val built = try {
-            build(seeds, profile, scoutHistorySignature(seeds, profile.settings.leaveOutGenres, profile.settings.leaveOutLanguages), now, exclusions, ageTitles = finished + watching, profileId = profileId)
+            build(seeds, profile, scoutHistorySignature(seeds, profile.settings.leaveOutGenres, profile.settings.leaveOutLanguages, profile.settings.minRating), now, exclusions, ageTitles = finished + watching, profileId = profileId)
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -337,7 +337,7 @@ class ScoutEngine @Inject constructor(
             .take(BECAUSE_ROWS)
             .mapNotNull { seed ->
                 val own = results.firstOrNull { it.first.contentId == seed.contentId }?.second.orEmpty()
-                val picks = own.filterNot(full::blocks).filter(::fits).take(BECAUSE_ITEMS)
+                val picks = scoutBecauseRow(own, BECAUSE_ITEMS, full.minRating) { !full.blocks(it) && fits(it) }
                 if (picks.isEmpty()) null else ScoutBecause(seed.name, picks)
             }
         val gems = (gemFilms + gemSeries).filterNot(full::blocks).filter(::fits).take(GEM_ITEMS)
@@ -381,7 +381,8 @@ class ScoutEngine @Inject constructor(
             tmdbKeys = watched.mapNotNull { item ->
                 val tmdb = item.contentId.takeIf { it.startsWith("tmdb:") }?.removePrefix("tmdb:") ?: return@mapNotNull null
                 (if (item.contentType.trim().lowercase() != "movie") "tv:" else "movie:") + tmdb
-            }.toSet()
+            }.toSet(),
+            minRating = 0f
         )
     }
 
@@ -414,7 +415,7 @@ class ScoutEngine @Inject constructor(
             watched.map { it.contentId to it.contentType } + started.map { it.contentId to it.contentType } +
                 profile.ratings.values.filter { it.rating == com.nuvio.tv.domain.model.ScoutRating.NOT_FOR_ME }.map { it.title.id to it.title.type }
         ) { imdb, tv -> known?.invoke(imdb, if (tv) "tv" else "movie") }
-        return ScoutExclusions(names = names.toSet(), tmdbKeys = ids + listedKeys, genres = profile.settings.leaveOutGenres, languages = scoutLeaveOutLanguageCodes(profile.settings.leaveOutLanguages), recaps = recapList.keys())
+        return ScoutExclusions(names = names.toSet(), tmdbKeys = ids + listedKeys, genres = profile.settings.leaveOutGenres, languages = scoutLeaveOutLanguageCodes(profile.settings.leaveOutLanguages), recaps = recapList.keys(), minRating = profile.settings.minRating)
     }
 
     private suspend fun recommendations(seed: ScoutSeed, language: String): Pair<Int, List<ScoutPick>>? {

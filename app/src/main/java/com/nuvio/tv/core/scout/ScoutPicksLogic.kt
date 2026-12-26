@@ -12,6 +12,8 @@ import com.nuvio.tv.domain.model.ScoutRatingEntry
 import com.nuvio.tv.domain.model.ScoutSeed
 import com.nuvio.tv.domain.model.ScoutTasteRow
 import com.nuvio.tv.domain.model.WatchProgress
+import com.nuvio.tv.domain.model.SCOUT_MIN_RATING
+import com.nuvio.tv.domain.model.meetsScoutMinimum
 import com.nuvio.tv.domain.model.WatchedItem
 import kotlin.math.ln
 import kotlin.math.log10
@@ -33,7 +35,6 @@ private const val STOPPED_FILM_SHARE = 0.2f
 private const val STOPPED_EPISODES = 2
 private const val RANK_DEPTH = 40.0
 private const val MIN_VOTES = 50
-private const val MIN_RATING = 6f
 const val SCOUT_PICKS_SEEDS = 20
 private const val KEYWORD_SCALE = 200.0
 private const val MAX_DOT_PENALTY = -0.2
@@ -363,9 +364,16 @@ fun scoutTally(results: List<Pair<ScoutSeed, List<ScoutPick>>>, exclusions: Scou
     }
     return scores.filterValues { it > 0 }.mapNotNull { (key, score) ->
         val pick = picks.getValue(key)
-        if (exclusions.blocks(pick) || (pick.votes ?: 0) < MIN_VOTES || (pick.rating ?: MIN_RATING) < MIN_RATING) null else key to (pick to score)
+        if (exclusions.blocks(pick) || (pick.votes ?: 0) < MIN_VOTES) null else key to (pick to score)
     }.toMap()
 }
+
+/** TMDB's "people also liked" list for one title, in its own order, without what rates under the minimum. */
+fun scoutBecauseRow(titles: List<ScoutPick>, limit: Int, minRating: Float = SCOUT_MIN_RATING, suitable: (ScoutPick) -> Boolean): List<ScoutPick> =
+    titles.filter { pick -> pick.withTrustedRating().let { it.meetsScoutMinimum(minRating) && suitable(it) } }.take(limit)
+
+/** TMDB's own lists hold titles with a handful of votes; such a rating says nothing yet, high or low. */
+private fun ScoutPick.withTrustedRating(): ScoutPick = if ((votes ?: 0) < MIN_VOTES) copy(rating = null) else this
 
 fun scoutScore(pick: ScoutPick, rank: Double, facts: ScoutTasteTitle?, taste: ScoutTasteVector, frequency: Map<String, Int>, keywordNorm: Double, appetite: Boolean = true): Double {
     var score = WEIGHT_RANK * sqrt(rank) + WEIGHT_RATING * (pick.rating ?: 0f) / 10.0

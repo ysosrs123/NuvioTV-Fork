@@ -230,7 +230,7 @@ class ScoutCountryShelfSource @Inject constructor(
         val (raw, failed) = rows(country, language, family, today)
         if (raw.values.all { it.isEmpty() }) return ScoutCountryShelfResult(emptyMap(), failed)
         val scoutLeavesOut = finder.exclusions()
-        val neverShow = ScoutExclusions().withNotForMe(store.current())
+        val neverShow = ScoutExclusions().withNotForMe(store.current()).copy(minRating = 0f)
         val watched = engine.watchedMarks()
         val limit = scoutRowLimit(ratingLimitGateOrNull(context), family)
         val shown = ScoutCountryRow.entries.associateWith { row ->

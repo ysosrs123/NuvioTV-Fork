@@ -171,6 +171,10 @@ private class Recent<V : Any>(private val most: Int) {
     fun clear() = entries.clear()
 }
 
+/** A minimum above the usual is asked of TMDB too, so a page isn't mostly titles that would be left out. */
+internal fun TmdbCollectionFilters.atLeastRated(minimum: Float): TmdbCollectionFilters =
+    if (minimum <= com.nuvio.tv.domain.model.SCOUT_MIN_RATING || (voteAverageGte ?: 0.0) >= minimum) this else copy(voteAverageGte = minimum.toDouble())
+
 /** Today's Not for me and left-out genres over an older list, so a rating counts at once. */
 internal fun ScoutExclusions.withNotForMe(profile: ScoutProfile): ScoutExclusions {
     val out = profile.ratings.values.filter { it.rating == com.nuvio.tv.domain.model.ScoutRating.NOT_FOR_ME }
@@ -180,7 +184,8 @@ internal fun ScoutExclusions.withNotForMe(profile: ScoutProfile): ScoutExclusion
             (if (it.title.type.trim().lowercase() != "movie") "tv:" else "movie:") + it.title.id.removePrefix("tmdb:")
         },
         genres = profile.settings.leaveOutGenres,
-        languages = scoutLeaveOutLanguageCodes(profile.settings.leaveOutLanguages)
+        languages = scoutLeaveOutLanguageCodes(profile.settings.leaveOutLanguages),
+        minRating = profile.settings.minRating
     )
 }
 
@@ -259,11 +264,12 @@ class ScoutPicksFinder @Inject constructor(
     }
 
     private suspend fun fullRowKey(key: String): String {
-        val rated = store.current().ratings.values.sumOf { it.ratedAt }
+        val profileNow = store.current()
+        val rated = profileNow.ratings.values.sumOf { it.ratedAt }
         val profile = engine.activeProfile()
         val moodsChecked = withContext(Dispatchers.IO) { moodAi.read(profile).moods.values.sumOf { it.checkedAt } }
         val limit = scoutLimit(context)?.code.orEmpty()
-        return "$key|${tmdbSettings.settings.first().language}|${pool()?.builtAt}|$rated|$profile|$moodsChecked|$limit|r$ROW_RULES"
+        return "$key|${tmdbSettings.settings.first().language}|${pool()?.builtAt}|$rated|$profile|$moodsChecked|$limit|${profileNow.settings.minRating}|r$ROW_RULES"
     }
 
     /** A row built in the last day, without anything the profile has since seen or rated. */
@@ -442,7 +448,8 @@ class ScoutPicksFinder @Inject constructor(
     suspend fun discoverSeries(f: TmdbCollectionFilters, page: Int, sortBy: String): List<ScoutPick> =
         discover(f, true, sortBy, page, tmdbSettings.settings.first().language)
 
-    private suspend fun discover(f: TmdbCollectionFilters, tv: Boolean, sortBy: String?, page: Int, language: String): List<ScoutPick> {
+    private suspend fun discover(asked: TmdbCollectionFilters, tv: Boolean, sortBy: String?, page: Int, language: String): List<ScoutPick> {
+        val f = asked.atLeastRated(store.current().settings.minRating)
         val key = BuildConfig.TMDB_API_KEY
         val body = reach.ask {
             if (tv) tmdbApi.discoverTv(

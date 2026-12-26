@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.compose.material.icons.filled.Star
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -88,6 +89,7 @@ internal fun ScoutSettingsContent(
     var showLeaveOut by remember { mutableStateOf(false) }
     var showLeaveOutLanguages by remember { mutableStateOf(false) }
     var showArtSource by remember { mutableStateOf(false) }
+    var showMinRating by remember { mutableStateOf(false) }
     var genres by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
     LaunchedEffect(Unit) { genres = viewModel.genres() }
 
@@ -137,6 +139,31 @@ internal fun ScoutSettingsContent(
                 viewModel.updateSettings { it.copy(addonArtwork = addons) }
             },
             onDismiss = { showArtSource = false }
+        )
+    }
+
+    if (showMinRating) {
+        SettingsSingleChoiceDialog(
+            title = stringResource(R.string.scout_min_rating),
+            subtitle = stringResource(R.string.scout_min_rating_sub) + "\n" + stringResource(R.string.scout_min_rating_unrated),
+            options = SCOUT_MIN_RATING_CHOICES.map { rating ->
+                SettingsPickerOption(
+                    rating,
+                    minRatingLabel(rating),
+                    when (rating) {
+                        com.nuvio.tv.domain.model.SCOUT_MIN_RATING -> stringResource(R.string.scout_min_rating_usual)
+                        SCOUT_MIN_RATING_CHOICES.last() -> stringResource(R.string.scout_min_rating_few)
+                        else -> null
+                    }
+                )
+            },
+            selectedValue = settings.minRating,
+            width = 560.dp,
+            onOptionSelected = { rating ->
+                showMinRating = false
+                viewModel.updateSettings { it.copy(minRating = rating) }
+            },
+            onDismiss = { showMinRating = false }
         )
     }
 
@@ -274,6 +301,13 @@ internal fun ScoutSettingsContent(
         }
         item(key = "tune") {
             SettingsGroupCard(title = stringResource(R.string.scout_settings_tune)) {
+                SettingsActionRow(
+                    title = stringResource(R.string.scout_min_rating),
+                    leadingIcon = Icons.Default.Star,
+                    subtitle = stringResource(R.string.scout_min_rating_sub),
+                    value = minRatingLabel(settings.minRating),
+                    onClick = { showMinRating = true }
+                )
                 SettingsActionRow(
                     title = stringResource(R.string.scout_leave_out),
                     leadingIcon = Icons.Default.Block,
@@ -494,3 +528,9 @@ private tailrec fun android.content.Context.findMainScreen(): com.nuvio.tv.MainA
     is android.content.ContextWrapper -> baseContext.findMainScreen()
     else -> null
 }
+
+private val SCOUT_MIN_RATING_CHOICES = listOf(0f, 5f, com.nuvio.tv.domain.model.SCOUT_MIN_RATING, 6.5f, 7f, 7.5f)
+
+@Composable
+private fun minRatingLabel(rating: Float): String =
+    if (rating <= 0f) stringResource(R.string.scout_min_rating_none) else java.text.NumberFormat.getNumberInstance().format(rating.toDouble())
