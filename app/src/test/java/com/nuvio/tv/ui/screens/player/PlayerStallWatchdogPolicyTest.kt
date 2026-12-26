@@ -105,14 +105,20 @@ class PlayerStallWatchdogPolicyTest {
         lastRebuildPositionMs: Long? = null,
         isInBackground: Boolean = false,
         stalledForMs: Long = PlayerRuntimeController.STALL_WATCHDOG_THRESHOLD_MS,
+        aheadMs: Long = 26_110L,
+        playWhenReady: Boolean = true,
+        isLoading: Boolean = false,
+        isLive: Boolean = false,
     ) = PlayerStallWatchdogPolicy.evaluate(
         PlayerStallWatchdogPolicy.Input(
-            bufferedPositionMs = playheadMs + 26_110L,
+            bufferedPositionMs = playheadMs + aheadMs,
             playheadMs = playheadMs,
             durationMs = 6_509_408L,
             stalledForMs = stalledForMs,
             isInBackground = isInBackground,
-            isLoading = false,
+            playWhenReady = playWhenReady,
+            isLoading = isLoading,
+            isLive = isLive,
             isInitialLoad = isInitialLoad,
             lastRebuildPositionMs = lastRebuildPositionMs,
         ),
@@ -123,8 +129,51 @@ class PlayerStallWatchdogPolicyTest {
         assertEquals(PlayerStallWatchdogPolicy.Decision.RebuildPlayer(255_630L), fullBufferStall())
         assertEquals(
             PlayerStallWatchdogPolicy.Decision.RebuildPlayer(255_630L),
-            fullBufferStall(isInitialLoad = true),
+            fullBufferStall(stalledForMs = 60_000L),
         )
+    }
+
+    @Test
+    fun `before the first picture a full buffer is left to the start-up watchdog`() {
+        assertEquals(
+            PlayerStallWatchdogPolicy.Decision.KeepWaiting,
+            fullBufferStall(isInitialLoad = true, stalledForMs = 60_000L),
+        )
+    }
+
+    @Test
+    fun `a paused film is left alone and waits the full time after play`() {
+        assertEquals(
+            PlayerStallWatchdogPolicy.Decision.ResetTimer,
+            fullBufferStall(playWhenReady = false, stalledForMs = 60_000L),
+        )
+    }
+
+    @Test
+    fun `a player that still loads is not rebuilt`() {
+        assertEquals(PlayerStallWatchdogPolicy.Decision.KeepWaiting, fullBufferStall(isLoading = true))
+        assertEquals(
+            PlayerStallWatchdogPolicy.Decision.SeekPastBufferedEdge(255_630L + 26_110L + 250L),
+            fullBufferStall(isLoading = true, stalledForMs = 60_000L),
+        )
+    }
+
+    @Test
+    fun `a live stream is never rebuilt`() {
+        assertEquals(PlayerStallWatchdogPolicy.Decision.KeepWaiting, fullBufferStall(isLive = true))
+        assertEquals(
+            PlayerStallWatchdogPolicy.Decision.SeekPastBufferedEdge(255_630L + 26_110L + 250L),
+            fullBufferStall(isLive = true, stalledForMs = 60_000L),
+        )
+    }
+
+    @Test
+    fun `almost nothing buffered is not a full buffer`() {
+        assertEquals(
+            PlayerStallWatchdogPolicy.Decision.SeekPastBufferedEdge(255_630L + 1_499L + 250L),
+            fullBufferStall(aheadMs = 1_499L),
+        )
+        assertEquals(PlayerStallWatchdogPolicy.Decision.RebuildPlayer(255_630L), fullBufferStall(aheadMs = 1_500L))
     }
 
     @Test
@@ -146,20 +195,18 @@ class PlayerStallWatchdogPolicyTest {
     }
 
     @Test
-    fun `a slow initial load keeps waiting and never skips ahead`() {
-        listOf(C.TIME_UNSET to 0L, 120_000L to 0L, 120_000L to 45_000L).forEach { (durationMs, bufferedMs) ->
-            assertEquals(
-                PlayerStallWatchdogPolicy.Decision.KeepWaiting,
-                PlayerStallWatchdogPolicy.evaluate(
-                    PlayerStallWatchdogPolicy.Input(
-                        bufferedPositionMs = bufferedMs,
-                        playheadMs = 0L,
-                        durationMs = durationMs,
-                        stalledForMs = 60_000L,
-                        isInitialLoad = true,
-                    ),
-                ),
-            )
-        }
+    fun `a slow start never skips film that is already buffered`() {
+        assertEquals(
+            PlayerStallWatchdogPolicy.Decision.KeepWaiting,
+            fullBufferStall(isInitialLoad = true, isLoading = true, stalledForMs = 60_000L),
+        )
+    }
+
+    @Test
+    fun `a stuck request at the start is still asked for again`() {
+        assertEquals(
+            PlayerStallWatchdogPolicy.Decision.SeekPastBufferedEdge(255_630L + 800L + 250L),
+            fullBufferStall(isInitialLoad = true, isLoading = true, aheadMs = 800L),
+        )
     }
 }

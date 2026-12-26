@@ -2,6 +2,7 @@ package com.nuvio.tv.core.player
 
 import android.os.SystemClock
 import com.nuvio.tv.core.debrid.DirectDebridStreamFilter
+import com.nuvio.tv.core.streamrules.StreamChoice
 import com.nuvio.tv.domain.model.DebridStreamPreferences
 import com.nuvio.tv.domain.model.DebridStreamQuality
 import com.nuvio.tv.domain.model.DebridStreamVisualTag
@@ -102,7 +103,8 @@ object StreamQualityRank {
     internal fun startsAtOnce(stream: Stream): Boolean =
         SourceFailoverSelection.isAutoFailoverPlayable(stream, null, null) &&
             stream.clientResolve?.isCached != false &&
-            !UNCACHED_MARK.containsMatchIn(stream.name?.lineSequence()?.firstOrNull().orEmpty())
+            !UNCACHED_MARK.containsMatchIn(stream.name?.lineSequence()?.firstOrNull().orEmpty()) &&
+            !StreamChoice.needsDownload(stream)
 
     /**
      * Group, resolution, quality, encode and Dolby Vision (or HDR when neither has it). Sources word the same release

@@ -77,6 +77,8 @@ internal fun PlayerRuntimeController.logAudioStart(
     runCatching {
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         val ui = _uiState.value
+        val outputTakes = runCatching { PassthroughOutputReturn.liveEncodings(context) }.getOrNull()
+        if (!outputTakes.isNullOrEmpty()) outputListedFormatsForUrl = currentStreamUrl
         val line = audioStartLine(
             AudioStartState(
                 routeKey = currentAudioOutputRoute?.key,
@@ -86,7 +88,7 @@ internal fun PlayerRuntimeController.logAudioStart(
                 tunnelled = tunnelled,
                 tunnellingAsked = isTunnelingActiveForCurrentPlayback,
                 offload = offload,
-                outputTakes = runCatching { PassthroughOutputReturn.liveEncodings(context) }.getOrNull(),
+                outputTakes = outputTakes,
                 mediaVolume = audioManager?.getStreamVolume(AudioManager.STREAM_MUSIC),
                 mediaVolumeMax = audioManager?.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
                 mediaMuted = audioManager?.let { runCatching { it.isStreamMute(AudioManager.STREAM_MUSIC) }.getOrNull() },

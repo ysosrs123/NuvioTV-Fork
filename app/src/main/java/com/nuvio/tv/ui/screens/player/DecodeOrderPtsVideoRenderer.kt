@@ -32,6 +32,8 @@ import java.nio.ByteBuffer
  * format, see [hardwareFirstVideoDecoders], and Android's software AV1 decoders out for the streams dav1d takes,
  * see [withoutAndroidSoftwareAv1].
  *
+ * Seeks on the Dolby OMX decoder start with a clean picture, see [OmxDvPrimingAdapter].
+ *
  * New non-tunneled MediaTek Codec2 decoders wait for the real surface, see [HardwareVideoStartupGate].
  *
  * Buffer state advances only when super consumes the buffer: a held (early) buffer is offered again on the
@@ -151,6 +153,16 @@ internal class DecodeOrderPtsVideoRenderer(
         if (relabel != null && data != null && !buffer.isEncrypted) {
             H264LevelLabel.relabelParameterSets(data, data.position(), data.limit(), relabel)
         }
+    }
+
+    override fun shouldDiscardDecoderInputBuffer(buffer: DecoderInputBuffer): Boolean {
+        if (super.shouldDiscardDecoderInputBuffer(buffer)) return true
+        val priming = codec as? OmxDvPrimingAdapter ?: return false
+        if (!priming.shouldDiscard(buffer, codecInputFormat, lastResetPositionUs > streamOffsetUs, configuration.tunneling)) {
+            return false
+        }
+        buffer.clear()
+        return true
     }
 
     override fun processOutputBuffer(
@@ -307,7 +319,8 @@ internal class DecodeOrderPtsVideoRenderer(
             // Media3 never moves these devices' decoders to another surface, so neither does the release.
             val name = codecInfo?.name
             if (name != null && codecNeedsSetOutputSurfaceWorkaround(name)) {
-                (codec as? com.nuvio.tv.core.player.LeavingScreenCodecAdapter)?.releaseInPlace = true
+                val leavingCodec = (codec as? OmxDvPrimingAdapter)?.delegate ?: codec
+                (leavingCodec as? com.nuvio.tv.core.player.LeavingScreenCodecAdapter)?.releaseInPlace = true
             }
             releaseCodec()
         }

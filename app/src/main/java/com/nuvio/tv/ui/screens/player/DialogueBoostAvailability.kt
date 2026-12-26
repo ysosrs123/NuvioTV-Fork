@@ -9,6 +9,18 @@ enum class DialogueBoostState {
     MPV_MULTICHANNEL
 }
 
+/** Nothing in the player can change the sound's level while it goes to the TV or receiver undecoded. */
+internal fun soundLeavesUndecoded(androidPassthrough: Boolean, ownOutputActive: Boolean): Boolean =
+    androidPassthrough || ownOutputActive
+
+/** Only decoded sound has a chain to rebuild; undecoded sound would restart for nothing. */
+internal fun soundChainNeedsRebuild(
+    wasActive: Boolean,
+    active: Boolean,
+    isMpv: Boolean,
+    leavesUndecoded: Boolean
+): Boolean = !wasActive && active && !isMpv && !leavesUndecoded
+
 /**
  * Dialogue boost raises the centre channel, so it needs the separate channels in decoded sound:
  * the FFmpeg downmix applies it while mixing to stereo, and the PCM processor applies it to 5.1

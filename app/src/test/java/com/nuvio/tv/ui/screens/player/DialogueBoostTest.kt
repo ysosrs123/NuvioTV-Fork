@@ -139,6 +139,33 @@ class DialogueBoostTest {
         assertTrue("$actual vs $expected", abs(actual - expected) <= tolerance)
 
     @Test
+    fun `sound on Arc's own output counts as passthrough`() {
+        fun state(android: Boolean, own: Boolean) = dialogueBoostState(
+            isMpv = false,
+            isBypassing = soundLeavesUndecoded(androidPassthrough = android, ownOutputActive = own),
+            trackChannels = 6,
+            ffmpegDownmixActive = false,
+            pcmChannels = 0,
+            mpvOutputChannels = 0
+        )
+        assertEquals(DialogueBoostState.PASSTHROUGH, state(android = false, own = true))
+        assertEquals(DialogueBoostState.PASSTHROUGH, state(android = true, own = false))
+        assertEquals(DialogueBoostState.MIXED_TO_STEREO, state(android = false, own = false))
+    }
+
+    @Test
+    fun `switching a sound adjustment on leaves undecoded sound alone`() {
+        fun rebuild(was: Boolean = false, active: Boolean = true, mpv: Boolean = false, undecoded: Boolean = false) =
+            soundChainNeedsRebuild(was, active, mpv, undecoded)
+
+        assertTrue(rebuild())
+        assertFalse(rebuild(undecoded = true))
+        assertFalse(rebuild(mpv = true))
+        assertFalse(rebuild(was = true))
+        assertFalse(rebuild(active = false))
+    }
+
+    @Test
     fun `availability says why it cannot work`() {
         fun state(
             mpv: Boolean = false,

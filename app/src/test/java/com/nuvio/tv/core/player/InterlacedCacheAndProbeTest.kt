@@ -103,6 +103,16 @@ class InterlacedCacheAndProbeTest {
     }
 
     @Test
+    fun aHeadWithoutACompleteVideoTrackGivesNoAnswer() {
+        val ebml = el(MatroskaAfrProbe.ID_EBML, byteArrayOf(0x42.toByte(), 0x86.toByte(), 0x81.toByte(), 0x01))
+        val audioOnly = el(MatroskaAfrProbe.ID_TRACKS, el(0xAEL, uintEl(0x83L, 2L) + el(0x86L, "A_AC3".toByteArray())))
+        assertNull(MatroskaAfrProbe.videoInterlaceFromHead(ebml + el(MatroskaAfrProbe.ID_SEGMENT, audioOnly)))
+        assertNull(MatroskaAfrProbe.videoInterlaceFromHead(ebml + el(MatroskaAfrProbe.ID_SEGMENT, byteArrayOf())))
+        assertEquals(false, MatroskaAfrProbe.videoInterlaceFromHead(mkvHead("V_MPEG4/ISO/AVC", avcC(sps(false)), null)))
+        assertEquals(true, MatroskaAfrProbe.videoInterlaceFromHead(mkvHead("V_MPEG4/ISO/AVC", avcC(sps(true)), null)))
+    }
+
+    @Test
     fun cacheLinesRoundTrip() {
         val interlaced = FrameRateDetection(29.97003f, 29.97003f, 1920, 1080, interlaced = true)
         val progressive = FrameRateDetection(23.976025f, 23.976025f, 3840, 2160)

@@ -43,8 +43,8 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.Key
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import com.nuvio.tv.core.streams.StreamBadgePlacement
 import com.nuvio.tv.domain.model.Stream
@@ -67,6 +67,8 @@ import com.nuvio.tv.domain.model.DebridStreamAudioTag
 import com.nuvio.tv.domain.model.DebridStreamAudioChannel
 import com.nuvio.tv.domain.model.DebridStreamEncode
 import com.nuvio.tv.core.debrid.DirectDebridStreamFilter
+import com.nuvio.tv.core.debrid.StreamTextSizeParser
+import com.nuvio.tv.ui.components.fileSizeBadgeNumber
 import com.nuvio.tv.ui.theme.NuvioTheme
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.rememberCoroutineScope
@@ -114,12 +116,12 @@ internal fun StreamItem(
             fallbackTitle = fallbackTitle
         )
     }
-    val sizeLabel = if (showFileSizeBadges) remember(facts.size) {
-        facts.size?.let { bytes ->
-            if (bytes >= 1_073_741_824L) "%.1f GB".format(bytes / 1_073_741_824.0)
-            else "%.0f MB".format(bytes / 1_048_576.0)
-        }
+    val size = if (showFileSizeBadges) remember(stream, facts.size) {
+        facts.size?.let { fileSizeBadgeNumber(it, StreamTextSizeParser.writesDecimalSize(stream, it)) }
     } else null
+    val sizeLabel = size?.let { (number, inGb) ->
+        stringResource(if (inGb) R.string.unit_size_gb else R.string.unit_size_mb, number)
+    }
     val badgesShown = remember(stream.badges, showBadges) {
         streamRowShowsBadges(showBadges, stream.badges, BuiltInUsenet.available)
     }

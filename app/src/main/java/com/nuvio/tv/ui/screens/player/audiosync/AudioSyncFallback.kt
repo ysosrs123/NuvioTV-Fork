@@ -130,7 +130,12 @@ internal class AudioSyncFallback private constructor(
         controller.samplingMode = AudioSyncSettings.samplingMode.value
         controller.onSourceChanged(
             newSourceKey = sourceUrl,
-            newPersistenceKey = stablePersistenceKey(runtime.currentVideoId, runtime.currentFilename, sourceUrl),
+            newPersistenceKey = stablePersistenceKey(
+                videoId = runtime.currentVideoId,
+                filename = runtime.currentFilename,
+                sizeBytes = runtime.currentVideoSize,
+                sourceUrl = sourceUrl,
+            ),
         )
         controller.setSpotSource(
             forSourceKey = sourceUrl,
@@ -546,11 +551,34 @@ internal class AudioSyncFallback private constructor(
         private const val CUES_POLL_MS = 50L
         private const val UNMATCHED_REPORT_MS = 90_000L
 
-        internal fun stablePersistenceKey(videoId: String?, filename: String?, sourceUrl: String): String {
+        /**
+         * The same file under a new link keeps its saved sync. A name any file could have tells two releases of one
+         * episode apart no better than nothing, so there the link itself is the key.
+         */
+        internal fun stablePersistenceKey(
+            videoId: String?,
+            filename: String?,
+            sizeBytes: Long?,
+            sourceUrl: String,
+        ): String {
             val video = videoId?.trim().orEmpty()
             val file = filename?.trim().orEmpty()
-            return if (video.isNotEmpty() && file.isNotEmpty()) "$video|$file" else sourceUrl
+            if (video.isEmpty() || file.isEmpty() || isGenericFilename(file)) return sourceUrl
+            val size = sizeBytes?.takeIf { it > 0L } ?: return "$video|$file"
+            return "$video|$file|$size"
         }
+
+        private fun isGenericFilename(name: String): Boolean {
+            val lower = name.lowercase(Locale.ROOT)
+            val extension = lower.substringAfterLast('.', "")
+            return extension in PLAYLIST_EXTENSIONS || GENERIC_STEM.matches(lower.substringBeforeLast('.'))
+        }
+
+        private val PLAYLIST_EXTENSIONS = setOf("m3u8", "m3u", "mpd")
+        private val GENERIC_STEM = Regex(
+            "(?:video|movie|film|episode|file|stream|media|play|playback|playlist|master|index|manifest|main|source|" +
+                "original|output|default|download|proxy)?[\\s._-]*(?:\\d+p?)?"
+        )
         private val initialized = AtomicBoolean(false)
         private val fallbacks = WeakHashMap<PlayerRuntimeController, AudioSyncFallback>()
         private val allSubtitles = WeakHashMap<PlayerRuntimeController, Pair<String?, List<Subtitle>>>()

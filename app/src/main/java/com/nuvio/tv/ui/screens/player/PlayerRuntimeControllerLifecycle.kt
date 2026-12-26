@@ -33,37 +33,7 @@ internal fun PlayerRuntimeController.releasePlayer(
     passthroughReturnCheckJob = null
     logScrobbleDiagnostic("release_player", "flushPlaybackState=$flushPlaybackState")
 
-    // Preserve current subtitle selection across any rebuild. When the user explicitly
-    // selected a track, persistedTrackPreference was nulled and the choice lives only
-    // in the UI state. Capture it so applyPersistedTrackPreference restores it.
-    if (persistedTrackPreference?.subtitle == null) {
-        val basePreference = persistedTrackPreference ?: PlayerRuntimeController.TrackPreference()
-        val currentSubIdx = _uiState.value.selectedSubtitleTrackIndex
-        val currentAddon = _uiState.value.selectedAddonSubtitle
-        val currentTracks = _uiState.value.subtitleTracks
-        val currentSubTrack = currentTracks.getOrNull(currentSubIdx)
-        if (currentSubTrack != null) {
-            persistedTrackPreference = basePreference.copy(
-                subtitle = PlayerRuntimeController.RememberedSubtitleSelection.Internal(
-                    track = PlayerRuntimeController.RememberedTrackSelection(
-                        language = currentSubTrack.language,
-                        name = currentSubTrack.name,
-                        indexHint = currentSubIdx,
-                        isForcedHint = currentSubTrack.isForced
-                    )
-                )
-            )
-        } else if (currentAddon != null) {
-            persistedTrackPreference = basePreference.copy(
-                subtitle = PlayerRuntimeController.RememberedSubtitleSelection.Addon(
-                    id = currentAddon.id,
-                    url = currentAddon.url,
-                    language = currentAddon.lang,
-                    addonName = currentAddon.addonName
-                )
-            )
-        }
-    }
+    keepSubtitleChoiceForRebuild()
 
     isReleasingPlayer = true
     PlaybackByteCounter.reset()
@@ -209,6 +179,44 @@ internal fun PlayerRuntimeController.releasePlayer(
     isReleasingPlayer = false
     timing.mark("tail")
     if (exitTiming == null) noteTeardownTiming(timing)
+}
+
+/**
+ * Keeps the subtitle choice across a rebuild. An explicit pick clears [PlayerRuntimeController.persistedTrackPreference]
+ * and lives only in the UI state, and "off" shows no track there, so both are put back for applyPersistedTrackPreference.
+ */
+internal fun PlayerRuntimeController.keepSubtitleChoiceForRebuild() {
+    if (persistedTrackPreference?.subtitle != null) return
+    val basePreference = persistedTrackPreference ?: PlayerRuntimeController.TrackPreference()
+    val currentSubIdx = _uiState.value.selectedSubtitleTrackIndex
+    val currentAddon = _uiState.value.selectedAddonSubtitle
+    val currentTracks = _uiState.value.subtitleTracks
+    val currentSubTrack = currentTracks.getOrNull(currentSubIdx)
+    if (currentSubTrack != null) {
+        persistedTrackPreference = basePreference.copy(
+            subtitle = PlayerRuntimeController.RememberedSubtitleSelection.Internal(
+                track = PlayerRuntimeController.RememberedTrackSelection(
+                    language = currentSubTrack.language,
+                    name = currentSubTrack.name,
+                    indexHint = currentSubIdx,
+                    isForcedHint = currentSubTrack.isForced
+                )
+            )
+        )
+    } else if (currentAddon != null) {
+        persistedTrackPreference = basePreference.copy(
+            subtitle = PlayerRuntimeController.RememberedSubtitleSelection.Addon(
+                id = currentAddon.id,
+                url = currentAddon.url,
+                language = currentAddon.lang,
+                addonName = currentAddon.addonName
+            )
+        )
+    } else if (rememberedTrackPreference?.subtitle == PlayerRuntimeController.RememberedSubtitleSelection.Disabled) {
+        persistedTrackPreference = basePreference.copy(
+            subtitle = PlayerRuntimeController.RememberedSubtitleSelection.Disabled
+        )
+    }
 }
 
 internal fun PlayerRuntimeController.noteTeardownTiming(timing: com.nuvio.tv.core.player.PlayerTeardownTiming) {

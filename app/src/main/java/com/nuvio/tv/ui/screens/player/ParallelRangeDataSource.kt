@@ -1489,7 +1489,7 @@ internal class ParallelRangeDataSource(
             bytesRemaining = openLength
             position = dataSpec.position
             
-            Log.d(TAG, "Subtitle request detected. Bypassing parallel mode for single-connection download: ${cleanedUri.host}")
+            Log.d(TAG, "Subtitle request detected. Bypassing parallel mode for single-connection download: host=${cleanedUri.host}")
             return openLength
         }
 

@@ -272,6 +272,67 @@ class MatroskaSlowIndexStartTest {
     }
 
     @Test
+    fun `a seek whose first open failed still reads from the place of the seek`() {
+        val file = mkv(clusterCount = 120)
+        val run = extract(file, seekToUs = DURATION_US / 2, failedSeekOpens = 1)
+        assertTrue(run.summary, run.readIndex)
+        assertEquals(run.summary, 120, run.samplesAfterSeek)
+        assertNull(run.error)
+    }
+
+    @Test
+    fun `a seek whose opens fail three times still reads from the place of the seek`() {
+        val file = mkv(clusterCount = 120)
+        val run = extract(file, seekToUs = DURATION_US / 2, failedSeekOpens = 3)
+        assertEquals(run.summary, 120, run.samplesAfterSeek)
+        assertNull(run.error)
+    }
+
+    @Test
+    fun `a seek by estimate whose first open failed goes to the estimated place`() {
+        val file = cutInsideCues(mkv())
+        val run = extract(file, seekToUs = DURATION_US / 4, failedSeekOpens = 1)
+        assertTrue(run.summary, run.seekMap is MatroskaExtractor.EstimatedSeekMap)
+        assertEquals(run.summary, 2, run.samplesAfterSeek)
+        assertNull(run.error)
+    }
+
+    @Test
+    fun `a loader already standing at the seek's place is not moved`() {
+        val map = MatroskaExtractor.EstimatedSeekMap(600_000_000L, 1_000L, 601_000L)
+        val point = map.getSeekPoints(300_000_000L).first.position
+        assertEquals(UNSET, MatroskaExtractor.jumpTarget(map, point, 300_000_000L))
+        assertEquals(point, MatroskaExtractor.jumpTarget(map, 200L, 300_000_000L))
+        assertEquals(UNSET, MatroskaExtractor.jumpTarget(SeekMap.Unseekable(600_000_000L), 200L, 300_000_000L))
+        assertEquals(UNSET, MatroskaExtractor.jumpTarget(null, 0L, 0L))
+    }
+
+    @Test
+    fun `a map that answers differently the second time costs one move and no more`() {
+        var asked = 0
+        val learning = object : SeekMap {
+            override fun isSeekable() = true
+            override fun getDurationUs() = 600_000_000L
+            override fun getSeekPoints(timeUs: Long) =
+                SeekMap.SeekPoints(androidx.media3.extractor.SeekPoint(timeUs, 1_000L * ++asked))
+        }
+        val given = learning.getSeekPoints(300_000_000L).first.position
+        val target = MatroskaExtractor.jumpTarget(learning, given, 300_000_000L)
+        assertEquals(2_000L, target)
+        // Asked once per seek: the place found then stays, so the loader is not sent on a second time.
+        assertEquals(2, asked)
+    }
+
+    @Test
+    fun `a seek whose first open failed is moved exactly once`() {
+        val file = mkv(clusterCount = 120)
+        val normal = extract(file, seekToUs = DURATION_US / 2)
+        val moved = extract(file, seekToUs = DURATION_US / 2, failedSeekOpens = 1)
+        assertEquals(moved.summary, normal.samplesAfterSeek, moved.samplesAfterSeek)
+        assertEquals(moved.summary, normal.seeks + 1, moved.seeks)
+    }
+
+    @Test
     fun `cut-off cues are peeked only when what is there could reach nearly to the end`() {
         val tenMinutes = 600_000_000L
         assertTrue(MatroskaExtractor.cutCuesMayReachTheEnd(tenMinutes, 1_000, 900))
@@ -315,7 +376,8 @@ class MatroskaSlowIndexStartTest {
 
     /**
      * Drives the extractor as the player does. When [jumpFails], opening the index position fails once
-     * and the loader starts again from where the last input stopped, [slowJumpMs] later.
+     * and the loader starts again from where the last input stopped, [slowJumpMs] later. The first
+     * [failedSeekOpens] opens at the place of a seek fail in the same way.
      */
     private fun extract(
         file: ByteArray,
@@ -325,6 +387,7 @@ class MatroskaSlowIndexStartTest {
         cutShort: Boolean = false,
         maxWholeCuesBytes: Int = MatroskaExtractor.MAX_WHOLE_CUES_BYTES,
         lengthKnown: Boolean = true,
+        failedSeekOpens: Int = 0,
     ): Run {
         IndexJumpWatch.takeExpected(UNSET)
         IndexJumpWatch.takeGaveUp(UNSET)
@@ -342,6 +405,7 @@ class MatroskaSlowIndexStartTest {
         var failed = false
         var seekDone = false
         var samplesAtSeek = -1
+        var opensToFail = failedSeekOpens
         var error: String? = null
         var rounds = 0
         try {
@@ -359,6 +423,9 @@ class MatroskaSlowIndexStartTest {
                         // The data source on this thread took the mark and gave the jump up early.
                         if (IndexJumpWatch.takeExpected(holder.position) && cutShort) IndexJumpWatch.gaveUp(holder.position)
                         input = if (jumpFails) Input(file, lengthKnown, input.getPosition().toInt()) else Input(file, lengthKnown, holder.position.toInt())
+                    } else if (seekDone && opensToFail > 0) {
+                        opensToFail--
+                        input = Input(file, lengthKnown, input.getPosition().toInt())
                     } else {
                         input = Input(file, lengthKnown, holder.position.toInt())
                     }
@@ -367,9 +434,11 @@ class MatroskaSlowIndexStartTest {
                 if (seekToUs != C.TIME_UNSET && !seekDone && output.seekMap != null && output.tracksEnded) {
                     seekDone = true
                     val point = output.seekMap!!.getSeekPoints(seekToUs).first
-                    extractor.seek(point.position, seekToUs)
+                    val standsAt = if (opensToFail > 0) input.getPosition() else point.position
+                    if (opensToFail > 0) opensToFail--
+                    extractor.seek(standsAt, seekToUs)
                     samplesAtSeek = output.samples
-                    input = Input(file, lengthKnown, point.position.toInt())
+                    input = Input(file, lengthKnown, standsAt.toInt())
                     continue
                 }
                 if (result == Extractor.RESULT_END_OF_INPUT) break

@@ -21,6 +21,7 @@ class OmxDvPrimingAdapterTest {
     private val releases = mutableListOf<Any>()
     private var flushes = 0
     private var free = true
+    private val listener = object : MediaCodecAdapter.OnBufferAvailableListener {}
     private val delegate = Proxy.newProxyInstance(
         javaClass.classLoader, arrayOf(MediaCodecAdapter::class.java)
     ) { _, method, args ->
@@ -35,6 +36,7 @@ class OmxDvPrimingAdapterTest {
             "flush" -> { flushes++; free = true }
             "dequeueOutputBufferIndex" -> 3
             "releaseOutputBuffer" -> releases.add(args[1])
+            "registerOnBufferAvailableListener" -> args[0] === listener
             else -> error(method.name)
         }
     } as MediaCodecAdapter
@@ -101,6 +103,10 @@ class OmxDvPrimingAdapterTest {
         assertTrue(send(nal(8), target + 450000, flags = 0))
         assertEquals(6, queued.size)
         assertArrayEquals(cra, queued[4].second)
+    }
+
+    @Test fun bufferListenerReachesTheCodec() {
+        assertTrue(adapter.registerOnBufferAvailableListener(listener))
     }
 
     @Test fun flushDropsPendingCraAndRearmsForAnotherSeek() {

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import androidx.compose.runtime.State
 import android.graphics.Bitmap
 import android.os.SystemClock
 import android.view.KeyEvent
@@ -36,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -212,7 +214,7 @@ private fun GeneratingScreen(ui: PrepareUi.Generating?, ready: PrepareUi.Ready?,
         ui.done >= ui.total -> 1f
         else -> ui.done.toFloat() / ui.total
     }
-    val progress by animateFloatAsState(target, tween(700), label = "progress")
+    val progress = animateFloatAsState(target, tween(700), label = "progress")
     val startNowAlpha by animateFloatAsState(if (ready == null) 1f else 0f, tween(250), label = "startNowAlpha")
     // Ring and texts sit in the upper part; the row, timeline, button and hint sit at the bottom edge.
     Column(
@@ -225,12 +227,13 @@ private fun GeneratingScreen(ui: PrepareUi.Generating?, ready: PrepareUi.Ready?,
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
-                ProgressRing(progress, indeterminate = ui == null && ready == null, ringSize = 180.dp, brush = accent)
+                ProgressRing({ progress.value }, indeterminate = ui == null && ready == null, ringSize = 180.dp, brush = accent)
                 when {
                     ready != null -> ReadyTick(accent)
                     ui != null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Row(verticalAlignment = Alignment.Bottom) {
-                            Text("${(progress * 100).roundToInt()}", style = type.displayMedium.copy(fontSize = 44.sp),
+                            val percent by remember { derivedStateOf { (progress.value * 100).roundToInt() } }
+                            Text("$percent", style = type.displayMedium.copy(fontSize = 44.sp),
                                 color = colors.TextPrimary)
                             Text("%", style = type.titleMedium, color = colors.TextPrimary.copy(alpha = 0.5f),
                                 modifier = Modifier.padding(start = 2.dp, bottom = 8.dp))
@@ -290,17 +293,17 @@ private fun GeneratingScreen(ui: PrepareUi.Generating?, ready: PrepareUi.Ready?,
 }
 
 @Composable
-private fun ProgressRing(progress: Float, indeterminate: Boolean, ringSize: Dp, brush: Brush) {
-    val transition = rememberInfiniteTransition(label = "ring")
-    val spin by transition.animateFloat(0f, 360f, infiniteRepeatable(tween(1800, easing = LinearEasing)), label = "spin")
+private fun ProgressRing(progress: () -> Float, indeterminate: Boolean, ringSize: Dp, brush: Brush) {
+    val spin: State<Float>? = if (indeterminate) rememberInfiniteTransition(label = "ring")
+        .animateFloat(0f, 360f, infiniteRepeatable(tween(1800, easing = LinearEasing)), label = "spin") else null
     Canvas(Modifier.size(ringSize)) {
         val stroke = 4.dp.toPx()
         val diameter = size.minDimension - stroke * 2
         val topLeft = Offset(stroke, stroke)
         val arc = Size(diameter, diameter)
         drawArc(Color.White.copy(alpha = 0.10f), 0f, 360f, false, topLeft, arc, style = Stroke(2.dp.toPx()))
-        val start = if (indeterminate) spin - 90f else -90f
-        val sweep = if (indeterminate) 70f else progress.coerceIn(0.002f, 1f) * 360f
+        val start = (spin?.value ?: 0f) - 90f
+        val sweep = if (spin != null) 70f else progress().coerceIn(0.002f, 1f) * 360f
         rotate(start) {
             drawArc(brush, 0f, sweep, false, topLeft, arc, style = Stroke(stroke, cap = StrokeCap.Round))
         }

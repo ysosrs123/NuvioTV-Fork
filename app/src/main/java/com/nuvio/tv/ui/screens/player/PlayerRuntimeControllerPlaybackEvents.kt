@@ -259,15 +259,23 @@ internal fun PlayerRuntimeController.skipInterval(interval: SkipInterval): Boole
     return true
 }
 
+/** Arc's own output never reports an audio track to the player, so it is asked as well. */
+private fun PlayerRuntimeController.soundLeavesUndecoded(): Boolean =
+    soundLeavesUndecoded(
+        androidPassthrough = isAudioOutputBypassing,
+        ownOutputActive = playbackSpeedAwareAudioSink?.isIecHbrActive() == true
+    )
+
 internal fun PlayerRuntimeController.applyAudioAmplification(db: Int) {
     val clampedDb = db.coerceIn(AUDIO_AMPLIFICATION_MIN_DB, AUDIO_AMPLIFICATION_MAX_DB)
     // Gain is a PCM processor: during bitstream bypass it is
     // a silent no-op, so the control reports unavailable instead of offering a
     // dead slider. MPV always decodes, so bypass only applies on ExoPlayer.
+    // The processor keeps the value: the sound chain asks for it when decoded sound starts.
     val isAudioAmplificationAvailable =
-        isUsingMpvEngine() || (_exoPlayer != null && !isAudioOutputBypassing)
+        isUsingMpvEngine() || (_exoPlayer != null && !soundLeavesUndecoded())
     val wasActive = gainAudioProcessor.isProcessingEnabled()
-    gainAudioProcessor.setGainDb(if (isAudioAmplificationAvailable) clampedDb else AUDIO_AMPLIFICATION_MIN_DB)
+    gainAudioProcessor.setGainDb(clampedDb)
     onSoundProcessingChanged(wasActive)
 
     if (isUsingMpvEngine()) {
@@ -360,7 +368,13 @@ internal fun PlayerRuntimeController.setNightModeByHand(level: NightModeLevel) {
  * configuration picks the setting up.
  */
 private fun PlayerRuntimeController.onSoundProcessingChanged(wasActive: Boolean) {
-    if (wasActive || !gainAudioProcessor.isProcessingEnabled() || isUsingMpvEngine() || isAudioOutputBypassing) return
+    val rebuild = soundChainNeedsRebuild(
+        wasActive = wasActive,
+        active = gainAudioProcessor.isProcessingEnabled(),
+        isMpv = isUsingMpvEngine(),
+        leavesUndecoded = soundLeavesUndecoded()
+    )
+    if (!rebuild) return
     _exoPlayer?.let { reselectForAudioChange(it) }
 }
 
@@ -385,10 +399,10 @@ internal fun PlayerRuntimeController.updateAudioControlAvailability(
     val selectedTrack = audioTracks.getOrNull(selectedAudioIndex)
     // See applyAudioAmplification.
     val isAudioAmplificationAvailable =
-        isUsingMpvEngine() || (_exoPlayer != null && !isAudioOutputBypassing)
+        isUsingMpvEngine() || (_exoPlayer != null && !soundLeavesUndecoded())
     val dialogueBoostState = dialogueBoostState(
         isMpv = isUsingMpvEngine(),
-        isBypassing = _exoPlayer != null && isAudioOutputBypassing,
+        isBypassing = _exoPlayer != null && soundLeavesUndecoded(),
         trackChannels = selectedTrack?.channelCount ?: 0,
         ffmpegDownmixActive = ffmpegAudioRenderer?.isCenterMixActive() == true,
         pcmChannels = gainAudioProcessor.pcmChannelCount,
@@ -397,9 +411,7 @@ internal fun PlayerRuntimeController.updateAudioControlAvailability(
     val isCenterMixAvailable = dialogueBoostState == DialogueBoostState.AVAILABLE
     val clampedDb = _uiState.value.audioAmplificationDb
         .coerceIn(AUDIO_AMPLIFICATION_MIN_DB, AUDIO_AMPLIFICATION_MAX_DB)
-    gainAudioProcessor.setGainDb(
-        if (isAudioAmplificationAvailable) clampedDb else AUDIO_AMPLIFICATION_MIN_DB
-    )
+    gainAudioProcessor.setGainDb(clampedDb)
     _uiState.update { state ->
         state.copy(
             isAudioAmplificationAvailable = isAudioAmplificationAvailable,
@@ -3788,27 +3800,45 @@ private fun PlayerRuntimeController.autoSpeedupKeeper(): com.nuvio.tv.core.playe
 private const val FULL_MARGIN_BYTES = 2 * 1024 * 1024
 private const val FROZEN_POSITION_MOVED_MS = 1_000L
 
-/** Playback that says it is playing while the position stands still gets one seek to the same spot. */
-internal suspend fun PlayerRuntimeController.reseekFrozenPlayback(player: Player, positionMs: Long) {
-    val bypassing = isAudioOutputBypassing
+internal class SoundOutputReading(val ready: Boolean, val routeKey: String?)
+
+internal fun PlayerRuntimeController.soundGoesOutUndecoded(): Boolean {
+    val sink = playbackSpeedAwareAudioSink
+    return AudioSinkStuckDetector.goesOutUndecoded(
+        androidPassthrough = isAudioOutputBypassing,
+        sinkDirect = sink?.isDirectPlaybackActive() == true,
+        ownOutputActive = sink?.isIecHbrActive() == true
+    )
+}
+
+/** Whether the sound output the film plays through is there now. */
+internal suspend fun PlayerRuntimeController.readSoundOutput(
+    undecoded: Boolean,
+    listedFormatsBefore: Boolean
+): SoundOutputReading {
     val routeKey = audioServiceRead { runCatching { AudioOutputRouteDetector.detect(context)?.key }.getOrNull() }
     // Decoded sound keeps its clock without a bitstream output; only a bitstream route can stand still for a lost output.
-    val outputReady = if (bypassing) {
-        AudioSinkStuckDetector.outputPresent(audioServiceRead { PassthroughOutputReturn.liveEncodings(context) }, routeKey)
-    } else {
-        routeKey != null
-    }
+    val live = if (undecoded) audioServiceRead { PassthroughOutputReturn.liveEncodings(context) } else emptySet()
+    return SoundOutputReading(
+        ready = AudioSinkStuckDetector.outputReady(undecoded, listedFormatsBefore, live, routeKey),
+        routeKey = routeKey
+    )
+}
+
+/** Playback that says it is playing while the position stands still gets one seek to the same spot. */
+internal suspend fun PlayerRuntimeController.reseekFrozenPlayback(player: Player, positionMs: Long) {
+    val output = readSoundOutput(undecoded = isAudioOutputBypassing, listedFormatsBefore = true)
     if (playerSession.isClosed || _exoPlayer !== player) return
     if (kotlin.math.abs(player.currentPosition - positionMs) > FROZEN_POSITION_MOVED_MS) return
     val nowMs = android.os.SystemClock.elapsedRealtime()
     val decision = AudioSinkStuckDetector.decide(
-        outputReady = outputReady,
+        outputReady = output.ready,
         recoveryRunning = playbackRecoveryJob?.isActive == true,
         tunneling = _uiState.value.tunnelingEnabled,
         nowMs = nowMs,
         lastOutputChangeMs = lastOutputChangeForTunnelMs
     )
-    val route = "bypass=$isAudioOutputBypassing iec=${playbackSpeedAwareAudioSink?.isIecHbrActive() == true} route=$routeKey"
+    val route = "bypass=$isAudioOutputBypassing iec=${playbackSpeedAwareAudioSink?.isIecHbrActive() == true} route=${output.routeKey}"
     if (decision != AudioSinkStuckDetector.Decision.FIRE) {
         Log.i("NuvioPosFreeze", "FREEZE_RECOVER held decision=$decision positionMs=$positionMs $route")
         return

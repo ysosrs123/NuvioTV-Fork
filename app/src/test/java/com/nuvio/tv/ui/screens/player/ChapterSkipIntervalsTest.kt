@@ -292,4 +292,33 @@ class ChapterSkipIntervalsTest {
         val intervals = ChapterSkipIntervals.fromChapters(chapters, durationMs)
         assertTrue(intervals.none { it.type == "outro" })
     }
+
+    @Test
+    fun `a scene named after the bare word does not match`() {
+        for (title in listOf("Opening - The Heist", "Opening: Berlin", "Ending - Alternate", "Op-Ed", "ED-209")) {
+            val intervals = ChapterSkipIntervals.fromChapters(chapters(0L to title, 90_000L to "Episode"), durationMs)
+            assertTrue(title, intervals.isEmpty())
+        }
+    }
+
+    @Test
+    fun `a song title after the short form, a theme or a number matches`() {
+        for (title in listOf("OP - Song", "OP2 (Song)", "Opening Theme: Song", "Opening 4 - Song", "Opening 2", "opening")) {
+            val intervals = ChapterSkipIntervals.fromChapters(chapters(0L to title, 90_000L to "Episode"), durationMs)
+            assertEquals(title, listOf("intro"), intervals.map { it.type })
+        }
+    }
+
+    @Test
+    fun `long credits only count in the second half`() {
+        val movieDuration = 6_191_000L
+        val atStart = ChapterSkipIntervals.fromChapters(
+            chapters(0L to "Credits", 600_000L to "Movie"), movieDuration
+        )
+        assertTrue(atStart.isEmpty())
+        val shortAtStart = ChapterSkipIntervals.fromChapters(
+            chapters(0L to "Credits", 120_000L to "Movie"), movieDuration
+        )
+        assertEquals(listOf("outro"), shortAtStart.map { it.type })
+    }
 }

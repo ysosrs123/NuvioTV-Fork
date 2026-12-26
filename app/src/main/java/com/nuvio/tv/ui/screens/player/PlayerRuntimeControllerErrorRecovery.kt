@@ -524,6 +524,7 @@ internal fun PlayerRuntimeController.scheduleStableProgressReset() {
             delay(PlaybackRecoveryGate.AUDIO_RETRY_STABLE_RESET_MS - STABLE_PROGRESS_RESET_DELAY_MS)
             if (_exoPlayer === player && player.playbackState == Player.STATE_READY && player.isPlaying) {
                 autoRecoveryCountForCurrentStream = 0
+                stallRebuildStreamUrl = null
             }
             if (_exoPlayer === player && player.playbackState == Player.STATE_READY && player.isPlaying &&
                 playbackRecoveryGate.noteStablePlayback(playingSinceMs, android.os.SystemClock.elapsedRealtime())

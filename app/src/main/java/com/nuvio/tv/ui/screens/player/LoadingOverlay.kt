@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.light.movingWidth
 import com.nuvio.tv.ui.theme.NuvioMotion
 
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -302,7 +303,7 @@ fun LoadingOverlay(
                         }
                         if (showHorizontalBar) {
                             Spacer(modifier = Modifier.height(10.dp))
-                            val animatedProgress by animateFloatAsState(
+                            val animatedProgress = animateFloatAsState(
                                 targetValue = progress.coerceIn(0f, 1f),
                                 animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.overlay),
                                 label = "loadingProgress"
@@ -318,7 +319,7 @@ fun LoadingOverlay(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .fillMaxWidth(animatedProgress)
+                                        .movingWidth { 240.dp * animatedProgress.value }
                                         .height(NuvioTheme.spacing.xs)
                                         .background(
                                             color = Color.White.copy(alpha = 0.85f),

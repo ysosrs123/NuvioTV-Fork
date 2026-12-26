@@ -75,6 +75,9 @@ internal enum class ReportProblem(val key: String, @StringRes val label: Int, @S
 
         /** "Something else" on its own says nothing; the viewer is offered [ReportOtherKind] before the last step. */
         fun asksWhatKind(ticked: Collection<ReportProblem>): Boolean = ticked.size == 1 && Other in ticked
+
+        /** No log shows what the viewer heard, so [ReportSyncAnswers] asks. */
+        fun asksHowOutOfSync(ticked: Collection<ReportProblem>): Boolean = OutOfSync in ticked
     }
 }
 
@@ -87,8 +90,14 @@ internal enum class ReportOtherKind(val key: String, @StringRes val label: Int, 
     NotListed("other_not_listed", R.string.report_other_not_listed, R.string.report_other_not_listed_hint)
 }
 
-internal fun reportProblemKeys(ticked: List<ReportProblem>, kinds: List<ReportOtherKind>): List<String> =
-    ticked.map { it.key } + kinds.takeIf { ReportProblem.asksWhatKind(ticked) }.orEmpty().sortedBy { it.ordinal }.map { it.key }
+internal fun reportProblemKeys(
+    ticked: List<ReportProblem>,
+    kinds: List<ReportOtherKind>,
+    sync: ReportSyncAnswers = ReportSyncAnswers()
+): List<String> =
+    ticked.map { it.key } +
+        kinds.takeIf { ReportProblem.asksWhatKind(ticked) }.orEmpty().sortedBy { it.ordinal }.map { it.key } +
+        sync.takeIf { ReportProblem.asksHowOutOfSync(ticked) }?.keys().orEmpty()
 
 internal enum class ReportWhen(val key: String, @StringRes val label: Int) {
     Now("just_now", R.string.report_when_now),
@@ -98,7 +107,7 @@ internal enum class ReportWhen(val key: String, @StringRes val label: Int) {
     fun next(): ReportWhen = entries[(ordinal + 1) % entries.size]
 }
 
-private enum class ReportStep { Check, What, WhatKind, Ready }
+private enum class ReportStep { Check, What, WhatKind, HowOutOfSync, Ready }
 
 /** "HTTP 429" is the relay's daily limit, the one failure a viewer can do something about. */
 internal fun isReportLimitError(error: String?): Boolean = error?.contains("HTTP 429") == true
@@ -146,6 +155,9 @@ internal fun ReportProblemPanel(
     val kinds = remember { mutableStateListOf<ReportOtherKind>() }
     var backFromKind by remember { mutableStateOf(false) }
     val asksWhatKind = ReportProblem.asksWhatKind(ticked)
+    var sync by remember { mutableStateOf(ReportSyncAnswers()) }
+    var backFromSync by remember { mutableStateOf(false) }
+    val asksHowOutOfSync = ReportProblem.asksHowOutOfSync(ticked)
     var happened by remember { mutableStateOf(ReportWhen.Now) }
     var note by remember { mutableStateOf("") }
     var noteOpen by remember { mutableStateOf(false) }
@@ -160,7 +172,11 @@ internal fun ReportProblemPanel(
                     backFromKind = true
                     step = ReportStep.WhatKind
                 }
-                step == ReportStep.Ready || step == ReportStep.WhatKind -> {
+                step == ReportStep.Ready && asksHowOutOfSync && !afterRecording -> {
+                    backFromSync = true
+                    step = ReportStep.HowOutOfSync
+                }
+                step == ReportStep.Ready || step == ReportStep.WhatKind || step == ReportStep.HowOutOfSync -> {
                     backFromReady = true
                     step = ReportStep.What
                 }
@@ -199,13 +215,24 @@ internal fun ReportProblemPanel(
                 onRecord = onRecord,
                 onNext = {
                     backFromKind = false
-                    step = if (asksWhatKind) ReportStep.WhatKind else ReportStep.Ready
+                    backFromSync = false
+                    step = when {
+                        asksWhatKind -> ReportStep.WhatKind
+                        asksHowOutOfSync -> ReportStep.HowOutOfSync
+                        else -> ReportStep.Ready
+                    }
                 }
             )
             ReportStep.WhatKind -> WhatKindStep(
                 ticked = kinds,
                 onToggle = { if (it in kinds) kinds.remove(it) else kinds.add(it) },
                 focusNext = backFromKind,
+                onNext = { step = ReportStep.Ready }
+            )
+            ReportStep.HowOutOfSync -> HowOutOfSyncStep(
+                answers = sync,
+                onChange = { sync = it },
+                focusNext = backFromSync,
                 onNext = { step = ReportStep.Ready }
             )
             ReportStep.Ready -> ReadyToSendStep(
@@ -231,7 +258,7 @@ internal fun ReportProblemPanel(
                     if (!sending) {
                         onSend(
                             PlaybackIssueViewerChoices(
-                                problems = reportProblemKeys(ticked, kinds),
+                                problems = reportProblemKeys(ticked, kinds, sync),
                                 whenHappened = happened.key.takeIf { started },
                                 note = note.takeIf { it.isNotBlank() },
                                 includeLog = true,

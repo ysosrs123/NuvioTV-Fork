@@ -174,7 +174,7 @@ internal object BlurayPlaylistResolver {
         val listing = fetchBytes(client, playlistDirUrl, headers, HTTP_LISTING_BYTES) ?: return null
         val playlistNames = extractPlaylistNames(String(listing, Charsets.UTF_8))
         if (playlistNames.isEmpty()) {
-            Log.w(TAG, "HTTP Blu-ray folder has no .mpls at ${playlistDirUrl.encodedPath}")
+            Log.w(TAG, "HTTP Blu-ray folder has no .mpls: host=${playlistDirUrl.host}")
             return null
         }
         val selected = selectMainPlaylist(fetchPlaylists(client, playlistDirUrl, headers, playlistNames)) ?: return null
@@ -358,7 +358,7 @@ internal object BlurayPlaylistResolver {
             }.build()
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    Log.w(TAG, "HTTP probe failed: code=${response.code} path=${url.encodedPath}")
+                    Log.w(TAG, "HTTP probe failed: code=${response.code} host=${url.host}")
                     return null
                 }
                 // These files are a few KB: the memory used follows the file, not the limit.
@@ -374,7 +374,7 @@ internal object BlurayPlaylistResolver {
                 }
             }
         } catch (error: Exception) {
-            Log.w(TAG, "HTTP probe exception for path=${url.encodedPath}: ${error.javaClass.simpleName}: ${error.message}")
+            Log.w(TAG, "HTTP probe exception for host=${url.host}: ${error.javaClass.simpleName}: ${error.message}")
             null
         }
     }

@@ -206,7 +206,7 @@ fun SeekThumbnailOverlayHost(
     DisposableEffect(Unit) { onDispose { SeekThumbnailOverlay.visible = false } }
     val stripPlace = remember { booleanArrayOf(false) }
     val restingMs = seekPositionMs ?: timeline.currentPosition
-    val fraction by animateFloatAsState(
+    val fraction = animateFloatAsState(
         targetValue = if (durationMs > 0L) (restingMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f,
         animationSpec = tween(PlayerScrubRates.GLIDE_PUBLISH_MS.toInt(), easing = LinearEasing),
         label = "thumbFraction"
@@ -252,8 +252,13 @@ fun SeekThumbnailOverlayHost(
     val centred = stripPlace[0]
     val height = if (centred) StripCentreHeight else 108.dp
     val shape = RoundedCornerShape(if (LocalV2Appearance.current != null) 12.dp else NuvioTheme.radii.sm)
-    val bias = if (centred) 0f else fraction * 2f - 1f
-    AboveSeekBar(modifier, contentAlignment = BiasAlignment(horizontalBias = bias, verticalBias = 1f)) {
+    // The place is worked out while laying out, so the slide moves the picture without rebuilding it.
+    val place = remember(centred, fraction) {
+        Alignment { size, space, direction ->
+            BiasAlignment(if (centred) 0f else fraction.value * 2f - 1f, 1f).align(size, space, direction)
+        }
+    }
+    AboveSeekBar(modifier, contentAlignment = place) {
         androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
             SeekThumbnailLabel(uiState.chapters, seekPositionMs, Modifier.padding(bottom = NuvioTheme.spacing.sm))
             Box(Modifier.height(height).width(height * aspect).landingFrame(shape).thumbnailSurface(shape)) {

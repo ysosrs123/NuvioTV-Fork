@@ -16,7 +16,8 @@ import javax.inject.Singleton
  * - [setPlaybackActive] blocks engagement while playing or buffering; resuming wakes,
  *   pausing restarts the idle clock.
  * - [setTrailerWatched] blocks engagement while a trailer opened with the Trailer button fills the screen.
- * - [setWindowFocused] pauses eligibility while another window (e.g. a dialog) has focus.
+ * - [setWindowFocused] pauses eligibility while another window (e.g. a dialog) has focus,
+ *   unless that window reports its own keys through [setPopupFocused].
  * - [maybeEngage] is the only entry point that can show the overlay, called from a 1 Hz ticker.
  * - [lastInteractionAt] is the idle clock (elapsed realtime), read by Ambient Mode too.
  *
@@ -44,6 +45,9 @@ class ScreensaverController @Inject constructor(
     @Volatile
     private var windowFocused: Boolean = true
 
+    @Volatile
+    private var focusedPopup: Any? = null
+
     /** Record user input. Timer bookkeeping only; wake/consume decisions live with the caller. */
     fun notifyInteraction() {
         _lastInteractionAt.value = SystemClock.elapsedRealtime()
@@ -62,6 +66,16 @@ class ScreensaverController @Inject constructor(
         windowFocused = focused
         if (focused) {
             notifyInteraction()
+        }
+    }
+
+    /** A pop-up that passes its keys on keeps the idle clock honest, so the dimmer may run over it. */
+    fun setPopupFocused(popup: Any, focused: Boolean) {
+        if (focused) {
+            focusedPopup = popup
+            notifyInteraction()
+        } else if (focusedPopup === popup) {
+            focusedPopup = null
         }
     }
 
@@ -97,7 +111,7 @@ class ScreensaverController @Inject constructor(
     fun maybeEngage(timeoutMs: Long) {
         if (!screensaverMayEngage(
                 overlayVisible = _overlayVisible.value,
-                windowFocused = windowFocused,
+                windowFocused = windowFocused || focusedPopup != null,
                 playbackActive = _playbackActive.value,
                 trailerWatched = _trailerWatched.value,
                 idleMs = SystemClock.elapsedRealtime() - _lastInteractionAt.value,

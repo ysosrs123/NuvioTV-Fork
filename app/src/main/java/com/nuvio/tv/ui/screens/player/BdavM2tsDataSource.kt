@@ -2,6 +2,8 @@ package com.nuvio.tv.ui.screens.player
 
 import android.net.Uri
 import android.util.Log
+import com.nuvio.tv.core.logging.forLog
+import com.nuvio.tv.core.logging.redactedUrlForLog
 import androidx.media3.common.C
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
@@ -84,8 +86,8 @@ internal class BdavM2tsDataSource(
             if (error.cause !is java.io.InterruptedIOException) {
                 Log.e(
                     TAG,
-                    "open failed: uri=${summarizeUri(dataSpec.uri)} tsStart=$requestedTsStart srcStart=$requestedSourceStart reqLen=${dataSpec.length} mappedLen=$remappedLength",
-                    error
+                    "open failed: uri=${summarizeUri(dataSpec.uri).redactedUrlForLog()} tsStart=$requestedTsStart srcStart=$requestedSourceStart reqLen=${dataSpec.length} mappedLen=$remappedLength",
+                    error.forLog()
                 )
             }
             throw error
@@ -162,7 +164,7 @@ internal class BdavM2tsDataSource(
         if (uri == null) return "<null>"
         val scheme = uri.scheme
         val host = uri.host
-        val path = uri.path.orEmpty()
+        val path = uri.encodedPath.orEmpty()
         return when {
             !scheme.isNullOrBlank() && !host.isNullOrBlank() -> "$scheme://$host$path"
             !scheme.isNullOrBlank() && path.isNotBlank() -> "$scheme:$path"

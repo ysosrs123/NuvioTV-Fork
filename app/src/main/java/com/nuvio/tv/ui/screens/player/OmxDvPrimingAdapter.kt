@@ -17,7 +17,7 @@ import java.nio.ByteBuffer
  * only the CRA. Never expose the extra picture to the display or frame counters.
  */
 internal class OmxDvPrimingAdapter(
-    private val delegate: MediaCodecAdapter,
+    internal val delegate: MediaCodecAdapter,
 ) : MediaCodecAdapter by delegate {
     private class PendingCra(val bytes: ByteArray, val ptsUs: Long, val flags: Int)
 
@@ -52,6 +52,10 @@ internal class OmxDvPrimingAdapter(
         primer = idr
         return false
     }
+
+    // Kotlin delegation leaves Java default methods out.
+    override fun registerOnBufferAvailableListener(listener: MediaCodecAdapter.OnBufferAvailableListener): Boolean =
+        delegate.registerOnBufferAvailableListener(listener)
 
     override fun queueInputBuffer(index: Int, offset: Int, size: Int, presentationTimeUs: Long, flags: Int) {
         val data = source

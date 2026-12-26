@@ -33,6 +33,7 @@ class SubtitleChoiceAcrossRebuildTest {
         every { controller.pendingEngineSwitchTrackPreference } returns null
         every { controller.persistedTrackPreference } answers { persisted }
         every { controller.persistedTrackPreference = any() } answers { persisted = firstArg() }
+        every { controller.rememberedTrackPreference } returns null
         return controller
     }
 
@@ -68,12 +69,48 @@ class SubtitleChoiceAcrossRebuildTest {
         val audio = PlayerRuntimeController.RememberedTrackSelection(language = "ja", name = "Japanese")
         persisted = PlayerRuntimeController.TrackPreference(audio = audio)
 
-        controller.releasePlayer(flushPlaybackState = false)
+        controller.keepSubtitleChoiceForRebuild()
 
         assertEquals(audio, persisted?.audio)
         assertEquals(
             "Dialogue",
             (persisted?.subtitle as? PlayerRuntimeController.RememberedSubtitleSelection.Internal)?.track?.name
         )
+    }
+
+    @Test
+    fun `subtitles turned off in the player stay off over a rebuild`() {
+        val controller = controller(PlayerUiState(subtitleTracks = listOf(signs, dialogue), selectedSubtitleTrackIndex = -1))
+        every { controller.rememberedTrackPreference } returns PlayerRuntimeController.TrackPreference(
+            subtitle = PlayerRuntimeController.RememberedSubtitleSelection.Disabled
+        )
+
+        controller.keepSubtitleChoiceForRebuild()
+
+        assertEquals(PlayerRuntimeController.RememberedSubtitleSelection.Disabled, persisted?.subtitle)
+    }
+
+    @Test
+    fun `a subtitle on screen wins over an earlier off`() {
+        val controller = controller(PlayerUiState(subtitleTracks = listOf(signs, dialogue), selectedSubtitleTrackIndex = 1))
+        every { controller.rememberedTrackPreference } returns PlayerRuntimeController.TrackPreference(
+            subtitle = PlayerRuntimeController.RememberedSubtitleSelection.Disabled
+        )
+
+        controller.keepSubtitleChoiceForRebuild()
+
+        assertEquals(
+            "Dialogue",
+            (persisted?.subtitle as? PlayerRuntimeController.RememberedSubtitleSelection.Internal)?.track?.name
+        )
+    }
+
+    @Test
+    fun `nothing chosen and nothing showing leaves the choice open`() {
+        val controller = controller(PlayerUiState(subtitleTracks = listOf(signs, dialogue), selectedSubtitleTrackIndex = -1))
+
+        controller.keepSubtitleChoiceForRebuild()
+
+        assertNull(persisted)
     }
 }
