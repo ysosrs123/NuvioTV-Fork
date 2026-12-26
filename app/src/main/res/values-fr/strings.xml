@@ -3196,7 +3196,6 @@
     <string name="supporters_error_load">Impossible de charger les supporters.</string>
     <string name="contributors_error_load">Impossible de charger les contributeurs.</string>
     <string name="sponsors_error_load">Impossible de charger les sponsors.</string>
-    <string name="contributors_error_api_not_configured">L’API des contributeurs n’est pas configurée.</string>
     <string name="contributors_error_api_http">Erreur de l’API des contributeurs&#160;: %1$d</string>
     <string name="supporters_error_api_http">Erreur de l’API des dons&#160;: %1$d</string>
     <string name="sponsors_error_api_http">Erreur de l’API des sponsors&#160;: %1$d</string>
@@ -4107,7 +4106,7 @@
     <string name="seek_thumbnails_time_left_minutes">Environ %1$d min %2$d s restantes</string>
     <string name="seek_thumbnails_count">%1$d sur %2$d</string>
     <string name="seek_thumbnails_start_now">Regarder maintenant</string>
-    <string name="seek_thumbnails_settings_hint">À activer ou désactiver dans Paramètres › Lecture › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">À activer ou désactiver dans Paramètres › Lecture › Interface du lecteur</string>
     <string name="seek_thumbnails_progress_chip">Miniatures %1$d%%</string>
     <string name="party_title">Watch party</string>
     <string name="party_settings_subtitle">Regardez la même chose au même moment avec des personnes dans d\'autres foyers</string>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Palieka dvi naujausias kopijas ir naujausią su slaptažodžiais</string>
+    <string name="backup_with_secrets">Su slaptažodžiais ir raktais</string>
+    <string name="backup_replace_title">Pakeisti senesnę kopiją?</string>
+    <string name="backup_replace_sub">„Arc“ pašalins šią kopiją, kai nauja bus išsaugota.</string>
+    <string name="backup_replace_title_two">Pakeisti dvi senesnes kopijas?</string>
+    <string name="backup_replace_sub_two">„Arc“ pašalins šias kopijas, kai nauja bus išsaugota.</string>
+</resources>

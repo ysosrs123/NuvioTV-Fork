@@ -2,7 +2,7 @@
 <resources>
     <string name="scout_region_south_asia">Sydasien</string>
     <string name="scout_award_criterion">Criterion Collection</string>
-    <string name="scout_award_aacta">AACTA Awards</string>
+    <string name="scout_award_aacta">AACTA-priser</string>
     <string name="scout_award_cesar">César</string>
     <string name="scout_award_goya">Goya</string>
     <string name="scout_award_david">David di Donatello</string>

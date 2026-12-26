@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Notă minimă</string>
+    <string name="scout_min_rating_sub">Scout omite titlurile cu notă mai mică pe TMDB</string>
+    <string name="scout_min_rating_unrated">Titlurile fără notă încă sunt socotite cu 6</string>
+    <string name="scout_min_rating_none">Fără minim</string>
+    <string name="scout_min_rating_usual">Cea obișnuită</string>
+    <string name="scout_min_rating_few">Unele rânduri devin scurte</string>
+</resources>

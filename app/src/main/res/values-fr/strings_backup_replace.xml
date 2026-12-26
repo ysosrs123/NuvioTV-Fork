@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Conserve les deux dernières sauvegardes et la dernière avec mots de passe</string>
+    <string name="backup_with_secrets">Avec mots de passe et clés</string>
+    <string name="backup_replace_title">Remplacer une sauvegarde plus ancienne&#160;?</string>
+    <string name="backup_replace_sub">Arc supprime cette sauvegarde une fois la nouvelle enregistrée.</string>
+    <string name="backup_replace_title_two">Remplacer deux sauvegardes plus anciennes&#160;?</string>
+    <string name="backup_replace_sub_two">Arc supprime ces sauvegardes une fois la nouvelle enregistrée.</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">Verbindungslimit erreicht? Entfernen Sie unter app.trakt.tv/settings/apps eine App, die Sie nicht mehr nutzen, und geben Sie den Code erneut ein.</string>
+</resources>

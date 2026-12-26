@@ -417,7 +417,7 @@
     <string name="about_licenses_attributions">Licenses &amp; Attribution</string>
     <string name="about_licenses_attributions_subtitle">مصادر البيانات وشكر المساهمين وتراخيص Android</string>
     <string name="licenses_attributions_title">Licenses &amp; Attribution</string>
-    <string name="licenses_attributions_subtitle">Data providers, service credits, and Android playback licenses used by Nuvio Arc.</string>
+    <string name="licenses_attributions_subtitle">مزودو البيانات وحقوق الخدمات وتراخيص التشغيل على Android التي يستخدمها Nuvio Arc.</string>
     <string name="licenses_attributions_section_app">ترخيص التطبيق</string>
     <string name="licenses_attributions_section_data">البيانات والخدمات</string>
     <string name="licenses_attributions_section_playback">تراخيص تشغيل Android</string>
@@ -429,15 +429,15 @@
     <string name="licenses_attributions_sources_title">مصادرك، مسؤوليتك</string>
     <string name="licenses_attributions_sources_body">Nuvio Arc مشغّل وسائط. لا يتضمن أي أفلام أو مسلسلات أو قنوات أو بث، ولا يستضيف أيًا منها أو يوفّرها أو يضع روابط إليها. كل ما تشغّله يأتي من مصدر اخترت توصيله: خادم الوسائط الخاص بك، أو حساب لديك في خدمة أخرى، أو إضافة أو امتداد قمت بتثبيته. يصنع هذه المصادر ويديرها أشخاص آخرون، ولا يتحكم Nuvio Arc فيها ولا يتحقق منها ولا يؤيدها. أنت مسؤول عن التأكد من أن لديك الحق في تشغيل ما تشغّله، وأن استخدامك يتوافق مع القانون في مكان إقامتك.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
-    <string name="licenses_attributions_tmdb_body">Nuvio Arc uses the TMDB API for movie and TV metadata, artwork, trailers, cast, production details, collections, and recommendations. This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+    <string name="licenses_attributions_tmdb_body">يستخدم Nuvio Arc واجهة TMDB API للبيانات الوصفية للأفلام والمسلسلات والصور والإعلانات وطاقم التمثيل وتفاصيل الإنتاج والمجموعات والتوصيات. يستخدم هذا المنتج واجهة TMDB API لكنه غير معتمد أو مصدّق من TMDB.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
-    <string name="licenses_attributions_trakt_body">Nuvio Arc connects to Trakt for account authentication, watched history, progress sync, library data, ratings, lists, and comments. Nuvio Arc is not affiliated with or endorsed by Trakt.</string>
+    <string name="licenses_attributions_trakt_body">يتصل Nuvio Arc بـ Trakt لمصادقة الحساب وسجل المشاهدة ومزامنة التقدم وبيانات المكتبة والتقييمات والقوائم والتعليقات. Nuvio Arc غير تابع لـ Trakt ولا معتمد منه.</string>
     <string name="licenses_attributions_mdblist_title">MDBList</string>
-    <string name="licenses_attributions_mdblist_body">Nuvio Arc uses MDBList for ratings and external score provider data. Nuvio Arc is not affiliated with or endorsed by MDBList.</string>
+    <string name="licenses_attributions_mdblist_body">يستخدم Nuvio Arc خدمة MDBList للتقييمات وسجل المشاهدة وتتبع التشغيل. Nuvio Arc غير تابع لـ MDBList ولا معتمد منه.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
-    <string name="licenses_attributions_introdb_body">Nuvio Arc uses the IntroDB API for community-provided intro, recap, credits, and preview timestamps used by skip controls. Nuvio Arc is not affiliated with or endorsed by IntroDB.</string>
+    <string name="licenses_attributions_introdb_body">يستخدم Nuvio Arc واجهة IntroDB API للحصول على أوقات المقدمة والملخص وشارة النهاية والعرض المسبق التي يوفرها المجتمع وتستخدمها أزرار التخطي. Nuvio Arc غير تابع لـ IntroDB ولا معتمد منه.</string>
     <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
-    <string name="licenses_attributions_imdb_body">Nuvio Arc uses IMDb Non-Commercial Datasets, including title.ratings.tsv.gz, for IMDb ratings and vote counts. Information courtesy of IMDb (https://www.imdb.com). Used with permission. IMDb data is for personal and non-commercial use under IMDb terms.</string>
+    <string name="licenses_attributions_imdb_body">يستخدم Nuvio Arc مجموعات بيانات IMDb غير التجارية (IMDb Non-Commercial Datasets)، بما فيها title.ratings.tsv.gz، لتقييمات IMDb وعدد الأصوات. المعلومات مقدمة من IMDb (https://www.imdb.com). مستخدمة بإذن. بيانات IMDb مخصصة للاستخدام الشخصي وغير التجاري وفق شروط IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">يُستخدم كمحرك تشغيل على Android. مرخّص بموجب رخصة Apache الإصدار 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -776,7 +776,7 @@
     <string name="dv7_mode_dv81_libdovi">التحويل إلى DV8.1</string>
     <string name="dv7_mode_dv81_libdovi_desc">يحوّل DV7 إلى DV8.1 أحادي الطبقة. يتطلب شاشة Dolby Vision.</string>
     <string name="dv7_mode_off">معطّل (بدون تحويل)</string>
-    <string name="dv7_mode_off_desc">Sends Dolby Vision Profile 7 untouched to your box\'s Dolby Vision decoder. Most boxes ignore the enhancement layer, and some freeze. Other profiles aren\'t affected. Use Auto unless you\'re testing.</string>
+    <string name="dv7_mode_off_desc">يرسل Dolby Vision Profile 7 دون تغيير إلى مفكك ترميز Dolby Vision في جهازك. معظم الأجهزة تتجاهل طبقة التحسين، وبعضها يتجمّد. لا تتأثر ملفات Profile الأخرى. استخدم الوضع التلقائي ما لم تكن تُجري اختبارًا.</string>
     <string name="audio_dv5_to_dv81_title">تحويل DV5 إلى DV8.1</string>
     <string name="audio_dv5_to_dv81_sub">يعيد كتابة بيانات Profile 5 كـ Profile 8.1. فقط للأجهزة بدون مفكك ترميز DV5 أصلي. قد تظهر الألوان خاطئة.</string>
     <string name="audio_zero_dovi_l5_title">تجاهل بيانات الأشرطة السوداء في Dolby Vision (L5)</string>
@@ -867,7 +867,7 @@
     <string name="sub_shadow_size">حجم الظل</string>
     <string name="sub_reset_appearance">إعادة تعيين المظهر</string>
     <string name="sub_libass">استخدام libass لترجمات ASS/SSA</string>
-    <string name="sub_libass_sub">Experimental: advanced ASS/SSA rendering (styles, positioning, animations)</string>
+    <string name="sub_libass_sub">تجريبي: عرض متقدم لترجمة ASS/SSA (الأنماط والموضع والحركات)</string>
     <string name="sub_libass_render_scale">دقة معالجة الترجمة</string>
     <string name="sub_libass_render_scale_sub">خفض الدقة يحسّن الأداء مع الترجمة كثيفة التنسيق، على حساب وضوح الحروف</string>
     <string name="sub_libass_render_mode">وضع معالجة ASS</string>
@@ -2874,7 +2874,6 @@
     <string name="supporters_error_load">تعذر تحميل قائمة الداعمين.</string>
     <string name="contributors_error_load">تعذر تحميل قائمة المساهمين.</string>
     <string name="sponsors_error_load">تعذر تحميل قائمة الرعاة.</string>
-    <string name="contributors_error_api_not_configured">واجهة المساهمين البرمجية غير معدّة.</string>
     <string name="contributors_error_api_http">خطأ في واجهة المساهمين البرمجية: %1$d</string>
     <string name="supporters_error_api_http">خطأ في واجهة التبرعات البرمجية: %1$d</string>
     <string name="sponsors_error_api_http">خطأ في واجهة الرعاة البرمجية: %1$d</string>
@@ -4301,7 +4300,7 @@
     <string name="seek_thumbnails_time_left_minutes">بقي نحو %1$d د %2$d ث</string>
     <string name="seek_thumbnails_count">%1$d من %2$d</string>
     <string name="seek_thumbnails_start_now">ابدأ المشاهدة الآن</string>
-    <string name="seek_thumbnails_settings_hint">فعّله أو عطّله من الإعدادات › وسائط التشغيل › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">فعّله أو عطّله من الإعدادات › وسائط التشغيل › واجهة المشغّل</string>
     <string name="seek_thumbnails_progress_chip">الصور المصغرة %1$d%%</string>
     <string name="party_title">مشاهدة جماعية</string>
     <string name="party_settings_subtitle">شاهد الشيء نفسه في اللحظة نفسها مع أشخاص في بيوت أخرى</string>

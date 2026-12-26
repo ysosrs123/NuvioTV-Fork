@@ -3,7 +3,7 @@
     <string name="coming_up_filter_on_hold">Serije na čekanju</string>
     <string name="coming_up_filter_on_hold_sub">Serije koje ste stavili na čekanje u Simkl-u</string>
     <string name="coming_up_filter_not_started">Serije koje još niste počeli</string>
-    <string name="coming_up_filter_not_started_sub">Sačuvane na listi za gledanje, Plan to watch ili u biblioteci, bez ičega odgledanog</string>
+    <string name="coming_up_filter_not_started_sub">Sačuvane na listi za gledanje, „Planiram da gledam“ ili u biblioteci, bez ičega odgledanog</string>
     <string name="coming_up_filter_films">Filmovi</string>
     <string name="coming_up_filter_films_sub">Predstojeći filmovi koje ste sačuvali</string>
 </resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Hur är ljudet förskjutet?</string>
+    <string name="report_sync_hint">Titta på läpparna när någon talar. Svara på det du kan, eller fortsätt utan.</string>
+    <string name="report_sync_comes">Ljudet kommer</string>
+    <string name="report_sync_gap">Hur stor skillnad</string>
+    <string name="report_sync_with">Det händer med</string>
+    <string name="report_sync_not_sure">Inte säker</string>
+    <string name="report_sync_early">För tidigt</string>
+    <string name="report_sync_late">För sent</string>
+    <string name="report_sync_drifts">Stämmer först, glider sedan</string>
+    <string name="report_sync_slight">Knappt märkbart</string>
+    <string name="report_sync_half">Ungefär en halv sekund</string>
+    <string name="report_sync_second">En sekund eller mer</string>
+    <string name="report_sync_one_title">Bara den här titeln</string>
+    <string name="report_sync_everything">Allt jag tittar på</string>
+</resources>

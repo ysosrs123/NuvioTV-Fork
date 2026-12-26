@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">दो सबसे नए बैकअप और पासवर्ड वाला सबसे नया बैकअप रखता है</string>
+    <string name="backup_with_secrets">पासवर्ड और कीज़ के साथ</string>
+    <string name="backup_replace_title">एक पुराना बैकअप बदलें?</string>
+    <string name="backup_replace_sub">नया बैकअप सेव होने के बाद Arc इस बैकअप को हटा देता है।</string>
+    <string name="backup_replace_title_two">दो पुराने बैकअप बदलें?</string>
+    <string name="backup_replace_sub_two">नया बैकअप सेव होने के बाद Arc इन बैकअप को हटा देता है।</string>
+</resources>

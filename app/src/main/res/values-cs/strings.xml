@@ -99,7 +99,7 @@
     <string name="home_no_addons">Nejsou nainstalovány žádné doplňky. Přidejte jeden pro začátek.</string>
     <string name="home_no_catalog_addons">Nejsou nainstalovány žádné katalogové doplňky. Nainstalujte katalogový doplněk pro zobrazení obsahu.</string>
     <string name="auth_notice_nuvio_logged_out">Byli jste odhlášeni z Nuvio. Přihlaste se prosím znovu.</string>
-    <string name="auth_notice_trakt_logged_out">Relace Trakt vypršela. Připojte se znovu v Nastavení > Tracking (relace trvají asi 7 dní).</string>
+    <string name="auth_notice_trakt_logged_out">Relace Trakt vypršela. Připojte se znovu v Nastavení > Sledování (relace trvají asi 7 dní).</string>
     <string name="error_generic">Došlo k chybě</string>
 
     <string name="action_retry">Opakovat</string>
@@ -676,7 +676,7 @@
     <string name="dv7_handling_dialog_subtitle">Vyberte, jak se streamy DV zpracovávají při přehrávání.</string>
     <string name="dv7_mode_auto">Automaticky (doporučeno)</string>
     <string name="dv7_mode_auto_desc">Rozpozná váš displej a vybere nejlepší režim. Pokud dochází k problémům s přehráváním, zkuste HDR10 base layer.</string>
-    <string name="dv7_mode_hdr10_base_layer">HDR10 base layer</string>
+    <string name="dv7_mode_hdr10_base_layer">Základní vrstva HDR10</string>
     <string name="dv7_mode_hdr10_base_layer_desc">Ignoruje rozšiřující data Dolby Vision. Může pomoct na zařízeních, která podporují HDR, ale mají potíže s DV Profile 7.</string>
     <string name="dv7_mode_dv81_libdovi">Převést na DV8.1</string>
     <string name="dv7_mode_dv81_libdovi_desc">Převede DV7 na jednovrstvé DV8.1. Vyžaduje displej podporující Dolby Vision.</string>
@@ -706,7 +706,7 @@
     <string name="audio_mpv_hwdec_dialog_subtitle">Vyberte, jak má libmpv používat hardwarové dekodéry.</string>
     <string name="audio_mpv_hwdec_legacy_direct_copy">Starší (přímé -> kopírování)</string>
     <string name="audio_mpv_hwdec_legacy_direct_copy_desc">Předchozí výchozí chování: zkusit nejprve přímý hardware, poté kopírování zpět.</string>
-    <string name="audio_mpv_hwdec_auto_safe">Auto (auto-safe)</string>
+    <string name="audio_mpv_hwdec_auto_safe">Automaticky (auto-safe)</string>
     <string name="audio_mpv_hwdec_auto_safe_desc">Bezpečnější automatický režim s náhradním řešením, když některé hardwarové dekodéry selžou.</string>
     <string name="audio_mpv_hwdec_hardware_copy">Hardware (kopírování) (mediacodec-copy)</string>
     <string name="audio_mpv_hwdec_hardware_copy_desc">Používá hardwarové dekódování s kopírováním zpět do softwarové paměti.</string>
@@ -967,7 +967,7 @@
     <string name="mdblist_title">MDBList</string>
     <string name="mdblist_subtitle">Externí hodnocení a váš účet MDBList</string>
     <string name="mdblist_enable_title">Povolit hodnocení MDBList</string>
-    <string name="mdblist_enable_subtitle">Zobrazit odznaky hodnocení z MDBList. Pro evidenci sledování se přihlaste v sekci Tracking.</string>
+    <string name="mdblist_enable_subtitle">Zobrazit odznaky hodnocení z MDBList. Pro evidenci sledování se přihlaste v sekci Sledování.</string>
     <string name="mdblist_api_key_title">API klíč</string>
     <string name="mdblist_api_key_subtitle">Vyžadováno pro získání hodnocení z MDBList</string>
     <string name="mdblist_trakt_title">Trakt</string>
@@ -1177,7 +1177,7 @@
     <string name="tmdb_enrich_continue_watching_subtitle">Aplikovat obohacení TMDB na položky Pokračovat ve sledování</string>
     <string name="tmdb_language_title">Jazyk</string>
     <string name="tmdb_language_subtitle">Jazyk metadat TMDB pro název, logo a povolená pole</string>
-    <string name="tmdb_artwork_title">Artwork</string>
+    <string name="tmdb_artwork_title">Obrázky</string>
     <string name="tmdb_artwork_subtitle">Obrázky loga a pozadí z TMDB</string>
     <string name="tmdb_basic_info_title">Základní informace</string>
     <string name="tmdb_basic_info_subtitle">Popis, žánry a hodnocení z TMDB</string>
@@ -1496,7 +1496,7 @@
     <string name="subtitle_timing_press_sync">Stiskněte Sync, když uslyšíte linii dialogu.</string>
     <string name="subtitle_timing_sync_button">Sync</string>
     <string name="subtitle_timing_select_addon_first">Nejprve vyberte stopu titulků z doplňku.</string>
-    <string name="subtitle_auto_sync_select_addon_track">Vyberte stopu titulků z doplňku pro použití Auto Sync.</string>
+    <string name="subtitle_auto_sync_select_addon_track">Vyberte stopu titulků z doplňku pro použití automatické synchronizace.</string>
     <string name="subtitle_auto_sync_applied">Synchronizace aplikována: %1$s</string>
     <string name="subtitle_timing_loading">Načítání řádků titulků…</string>
     <string name="subtitle_timing_no_lines_found">Kolem tohoto okamžiku nebyly nalezeny žádné řádky titulků.</string>
@@ -2458,7 +2458,7 @@
     <string name="player_error_mpv_surface_failed">Nepodařilo se inicializovat plochu libmpv</string>
     <string name="player_error_mpv_playback_failed">Nepodařilo se inicializovat přehrávání libmpv</string>
     <string name="player_error_torrent">Chyba torrentu: %1$s</string>
-    <string name="player_error_torrent_no_space">V tomto zařízení není dost volného místa ke spuštění tohoto torrentu. Uvolněte místo nebo použijte „Clear torrent cache“.</string>
+    <string name="player_error_torrent_no_space">V tomto zařízení není dost volného místa ke spuštění tohoto torrentu. Uvolněte místo nebo použijte „Vymazat cache torrentů“.</string>
     <string name="player_error_playback_fallback">Chyba přehrávání</string>
     <!-- Subtitle timing recovery -->
     <string name="subtitle_timing_file_no_lines">V tomto souboru nebyly nalezeny žádné řádky titulků.</string>
@@ -2555,7 +2555,6 @@
     <string name="supporters_error_load">Podporovatele se nepodařilo načíst.</string>
     <string name="contributors_error_load">Přispěvatele se nepodařilo načíst.</string>
     <string name="sponsors_error_load">Sponzory se nepodařilo načíst.</string>
-    <string name="contributors_error_api_not_configured">API přispěvatelů není nastaveno.</string>
     <string name="contributors_error_api_http">Chyba API přispěvatelů: %1$d</string>
     <string name="supporters_error_api_http">Chyba API darů: %1$d</string>
     <string name="sponsors_error_api_http">Chyba API sponzorů: %1$d</string>
@@ -3572,7 +3571,7 @@
     <string name="seek_thumbnails_time_left_minutes">Zbývá asi %1$d min %2$d s</string>
     <string name="seek_thumbnails_count">%1$d z %2$d</string>
     <string name="seek_thumbnails_start_now">Začít sledovat hned</string>
-    <string name="seek_thumbnails_settings_hint">Zapněte nebo vypněte v Nastavení › Přehrávání › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Zapněte nebo vypněte v Nastavení › Přehrávání › Rozhraní přehrávače</string>
     <string name="seek_thumbnails_progress_chip">Miniatury %1$d%%</string>
     <string name="party_title">Společné sledování</string>
     <string name="party_settings_subtitle">Sledujte totéž ve stejnou chvíli s lidmi v jiných domácnostech</string>

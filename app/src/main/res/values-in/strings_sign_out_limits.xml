@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">Perlu PIN %1$s untuk keluar</string>
+    <string name="sign_out_limits_return">Batas rating kembali saat Anda masuk lagi ke akun ini di perangkat ini.</string>
+</resources>

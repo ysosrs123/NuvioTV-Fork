@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Conserva i due backup più recenti e il più recente con password</string>
+    <string name="backup_with_secrets">Con password e chiavi</string>
+    <string name="backup_replace_title">Sostituire un backup meno recente?</string>
+    <string name="backup_replace_sub">Arc rimuove questo backup dopo aver salvato quello nuovo.</string>
+    <string name="backup_replace_title_two">Sostituire due backup meno recenti?</string>
+    <string name="backup_replace_sub_two">Arc rimuove questi backup dopo aver salvato quello nuovo.</string>
+</resources>

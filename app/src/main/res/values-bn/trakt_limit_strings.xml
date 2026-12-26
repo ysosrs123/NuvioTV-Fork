@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">সংযোগের সীমা শেষ? app.trakt.tv/settings/apps থেকে আর ব্যবহার করেন না এমন একটি অ্যাপ সরান, তারপর কোডটি আবার দিন।</string>
+</resources>

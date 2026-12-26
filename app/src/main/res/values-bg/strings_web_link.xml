@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Сканирай кода с телефона си или въведи адреса в уеб браузър.</string>
+    <string name="scout_picks_quick_failed">Заглавията не можаха да се заредят</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">За плейъра и страницата с профили, където режимът на околната среда не работи.</string>
+</resources>

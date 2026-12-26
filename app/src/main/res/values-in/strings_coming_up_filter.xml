@@ -3,7 +3,7 @@
     <string name="coming_up_filter_on_hold">Serial yang ditunda</string>
     <string name="coming_up_filter_on_hold_sub">Serial yang kamu tunda di Simkl</string>
     <string name="coming_up_filter_not_started">Serial yang belum dimulai</string>
-    <string name="coming_up_filter_not_started_sub">Disimpan di watchlist, Plan to watch, atau pustakamu, belum ada yang ditonton</string>
+    <string name="coming_up_filter_not_started_sub">Disimpan di watchlist, Rencana Ditonton, atau pustakamu, belum ada yang ditonton</string>
     <string name="coming_up_filter_films">Film</string>
     <string name="coming_up_filter_films_sub">Film mendatang yang kamu simpan</string>
 </resources>

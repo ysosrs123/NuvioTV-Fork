@@ -3,7 +3,7 @@
     <string name="coming_up_filter_on_hold">Beklemedeki diziler</string>
     <string name="coming_up_filter_on_hold_sub">Simkl\'de beklemeye aldığın diziler</string>
     <string name="coming_up_filter_not_started">Henüz başlanmamış diziler</string>
-    <string name="coming_up_filter_not_started_sub">İzleme listesine, Plan to watch\'a veya kütüphanene kaydedilmiş, hiç izlenmemiş</string>
+    <string name="coming_up_filter_not_started_sub">İzleme listesine, İzlenecekler\'e veya kütüphanene kaydedilmiş, hiç izlenmemiş</string>
     <string name="coming_up_filter_films">Filmler</string>
     <string name="coming_up_filter_films_sub">Kaydettiğin yakında çıkacak filmler</string>
 </resources>

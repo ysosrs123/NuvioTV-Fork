@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Titlurile de pe serverul tău media nu pot fi adăugate în această bibliotecă. Activează Folosește metadatele suplimentelor pentru server ca să le salvezi aici.</string>
     <string name="library_source_servers">Servere</string>
     <string name="library_servers_empty_title">Nicio bibliotecă selectată</string>
-    <string name="library_servers_empty_message">Alege ce biblioteci se afișează în Setări, la Content &amp; discovery, apoi Servere media.</string>
+    <string name="library_servers_empty_message">Alege ce biblioteci se afișează în Setări, la Conținut &amp; Descoperire, apoi Servere media.</string>
     <string name="library_server_load_failed">Nu s-a putut încărca %1$s</string>
     <string name="servers_add_silo_description">Conectează-te cu un cod pe telefon sau cu parola Silo.</string>
     <string name="silo_setup_title">Adaugă Silo</string>

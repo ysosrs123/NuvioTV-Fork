@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Ελάχιστη βαθμολογία</string>
+    <string name="scout_min_rating_sub">Το Scout αφήνει έξω τίτλους με χαμηλότερη βαθμολογία στο TMDB</string>
+    <string name="scout_min_rating_unrated">Τίτλοι χωρίς βαθμολογία ακόμη μετρούν ως 6</string>
+    <string name="scout_min_rating_none">Χωρίς ελάχιστο</string>
+    <string name="scout_min_rating_usual">Το συνηθισμένο</string>
+    <string name="scout_min_rating_few">Κάποιες σειρές μικραίνουν</string>
+</resources>

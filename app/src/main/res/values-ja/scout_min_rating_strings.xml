@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">最低評価</string>
+    <string name="scout_min_rating_sub">TMDB の評価がこれより低い作品は Scout に表示しません</string>
+    <string name="scout_min_rating_unrated">まだ評価のない作品は6として扱います</string>
+    <string name="scout_min_rating_none">下限なし</string>
+    <string name="scout_min_rating_usual">標準</string>
+    <string name="scout_min_rating_few">一部の行が短くなります</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Nuskaitykite kodą telefonu arba įveskite adresą žiniatinklio naršyklėje.</string>
+    <string name="scout_picks_quick_failed">Nepavyko įkelti kūrinių</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Grotuvui ir profilių puslapiui, kur Aplinkos režimas neveikia.</string>
+</resources>

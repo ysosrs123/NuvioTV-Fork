@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">Do wylogowania potrzebny jest PIN profilu %1$s</string>
+    <string name="sign_out_limits_return">Limity wiekowe wrócą, gdy ponownie zalogujesz się na to konto na tym urządzeniu.</string>
+</resources>

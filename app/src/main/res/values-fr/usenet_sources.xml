@@ -178,7 +178,7 @@
     <string name="usenet_indexer_download_user_agent_description">Envoyé lors du téléchargement des NZB de cet indexeur. Conservez le paramètre global, sauf si cet indexeur en demande un autre.</string>
     <string name="usenet_indexer_movie_categories">Catégories de films</string>
     <string name="usenet_indexer_tv_categories">Catégories de séries</string>
-    <string name="usenet_indexer_categories_hint">Numéros de catégories Newznab, séparés par des virgules. Laissez vide pour rechercher %1$s pour les films et %2$s pour les séries. Ajoutez les catégories propres à un indexeur lorsqu’il classe certaines releases en dehors des catégories par défaut.</string>
+    <string name="usenet_indexer_categories_hint">Numéros de catégories Newznab, séparés par des virgules. Laissez vide pour rechercher les films dans la catégorie %1$s et les séries dans la catégorie %2$s. Ajoutez les catégories propres à un indexeur lorsqu’il classe certaines releases en dehors des catégories par défaut.</string>
     <string name="usenet_indexer_categories_invalid">Utilisez des numéros de catégories séparés par des virgules, par exemple 2000,2100.</string>
     <string name="usenet_indexer_timeout">Délai d’expiration des requêtes</string>
     <string name="usenet_indexer_timeout_description">Durée maximale que peut prendre chaque requête vers cet indexeur avant d’être considérée comme échouée.</string>
@@ -257,7 +257,7 @@
     <string name="usenet_filter_excluded">Exclus</string>
     <string name="usenet_filter_excluded_hint">Masque les releases correspondant à l’une des valeurs sélectionnées.</string>
     <string name="usenet_filter_included">Inclus</string>
-    <string name="usenet_filter_included_hint">Conserve les correspondances malgré les autres filtres de catégorie, de taille et d’âge. Les vérifications de mot de passe, les règles du profil et la limite de résultats s’appliquent toujours.</string>
+    <string name="usenet_filter_included_hint">Conserve les correspondances malgré les autres filtres de catégorie, de taille et d’âge. Les vérifications de mot de passe, les règles du profil de tri et la limite de résultats s’appliquent toujours.</string>
     <string name="usenet_filter_preferred">Préférés</string>
     <string name="usenet_filter_preferred_hint">Choisissez les valeurs à classer en premier, puis définissez leur ordre de préférence.</string>
     <string name="usenet_filter_resolution">Résolution</string>

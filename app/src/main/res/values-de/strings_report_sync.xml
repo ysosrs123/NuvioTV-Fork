@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Wie ist der Ton verschoben?</string>
+    <string name="report_sync_hint">Achten Sie beim Sprechen auf die Lippen. Beantworten Sie, was Sie können, oder gehen Sie einfach weiter.</string>
+    <string name="report_sync_comes">Der Ton kommt</string>
+    <string name="report_sync_gap">Abstand</string>
+    <string name="report_sync_with">Es passiert bei</string>
+    <string name="report_sync_not_sure">Nicht sicher</string>
+    <string name="report_sync_early">Zu früh</string>
+    <string name="report_sync_late">Zu spät</string>
+    <string name="report_sync_drifts">Erst passend, dann verschoben</string>
+    <string name="report_sync_slight">Kaum merklich</string>
+    <string name="report_sync_half">Etwa eine halbe Sekunde</string>
+    <string name="report_sync_second">Eine Sekunde oder mehr</string>
+    <string name="report_sync_one_title">Nur diesem Titel</string>
+    <string name="report_sync_everything">Allem, was ich schaue</string>
+</resources>

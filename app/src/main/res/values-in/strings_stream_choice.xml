@@ -30,7 +30,7 @@
     <string name="stream_choice_advanced_rules_custom_only">Dipakai oleh gaya Kustom.</string>
     <string name="stream_style_recommended">Disarankan untuk TV ini</string>
     <string name="stream_style_recommended_description">Yang terbaik yang benar-benar ditampilkan TV dan sistem suara ini, sesuai kecepatan internet Anda.</string>
-    <string name="stream_style_home_cinema">Home cinema</string>
+    <string name="stream_style_home_cinema">Bioskop rumah</string>
     <string name="stream_style_home_cinema_description">Remux 4K dan suara lossless lebih dulu. Perlu internet cepat.</string>
     <string name="stream_style_streaming_4k">Streaming 4K</string>
     <string name="stream_style_streaming_4k_description">4K dengan Dolby Vision atau HDR dan Atmos, dalam ukuran wajar.</string>

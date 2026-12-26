@@ -1279,7 +1279,7 @@
     <string name="licenses_attributions_mdblist_body">„Nuvio Arc“ naudoja „MDBList“ įvertinimams, žiūrėjimo istorijai ir atkūrimui sekti. „Nuvio Arc“ nėra susijusi su „MDBList“ ar jos patvirtinta.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">„Nuvio Arc“ naudoja „IntroDB“ API bendruomenės pateiktoms pradžios, santraukos, titrų ir peržiūros laiko žymoms, naudojamoms praleidimo valdikliuose. „Nuvio Arc“ nėra susijusi su „IntroDB“ ar jos patvirtinta.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
+    <string name="licenses_attributions_imdb_title">IMDb nekomerciniai duomenų rinkiniai</string>
     <string name="licenses_attributions_imdb_body">„Nuvio Arc“ naudoja IMDb nekomercinius duomenų rinkinius, įskaitant title.ratings.tsv.gz, IMDb įvertinimams ir balsų skaičiui. Informaciją suteikė IMDb (https://www.imdb.com). Naudojama gavus leidimą. Pagal IMDb sąlygas duomenys skirti asmeniniam ir nekomerciniam naudojimui.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Naudojamas kaip „Android“ atkūrimo variklis. Licencijuotas pagal „Apache License“, 2.0 versiją.</string>
@@ -3019,7 +3019,6 @@
     <string name="supporters_error_load">Nepavyko įkelti rėmėjų.</string>
     <string name="contributors_error_load">Nepavyko įkelti prisidėjusiųjų.</string>
     <string name="sponsors_error_load">Nepavyko įkelti paramos teikėjų.</string>
-    <string name="contributors_error_api_not_configured">Prisidėjusiųjų API nesukonfigūruota.</string>
     <string name="contributors_error_api_http">Prisidėjusiųjų API klaida: %1$d</string>
     <string name="supporters_error_api_http">Aukų API klaida: %1$d</string>
     <string name="sponsors_error_api_http">Paramos teikėjų API klaida: %1$d</string>
@@ -3634,7 +3633,7 @@
     <string name="playback_buffer_back_fitted">Laikoma nustatymo „Tikslinis buferio dydis“ ribose. Esant %1$d MB, programa laiko iki maždaug %2$d s (%3$d MB esant 80 Mbit/s), kad į priekį liktų bent 5 s.</string>
     <string name="playback_buffer_back_fitted_none">Laikoma nustatymo „Tikslinis buferio dydis“ ribose. Esant %1$d MB, jam vietos nėra, todėl programa vietoj to laiko 5 s į priekį.</string>
     <string name="playback_buffer_managed_desc">Nustato buferį pagal laisvą atmintį atkūrimo pradžioje ir jį sumažina, kai įrenginiui trūksta atminties. Išjunkite, jei norite patys nustatyti „Tikslinis buferio dydis“: programa tada išlaiko jūsų dydį, kai trūksta atminties, o jei įrenginiui atminties tikrai pritrūksta, Android gali uždaryti grotuvą. Mažuose įrenginiuose didesnis dydis gali sukelti atkūrimo trūkčiojimą.</string>
-    <string name="playback_buffer_target_size_sub">Atmintis, naudojama vaizdo įrašui buferizuoti iš anksto. Riba priklauso nuo bendros šio įrenginio atminties. Įjungus „Managed memory budget“, programa dydį nustato pagal laisvą atmintį atkūrimo pradžioje ir sumažina buferį, kai įrenginiui trūksta atminties.</string>
+    <string name="playback_buffer_target_size_sub">Atmintis, naudojama vaizdo įrašui buferizuoti iš anksto. Riba priklauso nuo bendros šio įrenginio atminties. Įjungus „Valdomas atminties limitas“, programa dydį nustato pagal laisvą atmintį atkūrimo pradžioje ir sumažina buferį, kai įrenginiui trūksta atminties.</string>
     <string name="playback_buffer_target_stutter_warning">Šis įrenginys turi %1$s atminties. Virš %2$d MB atkūrimas gali trūkčioti.</string>
     <string name="playback_buffer_allow_large_desc">Leidžia nustatymą „Tikslinis buferio dydis“ padidinti iki 2 GB. Tik įrenginiams su 4 GB ar daugiau atminties; mažesniuose dideli dydžiai sukelia trūkčiojimą arba programos lūžimą.</string>
     <string name="playback_net_auto_speedup">Automatinis spartinimas</string>
@@ -4005,7 +4004,7 @@
     <string name="seek_thumbnails_time_left_minutes">Liko apie %1$d min %2$d s</string>
     <string name="seek_thumbnails_count">%1$d iš %2$d</string>
     <string name="seek_thumbnails_start_now">Pradėti žiūrėti dabar</string>
-    <string name="seek_thumbnails_settings_hint">Įjunkite arba išjunkite: Nustatymai › Atkūrimas › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Įjunkite arba išjunkite: Nustatymai › Atkūrimas › Grotuvo sąsaja</string>
     <string name="seek_thumbnails_progress_chip">Miniatiūros %1$d%%</string>
     <string name="party_title">Žiūrėjimas kartu</string>
     <string name="party_settings_subtitle">Žiūrėkite tą patį tuo pačiu metu su žmonėmis kituose namuose</string>

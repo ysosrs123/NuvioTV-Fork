@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Kodu telefonunla tara veya adresi bir web tarayıcısına yaz.</string>
+    <string name="scout_picks_quick_failed">Yapımlar yüklenemedi</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Ortam Modu\'nun çalışmadığı oynatıcı ve profil sayfası için.</string>
+</resources>

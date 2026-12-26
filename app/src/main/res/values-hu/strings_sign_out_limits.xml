@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">A kijelentkezéshez %1$s PIN-kódja kell</string>
+    <string name="sign_out_limits_return">A korhatárok visszatérnek, ha ezen az eszközön újra bejelentkezel ebbe a fiókba.</string>
+</resources>

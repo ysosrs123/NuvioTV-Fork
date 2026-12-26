@@ -2909,7 +2909,6 @@
 <string name="supporters_error_load">Impossibile caricare i sostenitori.</string>
 <string name="contributors_error_load">Impossibile caricare i collaboratori.</string>
 <string name="sponsors_error_load">Impossibile caricare gli sponsor.</string>
-<string name="contributors_error_api_not_configured">L\'API dei collaboratori non è configurata.</string>
 <string name="contributors_error_api_http">Errore API collaboratori: %1$d</string>
 <string name="supporters_error_api_http">Errore API donazioni: %1$d</string>
 <string name="sponsors_error_api_http">Errore API sponsor: %1$d</string>
@@ -4140,7 +4139,7 @@
     <string name="seek_thumbnails_time_left_minutes">Circa %1$d min %2$d s rimanenti</string>
     <string name="seek_thumbnails_count">%1$d di %2$d</string>
     <string name="seek_thumbnails_start_now">Inizia a guardare ora</string>
-    <string name="seek_thumbnails_settings_hint">Attiva o disattiva in Impostazioni › Riproduzione › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Attiva o disattiva in Impostazioni › Riproduzione › Interfaccia del lettore</string>
     <string name="seek_thumbnails_progress_chip">Miniature %1$d%%</string>
     <string name="party_title">Watch party</string>
     <string name="party_settings_subtitle">Guarda la stessa cosa nello stesso momento con persone in altre case</string>
@@ -4799,7 +4798,7 @@
     <string name="player_error_card_proxy_mpv_title">MPV non può usare un proxy SOCKS5</string>
     <string name="player_error_card_proxy_mpv">Proxy per i flussi è impostato su SOCKS5, che il lettore MPV non può usare, quindi questa sorgente non è stata aperta. Riproducila con ExoPlayer oppure usa un proxy HTTP.</string>
     <string name="cd_in_library">Nella libreria</string>
-    <string name="library_added_to_status">Aggiunto a %1$s</string>
+    <string name="library_added_to_status">Aggiunto a: %1$s</string>
     <string name="settings_content_discovery_addons_list_subtitle">Installa, rimuovi e ordina i tuoi addon</string>
     <string name="settings_content_discovery_section_sources">Sorgenti</string>
     <string name="settings_content_discovery_section_home">Home</string>
@@ -4807,7 +4806,7 @@
     <string name="layout_autoplay_trailer_sub_direct_only">Riproduci l\'anteprima del trailer per il contenuto a fuoco quando disponibile. Richiede un addon di metadati che restituisca stream diretti dei trailer: i trailer di YouTube non sono supportati in questa versione.</string>
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Riproduci il trailer all\'interno dello sfondo espanso quando disponibile. Richiede un addon di metadati che restituisca stream diretti dei trailer: i trailer di YouTube non sono supportati in questa versione.</string>
     <string name="stream_info_dolby_vision">Dolby Vision</string>
-    <string name="autosync_status_partial">Sincronizzati in parte</string>
+    <string name="autosync_status_partial">Sincronizzato in parte</string>
     <string name="autosync_status_disabled">Disattivata</string>
     <string name="subtitle_sync_panel_title">Sincronizzazione sottotitoli</string>
     <string name="subtitle_sync_force_audio">Sincronizza con l\'audio</string>

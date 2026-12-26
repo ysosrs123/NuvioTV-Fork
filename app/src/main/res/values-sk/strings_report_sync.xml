@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Ako sa zvuk rozchádza s obrazom?</string>
+    <string name="report_sync_hint">Sledujte pery, keď niekto hovorí. Odpovedzte, na čo môžete, alebo pokračujte bez odpovede.</string>
+    <string name="report_sync_comes">Zvuk prichádza</string>
+    <string name="report_sync_gap">Aký veľký je rozdiel</string>
+    <string name="report_sync_with">Deje sa to</string>
+    <string name="report_sync_not_sure">Neviem isto</string>
+    <string name="report_sync_early">Príliš skoro</string>
+    <string name="report_sync_late">Príliš neskoro</string>
+    <string name="report_sync_drifts">Najprv sedí, potom sa rozíde</string>
+    <string name="report_sync_slight">Sotva badateľný</string>
+    <string name="report_sync_half">Asi pol sekundy</string>
+    <string name="report_sync_second">Sekunda alebo viac</string>
+    <string name="report_sync_one_title">Len pri tomto titule</string>
+    <string name="report_sync_everything">Pri všetkom, čo pozerám</string>
+</resources>

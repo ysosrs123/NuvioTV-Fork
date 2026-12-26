@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">音はどのようにずれていますか？</string>
+    <string name="report_sync_hint">話している人の口元を見て、わかるものだけ答えてください。答えずに進むこともできます。</string>
+    <string name="report_sync_comes">音のタイミング</string>
+    <string name="report_sync_gap">ずれの大きさ</string>
+    <string name="report_sync_with">起きる作品</string>
+    <string name="report_sync_not_sure">わからない</string>
+    <string name="report_sync_early">早すぎる</string>
+    <string name="report_sync_late">遅すぎる</string>
+    <string name="report_sync_drifts">最初は合い、だんだんずれる</string>
+    <string name="report_sync_slight">わずかに気づく程度</string>
+    <string name="report_sync_half">約0.5秒</string>
+    <string name="report_sync_second">1秒以上</string>
+    <string name="report_sync_one_title">この作品だけ</string>
+    <string name="report_sync_everything">見るものすべて</string>
+</resources>

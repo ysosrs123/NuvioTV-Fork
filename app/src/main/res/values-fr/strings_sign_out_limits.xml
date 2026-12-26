@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">Le code PIN de %1$s est requis pour se déconnecter</string>
+    <string name="sign_out_limits_return">Les limites d’âge reviennent quand vous vous reconnectez à ce compte sur cet appareil.</string>
+</resources>

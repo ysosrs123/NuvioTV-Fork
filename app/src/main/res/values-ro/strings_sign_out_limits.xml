@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">E nevoie de PIN-ul profilului %1$s pentru deconectare</string>
+    <string name="sign_out_limits_return">Limitele de vârstă revin când te conectezi din nou la acest cont pe acest dispozitiv.</string>
+</resources>

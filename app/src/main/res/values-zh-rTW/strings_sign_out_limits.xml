@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">需要 %1$s 的 PIN 才能登出</string>
+    <string name="sign_out_limits_return">在此裝置上重新登入此帳號後，分級限制會恢復。</string>
+</resources>

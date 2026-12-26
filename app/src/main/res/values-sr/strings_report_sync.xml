@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Како се звук разликује од слике?</string>
+    <string name="report_sync_hint">Пратите усне док неко говори. Одговорите на шта можете или наставите без тога.</string>
+    <string name="report_sync_comes">Звук долази</string>
+    <string name="report_sync_gap">Колика је разлика</string>
+    <string name="report_sync_with">Дешава се</string>
+    <string name="report_sync_not_sure">Нисам сигуран</string>
+    <string name="report_sync_early">Прерано</string>
+    <string name="report_sync_late">Прекасно</string>
+    <string name="report_sync_drifts">Прво тачно, па се разилази</string>
+    <string name="report_sync_slight">Једва приметно</string>
+    <string name="report_sync_half">Око пола секунде</string>
+    <string name="report_sync_second">Секунду или више</string>
+    <string name="report_sync_one_title">Само код овог наслова</string>
+    <string name="report_sync_everything">Код свега што гледам</string>
+</resources>

@@ -257,7 +257,7 @@
     <string name="usenet_filter_excluded">Kizárt</string>
     <string name="usenet_filter_excluded_hint">A kiválasztott értékek bármelyikével egyező kiadások elrejtése.</string>
     <string name="usenet_filter_included">Mindig megtartott</string>
-    <string name="usenet_filter_included_hint">Az egyező kiadások a többi kategória-, méret- és korszűrő ellenére is megmaradnak. A jelszóellenőrzés, a profilszabályok és a találati korlát továbbra is érvényes.</string>
+    <string name="usenet_filter_included_hint">Az egyező kiadások a többi kategória-, méret- és korszűrő ellenére is megmaradnak. A jelszóellenőrzés, a rendezési profil szabályai és a találati korlát továbbra is érvényes.</string>
     <string name="usenet_filter_preferred">Preferált</string>
     <string name="usenet_filter_preferred_hint">Válaszd ki az előre sorolandó értékeket, majd állítsd be a preferenciasorrendjüket.</string>
     <string name="usenet_filter_resolution">Felbontás</string>

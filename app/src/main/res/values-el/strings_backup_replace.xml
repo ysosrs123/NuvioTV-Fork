@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Κρατά τα δύο νεότερα αντίγραφα και το νεότερο με κωδικούς</string>
+    <string name="backup_with_secrets">Με κωδικούς και κλειδιά</string>
+    <string name="backup_replace_title">Αντικατάσταση παλαιότερου αντιγράφου;</string>
+    <string name="backup_replace_sub">Το Arc αφαιρεί αυτό το αντίγραφο αφού αποθηκευτεί το νέο.</string>
+    <string name="backup_replace_title_two">Αντικατάσταση δύο παλαιότερων αντιγράφων;</string>
+    <string name="backup_replace_sub_two">Το Arc αφαιρεί αυτά τα αντίγραφα αφού αποθηκευτεί το νέο.</string>
+</resources>

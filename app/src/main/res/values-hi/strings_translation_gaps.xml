@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debrid_stream_per_resolution_quality_limit_title">प्रति रिज़ॉल्यूशन और गुणवत्ता सीमा</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">सॉर्ट करने के बाद हर रिज़ॉल्यूशन और गुणवत्ता की जोड़ी (जैसे 4K REMUX या 1080p WEB-DL) के दोहराए गए परिणाम सीमित करें।</string>
+    <string name="web_debrid_per_resolution_quality">प्रति रिज़ॉल्यूशन और गुणवत्ता</string>
+</resources>

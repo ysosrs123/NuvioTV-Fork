@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Điểm tối thiểu</string>
+    <string name="scout_min_rating_sub">Scout bỏ qua các phim có điểm TMDB thấp hơn</string>
+    <string name="scout_min_rating_unrated">Phim chưa có điểm được tính là 6</string>
+    <string name="scout_min_rating_none">Không giới hạn</string>
+    <string name="scout_min_rating_usual">Mặc định</string>
+    <string name="scout_min_rating_few">Một số hàng sẽ ngắn lại</string>
+</resources>

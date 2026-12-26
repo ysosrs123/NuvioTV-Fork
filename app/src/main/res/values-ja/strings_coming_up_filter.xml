@@ -3,7 +3,7 @@
     <string name="coming_up_filter_on_hold">保留中の番組</string>
     <string name="coming_up_filter_on_hold_sub">Simklで保留にした番組</string>
     <string name="coming_up_filter_not_started">まだ見始めていない番組</string>
-    <string name="coming_up_filter_not_started_sub">ウォッチリスト、Plan to watch、ライブラリに保存済みで未視聴</string>
+    <string name="coming_up_filter_not_started_sub">ウォッチリスト、視聴予定、ライブラリに保存済みで未視聴</string>
     <string name="coming_up_filter_films">映画</string>
     <string name="coming_up_filter_films_sub">保存した公開予定の映画</string>
 </resources>

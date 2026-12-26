@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Nejnižší hodnocení</string>
+    <string name="scout_min_rating_sub">Scout vynechá tituly s nižším hodnocením na TMDB</string>
+    <string name="scout_min_rating_unrated">Tituly zatím bez hodnocení se počítají jako 6</string>
+    <string name="scout_min_rating_none">Bez minima</string>
+    <string name="scout_min_rating_usual">Obvyklé</string>
+    <string name="scout_min_rating_few">Některé řady budou krátké</string>
+</resources>

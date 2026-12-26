@@ -2936,7 +2936,7 @@
     <string name="collections_editor_tmdb_placeholder_company">Marvel Studios, 420 hoặc URL hãng sản xuất</string>
     <string name="collections_editor_tmdb_placeholder_network">213 cho Netflix, 49 cho HBO, 2739 cho Disney+</string>
     <string name="collections_editor_tmdb_person_placeholder">31 cho Tom Hanks hoặc URL cá nhân</string>
-    <string name="collections_editor_trakt_id_placeholder">https://trakt.tv/lists/123456 or 123456</string>
+    <string name="collections_editor_trakt_id_placeholder">https://trakt.tv/lists/123456 hoặc 123456</string>
     <string name="collections_editor_url_short_placeholder">https://...</string>
     <string name="collections_editor_tmdb_genres_movie_placeholder">28,12</string>
     <string name="collections_editor_tmdb_genres_tv_placeholder">18,35</string>
@@ -3220,7 +3220,6 @@
     <string name="supporters_error_load">Không thể tải danh sách người tài trợ</string>
     <string name="contributors_error_load">Không thể tải danh sách người đóng góp</string>
     <string name="sponsors_error_load">Không thể tải danh sách nhà tài trợ.</string>
-    <string name="contributors_error_api_not_configured">API người đóng góp chưa được cấu hình.</string>
     <string name="contributors_error_api_http">Lỗi API người đóng góp: %1$d</string>
     <string name="supporters_error_api_http">Lỗi API quyên góp: %1$d</string>
     <string name="sponsors_error_api_http">Lỗi API nhà tài trợ: %1$d</string>
@@ -4241,7 +4240,7 @@
     <string name="party_avatar_set_lorelei">Mặt vẽ tay</string>
     <string name="party_avatar_set_notionists">Người phác họa</string>
     <string name="party_avatar_set_bottts">Robot</string>
-    <string name="party_avatar_set_pixel_art">Pixel art</string>
+    <string name="party_avatar_set_pixel_art">Nghệ thuật pixel</string>
     <string name="party_avatar_set_thumbs">Ngón cái</string>
     <string name="party_invite_leaves_current">Tham gia sẽ rời khỏi phòng bạn đang ở.</string>
     <string name="layout_episode_synopsis_under_row">Tóm tắt tập phim dưới hàng</string>

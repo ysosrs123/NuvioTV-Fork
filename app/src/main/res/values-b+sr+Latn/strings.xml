@@ -1983,7 +1983,7 @@
     <string name="subtitle_timing_press_sync">Pritisnite Sinhronizuj kada čujete liniju dijaloga.</string>
     <string name="subtitle_timing_sync_button">Sinhronizuj</string>
     <string name="subtitle_timing_select_addon_first">Prvo izaberite titl iz dodataka.</string>
-    <string name="subtitle_auto_sync_select_addon_track">Izaberite titl iz dodataka da biste koristili Auto Sync.</string>
+    <string name="subtitle_auto_sync_select_addon_track">Izaberite titl iz dodataka da biste koristili automatsku sinhronizaciju.</string>
     <string name="subtitle_auto_sync_applied">Sinhronizacija primenjena: %1$s</string>
     <string name="subtitle_timing_loading">Učitavanje linija titla…</string>
     <string name="subtitle_timing_no_lines_found">Nisu pronađene linije titla oko ovog trenutka.</string>
@@ -2532,7 +2532,7 @@
     <string name="catalog_see_all_empty_title">Nema dostupnih stavki</string>
     <string name="catalog_see_all_empty_subtitle">Pokušajte sa drugim katalogom ili proverite ponovo kasnije</string>
 
-    <string name="layout_selection_welcome">Welcome to Nuvio Arc</string>
+    <string name="layout_selection_welcome">Dobro došli u Nuvio Arc</string>
     <string name="layout_selection_subtitle">Izaberite raspored početnog ekrana</string>
     <string name="layout_selection_continue">Nastavi</string>
 
@@ -3106,7 +3106,7 @@
     <string name="player_error_mpv_surface_failed">Neuspešno pokretanje libmpv površine</string>
     <string name="player_error_mpv_playback_failed">Neuspešno pokretanje libmpv reprodukcije</string>
     <string name="player_error_torrent">Greška torenta: %1$s</string>
-    <string name="player_error_torrent_no_space">Na ovom uređaju nema dovoljno slobodnog prostora za pokretanje ovog torenta. Oslobodite malo prostora ili upotrebite „Clear torrent cache“.</string>
+    <string name="player_error_torrent_no_space">Na ovom uređaju nema dovoljno slobodnog prostora za pokretanje ovog torenta. Oslobodite malo prostora ili upotrebite „Obriši torrent keš“.</string>
     <string name="player_error_playback_fallback">Greška pri reprodukciji</string>
     <!-- Subtitle timing recovery -->
     <string name="subtitle_timing_file_no_lines">U ovoj datoteci nisu pronađene linije titla.</string>
@@ -3243,7 +3243,6 @@
     <string name="supporters_error_load">Učitavanje podržavalaca nije uspelo.</string>
     <string name="contributors_error_load">Učitavanje saradnika nije uspelo.</string>
     <string name="sponsors_error_load">Učitavanje sponzora nije uspelo.</string>
-    <string name="contributors_error_api_not_configured">API za saradnike nije podešen.</string>
     <string name="contributors_error_api_http">Greška API-ja za saradnike: %1$d</string>
     <string name="supporters_error_api_http">Greška API-ja za donacije: %1$d</string>
     <string name="sponsors_error_api_http">Greška API-ja za sponzore: %1$d</string>
@@ -4263,7 +4262,7 @@
     <string name="seek_thumbnails_time_left_minutes">Još oko %1$d min %2$d s</string>
     <string name="seek_thumbnails_count">%1$d od %2$d</string>
     <string name="seek_thumbnails_start_now">Počni gledanje odmah</string>
-    <string name="seek_thumbnails_settings_hint">Uključite ili isključite u Podešavanja › Reprodukcija › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Uključite ili isključite u Podešavanja › Reprodukcija › Interfejs plejera</string>
     <string name="seek_thumbnails_progress_chip">Sličice %1$d%%</string>
     <string name="party_title">Zajedničko gledanje</string>
     <string name="party_settings_subtitle">Gledajte isto u istom trenutku sa ljudima u drugim domovima</string>

@@ -2416,7 +2416,6 @@
     <string name="supporters_error_load">Nepodarilo sa načítať podporovateľov.</string>
     <string name="contributors_error_load">Nepodarilo sa načítať prispievateľov.</string>
     <string name="sponsors_error_load">Nepodarilo sa načítať sponzorov.</string>
-    <string name="contributors_error_api_not_configured">API prispievateľov nie je nakonfigurované.</string>
     <string name="contributors_error_api_http">Chyba API prispievateľov: %1$d</string>
     <string name="supporters_error_api_http">Chyba API darov: %1$d</string>
     <string name="sponsors_error_api_http">Chyba API sponzorov: %1$d</string>
@@ -3414,7 +3413,7 @@
     <string name="autosync_label_synced">Automaticky synchronizované</string>
 
     <string name="ambient_mode_title">Ambientný režim</string>
-    <string name="ambient_mode_enabled_subtitle">Fill the screen with backdrops after a period with no remote input</string>
+    <string name="ambient_mode_enabled_subtitle">Vyplniť obrazovku pozadiami po čase bez použitia ovládača</string>
     <string name="ambient_mode_timeout">Spustiť po</string>
     <string name="ambient_mode_timeout_subtitle">Ako dlho čakať na spustenie ambientného režimu</string>
     <string name="ambient_mode_catalogs">Katalógy</string>

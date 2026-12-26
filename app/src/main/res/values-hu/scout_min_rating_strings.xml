@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Legalacsonyabb értékelés</string>
+    <string name="scout_min_rating_sub">A Scout kihagyja a TMDB-n alacsonyabbra értékelt címeket</string>
+    <string name="scout_min_rating_unrated">A még nem értékelt címek 6-osnak számítanak</string>
+    <string name="scout_min_rating_none">Nincs alsó határ</string>
+    <string name="scout_min_rating_usual">A szokásos</string>
+    <string name="scout_min_rating_few">Néhány sor rövid lesz</string>
+</resources>

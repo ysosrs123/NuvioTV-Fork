@@ -3,7 +3,7 @@
     <string name="coming_up_filter_on_hold">Phim bộ đang tạm dừng</string>
     <string name="coming_up_filter_on_hold_sub">Phim bộ bạn đã tạm dừng trên Simkl</string>
     <string name="coming_up_filter_not_started">Phim bộ chưa bắt đầu</string>
-    <string name="coming_up_filter_not_started_sub">Đã lưu vào danh sách xem, Plan to watch hoặc thư viện, chưa xem gì</string>
+    <string name="coming_up_filter_not_started_sub">Đã lưu vào danh sách xem, “Xem sau” hoặc thư viện, chưa xem gì</string>
     <string name="coming_up_filter_films">Phim lẻ</string>
     <string name="coming_up_filter_films_sub">Phim sắp ra mắt bạn đã lưu</string>
 </resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="trakt_app_changed_sign_in_again">Trakt memerlukan login baru. Masuk lagi ke Trakt di Pengaturan > Tracking.</string>
+    <string name="trakt_app_changed_sign_in_again">Trakt memerlukan login baru. Masuk lagi ke Trakt di Pengaturan > Pelacakan.</string>
     <string name="trakt_needs_new_sign_in">Trakt memerlukan login baru</string>
     <string name="trakt_needs_new_sign_in_why">Trakt tidak lagi menerima login Arc yang lama.</string>
     <string name="trakt_sign_in_again">Masuk lagi</string>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autosync_status_disabled">Isključeno</string>
+    <string name="autosync_status_partial">Delimično sinhronizovano</string>
+    <string name="library_added_to_status">Dodato u: %1$s</string>
+    <string name="player_audio_unavailable_hint">Zvučna traka ovog strima ne može da se dešifruje jer nedostaje njen DRM ključ. Video i dalje možete gledati bez zvuka.</string>
+    <string name="player_play_without_audio">Ipak pusti bez zvuka</string>
+    <string name="settings_content_discovery_addons_list_subtitle">Instalirajte, uklonite i poređajte dodatke</string>
+    <string name="settings_content_discovery_section_home">Početna</string>
+    <string name="settings_content_discovery_section_sources">Izvori</string>
+    <string name="subtitle_sync_disable">Isključi automatsku sinhronizaciju</string>
+    <string name="subtitle_sync_disable_desc">Prikaži ovaj titl sa originalnim vremenom</string>
+    <string name="subtitle_sync_enable">Uključi automatsku sinhronizaciju</string>
+    <string name="subtitle_sync_enable_desc">Ponovo sinhronizuj ovaj titl</string>
+    <string name="subtitle_sync_force_audio">Sinhronizuj prema zvuku</string>
+    <string name="subtitle_sync_force_audio_desc">Zanemari ugrađene titlove i uskladi ovaj titl sa dijalogom</string>
+    <string name="subtitle_sync_panel_title">Sinhronizacija titlova</string>
+    <string name="subtitle_sync_source_audio">Zvuk</string>
+    <string name="subtitle_sync_source_embedded">Ugrađeni titlovi</string>
+    <string name="subtitle_sync_stat_coverage">Poklopljeni redovi</string>
+    <string name="subtitle_sync_stat_offset">Trenutni pomak</string>
+    <string name="subtitle_sync_stat_offset_kept">Izmereni pomak (nije primenjen)</string>
+    <string name="subtitle_sync_stat_segments">Delovi sa različitim pomacima</string>
+    <string name="subtitle_sync_stat_source">Sinhronizovano prema</string>
+    <string name="subtitle_sync_stat_speed">Korekcija brzine</string>
+    <string name="subtitle_sync_stat_user_delay">Vaše kašnjenje</string>
+    <string name="subtitle_sync_use_embedded">Sinhronizuj prema ugrađenim titlovima</string>
+    <string name="subtitle_sync_use_embedded_desc">Vrati vreme usklađeno sa titlovima u videu</string>
+    <string name="tracking_ratings_trakt_description">Ocenjujte filmove, serije i epizode.</string>
+    <string name="usenet_indexer_advanced_description">Poklapanje naslova, kategorije, vremensko ograničenje i User-Agent</string>
+    <string name="usenet_indexer_categories_hint">Brojevi Newznab kategorija odvojeni zarezima. Ostavite prazno za pretragu u %1$s za filmove i u %2$s za TV. Dodajte sopstvene kategorije indeksera ako neka izdanja svrstava van njih.</string>
+    <string name="usenet_indexer_categories_invalid">Unesite brojeve kategorija odvojene zarezima, npr. 2000,2100.</string>
+    <string name="usenet_indexer_download_user_agent_description">Šalje se pri preuzimanju NZB-ova ovog indeksera. Ostavite globalno podešavanje osim ako indekser traži drugačije.</string>
+    <string name="usenet_indexer_movie_categories">Kategorije filmova</string>
+    <string name="usenet_indexer_search_user_agent_description">Šalje se ovom indekseru pri pretragama, proverama mogućnosti i testovima. Ostavite globalno podešavanje osim ako indekser traži drugačije.</string>
+    <string name="usenet_indexer_timeout">Vremensko ograničenje zahteva</string>
+    <string name="usenet_indexer_timeout_default">Podrazumevano (%1$d s)</string>
+    <string name="usenet_indexer_timeout_description">Koliko svaki zahtev ovom indekseru sme da traje pre nego što se smatra neuspelim.</string>
+    <string name="usenet_indexer_tv_categories">TV kategorije</string>
+    <string name="usenet_seconds">%1$d s</string>
+    <string name="usenet_user_agent_global">Globalno podešavanje (%1$s)</string>
+    <string name="usenet_user_agent_use_global">Koristi globalno podešavanje</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Cum este desincronizat sunetul?</string>
+    <string name="report_sync_hint">Privește buzele când cineva vorbește. Răspunde la ce poți sau continuă fără.</string>
+    <string name="report_sync_comes">Sunetul vine</string>
+    <string name="report_sync_gap">Cât de mare e diferența</string>
+    <string name="report_sync_with">Se întâmplă la</string>
+    <string name="report_sync_not_sure">Nu știu sigur</string>
+    <string name="report_sync_early">Prea devreme</string>
+    <string name="report_sync_late">Prea târziu</string>
+    <string name="report_sync_drifts">Bine, apoi se decalează</string>
+    <string name="report_sync_slight">Abia sesizabilă</string>
+    <string name="report_sync_half">Cam o jumătate de secundă</string>
+    <string name="report_sync_second">O secundă sau mai mult</string>
+    <string name="report_sync_one_title">Doar acest titlu</string>
+    <string name="report_sync_everything">Tot ce urmăresc</string>
+</resources>

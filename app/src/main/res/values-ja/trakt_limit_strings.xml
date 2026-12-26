@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">接続数の上限に達した場合は、app.trakt.tv/settings/apps で使っていないアプリを削除し、コードをもう一度入力してください。</string>
+</resources>

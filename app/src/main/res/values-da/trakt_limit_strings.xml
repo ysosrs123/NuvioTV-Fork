@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">Er grænsen for forbindelser nået? Fjern en app, du ikke længere bruger, på app.trakt.tv/settings/apps, og indtast koden igen.</string>
+</resources>

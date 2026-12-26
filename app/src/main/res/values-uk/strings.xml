@@ -100,7 +100,7 @@
     <string name="home_no_addons">Немає встановлених адонів. Додайте один для початку.</string>
     <string name="home_no_catalog_addons">Немає встановлених адонів каталогу. Встановіть адон каталогу, щоб побачити контент.</string>
     <string name="auth_notice_nuvio_logged_out">Ви вийшли з системи Nuvio. Будь ласка, увійдіть знову.</string>
-    <string name="auth_notice_trakt_logged_out">Сесія Trakt завершилася. Підключіться знову в «Налаштування > Tracking» (сесії діють близько 7 днів).</string>
+    <string name="auth_notice_trakt_logged_out">Сесія Trakt завершилася. Підключіться знову в «Налаштування > Відстеження» (сесії діють близько 7 днів).</string>
     <string name="error_generic">Сталася помилка</string>
 
     <string name="action_retry">Повторити</string>
@@ -373,7 +373,7 @@
     <string name="licenses_attributions_mdblist_body">Nuvio Arc використовує MDBList для рейтингів та даних зовнішніх провайдерів оцінок. Nuvio Arc не афілійований з MDBList та не схвалений ним.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Nuvio Arc використовує API IntroDB для наданих спільнотою таймкодів вступів, рекапів, титрів та прев\'ю. Nuvio Arc не афілійований з IntroDB та не схвалений ним.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
+    <string name="licenses_attributions_imdb_title">Некомерційні набори даних IMDb</string>
     <string name="licenses_attributions_imdb_body">Nuvio Arc використовує некомерційні набори даних IMDb, включаючи title.ratings.tsv.gz, для рейтингів та кількості голосів. Інформація надана IMDb (https://www.imdb.com). Використовується з дозволу для особистого та некомерційного використання.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Використовується як рушій відтворення Android. Ліцензовано під Apache License, Version 2.0.</string>
@@ -893,7 +893,7 @@
     <string name="mdblist_title">MDBList</string>
     <string name="mdblist_subtitle">Зовнішні рейтинги та ваш акаунт MDBList</string>
     <string name="mdblist_enable_title">Увімкнути рейтинги MDBList</string>
-    <string name="mdblist_enable_subtitle">Показувати значки рейтингів із MDBList. Для обліку переглядів увійдіть у розділі «Tracking».</string>
+    <string name="mdblist_enable_subtitle">Показувати значки рейтингів із MDBList. Для обліку переглядів увійдіть у розділі «Відстеження».</string>
     <string name="mdblist_api_key_title">API Ключ</string>
     <string name="mdblist_api_key_subtitle">Потрібен для отримання рейтингів з MDBList</string>
     <string name="mdblist_trakt_title">Trakt</string>
@@ -2262,12 +2262,12 @@
     <string name="collection_editor_choice_both">Обидва</string>
     <string name="collection_editor_resolved_trakt_list">Знайдений список Trakt</string>
     <string name="collection_editor_trakt_search_placeholder">Пошук за назвою, URL Trakt або ID списку</string>
-    <string name="collection_editor_trakt_name_placeholder">Weekend Watch, Award Winners</string>
+    <string name="collection_editor_trakt_name_placeholder">На вихідні, Лауреати премій</string>
     <string name="collection_editor_folder_count_one">%1$d елемент</string>
     <string name="collection_editor_folder_count_other">%1$d елементів</string>
     <string name="collections_editor_delete_folder_title">Видалити папку?</string>
     <string name="collections_editor_delete_folder_subtitle">Це безповоротно видалить \"%1$s\" та її вміст.</string>
-    <string name="collections_editor_tmdb_movie_title_placeholder">Marvel Movies, Netflix Originals, Pixar</string>
+    <string name="collections_editor_tmdb_movie_title_placeholder">Фільми Marvel, Оригінальні проєкти Netflix, Pixar</string>
     <string name="collections_editor_tmdb_tv_title_placeholder">Найкращі бойовики, Корейські дорами, Аніме 2024</string>
     <string name="collections_editor_tmdb_person_title_placeholder">Фільми з Tom Hanks, Улюблені актори</string>
     <string name="collections_editor_tmdb_director_title_placeholder">Фільми Christopher Nolan, Улюблені режисери</string>
@@ -2348,7 +2348,7 @@
     <string name="player_error_mpv_surface_failed">Не вдалося ініціалізувати поверхню libmpv</string>
     <string name="player_error_mpv_playback_failed">Не вдалося ініціалізувати відтворення libmpv</string>
     <string name="player_error_torrent">Помилка торента: %1$s</string>
-    <string name="player_error_torrent_no_space">На цьому пристрої недостатньо вільного місця, щоб запустити цей торент. Звільніть місце або скористайтеся пунктом «Clear torrent cache».</string>
+    <string name="player_error_torrent_no_space">На цьому пристрої недостатньо вільного місця, щоб запустити цей торент. Звільніть місце або скористайтеся пунктом «Очистити кеш торентів».</string>
     <string name="player_error_playback_fallback">Помилка відтворення</string>
     <!-- Subtitle timing recovery -->
     <string name="subtitle_timing_file_no_lines">У цьому файлі не знайдено рядків субтитрів.</string>
@@ -2445,7 +2445,6 @@
     <string name="supporters_error_load">Не вдалося завантажити спонсорів.</string>
     <string name="contributors_error_load">Не вдалося завантажити учасників.</string>
     <string name="sponsors_error_load">Не вдалося завантажити спонсорів.</string>
-    <string name="contributors_error_api_not_configured">API учасників не налаштовано.</string>
     <string name="contributors_error_api_http">Помилка API учасників: %1$d</string>
     <string name="supporters_error_api_http">Помилка API пожертв: %1$d</string>
     <string name="sponsors_error_api_http">Помилка API спонсорів: %1$d</string>
@@ -3470,7 +3469,7 @@
     <string name="seek_thumbnails_time_left_minutes">Залишилося близько %1$d хв %2$d с</string>
     <string name="seek_thumbnails_count">%1$d із %2$d</string>
     <string name="seek_thumbnails_start_now">Дивитися зараз</string>
-    <string name="seek_thumbnails_settings_hint">Вмикається та вимикається в розділі Налаштування › Відтворення › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Вмикається та вимикається в розділі Налаштування › Відтворення › Інтерфейс плеєра</string>
     <string name="seek_thumbnails_progress_chip">Мініатюри %1$d%%</string>
     <string name="party_title">Спільний перегляд</string>
     <string name="party_settings_subtitle">Дивіться те саме в ту саму мить із людьми в інших домівках</string>

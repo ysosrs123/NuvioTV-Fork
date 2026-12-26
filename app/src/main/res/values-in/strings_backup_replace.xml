@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Mempertahankan dua cadangan terbaru dan yang terbaru dengan kata sandi</string>
+    <string name="backup_with_secrets">Dengan kata sandi dan kunci</string>
+    <string name="backup_replace_title">Ganti cadangan yang lebih lama?</string>
+    <string name="backup_replace_sub">Arc menghapus cadangan ini setelah yang baru tersimpan.</string>
+    <string name="backup_replace_title_two">Ganti dua cadangan yang lebih lama?</string>
+    <string name="backup_replace_sub_two">Arc menghapus kedua cadangan ini setelah yang baru tersimpan.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Mantém os dois backups mais recentes e o mais recente com senhas</string>
+    <string name="backup_with_secrets">Com senhas e chaves</string>
+    <string name="backup_replace_title">Substituir um backup mais antigo?</string>
+    <string name="backup_replace_sub">O Arc remove este backup depois que o novo for salvo.</string>
+    <string name="backup_replace_title_two">Substituir dois backups mais antigos?</string>
+    <string name="backup_replace_sub_two">O Arc remove estes backups depois que o novo for salvo.</string>
+</resources>

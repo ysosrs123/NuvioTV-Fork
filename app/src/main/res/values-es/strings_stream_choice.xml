@@ -129,7 +129,7 @@
     <string name="stream_trait_three_d">3D</string>
     <string name="stream_trait_ai_upscale">reescalados con IA</string>
     <string name="stream_trait_hardcoded_subs">subtítulos incrustados</string>
-    <string name="stream_trait_sample">samples</string>
+    <string name="stream_trait_sample">muestras</string>
     <string name="stream_trait_disc_image">imágenes de disco</string>
     <string name="stream_trait_extended">versiones extendidas</string>
     <string name="stream_trait_dubbed">copias dobladas</string>

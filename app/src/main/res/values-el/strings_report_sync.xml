@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Πώς δεν συγχρονίζεται ο ήχος;</string>
+    <string name="report_sync_hint">Προσέξτε τα χείλη όταν κάποιος μιλά. Απαντήστε ό,τι μπορείτε ή συνεχίστε χωρίς απάντηση.</string>
+    <string name="report_sync_comes">Ο ήχος έρχεται</string>
+    <string name="report_sync_gap">Πόση διαφορά</string>
+    <string name="report_sync_with">Συμβαίνει με</string>
+    <string name="report_sync_not_sure">Δεν είμαι σίγουρος</string>
+    <string name="report_sync_early">Πολύ νωρίς</string>
+    <string name="report_sync_late">Πολύ αργά</string>
+    <string name="report_sync_drifts">Σωστά στην αρχή, μετά ξεφεύγει</string>
+    <string name="report_sync_slight">Μόλις που φαίνεται</string>
+    <string name="report_sync_half">Περίπου μισό δευτερόλεπτο</string>
+    <string name="report_sync_second">Ένα δευτερόλεπτο ή πάνω</string>
+    <string name="report_sync_one_title">Μόνο αυτόν τον τίτλο</string>
+    <string name="report_sync_everything">Ό,τι βλέπω</string>
+</resources>

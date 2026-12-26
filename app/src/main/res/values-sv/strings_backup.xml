@@ -80,5 +80,5 @@
     <string name="backup_web_sent">Skickad. Fortsätt på tv:n.</string>
     <string name="backup_web_not_backup">Filen är ingen Arc-säkerhetskopia.</string>
     <string name="backup_web_failed">Filen kunde inte skickas. Försök igen.</string>
-    <string name="backup_trakt_sign_in_again">Din Trakt-inloggning stannar på enheten som säkerhetskopian kom från. Logga in på Trakt här under Inställningar > Tracking.</string>
+    <string name="backup_trakt_sign_in_again">Din Trakt-inloggning stannar på enheten som säkerhetskopian kom från. Logga in på Trakt här under Inställningar > Visningshistorik och synkronisering.</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Omejitev po ločljivosti in kakovosti</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Po razvrščanju omeji ponavljajoče se rezultate za vsak par ločljivosti in kakovosti (na primer 4K REMUX ali 1080p WEB-DL).</string>
+    <string name="web_debrid_per_resolution_quality">Po ločljivosti in kakovosti</string>
+</resources>

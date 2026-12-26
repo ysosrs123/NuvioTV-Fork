@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Voto minimo</string>
+    <string name="scout_min_rating_sub">Scout esclude i titoli con un voto più basso su TMDB</string>
+    <string name="scout_min_rating_unrated">I titoli ancora senza voto valgono 6</string>
+    <string name="scout_min_rating_none">Nessun minimo</string>
+    <string name="scout_min_rating_usual">Il valore abituale</string>
+    <string name="scout_min_rating_few">Alcune righe diventano corte</string>
+</resources>

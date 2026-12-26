@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Scan koden med din telefon, eller skriv adressen i en webbrowser.</string>
+    <string name="scout_picks_quick_failed">Titlerne kunne ikke indlæses</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Til afspilleren og profilsiden, hvor Ambient-tilstand ikke kører.</string>
+</resources>

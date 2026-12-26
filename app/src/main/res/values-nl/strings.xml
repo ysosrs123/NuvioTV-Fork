@@ -3234,7 +3234,6 @@
     <string name="supporters_error_load">Kan de ondersteuners niet laden.</string>
     <string name="contributors_error_load">Kan de bijdragers niet laden.</string>
     <string name="sponsors_error_load">Kan de sponsors niet laden.</string>
-    <string name="contributors_error_api_not_configured">De bijdragers-API is niet geconfigureerd.</string>
     <string name="contributors_error_api_http">Fout in de bijdragers-API: %1$d</string>
     <string name="supporters_error_api_http">Fout in de donatie-API: %1$d</string>
     <string name="sponsors_error_api_http">Fout in de sponsors-API: %1$d</string>
@@ -3577,7 +3576,7 @@
     <string name="autosync_thorough_description">Blijf andere ondertitels en ingesloten sporen vergelijken voor een betere match voordat er wordt gesynchroniseerd. Als dit uitstaat, wordt de eerste sterke match eerder gebruikt. Alleen betrouwbare matches worden toegepast.</string>
     <string name="autosync_toast_no_fit">Synchroniseren mislukt: deze ondertitels passen niet bij deze versie van de video.</string>
     <string name="autosync_label_synced">Automatisch gesynchroniseerd</string>
-    <string name="autosync_status_title">Auto Sync-status</string>
+    <string name="autosync_status_title">Status automatische synchronisatie</string>
     <string name="autosync_status_synced">Gesynchroniseerd</string>
     <string name="autosync_status_partial">Gedeeltelijk gesynchroniseerd</string>
     <string name="autosync_status_not_needed">Niet nodig</string>
@@ -4266,7 +4265,7 @@
     <string name="seek_thumbnails_time_left_minutes">Nog ongeveer %1$d min %2$d s</string>
     <string name="seek_thumbnails_count">%1$d van %2$d</string>
     <string name="seek_thumbnails_start_now">Nu kijken</string>
-    <string name="seek_thumbnails_settings_hint">Zet dit aan of uit in Instellingen › Afspelen › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Zet dit aan of uit in Instellingen › Afspelen › Spelerinterface</string>
     <string name="seek_thumbnails_progress_chip">Miniaturen %1$d%%</string>
     <string name="party_title">Watchparty</string>
     <string name="party_settings_subtitle">Kijk op hetzelfde moment naar hetzelfde met mensen in andere huizen</string>

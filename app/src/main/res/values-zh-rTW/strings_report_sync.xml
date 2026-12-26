@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">聲音是怎樣不同步的？</string>
+    <string name="report_sync_hint">留意說話者的嘴唇。能答多少答多少，也可以不答直接繼續。</string>
+    <string name="report_sync_comes">聲音出現得</string>
+    <string name="report_sync_gap">相差多少</string>
+    <string name="report_sync_with">出現在</string>
+    <string name="report_sync_not_sure">不確定</string>
+    <string name="report_sync_early">太早</string>
+    <string name="report_sync_late">太晚</string>
+    <string name="report_sync_drifts">開始時同步，之後逐漸偏離</string>
+    <string name="report_sync_slight">幾乎察覺不到</string>
+    <string name="report_sync_half">約半秒</string>
+    <string name="report_sync_second">一秒或更久</string>
+    <string name="report_sync_one_title">僅此影片</string>
+    <string name="report_sync_everything">我看的所有內容</string>
+</resources>

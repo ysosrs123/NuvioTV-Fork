@@ -275,7 +275,7 @@
     <string name="usenet_filter_excluded">Excluido</string>
     <string name="usenet_filter_excluded_hint">Oculta las versiones que coincidan con cualquiera de los valores seleccionados.</string>
     <string name="usenet_filter_included">Incluido</string>
-    <string name="usenet_filter_included_hint">Conserva las coincidencias junto con otros filtros de categoría, tamaño y antigüedad. También se aplican las comprobaciones de contraseña, las reglas del perfil y el límite de resultados.</string>
+    <string name="usenet_filter_included_hint">Conserva las coincidencias aunque los otros filtros de categoría, tamaño y antigüedad las descarten. Se siguen aplicando las comprobaciones de contraseña, las reglas del perfil de ordenamiento y el límite de resultados.</string>
     <string name="usenet_filter_preferred">Preferido</string>
     <string name="usenet_filter_preferred_hint">Elige los valores que quieras priorizar y luego establece su orden de preferencia.</string>
     <string name="usenet_filter_resolution">Resolución</string>

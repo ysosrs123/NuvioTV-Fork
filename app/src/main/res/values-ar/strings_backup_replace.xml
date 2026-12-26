@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">يحتفظ بأحدث نسختين وبأحدث نسخة تحتوي على كلمات مرور</string>
+    <string name="backup_with_secrets">مع كلمات المرور والمفاتيح</string>
+    <string name="backup_replace_title">استبدال نسخة احتياطية أقدم؟</string>
+    <string name="backup_replace_sub">يزيل Arc هذه النسخة بعد حفظ النسخة الجديدة.</string>
+    <string name="backup_replace_title_two">استبدال نسختين احتياطيتين أقدم؟</string>
+    <string name="backup_replace_sub_two">يزيل Arc هاتين النسختين بعد حفظ النسخة الجديدة.</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">இணைப்பு வரம்பை எட்டிவிட்டீர்களா? app.trakt.tv/settings/apps இல் இனி பயன்படுத்தாத செயலியை நீக்கி, குறியீட்டை மீண்டும் உள்ளிடவும்.</string>
+</resources>

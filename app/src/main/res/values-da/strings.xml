@@ -319,11 +319,11 @@
     <string name="appearance_subtitle">Vælg farvetema, skrifttype og sprog</string>
     <string name="appearance_color_theme">Farvetema</string>
     <string name="appearance_color_theme_subtitle">Vælg accentfarven der bruges i hele appen</string>
-    <string name="theme_color_crimson">Crimson</string>
+    <string name="theme_color_crimson">Karmoisinrød</string>
     <string name="theme_color_ocean">Ocean</string>
     <string name="theme_color_violet">Violet</string>
-    <string name="theme_color_emerald">Emerald</string>
-    <string name="theme_color_amber">Amber</string>
+    <string name="theme_color_emerald">Smaragd</string>
+    <string name="theme_color_amber">Rav</string>
     <string name="theme_color_copper">Kobber</string>
     <string name="theme_color_rose">Rose</string>
     <string name="theme_color_white">Hvid</string>
@@ -659,13 +659,13 @@
     <string name="dv7_libdovi_mode_4_sub" translatable="false">Convert to static profile 8.4.</string>
     <string name="audio_mpv_hwdec_title">Hardwaredekodning (kun MPV)</string>
     <string name="audio_mpv_hwdec_dialog_subtitle">Vælg hvordan libmpv skal bruge hardwaredecoder.</string>
-    <string name="audio_mpv_hwdec_legacy_direct_copy">Legacy (direct -&gt; copy)</string>
+    <string name="audio_mpv_hwdec_legacy_direct_copy">Ældre (direkte -&gt; kopi)</string>
     <string name="audio_mpv_hwdec_legacy_direct_copy_desc">Tidligere standardadfærd: prøv direkte hardware først, derefter copy-back.</string>
     <string name="audio_mpv_hwdec_auto_safe">Automatisk (auto-safe)</string>
     <string name="audio_mpv_hwdec_auto_safe_desc">Sikrere automatisk tilstand med fallback når nogle hardwaredecoder fejler.</string>
-    <string name="audio_mpv_hwdec_hardware_copy">Hardware (copy) (mediacodec-copy)</string>
+    <string name="audio_mpv_hwdec_hardware_copy">Hardware (kopi) (mediacodec-copy)</string>
     <string name="audio_mpv_hwdec_hardware_copy_desc">Bruger hardwaredekodning med copy-back til softwarehukommelse.</string>
-    <string name="audio_mpv_hwdec_hardware_direct">Hardware (direct) (mediacodec)</string>
+    <string name="audio_mpv_hwdec_hardware_direct">Hardware (direkte) (mediacodec)</string>
     <string name="audio_mpv_hwdec_hardware_direct_desc">Bruger direkte hardwaredekodning. Hurtigste sti på kompatible enheder.</string>
     <string name="audio_mpv_hwdec_disabled">Deaktiveret (no)</string>
     <string name="audio_mpv_hwdec_disabled_desc">Deaktiverer hardwaredekodning og bruger kun softwaredekodning.</string>
@@ -2208,12 +2208,12 @@
     <string name="collections_editor_error_search_trakt_lists">Kunne ikke søge i Trakt-lister</string>
     <string name="collections_editor_error_trakt_list_not_found">Trakt-liste ikke fundet</string>
     <string name="collections_editor_error_trakt_list_missing_numeric_id">Trakt-listen indeholdt ikke et numerisk ID</string>
-    <string name="collections_editor_tmdb_placeholder_list">https://www.themoviedb.org/list/8504994 or 8504994</string>
+    <string name="collections_editor_tmdb_placeholder_list">https://www.themoviedb.org/list/8504994 eller 8504994</string>
     <string name="collections_editor_tmdb_placeholder_collection">10 for Star Wars Collection</string>
-    <string name="collections_editor_tmdb_placeholder_company">Marvel Studios, 420, or company URL</string>
+    <string name="collections_editor_tmdb_placeholder_company">Marvel Studios, 420 eller selskabs-URL</string>
     <string name="collections_editor_tmdb_placeholder_network">213 for Netflix, 49 for HBO, 2739 for Disney+</string>
-    <string name="collections_editor_tmdb_person_placeholder">31 for Tom Hanks, or person URL</string>
-    <string name="collections_editor_trakt_id_placeholder">https://trakt.tv/lists/123456 or 123456</string>
+    <string name="collections_editor_tmdb_person_placeholder">31 for Tom Hanks eller person-URL</string>
+    <string name="collections_editor_trakt_id_placeholder">https://trakt.tv/lists/123456 eller 123456</string>
     <string name="collections_editor_url_short_placeholder">https://...</string>
     <string name="collections_editor_tmdb_genres_movie_placeholder">28,12</string>
     <string name="collections_editor_tmdb_genres_tv_placeholder">18,35</string>
@@ -2267,16 +2267,16 @@
     <string name="collection_editor_choice_both">Begge</string>
     <string name="collection_editor_resolved_trakt_list">Løst Trakt-liste</string>
     <string name="collection_editor_trakt_search_placeholder">Søg titel, Trakt-URL eller liste-ID</string>
-    <string name="collection_editor_trakt_name_placeholder">Weekend Watch, Award Winners</string>
+    <string name="collection_editor_trakt_name_placeholder">Weekendens film, Prisvindere</string>
     <string name="collection_editor_folder_count_one">%1$d element</string>
     <string name="collection_editor_folder_count_other">%1$d elementer</string>
     <string name="collections_editor_delete_folder_title">Slet mappe?</string>
     <string name="collections_editor_delete_folder_subtitle">Dette vil permanent slette \"%1$s\" og dens indhold.</string>
-    <string name="collections_editor_tmdb_movie_title_placeholder">Marvel Movies, Netflix Originals, Pixar</string>
+    <string name="collections_editor_tmdb_movie_title_placeholder">Marvel-film, Netflix Originals, Pixar</string>
     <string name="collections_editor_tmdb_tv_title_placeholder">Bedste actionfilm, Koreanske dramaer, 2024 Animation</string>
     <string name="collections_editor_tmdb_person_title_placeholder">Tom Hanks-film, Yndlingsskuespillere</string>
     <string name="collections_editor_tmdb_director_title_placeholder">Christopher Nolan-film, Yndlingsinstruktører</string>
-    <string name="collections_editor_tmdb_keywords_placeholder">9715 for superhero</string>
+    <string name="collections_editor_tmdb_keywords_placeholder">9715 for superhelt</string>
     <string name="collections_editor_tmdb_companies_placeholder">420 for Marvel Studios</string>
     <string name="collections_editor_tmdb_networks_placeholder">213 for Netflix</string>
     <string name="folder_detail_not_found">Mappe ikke fundet</string>
@@ -2303,7 +2303,7 @@
     <!-- Collection editor: TMDB picker placeholders + genres -->
     <string name="collections_editor_tmdb_network_placeholder_example">213 for Netflix, 49 for HBO, 2739 for Disney+</string>
     <string name="collections_editor_tmdb_collection_placeholder_example">10 for Star Wars Collection</string>
-    <string name="collections_editor_tmdb_company_placeholder_example">Marvel Studios, 420, or company URL</string>
+    <string name="collections_editor_tmdb_company_placeholder_example">Marvel Studios, 420 eller selskabs-URL</string>
     <string name="collections_editor_tmdb_genre_action">Action</string>
     <string name="collections_editor_tmdb_genre_adventure">Eventyr</string>
     <string name="collections_editor_tmdb_genre_animation">Animation</string>
@@ -2326,7 +2326,7 @@
     <string name="autoplay_regex_preset_dolby_atmos_dts">Dolby Atmos / DTS</string>
     <string name="autoplay_regex_preset_english">Engelsk</string>
     <string name="autoplay_regex_preset_no_cam_ts">No CAM/TS</string>
-    <string name="autoplay_regex_preset_no_remux_hdr">No REMUX/HDR</string>
+    <string name="autoplay_regex_preset_no_remux_hdr">Uden REMUX/HDR</string>
 
     <!-- Playback settings sections -->
     <string name="playback_player_internal_desc">Brug Nuvio Arc\'s indbyggede afspiller</string>
@@ -2353,7 +2353,7 @@
     <string name="player_error_mpv_surface_failed">Kunne ikke initialisere libmpv-overflade</string>
     <string name="player_error_mpv_playback_failed">Kunne ikke initialisere libmpv-afspilning</string>
     <string name="player_error_torrent">Torrent-fejl: %1$s</string>
-    <string name="player_error_torrent_no_space">Der er ikke nok ledig plads på denne enhed til at starte denne torrent. Frigør noget plads, eller brug ”Clear torrent cache”.</string>
+    <string name="player_error_torrent_no_space">Der er ikke nok ledig plads på denne enhed til at starte denne torrent. Frigør noget plads, eller brug ”Ryd torrentcache”.</string>
     <string name="player_error_playback_fallback">Afspilningsfejl</string>
     <!-- Subtitle timing recovery -->
     <string name="subtitle_timing_file_no_lines">Der blev ikke fundet undertekstlinjer i denne fil.</string>
@@ -2439,8 +2439,8 @@
     <string name="stream_quality_unknown">Ukendt</string>
     <string name="stream_addon_unknown">Ukendt</string>
     <string name="tmdb_unknown_entity">Ukendt</string>
-    <string name="web_tmdb_company_fallback">TMDB Company %1$d</string>
-    <string name="web_tmdb_collection_fallback">TMDB Collection %1$d</string>
+    <string name="web_tmdb_company_fallback">TMDB-selskab %1$d</string>
+    <string name="web_tmdb_collection_fallback">TMDB-samling %1$d</string>
     <string name="web_error_invalid_request_body">Ugyldig forespørgselstekst</string>
 
     <!-- Subtitle preferred language fallback -->
@@ -2450,7 +2450,6 @@
     <string name="supporters_error_load">Kunne ikke indlæse støtter.</string>
     <string name="contributors_error_load">Kunne ikke indlæse bidragsydere.</string>
     <string name="sponsors_error_load">Kunne ikke indlæse sponsorer.</string>
-    <string name="contributors_error_api_not_configured">Bidragsyder-API er ikke konfigureret.</string>
     <string name="contributors_error_api_http">Bidragsyder-API-fejl: %1$d</string>
     <string name="supporters_error_api_http">Donationer-API-fejl: %1$d</string>
     <string name="sponsors_error_api_http">Sponsor-API-fejl: %1$d</string>
@@ -2717,7 +2716,7 @@
     <string name="playback_estimated_memory_usage">Estimeret hukommelsesforbrug: %1$d / %2$d MB</string>
     <string name="profile_default_name">Profil %1$d</string>
     <string name="detail_tmdb_fallback_title">TMDB %1$d</string>
-    <string name="collections_editor_tmdb_collection_fallback">TMDB Collection %1$d</string>
+    <string name="collections_editor_tmdb_collection_fallback">TMDB-samling %1$d</string>
 
     <string name="sub_show_only_preferred_languages_needs_language">Vælg først et foretrukket eller sekundært undertekstsprog</string>
     <string name="debrid_format_server_results">Brug til medieservere</string>
@@ -3054,7 +3053,7 @@
     <string name="debrid_filters_show_everything_action">Vis alle</string>
     <string name="playback_net_device_memory_auto">Denne boks har %1$s hukommelse. Appen buffer op til %2$d MB forud, mindre når hukommelsen er knap.</string>
     <string name="playback_net_native_memory_sub">Lader appen tilpasse bufferen til denne boks og holde den i native hukommelse, med hurtigere spoling. Når den slås til, indstilles buffer- og netværksværdierne nedenfor også til denne boks.</string>
-    <string name="playback_buffer_custom_desc">Brug værdierne nedenfor i stedet for appens egne. Slået fra: med ExoPlayer native memory slået til buffer appen 15 til 45 s inden for den størrelse, den vælger til denne boks; ellers Media3\'s standardbuffer.</string>
+    <string name="playback_buffer_custom_desc">Brug værdierne nedenfor i stedet for appens egne. Slået fra: med ExoPlayers native hukommelse slået til buffer appen 15 til 45 s inden for den størrelse, den vælger til denne boks; ellers Media3\'s standardbuffer.</string>
     <string name="playback_buffer_ahead">Buffer forud</string>
     <string name="playback_buffer_ahead_sub">Hvor meget af filmen der holdes klar foran, hvor du er. Appen holder den fyldt op hele tiden. Mere hjælper på ustabile servere; grænsen er hukommelsen i denne boks.</string>
     <string name="playback_buffer_ahead_reach">Denne boks rummer ca. %2$d s af en 4K-remux og %3$d s af en webfil (%1$d MB ledig ved sidste afspilning).</string>
@@ -3125,7 +3124,7 @@
     <string name="assessment_item_parallel">Parallelle forbindelser</string>
     <string name="assessment_item_chunk">Chunkstørrelse</string>
     <string name="assessment_item_network_master">Brugerdefineret netværk</string>
-    <string name="assessment_item_perf_mode">ExoPlayer Native Memory</string>
+    <string name="assessment_item_perf_mode">ExoPlayers native hukommelse</string>
     <string name="assessment_item_buffer_master">Brugerdefinerede afspilningsbuffere</string>
     <string name="assessment_item_managed_budget">Administreret hukommelsesbudget</string>
     <string name="assessment_item_target_buffer">Målbufferstørrelse</string>
@@ -3293,8 +3292,8 @@
     <string name="v2_glass_colour_slate">Skifer</string>
     <string name="v2_glass_colour_midnight">Midnat</string>
     <string name="v2_glass_colour_ocean">Ocean</string>
-    <string name="v2_glass_colour_emerald">Emerald</string>
-    <string name="v2_glass_colour_amber">Amber</string>
+    <string name="v2_glass_colour_emerald">Smaragd</string>
+    <string name="v2_glass_colour_amber">Rav</string>
     <string name="v2_glass_colour_copper">Kobber</string>
     <string name="v2_glass_colour_ruby">Rubin</string>
     <string name="v2_glass_colour_rose">Rose</string>
@@ -3434,7 +3433,7 @@
     <string name="seek_thumbnails_time_left_minutes">Cirka %1$d min %2$d s tilbage</string>
     <string name="seek_thumbnails_count">%1$d af %2$d</string>
     <string name="seek_thumbnails_start_now">Begynd at se nu</string>
-    <string name="seek_thumbnails_settings_hint">Slå dette til eller fra i Indstillinger › Afspilning › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Slå dette til eller fra i Indstillinger › Afspilning › Afspillerens brugerflade</string>
     <string name="seek_thumbnails_progress_chip">Miniaturer %1$d%%</string>
     <string name="party_title">Seerfest</string>
     <string name="party_settings_subtitle">Se det samme i samme øjeblik med folk i andre hjem</string>
@@ -4066,7 +4065,7 @@
     <string name="subtitle_style_ass_size">Størrelse på stylede undertekster</string>
     <string name="subtitle_style_ass_size_sub">ASS/SSA-undertekster, som har deres egen skrifttype og farver</string>
     <string name="subtitle_ass_style_note">Dette spor har sin egen skrifttype og farver. Kun størrelsen kan ændres.</string>
-    <string name="autosync_status_title">Auto Sync-status</string>
+    <string name="autosync_status_title">Status for autosynkronisering</string>
     <string name="autosync_status_synced">Synkroniseret</string>
     <string name="autosync_status_not_needed">Ikke nødvendig</string>
     <string name="autosync_status_in_progress">I gang</string>

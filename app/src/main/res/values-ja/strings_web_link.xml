@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">スマートフォンでコードを読み取るか、ウェブブラウザにアドレスを入力してください。</string>
+    <string name="scout_picks_quick_failed">作品を読み込めませんでした</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">アンビエントモードが動作しないプレーヤーとプロフィール画面で使われます。</string>
+</resources>

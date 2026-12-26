@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">يلزم رمز PIN الخاص بـ %1$s لتسجيل الخروج</string>
+    <string name="sign_out_limits_return">تعود الحدود العمرية عند تسجيل الدخول إلى هذا الحساب مجددًا على هذا الجهاز.</string>
+</resources>

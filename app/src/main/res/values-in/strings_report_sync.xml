@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Bagaimana suaranya tidak sinkron?</string>
+    <string name="report_sync_hint">Perhatikan bibir saat orang berbicara. Jawab yang bisa, atau lanjutkan tanpa menjawab.</string>
+    <string name="report_sync_comes">Suara datang</string>
+    <string name="report_sync_gap">Seberapa jauh selisihnya</string>
+    <string name="report_sync_with">Terjadi pada</string>
+    <string name="report_sync_not_sure">Tidak yakin</string>
+    <string name="report_sync_early">Terlalu cepat</string>
+    <string name="report_sync_late">Terlambat</string>
+    <string name="report_sync_drifts">Awalnya pas, lalu bergeser</string>
+    <string name="report_sync_slight">Hampir tidak terasa</string>
+    <string name="report_sync_half">Sekitar setengah detik</string>
+    <string name="report_sync_second">Satu detik atau lebih</string>
+    <string name="report_sync_one_title">Hanya judul ini</string>
+    <string name="report_sync_everything">Semua yang saya tonton</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">هل بلغت حد الاتصالات؟ أزل تطبيقًا لم تعد تستخدمه من ⁨app.trakt.tv/settings/apps⁩ ثم أدخل الرمز مجددًا.</string>
+</resources>

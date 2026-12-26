@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">Norint atsijungti, reikia profilio %1$s PIN</string>
+    <string name="sign_out_limits_return">Amžiaus ribos grįš, kai šiame įrenginyje vėl prisijungsite prie šios paskyros.</string>
+</resources>

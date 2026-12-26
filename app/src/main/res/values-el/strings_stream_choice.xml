@@ -31,7 +31,7 @@
     <string name="stream_choice_advanced_rules_custom_only">Χρησιμοποιείται από το στυλ Προσαρμοσμένο.</string>
     <string name="stream_style_recommended">Προτείνεται για αυτή την τηλεόραση</string>
     <string name="stream_style_recommended_description">Το καλύτερο που πραγματικά δείχνουν αυτή η τηλεόραση και το σύστημα ήχου, μέσα στην ταχύτητα του διαδικτύου σας.</string>
-    <string name="stream_style_home_cinema">Home cinema</string>
+    <string name="stream_style_home_cinema">Οικιακός κινηματογράφος</string>
     <string name="stream_style_home_cinema_description">Πρώτα remux 4K και ήχος χωρίς απώλειες. Χρειάζεται γρήγορο διαδίκτυο.</string>
     <string name="stream_style_streaming_4k">Streaming 4K</string>
     <string name="stream_style_streaming_4k_description">4K με Dolby Vision ή HDR και Atmos, σε λογικά μεγέθη.</string>

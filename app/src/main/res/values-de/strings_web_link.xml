@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Scanne den Code mit deinem Handy oder gib die Adresse in einen Webbrowser ein.</string>
+    <string name="scout_picks_quick_failed">Titel konnten nicht geladen werden</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Für den Player und die Profilseite, wo der Ambient-Modus nicht läuft.</string>
+</resources>

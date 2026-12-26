@@ -3,7 +3,7 @@
     <string name="coming_up_filter_on_hold">Отложенные сериалы</string>
     <string name="coming_up_filter_on_hold_sub">Сериалы, отложенные в Simkl</string>
     <string name="coming_up_filter_not_started">Неначатые сериалы</string>
-    <string name="coming_up_filter_not_started_sub">Сохранены в списке, Plan to watch или в библиотеке, ничего не просмотрено</string>
+    <string name="coming_up_filter_not_started_sub">Сохранены в списке, «Буду смотреть» или в библиотеке, ничего не просмотрено</string>
     <string name="coming_up_filter_films">Фильмы</string>
     <string name="coming_up_filter_films_sub">Предстоящие фильмы, которые вы сохранили</string>
 </resources>

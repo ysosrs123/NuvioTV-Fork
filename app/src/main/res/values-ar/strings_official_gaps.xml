@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_indexer_advanced_description">مطابقة العناوين والفئات والمهلة وقيم User-Agent</string>
+    <string name="usenet_indexer_categories_hint">أرقام فئات Newznab مفصولة بفواصل. اتركه فارغًا للبحث عن الأفلام في الفئة %1$s وعن المسلسلات في الفئة %2$s. أضف الفئات الخاصة بالمفهرس عندما يضع بعض الإصدارات خارج هذه الفئات.</string>
+    <string name="usenet_indexer_categories_invalid">استخدم أرقام فئات مفصولة بفواصل، مثل 2000,2100.</string>
+    <string name="usenet_indexer_download_user_agent_description">يُرسل عند تنزيل ملفات NZB من هذا المفهرس. اتركه على الإعداد العام ما لم يطلب هذا المفهرس قيمة مختلفة.</string>
+    <string name="usenet_indexer_movie_categories">فئات الأفلام</string>
+    <string name="usenet_indexer_search_user_agent_description">يُرسل إلى هذا المفهرس في عمليات البحث وفحص القدرات والاختبارات. اتركه على الإعداد العام ما لم يطلب هذا المفهرس قيمة مختلفة.</string>
+    <string name="usenet_indexer_timeout">مهلة الطلب</string>
+    <string name="usenet_indexer_timeout_default">الافتراضي (%1$d ث)</string>
+    <string name="usenet_indexer_timeout_description">المدة المسموحة لكل طلب إلى هذا المفهرس قبل اعتباره فاشلًا.</string>
+    <string name="usenet_indexer_tv_categories">فئات المسلسلات</string>
+    <string name="usenet_seconds">%1$d ث</string>
+    <string name="usenet_user_agent_global">الإعداد العام (%1$s)</string>
+    <string name="usenet_user_agent_use_global">استخدام الإعداد العام</string>
+</resources>

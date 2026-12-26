@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Limite por resolução e qualidade</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Limitar resultados repetidos para cada par de resolução e qualidade (por exemplo 4K REMUX ou 1080p WEB-DL) após a ordenação.</string>
+    <string name="web_debrid_per_resolution_quality">Por resolução e qualidade</string>
+    <string name="sub_prefer_sdh">Preferir legendas SDH</string>
+    <string name="sub_prefer_sdh_desc">Ao escolher uma faixa de legendas completa, preferir SDH (descrições de som e identificação de interlocutores) à normal no mesmo idioma</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Ignorado enquanto Preferir legendas SDH estiver ativado</string>
+</resources>

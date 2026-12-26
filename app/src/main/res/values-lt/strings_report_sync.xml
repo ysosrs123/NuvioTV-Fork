@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Kaip nesutampa garsas?</string>
+    <string name="report_sync_hint">Stebėkite kalbančiojo lūpas. Atsakykite, į ką galite, arba tęskite neatsakę.</string>
+    <string name="report_sync_comes">Garsas girdimas</string>
+    <string name="report_sync_gap">Koks skirtumas</string>
+    <string name="report_sync_with">Tai nutinka</string>
+    <string name="report_sync_not_sure">Nežinau</string>
+    <string name="report_sync_early">Per anksti</string>
+    <string name="report_sync_late">Per vėlai</string>
+    <string name="report_sync_drifts">Tinka, paskui nutolsta</string>
+    <string name="report_sync_slight">Vos pastebimas</string>
+    <string name="report_sync_half">Apie pusę sekundės</string>
+    <string name="report_sync_second">Sekundė ar daugiau</string>
+    <string name="report_sync_one_title">Tik su šiuo kūriniu</string>
+    <string name="report_sync_everything">Su viskuo, ką žiūriu</string>
+</resources>

@@ -80,5 +80,5 @@
     <string name="backup_web_sent">Изпратено. Продължете на телевизора.</string>
     <string name="backup_web_not_backup">Този файл не е копие на Arc.</string>
     <string name="backup_web_failed">Файлът не можа да бъде изпратен. Опитайте отново.</string>
-    <string name="backup_trakt_sign_in_again">Входът ви в Trakt остава на устройството, от което е това резервно копие. Влезте в Trakt тук от Настройки > Tracking.</string>
+    <string name="backup_trakt_sign_in_again">Входът ви в Trakt остава на устройството, от което е това резервно копие. Влезте в Trakt тук от Настройки > Проследяване.</string>
 </resources>

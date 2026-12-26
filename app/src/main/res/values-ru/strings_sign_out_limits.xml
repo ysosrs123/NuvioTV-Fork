@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">Чтобы выйти, нужен PIN-код профиля %1$s</string>
+    <string name="sign_out_limits_return">Возрастные ограничения вернутся, когда вы снова войдёте в этот аккаунт на этом устройстве.</string>
+</resources>

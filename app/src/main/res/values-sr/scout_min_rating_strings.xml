@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Најнижа оцена</string>
+    <string name="scout_min_rating_sub">Scout изоставља наслове с нижом оценом на TMDB-у</string>
+    <string name="scout_min_rating_unrated">Наслови који још немају оцену рачунају се као 6</string>
+    <string name="scout_min_rating_none">Без минимума</string>
+    <string name="scout_min_rating_usual">Уобичајено</string>
+    <string name="scout_min_rating_few">Неки редови постају кратки</string>
+</resources>

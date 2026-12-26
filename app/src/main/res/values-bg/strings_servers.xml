@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Заглавия от медийния ти сървър не могат да се добавят в тази библиотека. Включи „Използвай метаданни от добавките“ за сървъра, за да ги запазваш тук.</string>
     <string name="library_source_servers">Сървъри</string>
     <string name="library_servers_empty_title">Няма избрани библиотеки</string>
-    <string name="library_servers_empty_message">Избери кои библиотеки да се показват в Настройки, в „Content &amp; discovery“, после „Медийни сървъри“.</string>
+    <string name="library_servers_empty_message">Избери кои библиотеки да се показват в Настройки, в „Съдържание и откриване“, после „Медийни сървъри“.</string>
     <string name="library_server_load_failed">Неуспешно зареждане на %1$s</string>
     <string name="servers_add_silo_description">Впиши се с код на телефона или с паролата си за Silo.</string>
     <string name="silo_setup_title">Добави Silo</string>

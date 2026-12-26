@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">最低评分</string>
+    <string name="scout_min_rating_sub">Scout 会略过 TMDB 评分更低的影片</string>
+    <string name="scout_min_rating_unrated">暂无评分的影片按 6 分计算</string>
+    <string name="scout_min_rating_none">无下限</string>
+    <string name="scout_min_rating_usual">默认</string>
+    <string name="scout_min_rating_few">部分行会变短</string>
+</resources>

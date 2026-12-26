@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Pindai kode dengan ponselmu, atau ketik alamatnya di browser web.</string>
+    <string name="scout_picks_quick_failed">Judul tidak dapat dimuat</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Untuk pemutar dan halaman profil, tempat Mode Ambien tidak berjalan.</string>
+</resources>

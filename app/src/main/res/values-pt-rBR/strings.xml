@@ -394,7 +394,7 @@
     <string name="appearance_app_icon_original">Original</string>
     <string name="appearance_app_icon_arctic_blue">Azul Ártico</string>
     <string name="appearance_app_icon_emerald">Esmeralda</string>
-    <string name="appearance_app_icon_rose_gold">Rose Gold</string>
+    <string name="appearance_app_icon_rose_gold">Ouro Rosa</string>
     <string name="appearance_app_icon_copper">Cobre</string>
     <string name="appearance_app_icon_graphite">Grafite</string>
     <string name="settings_style_classic">Padrão</string>
@@ -459,7 +459,7 @@
     <string name="licenses_attributions_mdblist_body">O Nuvio Arc utiliza o MDBList para avaliações e dados de provedores de pontuação externa. O Nuvio Arc não é afiliado nem endossado pelo MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">O Nuvio Arc utiliza a API do IntroDB para introduções, recaps, créditos e marcações de prévias fornecidas pela comunidade, usadas nos controles de pular. O Nuvio Arc não é afiliado nem endossado pelo IntroDB.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
+    <string name="licenses_attributions_imdb_title">Conjuntos de dados não comerciais do IMDb</string>
     <string name="licenses_attributions_imdb_body">O Nuvio Arc utiliza conjuntos de dados não-comerciais do IMDb, incluindo title.ratings.tsv.gz, para avaliações e contagem de votos do IMDb. Informações cortesia do IMDb (https://www.imdb.com). Usado com permissão. Os dados do IMDb são para uso pessoal e não-comercial sob os termos do IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Usado como motor de reprodução Android. Licenciado sob a Apache License, Versão 2.0.</string>
@@ -3097,7 +3097,6 @@
     <string name="supporters_error_load">Não foi possível carregar apoiadores.</string>
     <string name="contributors_error_load">Falha ao carregar colaboradores.</string>
     <string name="sponsors_error_load">Não foi possível carregar patrocinadores.</string>
-    <string name="contributors_error_api_not_configured">API de contribuidores não configurada.</string>
     <string name="contributors_error_api_http">Erro na API de contribuidores: %1$d</string>
     <string name="supporters_error_api_http">Erro na API de doações: %1$d</string>
     <string name="sponsors_error_api_http">Erro na API de patrocinadores: %1$d</string>
@@ -3986,7 +3985,7 @@
     <string name="seek_thumbnails_time_left_minutes">Faltam cerca de %1$d min %2$d s</string>
     <string name="seek_thumbnails_count">%1$d de %2$d</string>
     <string name="seek_thumbnails_start_now">Começar a assistir agora</string>
-    <string name="seek_thumbnails_settings_hint">Ative ou desative em Configurações › Reprodução › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Ative ou desative em Configurações › Reprodução › Interface do reprodutor</string>
     <string name="seek_thumbnails_progress_chip">Miniaturas %1$d%%</string>
     <string name="party_title">Sessão em grupo</string>
     <string name="party_settings_subtitle">Assista à mesma coisa, no mesmo momento, com pessoas em outras casas</string>
@@ -4751,7 +4750,7 @@
         <item quantity="other">Estreia em %d dias</item>
     </plurals>
     <string name="cd_in_library">Na biblioteca</string>
-    <string name="library_added_to_status">Adicionado a %1$s</string>
+    <string name="library_added_to_status">Adicionado a: %1$s</string>
     <string name="settings_content_discovery_addons_list_subtitle">Instale, remova e ordene seus addons</string>
     <string name="settings_content_discovery_section_sources">Fontes</string>
     <string name="settings_content_discovery_section_home">Tela inicial</string>
@@ -4818,7 +4817,7 @@
     <string name="library_empty_local_hint">Mude os filtros ou comece a salvar seus favoritos para vê-los aqui</string>
     <string name="library_empty_trakt_hint">Mude os filtros ou use + nos detalhes para adicionar itens à watchlist ou a listas</string>
     <string name="library_empty_simkl_hint">Mude os filtros ou use + nos detalhes para adicionar itens a um status do Simkl</string>
-    <string name="autosync_status_partial">Parcialmente sincronizada</string>
+    <string name="autosync_status_partial">Parcialmente sincronizado</string>
     <string name="autosync_status_disabled">Desativada</string>
     <string name="subtitle_sync_panel_title">Sincronização de legendas</string>
     <string name="subtitle_sync_force_audio">Sincronizar com o áudio</string>

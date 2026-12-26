@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">साइन आउट करने के लिए %1$s का PIN चाहिए</string>
+    <string name="sign_out_limits_return">इस डिवाइस पर इस खाते में फिर से साइन इन करने पर रेटिंग सीमाएँ वापस आ जाती हैं।</string>
+</resources>

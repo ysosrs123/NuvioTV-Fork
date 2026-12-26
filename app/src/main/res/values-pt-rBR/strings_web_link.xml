@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Escaneie o código com o celular ou digite o endereço em um navegador.</string>
+    <string name="scout_picks_quick_failed">Não foi possível carregar os títulos</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Para o player e a página de perfis, onde o Modo Ambiente não funciona.</string>
+</resources>

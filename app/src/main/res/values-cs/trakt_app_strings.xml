@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="trakt_app_changed_sign_in_again">Trakt vyžaduje nové přihlášení. Přihlaste se k Trakt znovu v Nastavení > Tracking.</string>
+    <string name="trakt_app_changed_sign_in_again">Trakt vyžaduje nové přihlášení. Přihlaste se k Trakt znovu v Nastavení > Sledování.</string>
     <string name="trakt_needs_new_sign_in">Trakt vyžaduje nové přihlášení</string>
     <string name="trakt_needs_new_sign_in_why">Trakt už nepřijímá dřívější přihlášení z Arc.</string>
     <string name="trakt_sign_in_again">Přihlásit znovu</string>

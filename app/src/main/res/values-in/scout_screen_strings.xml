@@ -80,7 +80,7 @@
     <string name="scout_why_everyone">Cocok untuk semua yang menonton.</string>
     <string name="scout_anime_shounen">Aksi shonen</string>
     <string name="scout_anime_isekai">Isekai</string>
-    <string name="scout_anime_slice_of_life">Slice of life</string>
+    <string name="scout_anime_slice_of_life">Kehidupan sehari-hari</string>
     <string name="scout_anime_mecha">Mecha</string>
     <string name="scout_anime_psychological">Psikologis</string>
     <string name="scout_anime_magical_girl">Gadis ajaib</string>
@@ -167,10 +167,10 @@
     <string name="scout_genre_war">Perang</string>
     <string name="scout_genre_western">Western</string>
     <string name="scout_licence_icon_title">Ikon Scout</string>
-    <string name="scout_licence_icon_body">From Material Design Icons, Apache License 2.0.</string>
+    <string name="scout_licence_icon_body">Dari Material Design Icons, Apache License 2.0.</string>
     <string name="scout_award_oscar_winners">Oscar: pemenang</string>
     <string name="scout_award_oscar_nominees">Oscar: nominasi</string>
-    <string name="scout_award_lion">Golden Lion</string>
+    <string name="scout_award_lion">Singa Emas</string>
     <string name="scout_award_globes">Golden Globe</string>
     <string name="scout_award_palme">Palme d\'Or</string>
     <string name="scout_award_bafta">BAFTA</string>

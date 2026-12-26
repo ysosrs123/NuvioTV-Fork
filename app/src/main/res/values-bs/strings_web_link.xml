@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Skeniraj kod telefonom ili unesi adresu u web preglednik.</string>
+    <string name="scout_picks_quick_failed">Naslovi se nisu mogli učitati</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Za plejer i stranicu s profilima, gdje Ambient način ne radi.</string>
+</resources>

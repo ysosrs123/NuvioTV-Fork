@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">Atingiu o limite de conexões? Remova um app que não usa mais em app.trakt.tv/settings/apps e digite o código novamente.</string>
+</resources>

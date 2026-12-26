@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">Đã đạt giới hạn kết nối? Hãy gỡ một ứng dụng bạn không còn dùng tại app.trakt.tv/settings/apps, rồi nhập lại mã.</string>
+</resources>

@@ -80,5 +80,5 @@
     <string name="backup_web_sent">Odesláno. Pokračujte na televizoru.</string>
     <string name="backup_web_not_backup">Tento soubor není záloha Arc.</string>
     <string name="backup_web_failed">Soubor se nepodařilo odeslat. Zkuste to znovu.</string>
-    <string name="backup_trakt_sign_in_again">Přihlášení k Trakt zůstává v zařízení, ve kterém byla tato záloha vytvořena. Přihlaste se k Trakt zde v Nastavení > Tracking.</string>
+    <string name="backup_trakt_sign_in_again">Přihlášení k Trakt zůstává v zařízení, ve kterém byla tato záloha vytvořena. Přihlaste se k Trakt zde v Nastavení > Sledování.</string>
 </resources>

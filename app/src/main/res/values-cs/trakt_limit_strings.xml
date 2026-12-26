@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">Dosažen limit připojení? Odeber na app.trakt.tv/settings/apps aplikaci, kterou už nepoužíváš, a zadej kód znovu.</string>
+</resources>

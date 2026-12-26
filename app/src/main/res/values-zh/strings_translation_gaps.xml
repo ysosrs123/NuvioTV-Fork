@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debrid_stream_per_resolution_quality_limit_title">按分辨率和品质限制</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">排序后，按每组分辨率和品质（例如 4K REMUX、1080p WEB-DL）限制重复结果。</string>
+    <string name="web_debrid_per_resolution_quality">按分辨率和品质</string>
+    <string name="sub_prefer_sdh">优先 SDH 字幕</string>
+    <string name="sub_prefer_sdh_desc">选择完整字幕轨道时，在同一语言中优先选择 SDH（声音描述和说话人名称）而非普通字幕</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">开启“优先 SDH 字幕”时此项无效</string>
+</resources>

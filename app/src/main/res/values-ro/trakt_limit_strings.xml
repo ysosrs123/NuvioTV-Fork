@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">Ai atins limita de conexiuni? Elimină o aplicație pe care nu o mai folosești la app.trakt.tv/settings/apps, apoi introdu codul din nou.</string>
+</resources>

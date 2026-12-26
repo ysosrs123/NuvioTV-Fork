@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Naskenujte kód telefonem nebo zadejte adresu do webového prohlížeče.</string>
+    <string name="scout_picks_quick_failed">Tituly se nepodařilo načíst</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Pro přehrávač a stránku profilů, kde režim Ambient neběží.</string>
+</resources>

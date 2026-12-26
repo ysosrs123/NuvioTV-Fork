@@ -250,7 +250,7 @@
     <string name="usenet_filter_excluded">Isključeno</string>
     <string name="usenet_filter_excluded_hint">Sakrij izdanja koja odgovaraju bilo kojoj izabranoj vrednosti.</string>
     <string name="usenet_filter_included">Uključeno</string>
-    <string name="usenet_filter_included_hint">Propusti poklapanja kroz ostale filtere kategorije, veličine i starosti. Provere lozinke, pravila profila i limit rezultata i dalje važe.</string>
+    <string name="usenet_filter_included_hint">Propusti poklapanja kroz ostale filtere kategorije, veličine i starosti. Provere lozinke, pravila profila sortiranja i limit rezultata i dalje važe.</string>
     <string name="usenet_filter_preferred">Željeno</string>
     <string name="usenet_filter_preferred_hint">Izaberite vrednosti koje se rangiraju prve, a zatim podesite njihov redosled prednosti.</string>
     <string name="usenet_filter_resolution">Rezolucija</string>

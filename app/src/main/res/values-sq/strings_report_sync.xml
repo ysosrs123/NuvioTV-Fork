@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Si është zëri jashtë sinkronit?</string>
+    <string name="report_sync_hint">Shikoni buzët kur dikush flet. Përgjigjuni për çfarë mundeni, ose vazhdoni pa përgjigje.</string>
+    <string name="report_sync_comes">Zëri vjen</string>
+    <string name="report_sync_gap">Sa larg janë</string>
+    <string name="report_sync_with">Ndodh me</string>
+    <string name="report_sync_not_sure">Nuk jam i sigurt</string>
+    <string name="report_sync_early">Shumë herët</string>
+    <string name="report_sync_late">Shumë vonë</string>
+    <string name="report_sync_drifts">Mirë në fillim, pastaj largohet</string>
+    <string name="report_sync_slight">Mezi vihet re</string>
+    <string name="report_sync_half">Rreth gjysmë sekonde</string>
+    <string name="report_sync_second">Një sekondë ose më shumë</string>
+    <string name="report_sync_one_title">Vetëm këtë titull</string>
+    <string name="report_sync_everything">Gjithçka që shikoj</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Čuva dve najnovije kopije i najnoviju sa lozinkama</string>
+    <string name="backup_with_secrets">Sa lozinkama i ključevima</string>
+    <string name="backup_replace_title">Zameniti stariju kopiju?</string>
+    <string name="backup_replace_sub">Arc uklanja ovu kopiju nakon što se nova sačuva.</string>
+    <string name="backup_replace_title_two">Zameniti dve starije kopije?</string>
+    <string name="backup_replace_sub_two">Arc uklanja ove kopije nakon što se nova sačuva.</string>
+</resources>

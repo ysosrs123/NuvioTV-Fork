@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">Достигнут лимит подключений? Удалите ненужное приложение на app.trakt.tv/settings/apps и введите код ещё раз.</string>
+</resources>

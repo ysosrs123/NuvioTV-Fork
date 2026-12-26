@@ -265,7 +265,7 @@
     <string name="usenet_indexer_download_user_agent_description">Odosiela sa pri sťahovaní súborov NZB z tohto indexera. Ponechajte globálne nastavenie, pokiaľ tento indexer nevyžaduje iný reťazec.</string>
     <string name="usenet_indexer_movie_categories">Kategórie filmov</string>
     <string name="usenet_indexer_tv_categories">Kategórie seriálov</string>
-    <string name="usenet_indexer_categories_hint">Čísla kategórií Newznab oddelené čiarkou. Nechajte prázdne, ak chcete pre filmy vyhľadávať %1$s a pre seriály %2$s. Pridajte vlastné kategórie indexera, ak niektoré vydania zaraďuje mimo nich.</string>
+    <string name="usenet_indexer_categories_hint">Čísla kategórií Newznab oddelené čiarkou. Nechajte prázdne, ak chcete filmy vyhľadávať v kategórii %1$s a seriály v kategórii %2$s. Pridajte vlastné kategórie indexera, ak niektoré vydania zaraďuje mimo nich.</string>
     <string name="usenet_indexer_categories_invalid">Použite čísla kategórií oddelené čiarkou, napríklad 2000,2100.</string>
     <string name="usenet_indexer_timeout">Časový limit požiadavky</string>
     <string name="usenet_indexer_timeout_description">Ako dlho môže trvať každá požiadavka na tento indexer, kým sa započíta ako neúspešná.</string>
@@ -280,7 +280,7 @@
     <string name="usenet_filter_excluded">Vylúčené</string>
     <string name="usenet_filter_excluded_hint">Skryje vydania zodpovedajúce ktorejkoľvek vybranej hodnote.</string>
     <string name="usenet_filter_included">Zahrnuté</string>
-    <string name="usenet_filter_included_hint">Ponechá zhody cez ostatné filtre kategórie, veľkosti a veku. Kontroly hesla, pravidlá profilu a limit výsledkov platia naďalej.</string>
+    <string name="usenet_filter_included_hint">Ponechá zhody cez ostatné filtre kategórie, veľkosti a veku. Kontroly hesla, pravidlá profilu zoradenia a limit výsledkov platia naďalej.</string>
     <string name="usenet_filter_preferred">Preferované</string>
     <string name="usenet_filter_preferred_hint">Vyberte hodnoty, ktoré sa majú zoradiť ako prvé, a potom nastavte poradie ich preferencie.</string>
     <string name="usenet_filter_resolution">Rozlíšenie</string>

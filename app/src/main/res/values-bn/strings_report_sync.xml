@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">শব্দ কীভাবে মিলছে না?</string>
+    <string name="report_sync_hint">কথা বলার সময় ঠোঁট লক্ষ করুন। যা পারেন উত্তর দিন, অথবা উত্তর ছাড়াই এগিয়ে যান।</string>
+    <string name="report_sync_comes">শব্দ আসে</string>
+    <string name="report_sync_gap">কতটা ব্যবধান</string>
+    <string name="report_sync_with">যেখানে হয়</string>
+    <string name="report_sync_not_sure">নিশ্চিত নই</string>
+    <string name="report_sync_early">আগে</string>
+    <string name="report_sync_late">দেরিতে</string>
+    <string name="report_sync_drifts">প্রথমে ঠিক, পরে সরে যায়</string>
+    <string name="report_sync_slight">সামান্য বোঝা যায়</string>
+    <string name="report_sync_half">প্রায় আধা সেকেন্ড</string>
+    <string name="report_sync_second">এক সেকেন্ড বা বেশি</string>
+    <string name="report_sync_one_title">শুধু এটিতে</string>
+    <string name="report_sync_everything">যা দেখি সবকিছুতে</string>
+</resources>

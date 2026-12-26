@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Behält die zwei neuesten Sicherungen und die neueste mit Passwörtern</string>
+    <string name="backup_with_secrets">Mit Passwörtern und Schlüsseln</string>
+    <string name="backup_replace_title">Eine ältere Sicherung ersetzen?</string>
+    <string name="backup_replace_sub">Arc entfernt diese Sicherung, sobald die neue gespeichert ist.</string>
+    <string name="backup_replace_title_two">Zwei ältere Sicherungen ersetzen?</string>
+    <string name="backup_replace_sub_two">Arc entfernt diese Sicherungen, sobald die neue gespeichert ist.</string>
+</resources>

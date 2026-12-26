@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Rating minimum</string>
+    <string name="scout_min_rating_sub">Scout melewatkan judul dengan rating lebih rendah di TMDB</string>
+    <string name="scout_min_rating_unrated">Judul yang belum punya rating dihitung 6</string>
+    <string name="scout_min_rating_none">Tanpa minimum</string>
+    <string name="scout_min_rating_usual">Biasanya</string>
+    <string name="scout_min_rating_few">Beberapa baris jadi pendek</string>
+</resources>

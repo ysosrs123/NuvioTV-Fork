@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="trakt_app_changed_sign_in_again">A Trakt új bejelentkezést kér. Jelentkezz be újra a Traktba: Beállítások > Tracking.</string>
+    <string name="trakt_app_changed_sign_in_again">A Trakt új bejelentkezést kér. Jelentkezz be újra a Traktba: Beállítások > Aktivitáskövetés.</string>
     <string name="trakt_needs_new_sign_in">A Trakt új bejelentkezést kér</string>
     <string name="trakt_needs_new_sign_in_why">A Trakt már nem fogadja el az Arc korábbi bejelentkezését.</string>
     <string name="trakt_sign_in_again">Újra bejelentkezés</string>

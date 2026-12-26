@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Classificação mínima</string>
+    <string name="scout_min_rating_sub">O Scout deixa de fora títulos com classificação mais baixa no TMDB</string>
+    <string name="scout_min_rating_unrated">Títulos ainda sem classificação contam como 6</string>
+    <string name="scout_min_rating_none">Sem mínimo</string>
+    <string name="scout_min_rating_usual">O habitual</string>
+    <string name="scout_min_rating_few">Algumas filas ficam curtas</string>
+</resources>

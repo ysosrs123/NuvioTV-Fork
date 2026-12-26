@@ -276,7 +276,7 @@
     <string name="usenet_filter_limits">حدود الإصدارات</string>
     <string name="usenet_filter_languages">اللغة</string>
     <string name="usenet_filter_indexer">المفهرس</string>
-    <string name="usenet_filter_included_hint">إبقاء المطابقات رغم فلاتر الفئة والحجم وعمر الإصدار الأخرى. ما زالت فحوصات كلمة المرور وقواعد الملف الشخصي وحد النتائج سارية.</string>
+    <string name="usenet_filter_included_hint">إبقاء المطابقات رغم فلاتر الفئة والحجم وعمر الإصدار الأخرى. ما زالت فحوصات كلمة المرور وقواعد ملف الترتيب وحد النتائج سارية.</string>
     <string name="usenet_filter_included">المضمّنة</string>
     <string name="usenet_filter_excluded_hint">إخفاء الإصدارات المطابقة لأي قيمة محددة.</string>
     <string name="usenet_filter_excluded">المستبعدة</string>

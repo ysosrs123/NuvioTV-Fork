@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">En düşük puan</string>
+    <string name="scout_min_rating_sub">Scout, TMDB puanı daha düşük olan yapımları dışarıda bırakır</string>
+    <string name="scout_min_rating_unrated">Henüz puanı olmayan yapımlar 6 sayılır</string>
+    <string name="scout_min_rating_none">Alt sınır yok</string>
+    <string name="scout_min_rating_usual">Her zamanki</string>
+    <string name="scout_min_rating_few">Bazı sıralar kısalır</string>
+</resources>

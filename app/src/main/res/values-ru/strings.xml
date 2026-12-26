@@ -391,7 +391,7 @@
     <string name="supporter_membership_refreshing">Обновление</string>
     <string name="supporter_membership_loading">Загрузка данных о членстве…</string>
     <string name="supporter_membership_unable_load">Не удалось загрузить статус членства. Попробуйте ещё раз.</string>
-    <string name="supporter_membership_you_are">Вы —</string>
+    <string name="supporter_membership_you_are">Ваш уровень:</string>
     <string name="supporter_membership_thank_you">Спасибо.</string>
     <string name="supporter_membership_supporter_since">Спонсор с %1$s.</string>
     <string name="supporter_membership_tier_supporter">Спонсор</string>
@@ -1909,7 +1909,7 @@
     <string name="licenses_attributions_mdblist_body">Nuvio Arc использует MDBList для рейтингов и данных внешних провайдеров оценок. Nuvio Arc не аффилирован с MDBList и не одобрен им.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Nuvio Arc использует API IntroDB для предоставленных сообществом таймкодов вступлений, рекапов, титров и превью. Nuvio Arc не аффилирован с IntroDB и не одобрен им.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
+    <string name="licenses_attributions_imdb_title">Некоммерческие наборы данных IMDb</string>
     <string name="licenses_attributions_imdb_body">Nuvio Arc использует некоммерческие наборы данных IMDb, включая title.ratings.tsv.gz, для рейтингов и количества голосов. Информация предоставлена IMDb (https://www.imdb.com). Используется с разрешения для личного и некоммерческого использования.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Используется как движок воспроизведения Android. Лицензировано под Apache License, Version 2.0.</string>
@@ -2672,12 +2672,12 @@
     <string name="collection_editor_choice_both">Оба</string>
     <string name="collection_editor_resolved_trakt_list">Найденный список Trakt</string>
     <string name="collection_editor_trakt_search_placeholder">Поиск по названию, URL Trakt или ID списка</string>
-    <string name="collection_editor_trakt_name_placeholder">Weekend Watch, Award Winners</string>
+    <string name="collection_editor_trakt_name_placeholder">На выходные, Лауреаты премий</string>
     <string name="collection_editor_folder_count_one">%1$d элемент</string>
     <string name="collection_editor_folder_count_other">%1$d элементов</string>
     <string name="collections_editor_delete_folder_title">Удалить папку?</string>
     <string name="collections_editor_delete_folder_subtitle">Это навсегда удалит \"%1$s\" и её содержимое.</string>
-    <string name="collections_editor_tmdb_movie_title_placeholder">Marvel Movies, Netflix Originals, Pixar</string>
+    <string name="collections_editor_tmdb_movie_title_placeholder">Фильмы Marvel, Оригинальные проекты Netflix, Pixar</string>
     <string name="collections_editor_tmdb_tv_title_placeholder">Лучшие боевики, Корейские дорамы, Аниме 2024</string>
     <string name="collections_editor_tmdb_person_title_placeholder">Фильмы с Tom Hanks, Любимые актёры</string>
     <string name="collections_editor_tmdb_director_title_placeholder">Фильмы Christopher Nolan, Любимые режиссёры</string>
@@ -2748,7 +2748,7 @@
     <string name="player_error_mpv_surface_failed">Не удалось инициализировать поверхность libmpv</string>
     <string name="player_error_mpv_playback_failed">Не удалось инициализировать воспроизведение libmpv</string>
     <string name="player_error_torrent">Ошибка торрента: %1$s</string>
-    <string name="player_error_torrent_no_space">На этом устройстве недостаточно свободного места, чтобы запустить этот торрент. Освободите место или воспользуйтесь пунктом «Clear torrent cache».</string>
+    <string name="player_error_torrent_no_space">На этом устройстве недостаточно свободного места, чтобы запустить этот торрент. Освободите место или воспользуйтесь пунктом «Очистить кэш торрентов».</string>
     <string name="player_error_playback_fallback">Ошибка воспроизведения</string>
     <string name="subtitle_timing_file_no_lines">В этом файле не найдено строк субтитров.</string>
     <string name="subtitle_timing_load_lines_failed">Не удалось загрузить строки субтитров.</string>
@@ -2868,7 +2868,6 @@
     <string name="supporters_error_load">Не удалось загрузить спонсоров.</string>
     <string name="contributors_error_load">Не удалось загрузить участников.</string>
     <string name="sponsors_error_load">Не удалось загрузить спонсоров.</string>
-    <string name="contributors_error_api_not_configured">API участников не настроен.</string>
     <string name="contributors_error_api_http">Ошибка API участников: %1$d</string>
     <string name="supporters_error_api_http">Ошибка API пожертвований: %1$d</string>
     <string name="sponsors_error_api_http">Ошибка API спонсоров: %1$d</string>
@@ -3853,7 +3852,7 @@
     <string name="seek_thumbnails_time_left_minutes">Осталось около %1$d мин %2$d с</string>
     <string name="seek_thumbnails_count">%1$d из %2$d</string>
     <string name="seek_thumbnails_start_now">Смотреть сейчас</string>
-    <string name="seek_thumbnails_settings_hint">Включается и выключается в разделе Настройки › Воспроизведение › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Включается и выключается в разделе Настройки › Воспроизведение › Интерфейс плеера</string>
     <string name="seek_thumbnails_progress_chip">Миниатюры %1$d%%</string>
     <string name="party_title">Совместный просмотр</string>
     <string name="party_settings_subtitle">Смотрите одно и то же в один момент с людьми в других домах</string>

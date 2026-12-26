@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">用手機掃描 QR 碼，或在網頁瀏覽器中輸入該網址。</string>
+    <string name="scout_picks_quick_failed">無法載入影片</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">用於播放器和個人資料頁面，氛圍模式不會在這些地方執行。</string>
+</resources>

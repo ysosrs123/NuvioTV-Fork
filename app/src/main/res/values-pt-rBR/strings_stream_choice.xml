@@ -129,7 +129,7 @@
     <string name="stream_trait_three_d">3D</string>
     <string name="stream_trait_ai_upscale">upscales com IA</string>
     <string name="stream_trait_hardcoded_subs">legendas embutidas</string>
-    <string name="stream_trait_sample">samples</string>
+    <string name="stream_trait_sample">amostras</string>
     <string name="stream_trait_disc_image">imagens de disco</string>
     <string name="stream_trait_extended">versões estendidas</string>
     <string name="stream_trait_dubbed">cópias dubladas</string>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Laveste vurdering</string>
+    <string name="scout_min_rating_sub">Scout utelater titler med lavere vurdering på TMDB</string>
+    <string name="scout_min_rating_unrated">Titler uten vurdering ennå teller som 6</string>
+    <string name="scout_min_rating_none">Ingen minimum</string>
+    <string name="scout_min_rating_usual">Det vanlige</string>
+    <string name="scout_min_rating_few">Noen rader blir korte</string>
+</resources>

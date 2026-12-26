@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">Batas koneksi tercapai? Hapus aplikasi yang tidak lagi dipakai di app.trakt.tv/settings/apps, lalu masukkan kodenya lagi.</string>
+</resources>

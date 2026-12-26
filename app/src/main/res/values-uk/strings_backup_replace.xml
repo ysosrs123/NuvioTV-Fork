@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Зберігає дві найновіші копії та найновішу з паролями</string>
+    <string name="backup_with_secrets">З паролями та ключами</string>
+    <string name="backup_replace_title">Замінити старішу копію?</string>
+    <string name="backup_replace_sub">Arc видалить цю копію після збереження нової.</string>
+    <string name="backup_replace_title_two">Замінити дві старіші копії?</string>
+    <string name="backup_replace_sub_two">Arc видалить ці копії після збереження нової.</string>
+</resources>

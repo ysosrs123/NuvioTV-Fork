@@ -2194,7 +2194,6 @@
     <string name="supporters_error_load">ஆதரவாளர்களை ஏற்ற முடியவில்லை.</string>
     <string name="contributors_error_load">பங்களிப்பாளர்களை ஏற்ற முடியவில்லை.</string>
     <string name="sponsors_error_load">ஆதரவுநிதியாளர்களை ஏற்ற முடியவில்லை.</string>
-    <string name="contributors_error_api_not_configured">பங்களிப்பாளர்கள் ஏபிஐ அமைக்கப்படவில்லை.</string>
     <string name="contributors_error_api_http">பங்களிப்பாளர்கள் ஏபிஐ பிழை: %1$d</string>
     <string name="supporters_error_api_http">நன்கொடை ஏபிஐ பிழை: %1$d</string>
     <string name="sponsors_error_api_http">ஆதரவுநிதியாளர்கள் ஏபிஐ பிழை: %1$d</string>

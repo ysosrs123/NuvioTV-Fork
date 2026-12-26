@@ -3,7 +3,7 @@
     <string name="coming_up_filter_on_hold">Pozastavené seriály</string>
     <string name="coming_up_filter_on_hold_sub">Seriály, které máte v Simkl pozastavené</string>
     <string name="coming_up_filter_not_started">Nezačaté seriály</string>
-    <string name="coming_up_filter_not_started_sub">Uložené v seznamu ke zhlédnutí, Plan to watch nebo knihovně, nic zatím neviděno</string>
+    <string name="coming_up_filter_not_started_sub">Uložené v seznamu ke zhlédnutí, „Plánuji sledovat“ nebo knihovně, nic zatím neviděno</string>
     <string name="coming_up_filter_films">Filmy</string>
     <string name="coming_up_filter_films_sub">Nadcházející filmy, které jste si uložili</string>
 </resources>

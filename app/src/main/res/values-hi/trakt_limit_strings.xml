@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">कनेक्शन की सीमा पूरी हो गई? app.trakt.tv/settings/apps पर वह ऐप हटाएँ जिसे आप अब इस्तेमाल नहीं करते, फिर कोड दोबारा डालें।</string>
+</resources>

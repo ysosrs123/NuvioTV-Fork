@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Scanează codul cu telefonul sau scrie adresa într-un browser web.</string>
+    <string name="scout_picks_quick_failed">Titlurile nu au putut fi încărcate</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Pentru player și pagina de profiluri, unde Modul Ambient nu rulează.</string>
+</resources>

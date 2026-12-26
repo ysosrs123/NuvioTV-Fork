@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">É preciso o PIN de %1$s para sair da conta</string>
+    <string name="sign_out_limits_return">Os limites de classificação voltam quando você entra nesta conta de novo neste dispositivo.</string>
+</resources>

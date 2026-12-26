@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">U arrit kufiri i lidhjeve? Hiq një aplikacion që nuk e përdor më te app.trakt.tv/settings/apps, pastaj fut kodin përsëri.</string>
+</resources>

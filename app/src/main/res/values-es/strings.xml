@@ -743,7 +743,7 @@
     <string name="playback_default_player">Reproductor predeterminado</string>
     <string name="playback_external_player_label">Reproductor externo</string>
     <string name="playback_afr_mode">Ajuste de frecuencia de fotogramas</string>
-    <string name="playback_dv_hdr_label">Dolby Vision &amp; HDR</string>
+    <string name="playback_dv_hdr_label">Dolby Vision y HDR</string>
     <string name="playback_mpv_decoding_label">Descodificación MPV</string>
     <string name="playback_network_label">Red</string>
     <string name="sub_languages_label">Idiomas</string>
@@ -1010,7 +1010,7 @@
     <string name="autoplay_threshold_pct_desc">Mostrar por porcentaje de reproducción cuando no esté disponible marca de tiempo de outro.</string>
     <string name="autoplay_threshold_min_desc">Mostrar estos minutos antes del final del episodio cuando no esté disponible marca de tiempo de outro.</string>
     <string name="autoplay_regex_matches">Coincide con nombre de transmisión/título/descripción/complemento/url. Ejemplo: 4K|2160p|Remux</string>
-    <string name="autoplay_regex_presets">Presets</string>
+    <string name="autoplay_regex_presets">Preajustes</string>
     <string name="autoplay_invalid_regex">Patrón regex inválido</string>
 
     <string name="layout_title">Configuración de diseño</string>
@@ -2730,7 +2730,7 @@
     <string name="collections_editor_tmdb_default_network">Red de TMDB</string>
     <string name="collections_editor_tmdb_default_discover">Descubrir de TMDB</string>
     <string name="collections_editor_tmdb_movie_collection">Colección de películas de TMDB</string>
-    <string name="collections_editor_tmdb_mode_presets">Presets</string>
+    <string name="collections_editor_tmdb_mode_presets">Preajustes</string>
     <string name="collections_editor_tmdb_mode_public_list">Lista pública</string>
     <string name="collections_editor_tmdb_mode_production">Productora</string>
     <string name="collections_editor_tmdb_mode_network">Red</string>
@@ -2872,15 +2872,15 @@
     <string name="collection_editor_choice_both">Ambos</string>
     <string name="collection_editor_resolved_trakt_list">Lista de Trakt resuelta</string>
     <string name="collection_editor_trakt_search_placeholder">Buscar título, URL de Trakt o ID de lista</string>
-    <string name="collection_editor_trakt_name_placeholder">Weekend Watch, Award Winners</string>
+    <string name="collection_editor_trakt_name_placeholder">Para el fin de semana, Ganadoras de premios</string>
     <string name="collection_editor_folder_count_one">%1$d elemento</string>
     <string name="collection_editor_folder_count_other">%1$d elementos</string>
     <string name="collections_editor_delete_folder_title">¿Eliminar carpeta?</string>
     <string name="collections_editor_delete_folder_subtitle">Esto eliminará permanentemente \"%1$s\" y su contenido.</string>
-    <string name="collections_editor_tmdb_movie_title_placeholder">Marvel Movies, Netflix Originals, Pixar</string>
-    <string name="collections_editor_tmdb_tv_title_placeholder">Best Action Movies, Korean Dramas, 2024 Animation</string>
-    <string name="collections_editor_tmdb_person_title_placeholder">Tom Hanks Movies, Favorite Actors</string>
-    <string name="collections_editor_tmdb_director_title_placeholder">Christopher Nolan Movies, Favorite Directors</string>
+    <string name="collections_editor_tmdb_movie_title_placeholder">Películas de Marvel, Originales de Netflix, Pixar</string>
+    <string name="collections_editor_tmdb_tv_title_placeholder">Mejores películas de acción, Dramas coreanos, Animación de 2024</string>
+    <string name="collections_editor_tmdb_person_title_placeholder">Películas de Tom Hanks, Actores favoritos</string>
+    <string name="collections_editor_tmdb_director_title_placeholder">Películas de Christopher Nolan, Directores favoritos</string>
     <string name="collections_editor_tmdb_keywords_placeholder">9715 para superhéroe</string>
     <string name="collections_editor_tmdb_without_keywords_placeholder">9715</string>
     <string name="collections_editor_tmdb_companies_placeholder">420 para Marvel Studios</string>
@@ -3101,7 +3101,6 @@
     <string name="supporters_error_load">No se pudieron cargar los apoyadores.</string>
     <string name="contributors_error_load">No se pudieron cargar los colaboradores.</string>
     <string name="sponsors_error_load">No se pudieron cargar los patrocinadores.</string>
-    <string name="contributors_error_api_not_configured">La API de colaboradores no está configurada.</string>
     <string name="contributors_error_api_http">Error de la API de colaboradores: %1$d</string>
     <string name="supporters_error_api_http">Error de la API de donaciones: %1$d</string>
     <string name="sponsors_error_api_http">Error de la API de patrocinadores: %1$d</string>
@@ -3990,7 +3989,7 @@
     <string name="seek_thumbnails_time_left_minutes">Quedan unos %1$d min %2$d s</string>
     <string name="seek_thumbnails_count">%1$d de %2$d</string>
     <string name="seek_thumbnails_start_now">Empezar a ver ahora</string>
-    <string name="seek_thumbnails_settings_hint">Actívalo o desactívalo en Configuración › Reproducción › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Actívalo o desactívalo en Configuración › Reproducción › Interfaz del reproductor</string>
     <string name="seek_thumbnails_progress_chip">Miniaturas %1$d%%</string>
     <string name="party_title">Fiesta de visionado</string>
     <string name="party_settings_subtitle">Ve lo mismo en el mismo momento con gente de otras casas</string>
@@ -4753,7 +4752,7 @@
         <item quantity="other">Se estrena en %d días</item>
     </plurals>
     <string name="cd_in_library">En la biblioteca</string>
-    <string name="library_added_to_status">Añadido a %1$s</string>
+    <string name="library_added_to_status">Añadido a: %1$s</string>
     <string name="settings_content_discovery_addons_list_subtitle">Instala, elimina y ordena tus complementos</string>
     <string name="settings_content_discovery_section_sources">Fuentes</string>
     <string name="settings_content_discovery_section_home">Inicio</string>
@@ -4821,7 +4820,7 @@
     <string name="library_empty_local_hint">Cambia los filtros o empieza a guardar tus favoritos para verlos aquí</string>
     <string name="library_empty_trakt_hint">Cambia los filtros o usa + en los detalles para añadir elementos a la lista de seguimiento o a listas</string>
     <string name="library_empty_simkl_hint">Cambia los filtros o usa + en los detalles para añadir elementos a un estado de Simkl</string>
-    <string name="autosync_status_partial">Sincronizados en parte</string>
+    <string name="autosync_status_partial">Sincronizado en parte</string>
     <string name="autosync_status_disabled">Desactivada</string>
     <string name="subtitle_sync_panel_title">Sincronización de subtítulos</string>
     <string name="subtitle_sync_force_audio">Sincronizar con el audio</string>

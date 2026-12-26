@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">שני הגיבויים החדשים ביותר נשמרים, וגם החדש ביותר עם סיסמאות</string>
+    <string name="backup_with_secrets">עם סיסמאות ומפתחות</string>
+    <string name="backup_replace_title">להחליף גיבוי ישן יותר?</string>
+    <string name="backup_replace_sub">Arc מסיר את הגיבוי הזה אחרי שהחדש נשמר.</string>
+    <string name="backup_replace_title_two">להחליף שני גיבויים ישנים יותר?</string>
+    <string name="backup_replace_sub_two">Arc מסיר את הגיבויים האלה אחרי שהחדש נשמר.</string>
+</resources>

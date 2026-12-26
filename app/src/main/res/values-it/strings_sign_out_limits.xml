@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">Serve il PIN di %1$s per uscire</string>
+    <string name="sign_out_limits_return">I limiti di età tornano quando accedi di nuovo a questo account su questo dispositivo.</string>
+</resources>

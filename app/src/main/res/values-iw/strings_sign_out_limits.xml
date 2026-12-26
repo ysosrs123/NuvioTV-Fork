@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">נדרשת הסיסמה של %1$s כדי להתנתק</string>
+    <string name="sign_out_limits_return">הגבלות הגיל חוזרות כשמתחברים שוב לחשבון הזה במכשיר הזה.</string>
+</resources>

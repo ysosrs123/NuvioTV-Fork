@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">En yeni iki yedeği ve şifre içeren en yeni yedeği saklar</string>
+    <string name="backup_with_secrets">Şifreler ve anahtarlar dahil</string>
+    <string name="backup_replace_title">Eski bir yedek değiştirilsin mi?</string>
+    <string name="backup_replace_sub">Arc, yeni yedek kaydedildikten sonra bu yedeği kaldırır.</string>
+    <string name="backup_replace_title_two">İki eski yedek değiştirilsin mi?</string>
+    <string name="backup_replace_sub_two">Arc, yeni yedek kaydedildikten sonra bu yedekleri kaldırır.</string>
+</resources>

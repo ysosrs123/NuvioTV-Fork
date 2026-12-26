@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">الحد الأدنى للتقييم</string>
+    <string name="scout_min_rating_sub">يستبعد Scout العناوين ذات التقييم الأقل على TMDB</string>
+    <string name="scout_min_rating_unrated">العناوين التي لا تقييم لها بعد تُحسب 6</string>
+    <string name="scout_min_rating_none">بلا حد أدنى</string>
+    <string name="scout_min_rating_usual">المعتاد</string>
+    <string name="scout_min_rating_few">قد تقصر بعض الصفوف</string>
+</resources>

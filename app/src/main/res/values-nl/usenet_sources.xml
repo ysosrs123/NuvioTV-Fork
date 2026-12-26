@@ -257,7 +257,7 @@
     <string name="usenet_filter_excluded">Uitgesloten</string>
     <string name="usenet_filter_excluded_hint">Verberg releases die overeenkomen met een van de gekozen waarden.</string>
     <string name="usenet_filter_included">Altijd meegenomen</string>
-    <string name="usenet_filter_included_hint">Behoud overeenkomsten ondanks de andere filters voor categorie, grootte en leeftijd. Wachtwoordcontroles, profielregels en het maximale aantal resultaten blijven gelden.</string>
+    <string name="usenet_filter_included_hint">Behoud overeenkomsten ondanks de andere filters voor categorie, grootte en leeftijd. Wachtwoordcontroles, de regels van het sorteerprofiel en het maximale aantal resultaten blijven gelden.</string>
     <string name="usenet_filter_preferred">Voorkeur</string>
     <string name="usenet_filter_preferred_hint">Kies de waarden die bovenaan moeten komen en stel daarna de voorkeursvolgorde in.</string>
     <string name="usenet_filter_resolution">Resolutie</string>

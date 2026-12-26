@@ -2815,7 +2815,7 @@
     <string name="player_error_mpv_surface_failed">初始化 libmpv 表面失败</string>
     <string name="player_error_mpv_playback_failed">初始化 libmpv 播放失败</string>
     <string name="player_error_torrent">Torrent 错误：%1$s</string>
-    <string name="player_error_torrent_no_space">此设备上的可用空间不足，无法启动此 torrent。请释放一些空间，或使用「Clear torrent cache」。</string>
+    <string name="player_error_torrent_no_space">此设备上的可用空间不足，无法启动此 torrent。请释放一些空间，或使用「清除 torrent 缓存」。</string>
     <string name="player_error_playback_fallback">播放错误</string>
     <!-- 字幕时间同步恢复 -->
     <string name="subtitle_timing_file_no_lines">在此文件中找不到字幕行。</string>
@@ -2952,7 +2952,6 @@
     <string name="supporters_error_load">无法加载支持者。</string>
     <string name="contributors_error_load">无法加载贡献者。</string>
     <string name="sponsors_error_load">无法加载赞助商。</string>
-    <string name="contributors_error_api_not_configured">贡献者 API 未配置。</string>
     <string name="contributors_error_api_http">贡献者 API 错误：%1$d</string>
     <string name="supporters_error_api_http">捐赠 API 错误：%1$d</string>
     <string name="sponsors_error_api_http">赞助商 API 错误：%1$d</string>
@@ -3970,7 +3969,7 @@
     <string name="seek_thumbnails_time_left_minutes">剩余约 %1$d 分 %2$d 秒</string>
     <string name="seek_thumbnails_count">%1$d / %2$d</string>
     <string name="seek_thumbnails_start_now">立即观看</string>
-    <string name="seek_thumbnails_settings_hint">可在 设置 › 播放 › Player Interface 中开启或关闭</string>
+    <string name="seek_thumbnails_settings_hint">可在 设置 › 播放 › 播放器界面 中开启或关闭</string>
     <string name="seek_thumbnails_progress_chip">缩略图 %1$d%%</string>
     <string name="party_title">观影派对</string>
     <string name="party_settings_subtitle">与其他家庭的人在同一时刻观看同一内容</string>

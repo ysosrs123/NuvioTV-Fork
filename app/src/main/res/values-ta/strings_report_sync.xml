@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">ஒலி எப்படிப் பொருந்தவில்லை?</string>
+    <string name="report_sync_hint">பேசும்போது உதடுகளைக் கவனியுங்கள். தெரிந்ததற்குப் பதிலளியுங்கள், அல்லது பதிலின்றித் தொடருங்கள்.</string>
+    <string name="report_sync_comes">ஒலி வருவது</string>
+    <string name="report_sync_gap">எவ்வளவு வித்தியாசம்</string>
+    <string name="report_sync_with">எதில் நடக்கிறது</string>
+    <string name="report_sync_not_sure">உறுதியாகத் தெரியவில்லை</string>
+    <string name="report_sync_early">முன்னதாக</string>
+    <string name="report_sync_late">தாமதமாக</string>
+    <string name="report_sync_drifts">முதலில் சரி, பிறகு விலகும்</string>
+    <string name="report_sync_slight">அரிதாகவே தெரியும்</string>
+    <string name="report_sync_half">சுமார் அரை வினாடி</string>
+    <string name="report_sync_second">ஒரு வினாடி அல்லது மேல்</string>
+    <string name="report_sync_one_title">இதில் மட்டும்</string>
+    <string name="report_sync_everything">பார்க்கும் அனைத்திலும்</string>
+</resources>

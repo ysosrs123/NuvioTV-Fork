@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">Se necesita el PIN de %1$s para cerrar sesión</string>
+    <string name="sign_out_limits_return">Los límites de clasificación vuelven cuando inicias sesión de nuevo en esta cuenta en este dispositivo.</string>
+</resources>

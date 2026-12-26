@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Âm thanh lệch như thế nào?</string>
+    <string name="report_sync_hint">Hãy nhìn môi khi có người nói. Trả lời điều bạn biết, hoặc tiếp tục mà không trả lời.</string>
+    <string name="report_sync_comes">Âm thanh đến</string>
+    <string name="report_sync_gap">Lệch bao nhiêu</string>
+    <string name="report_sync_with">Xảy ra với</string>
+    <string name="report_sync_not_sure">Không chắc</string>
+    <string name="report_sync_early">Quá sớm</string>
+    <string name="report_sync_late">Quá muộn</string>
+    <string name="report_sync_drifts">Lúc đầu khớp, sau đó lệch dần</string>
+    <string name="report_sync_slight">Chỉ hơi nhận ra</string>
+    <string name="report_sync_half">Khoảng nửa giây</string>
+    <string name="report_sync_second">Một giây trở lên</string>
+    <string name="report_sync_one_title">Chỉ phim này</string>
+    <string name="report_sync_everything">Mọi thứ tôi xem</string>
+</resources>

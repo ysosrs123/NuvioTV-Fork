@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Mantém as duas cópias mais recentes e a mais recente com palavras-passe</string>
+    <string name="backup_with_secrets">Com palavras-passe e chaves</string>
+    <string name="backup_replace_title">Substituir uma cópia mais antiga?</string>
+    <string name="backup_replace_sub">O Arc remove esta cópia depois de a nova ser guardada.</string>
+    <string name="backup_replace_title_two">Substituir duas cópias mais antigas?</string>
+    <string name="backup_replace_sub_two">O Arc remove estas cópias depois de a nova ser guardada.</string>
+</resources>

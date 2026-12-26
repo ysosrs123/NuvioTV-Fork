@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">كيف يختلف توقيت الصوت؟</string>
+    <string name="report_sync_hint">راقب شفتي المتحدث. أجب عمّا تستطيع، أو تابع دون إجابة.</string>
+    <string name="report_sync_comes">الصوت يأتي</string>
+    <string name="report_sync_gap">مقدار الفرق</string>
+    <string name="report_sync_with">يحدث مع</string>
+    <string name="report_sync_not_sure">لست متأكدًا</string>
+    <string name="report_sync_early">مبكرًا</string>
+    <string name="report_sync_late">متأخرًا</string>
+    <string name="report_sync_drifts">متزامنًا أولًا ثم يبتعد</string>
+    <string name="report_sync_slight">بالكاد يُلاحظ</string>
+    <string name="report_sync_half">نحو نصف ثانية</string>
+    <string name="report_sync_second">ثانية أو أكثر</string>
+    <string name="report_sync_one_title">هذا العنوان فقط</string>
+    <string name="report_sync_everything">كل ما أشاهده</string>
+</resources>

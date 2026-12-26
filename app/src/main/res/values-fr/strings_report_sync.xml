@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Comment le son est-il décalé ?</string>
+    <string name="report_sync_hint">Regardez les lèvres quand quelqu\'un parle. Répondez à ce que vous pouvez, ou continuez sans.</string>
+    <string name="report_sync_comes">Le son arrive</string>
+    <string name="report_sync_gap">Écart</string>
+    <string name="report_sync_with">Cela arrive avec</string>
+    <string name="report_sync_not_sure">Je ne sais pas</string>
+    <string name="report_sync_early">Trop tôt</string>
+    <string name="report_sync_late">Trop tard</string>
+    <string name="report_sync_drifts">Juste au début, puis se décale</string>
+    <string name="report_sync_slight">À peine perceptible</string>
+    <string name="report_sync_half">Environ une demi-seconde</string>
+    <string name="report_sync_second">Une seconde ou plus</string>
+    <string name="report_sync_one_title">Ce titre seulement</string>
+    <string name="report_sync_everything">Tout ce que je regarde</string>
+</resources>

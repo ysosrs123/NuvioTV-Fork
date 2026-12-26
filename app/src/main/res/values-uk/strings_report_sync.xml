@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Як розходиться звук?</string>
+    <string name="report_sync_hint">Стежте за губами того, хто говорить. Дайте відповідь, на що можете, або продовжте без неї.</string>
+    <string name="report_sync_comes">Звук іде</string>
+    <string name="report_sync_gap">Яка різниця</string>
+    <string name="report_sync_with">Це буває</string>
+    <string name="report_sync_not_sure">Не впевнений</string>
+    <string name="report_sync_early">Зарано</string>
+    <string name="report_sync_late">Запізно</string>
+    <string name="report_sync_drifts">Спочатку точно, потім відходить</string>
+    <string name="report_sync_slight">Ледь помітна</string>
+    <string name="report_sync_half">Близько пів секунди</string>
+    <string name="report_sync_second">Секунда або більше</string>
+    <string name="report_sync_one_title">Лише тут</string>
+    <string name="report_sync_everything">В усьому, що дивлюся</string>
+</resources>

@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Titlar från din medieserver kan inte läggas till i det här biblioteket. Slå på Använd tilläggsmetadata för servern för att spara dem här.</string>
     <string name="library_source_servers">Servrar</string>
     <string name="library_servers_empty_title">Inga bibliotek valda</string>
-    <string name="library_servers_empty_message">Välj vilka bibliotek som ska visas i Inställningar, under Content &amp; discovery, sedan Medieservrar.</string>
+    <string name="library_servers_empty_message">Välj vilka bibliotek som ska visas i Inställningar, under Innehåll &amp; Upptäckter, sedan Medieservrar.</string>
     <string name="library_server_load_failed">Kunde inte läsa in %1$s</string>
     <string name="servers_add_silo_description">Logga in med en kod på telefonen eller med ditt Silo-lösenord.</string>
     <string name="silo_setup_title">Lägg till Silo</string>

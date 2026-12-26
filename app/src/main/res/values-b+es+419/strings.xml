@@ -771,7 +771,7 @@
     <string name="playback_default_player">Reproductor predeterminado</string>
     <string name="playback_external_player_label">Reproductor externo</string>
     <string name="playback_afr_mode">Ajuste de frecuencia de cuadros</string>
-    <string name="playback_dv_hdr_label">Dolby Vision &amp; HDR</string>
+    <string name="playback_dv_hdr_label">Dolby Vision y HDR</string>
     <string name="playback_mpv_decoding_label">Decodificación MPV</string>
     <string name="playback_network_label">Red</string>
     <string name="sub_languages_label">Idiomas</string>
@@ -2753,7 +2753,7 @@
     <string name="collections_valid_summary">%1$d colección(es), %2$d carpeta(s)</string>
     <string name="collections_confirm_import">Confirmar importación</string>
     <string name="collections_folder_count">%1$d carpeta(s)</string>
-    <string name="collections_pinned">Pinned</string>
+    <string name="collections_pinned">Fijada</string>
 
     <!-- Collection Editor -->
     <string name="collections_editor_row_title">Título de la fila</string>
@@ -3210,7 +3210,6 @@
     <string name="supporters_error_load">No se pudieron cargar los patrocinadores.</string>
     <string name="contributors_error_load">No se pudieron cargar los contribuidores.</string>
     <string name="sponsors_error_load">No se pudieron cargar los sponsors.</string>
-    <string name="contributors_error_api_not_configured">La API de contribuidores no está configurada.</string>
     <string name="contributors_error_api_http">Error de API de contribuidores: %1$d</string>
     <string name="supporters_error_api_http">Error de API de donaciones: %1$d</string>
     <string name="sponsors_error_api_http">Error de API de sponsors: %1$d</string>

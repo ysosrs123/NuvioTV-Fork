@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Mažiausias įvertinimas</string>
+    <string name="scout_min_rating_sub">„Scout“ praleidžia kūrinius, kurių įvertinimas TMDB mažesnis</string>
+    <string name="scout_min_rating_unrated">Dar neįvertinti kūriniai laikomi įvertintais 6</string>
+    <string name="scout_min_rating_none">Be ribos</string>
+    <string name="scout_min_rating_usual">Įprastas</string>
+    <string name="scout_min_rating_few">Kai kurios eilutės sutrumpėja</string>
+</resources>

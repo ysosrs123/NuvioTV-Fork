@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Skenirajte kodo s telefonom ali vnesite naslov v spletni brskalnik.</string>
+    <string name="scout_picks_quick_failed">Naslovov ni bilo mogoče naložiti</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Za predvajalnik in stran s profili, kjer Način Ambient ne deluje.</string>
+</resources>

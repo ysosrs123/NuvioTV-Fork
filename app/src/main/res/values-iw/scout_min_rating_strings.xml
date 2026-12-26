@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">דירוג מינימלי</string>
+    <string name="scout_min_rating_sub">Scout משמיט כותרים עם דירוג נמוך יותר ב-TMDB</string>
+    <string name="scout_min_rating_unrated">כותרים שעדיין אין להם דירוג נחשבים 6</string>
+    <string name="scout_min_rating_none">ללא מינימום</string>
+    <string name="scout_min_rating_usual">הרגיל</string>
+    <string name="scout_min_rating_few">חלק מהשורות מתקצרות</string>
+</resources>

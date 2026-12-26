@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">Zum Abmelden ist die PIN von %1$s nötig</string>
+    <string name="sign_out_limits_return">Die Altersgrenzen kommen zurück, wenn du dich auf diesem Gerät wieder bei diesem Konto anmeldest.</string>
+</resources>

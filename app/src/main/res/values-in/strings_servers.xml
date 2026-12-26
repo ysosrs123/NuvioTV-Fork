@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Judul dari server media Anda tidak bisa ditambahkan ke pustaka ini. Aktifkan Gunakan metadata addon untuk server tersebut agar bisa disimpan di sini.</string>
     <string name="library_source_servers">Server</string>
     <string name="library_servers_empty_title">Belum ada pustaka dipilih</string>
-    <string name="library_servers_empty_message">Pilih pustaka yang ditampilkan di Pengaturan, pada Content &amp; discovery, lalu Server media.</string>
+    <string name="library_servers_empty_message">Pilih pustaka yang ditampilkan di Pengaturan, pada Konten &amp; Penemuan, lalu Server media.</string>
     <string name="library_server_load_failed">Tidak dapat memuat %1$s</string>
     <string name="servers_add_silo_description">Masuk dengan kode di ponsel Anda, atau dengan kata sandi Silo Anda.</string>
     <string name="silo_setup_title">Tambah Silo</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Отсканируйте код телефоном или введите адрес в веб-браузере.</string>
+    <string name="scout_picks_quick_failed">Не удалось загрузить названия</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Для плеера и страницы профилей, где Ambient-режим не работает.</string>
+</resources>

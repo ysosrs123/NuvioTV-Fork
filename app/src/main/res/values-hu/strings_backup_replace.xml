@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Megtartja a két legújabb mentést és a legújabbat jelszavakkal</string>
+    <string name="backup_with_secrets">Jelszavakkal és kulcsokkal</string>
+    <string name="backup_replace_title">Lecserélsz egy régebbi mentést?</string>
+    <string name="backup_replace_sub">Az Arc eltávolítja ezt a mentést, miután az új elkészült.</string>
+    <string name="backup_replace_title_two">Lecserélsz két régebbi mentést?</string>
+    <string name="backup_replace_sub_two">Az Arc eltávolítja ezeket a mentéseket, miután az új elkészült.</string>
+</resources>

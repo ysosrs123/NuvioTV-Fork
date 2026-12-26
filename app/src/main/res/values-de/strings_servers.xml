@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Titel von Ihrem Medienserver können dieser Bibliothek nicht hinzugefügt werden. Schalten Sie für den Server Add-on-Metadaten verwenden ein, um sie hier zu speichern.</string>
     <string name="library_source_servers">Server</string>
     <string name="library_servers_empty_title">Keine Bibliotheken ausgewählt</string>
-    <string name="library_servers_empty_message">Wählen Sie in den Optionen unter Content &amp; discovery, dann Medienserver, welche Bibliotheken angezeigt werden.</string>
+    <string name="library_servers_empty_message">Wählen Sie in den Optionen unter Inhalte &amp; Entdecken, dann Medienserver, welche Bibliotheken angezeigt werden.</string>
     <string name="library_server_load_failed">%1$s konnte nicht geladen werden</string>
     <string name="servers_add_silo_description">Melden Sie sich mit einem Code auf Ihrem Smartphone oder mit Ihrem Silo-Passwort an.</string>
     <string name="silo_setup_title">Silo hinzufügen</string>

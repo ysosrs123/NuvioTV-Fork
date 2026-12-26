@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Hvordan er lyden forskudt?</string>
+    <string name="report_sync_hint">Hold øje med læberne, når nogen taler. Svar på det, du kan, eller fortsæt uden.</string>
+    <string name="report_sync_comes">Lyden kommer</string>
+    <string name="report_sync_gap">Hvor stor forskel</string>
+    <string name="report_sync_with">Det sker med</string>
+    <string name="report_sync_not_sure">Ikke sikker</string>
+    <string name="report_sync_early">For tidligt</string>
+    <string name="report_sync_late">For sent</string>
+    <string name="report_sync_drifts">Passer først, glider så</string>
+    <string name="report_sync_slight">Kun lige mærkbart</string>
+    <string name="report_sync_half">Cirka et halvt sekund</string>
+    <string name="report_sync_second">Et sekund eller mere</string>
+    <string name="report_sync_one_title">Kun denne titel</string>
+    <string name="report_sync_everything">Alt, jeg ser</string>
+</resources>

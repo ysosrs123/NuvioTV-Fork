@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">保留最新的兩個備份，以及最新的含密碼備份</string>
+    <string name="backup_with_secrets">含密碼和金鑰</string>
+    <string name="backup_replace_title">取代一個舊備份？</string>
+    <string name="backup_replace_sub">新備份儲存後，Arc 會移除此備份。</string>
+    <string name="backup_replace_title_two">取代兩個舊備份？</string>
+    <string name="backup_replace_sub_two">新備份儲存後，Arc 會移除這兩個備份。</string>
+</resources>

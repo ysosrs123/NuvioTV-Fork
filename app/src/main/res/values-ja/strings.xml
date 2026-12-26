@@ -229,8 +229,8 @@
     <string name="detail_tab_ratings">評価</string>
     <string name="detail_tab_more_like_this">関連作品</string>
     <string name="detail_tab_trailer">予告編</string>
-    <string name="detail_more_like_this_powered_by_tmdb">Powered by TMDB</string>
-    <string name="detail_more_like_this_powered_by_trakt">Powered by Trakt</string>
+    <string name="detail_more_like_this_powered_by_tmdb">データ提供: TMDB</string>
+    <string name="detail_more_like_this_powered_by_trakt">データ提供: Trakt</string>
     <string name="detail_comments_title">コメント</string>
     <string name="detail_comments_subtitle">Traktのレビュー</string>
     <string name="detail_comments_subtitle_episode">S%1$dE%2$d のTraktレビュー</string>
@@ -1481,19 +1481,19 @@
     <string name="stream_info_section_video">VIDEO</string>
     <string name="stream_info_section_audio">AUDIO</string>
     <string name="stream_info_section_subtitle">SUBTITLE</string>
-    <string name="stream_info_filename">Filename</string>
-    <string name="stream_info_size">Size</string>
+    <string name="stream_info_filename">ファイル名</string>
+    <string name="stream_info_size">サイズ</string>
     <string name="stream_info_codec">Codec</string>
-    <string name="stream_info_resolution">Resolution</string>
+    <string name="stream_info_resolution">解像度</string>
     <string name="stream_info_frame_rate">Frame Rate</string>
-    <string name="stream_info_bitrate">Bitrate</string>
-    <string name="stream_info_channels">Channels</string>
+    <string name="stream_info_bitrate">ビットレート</string>
+    <string name="stream_info_channels">チャンネル</string>
     <string name="stream_info_sample_rate">Sample Rate</string>
-    <string name="stream_info_language">Language</string>
-    <string name="stream_info_name">Name</string>
-    <string name="stream_info_source">Source</string>
-    <string name="stream_info_subtitle_source_addon">Addon</string>
-    <string name="stream_info_subtitle_source_embedded">Embedded</string>
+    <string name="stream_info_language">言語</string>
+    <string name="stream_info_name">名前</string>
+    <string name="stream_info_source">ソース</string>
+    <string name="stream_info_subtitle_source_addon">アドオン</string>
+    <string name="stream_info_subtitle_source_embedded">埋め込み</string>
     <string name="stream_info_player_engine">Player Engine</string>
 
     <string name="sources_title">ソース</string>
@@ -2488,7 +2488,6 @@
     <string name="supporters_error_load">サポーターを読み込めませんでした。</string>
     <string name="contributors_error_load">貢献者を読み込めませんでした。</string>
     <string name="sponsors_error_load">スポンサーを読み込めませんでした。</string>
-    <string name="contributors_error_api_not_configured">貢献者APIが設定されていません。</string>
     <string name="contributors_error_api_http">貢献者APIエラー: %1$d</string>
     <string name="supporters_error_api_http">寄付APIエラー: %1$d</string>
     <string name="sponsors_error_api_http">スポンサーAPIエラー: %1$d</string>
@@ -2761,7 +2760,7 @@
     <string name="hero_synopsis_dismiss_hint">戻るボタンで閉じる</string>
     <string name="playback_unavailable">再生できません</string>
     <string name="playback_unavailable_message">現在の設定では、このタイトルは再生できません。</string>
-    <string name="detail_more_like_this_powered_by_simkl">Powered by Simkl</string>
+    <string name="detail_more_like_this_powered_by_simkl">データ提供: Simkl</string>
     <string name="collections_editor_tmdb_without_watch_providers">除外する視聴プロバイダーID</string>
     <string name="collections_editor_tmdb_without_watch_providers_helper">選択した地域でこれらのTMDB視聴プロバイダー番号から視聴可能なタイトルを除外します。</string>
     <string name="collections_editor_tmdb_without_watch_providers_placeholder">8|337|350</string>
@@ -3204,7 +3203,7 @@
         <item quantity="one">%1$d秒経過してもまだ読み込み中です</item>
         <item quantity="other">%1$d秒経過してもまだ読み込み中です</item>
     </plurals>
-    <string name="stream_info_bitrate_file">Bitrate (file)</string>
+    <string name="stream_info_bitrate_file">ビットレート (ファイル)</string>
     <string name="stream_info_hud">HUD</string>
     <string name="subtitle_delay_reset">リセット</string>
     <string name="player_post_play_because">%1$sを視聴したため</string>
@@ -4088,7 +4087,7 @@
     <string name="seek_thumbnails_time_left_minutes">残り約%1$d分%2$d秒</string>
     <string name="seek_thumbnails_count">%1$d / %2$d</string>
     <string name="seek_thumbnails_start_now">今すぐ視聴</string>
-    <string name="seek_thumbnails_settings_hint">設定 › 再生 › Player Interface でオン/オフを切り替えられます</string>
+    <string name="seek_thumbnails_settings_hint">設定 › 再生 › プレーヤーインターフェース でオン/オフを切り替えられます</string>
     <string name="seek_thumbnails_progress_chip">サムネイル %1$d%%</string>
     <string name="party_title">ウォッチパーティー</string>
     <string name="party_settings_subtitle">離れた家の人と同じ作品を同じタイミングで観る</string>

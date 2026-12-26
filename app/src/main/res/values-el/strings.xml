@@ -1812,7 +1812,7 @@
   <string name="subtitle_timing_press_sync">Πατήστε Συγχρονισμός όταν ακούσετε μια γραμμή διαλόγου.</string>
   <string name="subtitle_timing_sync_button">Συγχρονισμός</string>
   <string name="subtitle_timing_select_addon_first">Επιλέξτε πρώτα κομμάτι υποτίτλων από πρόσθετο.</string>
-  <string name="subtitle_auto_sync_select_addon_track">Επιλέξτε κομμάτι υποτίτλων από πρόσθετο για χρήση Auto Sync.</string>
+  <string name="subtitle_auto_sync_select_addon_track">Επιλέξτε κομμάτι υποτίτλων από πρόσθετο για χρήση του αυτόματου συγχρονισμού.</string>
   <string name="subtitle_auto_sync_applied">Εφαρμόστηκε συγχρονισμός: %1$s</string>
   <string name="subtitle_timing_loading">Φόρτωση γραμμών υποτίτλων…</string>
   <string name="subtitle_timing_no_lines_found">Δεν βρέθηκαν γραμμές υποτίτλων γύρω από αυτή τη στιγμή.</string>
@@ -2964,7 +2964,6 @@
   <string name="supporters_error_load">Δεν ήταν δυνατή η φόρτωση των υποστηρικτών.</string>
   <string name="contributors_error_load">Δεν ήταν δυνατή η φόρτωση των συντελεστών.</string>
   <string name="sponsors_error_load">Δεν ήταν δυνατή η φόρτωση των χορηγών.</string>
-  <string name="contributors_error_api_not_configured">Το API συντελεστών δεν είναι ρυθμισμένο.</string>
   <string name="contributors_error_api_http">Σφάλμα API συντελεστών: %1$d</string>
   <string name="supporters_error_api_http">Σφάλμα API δωρητών: %1$d</string>
   <string name="sponsors_error_api_http">Σφάλμα API χορηγών: %1$d</string>
@@ -3688,7 +3687,7 @@
     <string name="diag_value_el_all_layers_fmt">%1$s · RPU + BL + EL, χρήση και των τριών στρώσεων</string>
     <string name="diag_value_el_converted_fmt">%1$s · BL + RPU, μετατροπή σε 8.1 (χωρίς χρήση EL)</string>
     <string name="diag_value_el_base_only_fmt">%1$s · μόνο BL (χωρίς χρήση RPU και EL)</string>
-    <string name="diag_label_dv_hdr_mastering">DV HDR mastering</string>
+    <string name="diag_label_dv_hdr_mastering">Mastering HDR DV</string>
     <string name="diag_label_dv_rpu_drops">Απώλειες DV RPU</string>
     <string name="sub_tertiary_lang">Τρίτη προτιμώμενη γλώσσα</string>
     <string name="sub_addon_subtitles">Υπότιτλοι πρόσθετων</string>

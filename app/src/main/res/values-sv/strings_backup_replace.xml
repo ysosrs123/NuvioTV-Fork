@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Behåller de två nyaste kopiorna och den nyaste med lösenord</string>
+    <string name="backup_with_secrets">Med lösenord och nycklar</string>
+    <string name="backup_replace_title">Ersätta en äldre säkerhetskopia?</string>
+    <string name="backup_replace_sub">Arc tar bort den här säkerhetskopian när den nya har sparats.</string>
+    <string name="backup_replace_title_two">Ersätta två äldre säkerhetskopior?</string>
+    <string name="backup_replace_sub_two">Arc tar bort de här säkerhetskopiorna när den nya har sparats.</string>
+</resources>

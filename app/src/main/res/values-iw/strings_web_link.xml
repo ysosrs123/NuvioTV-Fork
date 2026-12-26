@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">יש לסרוק את הקוד בטלפון, או להקליד את הכתובת בדפדפן אינטרנט.</string>
+    <string name="scout_picks_quick_failed">לא ניתן היה לטעון את הכותרים</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">לנגן ולדף הפרופילים, שבהם מצב אווירה לא פועל.</string>
+</resources>

@@ -2613,7 +2613,6 @@
     <string name="supporters_error_load">Nuk mund të ngarkohen mbështetësit.</string>
     <string name="contributors_error_load">Nuk mund të ngarkohen kontribuesit.</string>
     <string name="sponsors_error_load">Nuk mund të ngarkohen sponsorët.</string>
-    <string name="contributors_error_api_not_configured">API-ja e kontribuesve nuk është konfiguruar.</string>
     <string name="contributors_error_api_http">Gabim i API-së së kontribuesve: %1$d</string>
     <string name="supporters_error_api_http">Gabim i API-së së donacioneve: %1$d</string>
     <string name="sponsors_error_api_http">Gabim i API-së së sponsorëve: %1$d</string>

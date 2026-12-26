@@ -83,10 +83,10 @@
     <string name="scout_why_everyone">Ταιριάζει σε όλους όσους βλέπουν.</string>
     <string name="scout_anime_shounen">Δράση shonen</string>
     <string name="scout_anime_isekai">Isekai</string>
-    <string name="scout_anime_slice_of_life">Slice of life</string>
+    <string name="scout_anime_slice_of_life">Καθημερινή ζωή</string>
     <string name="scout_anime_mecha">Mecha</string>
     <string name="scout_anime_psychological">Ψυχολογικό</string>
-    <string name="scout_anime_magical_girl">Magical girl</string>
+    <string name="scout_anime_magical_girl">Μαγικά κορίτσια</string>
     <string name="scout_topic_true_crime">Αληθινά εγκλήματα</string>
     <string name="scout_topic_nature">Φύση</string>
     <string name="scout_topic_history">Ιστορία</string>
@@ -170,7 +170,7 @@
     <string name="scout_genre_war">Πόλεμος</string>
     <string name="scout_genre_western">Γουέστερν</string>
     <string name="scout_licence_icon_title">Εικονίδιο Scout</string>
-    <string name="scout_licence_icon_body">From Material Design Icons, Apache License 2.0.</string>
+    <string name="scout_licence_icon_body">Από τα Material Design Icons, άδεια Apache 2.0.</string>
     <string name="scout_award_oscar_winners">Όσκαρ: νικητές</string>
     <string name="scout_award_oscar_nominees">Όσκαρ: υποψήφιοι</string>
     <string name="scout_award_lion">Χρυσός Λέων</string>

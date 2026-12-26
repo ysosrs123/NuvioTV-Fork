@@ -178,7 +178,7 @@
     <string name="usenet_indexer_download_user_agent_description">Gửi khi tải xuống tệp NZB của trình chỉ mục này. Giữ nguyên cài đặt chung trừ khi trình chỉ mục này yêu cầu giá trị khác.</string>
     <string name="usenet_indexer_movie_categories">Danh mục phim</string>
     <string name="usenet_indexer_tv_categories">Danh mục chương trình TV</string>
-    <string name="usenet_indexer_categories_hint">Các số danh mục Newznab, phân tách bằng dấu phẩy. Bỏ trống để tìm kiếm %1$s cho phim và %2$s cho TV. Thêm danh mục riêng của trình chỉ mục khi nó xếp một số bản phát hành ra ngoài các số đó.</string>
+    <string name="usenet_indexer_categories_hint">Các số danh mục Newznab, phân tách bằng dấu phẩy. Bỏ trống để tìm phim trong danh mục %1$s và chương trình TV trong danh mục %2$s. Thêm danh mục riêng của trình chỉ mục khi nó xếp một số bản phát hành ra ngoài các số đó.</string>
     <string name="usenet_indexer_categories_invalid">Sử dụng các số danh mục phân tách bằng dấu phẩy, ví dụ 2000,2100.</string>
     <string name="usenet_indexer_timeout">Thời gian chờ yêu cầu</string>
     <string name="usenet_indexer_timeout_description">Thời gian tối đa mỗi yêu cầu đến trình chỉ mục này có thể mất trước khi được tính là thất bại.</string>
@@ -257,7 +257,7 @@
     <string name="usenet_filter_excluded">Loại trừ</string>
     <string name="usenet_filter_excluded_hint">Ẩn các bản phát hành khớp với bất kỳ giá trị nào đã chọn.</string>
     <string name="usenet_filter_included">Bao gồm</string>
-    <string name="usenet_filter_included_hint">Giữ lại các kết quả khớp thông qua các bộ lọc danh mục, dung lượng và số ngày tuổi khác. Kiểm tra mật khẩu, quy tắc hồ sơ và giới hạn số lượng kết quả vẫn được áp dụng.</string>
+    <string name="usenet_filter_included_hint">Giữ lại các kết quả khớp ngay cả khi các bộ lọc khác về danh mục, dung lượng và số ngày tuổi sẽ loại chúng. Kiểm tra mật khẩu, quy tắc của hồ sơ sắp xếp và giới hạn số lượng kết quả vẫn được áp dụng.</string>
     <string name="usenet_filter_preferred">Ưu tiên</string>
     <string name="usenet_filter_preferred_hint">Chọn các giá trị cần xếp hạng trước, sau đó thiết lập thứ tự ưu tiên cho chúng.</string>
     <string name="usenet_filter_resolution">Độ phân giải</string>

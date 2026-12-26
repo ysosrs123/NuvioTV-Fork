@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Scannez le code avec votre téléphone ou saisissez l\'adresse dans un navigateur web.</string>
+    <string name="scout_picks_quick_failed">Impossible de charger les titres</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Pour le lecteur et la page des profils, où le Mode ambiance ne s\'active pas.</string>
+</resources>

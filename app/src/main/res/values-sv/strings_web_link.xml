@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Skanna koden med telefonen eller skriv adressen i en webbläsare.</string>
+    <string name="scout_picks_quick_failed">Titlarna kunde inte läsas in</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">För spelaren och profilsidan, där Ambient-läget inte körs.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">¿Cómo está desincronizado el sonido?</string>
+    <string name="report_sync_hint">Fíjate en los labios de quien habla. Responde lo que puedas o sigue sin responder.</string>
+    <string name="report_sync_comes">El sonido llega</string>
+    <string name="report_sync_gap">Diferencia</string>
+    <string name="report_sync_with">Ocurre con</string>
+    <string name="report_sync_not_sure">No lo sé</string>
+    <string name="report_sync_early">Demasiado pronto</string>
+    <string name="report_sync_late">Demasiado tarde</string>
+    <string name="report_sync_drifts">Bien y luego se desfasa</string>
+    <string name="report_sync_slight">Apenas se nota</string>
+    <string name="report_sync_half">Medio segundo más o menos</string>
+    <string name="report_sync_second">Un segundo o más</string>
+    <string name="report_sync_one_title">Solo este título</string>
+    <string name="report_sync_everything">Todo lo que veo</string>
+</resources>

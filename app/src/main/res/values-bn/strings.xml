@@ -2823,7 +2823,6 @@
     <string name="supporters_error_load">সাপোর্টারদের লোড করা যায়নি।</string>
     <string name="contributors_error_load">কন্ট্রিবিউটরদের লোড করা যায়নি।</string>
     <string name="sponsors_error_load">স্পন্সর লোড করা যাচ্ছে না।</string>
-    <string name="contributors_error_api_not_configured">Contributors API কনফিগার করা নেই।</string>
     <string name="contributors_error_api_http">Contributors API এরর: %1$d</string>
     <string name="supporters_error_api_http">Donations API এরর: %1$d</string>
     <string name="sponsors_error_api_http">Sponsors API এরর: %1$d</string>

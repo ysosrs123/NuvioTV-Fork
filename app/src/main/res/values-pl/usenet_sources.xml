@@ -182,7 +182,7 @@
     <string name="usenet_indexer_download_user_agent_description">Wysyłany przy pobieraniu plików NZB tego indeksera. Zostaw ustawienie globalne, chyba że ten indekser wymaga innego.</string>
     <string name="usenet_indexer_movie_categories">Kategorie filmów</string>
     <string name="usenet_indexer_tv_categories">Kategorie seriali</string>
-    <string name="usenet_indexer_categories_hint">Numery kategorii Newznab, rozdzielone przecinkami. Zostaw puste, aby szukać %1$s dla filmów i %2$s dla seriali. Dodaj własne kategorie indeksera, gdy część wydań trafia poza nie.</string>
+    <string name="usenet_indexer_categories_hint">Numery kategorii Newznab, rozdzielone przecinkami. Zostaw puste, aby szukać filmów w kategorii %1$s, a seriali w kategorii %2$s. Dodaj własne kategorie indeksera, gdy część wydań trafia poza nie.</string>
     <string name="usenet_indexer_categories_invalid">Użyj numerów kategorii rozdzielonych przecinkami, na przykład 2000,2100.</string>
     <string name="usenet_indexer_timeout">Limit czasu żądania</string>
     <string name="usenet_indexer_timeout_description">Jak długo może trwać każde żądanie do tego indeksera, zanim zostanie uznane za nieudane.</string>
@@ -267,7 +267,7 @@
     <string name="usenet_filter_excluded">Wykluczone</string>
     <string name="usenet_filter_excluded_hint">Ukrywa wydania pasujące do dowolnej wybranej wartości.</string>
     <string name="usenet_filter_included">Uwzględnione</string>
-    <string name="usenet_filter_included_hint">Przepuszcza dopasowania przez pozostałe filtry kategorii, rozmiaru i wieku. Sprawdzenie hasła, reguły profilu i limit wyników nadal obowiązują.</string>
+    <string name="usenet_filter_included_hint">Przepuszcza dopasowania przez pozostałe filtry kategorii, rozmiaru i wieku. Sprawdzenie hasła, reguły profilu sortowania i limit wyników nadal obowiązują.</string>
     <string name="usenet_filter_preferred">Preferowane</string>
     <string name="usenet_filter_preferred_hint">Wybierz wartości, które mają być pierwsze, a potem ustaw ich kolejność.</string>
     <string name="usenet_filter_resolution">Rozdzielczość</string>

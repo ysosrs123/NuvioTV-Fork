@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">Pasiekta jungčių riba? Pašalinkite nebenaudojamą programą adresu app.trakt.tv/settings/apps ir įveskite kodą dar kartą.</string>
+</resources>

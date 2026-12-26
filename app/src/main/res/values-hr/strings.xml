@@ -3214,7 +3214,6 @@
     <string name="supporters_error_load">Nije moguće učitati podupiratelje.</string>
     <string name="contributors_error_load">Nije moguće učitati suradnike.</string>
     <string name="sponsors_error_load">Nije moguće učitati sponzore.</string>
-    <string name="contributors_error_api_not_configured">API suradnika nije konfiguriran.</string>
     <string name="contributors_error_api_http">Pogreška API-ja suradnika: %1$d</string>
     <string name="supporters_error_api_http">Pogreška API-ja donacija: %1$d</string>
     <string name="sponsors_error_api_http">Pogreška API-ja sponzora: %1$d</string>

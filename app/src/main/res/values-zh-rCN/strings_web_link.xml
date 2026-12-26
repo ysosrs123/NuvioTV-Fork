@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">用手机扫描二维码，或在网页浏览器中输入该地址。</string>
+    <string name="scout_picks_quick_failed">无法加载影片</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">用于播放器和个人资料页面，氛围模式不会在这些地方运行。</string>
+</resources>

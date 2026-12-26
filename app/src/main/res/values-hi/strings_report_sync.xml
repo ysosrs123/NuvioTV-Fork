@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">आवाज़ कैसे मेल नहीं खाती?</string>
+    <string name="report_sync_hint">बोलते समय होंठ देखें। जो बता सकें बताएँ, या बिना जवाब दिए आगे बढ़ें।</string>
+    <string name="report_sync_comes">आवाज़ आती है</string>
+    <string name="report_sync_gap">कितना अंतर</string>
+    <string name="report_sync_with">कहाँ होता है</string>
+    <string name="report_sync_not_sure">पक्का नहीं</string>
+    <string name="report_sync_early">जल्दी</string>
+    <string name="report_sync_late">देर से</string>
+    <string name="report_sync_drifts">पहले ठीक, फिर खिसकती है</string>
+    <string name="report_sync_slight">मुश्किल से पता चलता है</string>
+    <string name="report_sync_half">लगभग आधा सेकंड</string>
+    <string name="report_sync_second">एक सेकंड या ज़्यादा</string>
+    <string name="report_sync_one_title">सिर्फ़ इसी में</string>
+    <string name="report_sync_everything">जो भी देखूँ, सबमें</string>
+</resources>

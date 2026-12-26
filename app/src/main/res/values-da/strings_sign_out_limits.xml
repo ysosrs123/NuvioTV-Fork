@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">PIN for %1$s kræves for at logge ud</string>
+    <string name="sign_out_limits_return">Aldersgrænserne kommer tilbage, når du logger ind på denne konto igen på denne enhed.</string>
+</resources>

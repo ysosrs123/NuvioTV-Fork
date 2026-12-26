@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">Щоб вийти, потрібен PIN-код профілю %1$s</string>
+    <string name="sign_out_limits_return">Вікові обмеження повернуться, коли ви знову ввійдете в цей обліковий запис на цьому пристрої.</string>
+</resources>

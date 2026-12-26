@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">איך הקול לא מסונכרן?</string>
+    <string name="report_sync_hint">שימו לב לשפתיים כשמישהו מדבר. ענו על מה שאפשר, או המשיכו בלי.</string>
+    <string name="report_sync_comes">הקול מגיע</string>
+    <string name="report_sync_gap">גודל הפער</string>
+    <string name="report_sync_with">זה קורה עם</string>
+    <string name="report_sync_not_sure">לא בטוח</string>
+    <string name="report_sync_early">מוקדם מדי</string>
+    <string name="report_sync_late">מאוחר מדי</string>
+    <string name="report_sync_drifts">בהתחלה מתאים, אחר כך זז</string>
+    <string name="report_sync_slight">בקושי מורגש</string>
+    <string name="report_sync_half">בערך חצי שנייה</string>
+    <string name="report_sync_second">שנייה או יותר</string>
+    <string name="report_sync_one_title">רק הכותר הזה</string>
+    <string name="report_sync_everything">כל מה שאני רואה</string>
+</resources>

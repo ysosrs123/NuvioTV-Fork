@@ -212,7 +212,7 @@
     <string name="playback_default_player">Domyślny odtwarzacz</string>
     <string name="playback_external_player_label">Zewnętrzny odtwarzacz</string>
     <string name="playback_afr_mode">Dopasowanie częstotliwości klatek</string>
-    <string name="playback_dv_hdr_label">Dolby Vision &amp; HDR</string>
+    <string name="playback_dv_hdr_label">Dolby Vision i HDR</string>
     <string name="playback_mpv_decoding_label">Dekodowanie MPV</string>
     <string name="playback_network_label">Sieć</string>
     <string name="playback_afr_off">Wyłączone</string>
@@ -1794,9 +1794,9 @@
     <string name="settings_p2p_hide_stats_title">Ukryj statystyki torrentów</string>
     <string name="settings_p2p_hide_stats_subtitle">Ukryj bufor, seedy, peery i prędkość pobierania podczas ładowania i odtwarzania</string>
     <string name="settings_p2p_profile_title">Profil torrenta</string>
-    <string name="settings_p2p_profile_soft">Soft</string>
-    <string name="settings_p2p_profile_balanced">Balanced</string>
-    <string name="settings_p2p_profile_fast">Fast</string>
+    <string name="settings_p2p_profile_soft">Łagodny</string>
+    <string name="settings_p2p_profile_balanced">Zrównoważony</string>
+    <string name="settings_p2p_profile_fast">Szybki</string>
     <string name="settings_p2p_profile_soft_description">Mniej połączeń z peerami, aby zmniejszyć zużycie baterii i obciążenie sieci</string>
     <string name="settings_p2p_profile_balanced_description">Zalecana równowaga między szybkością startu a stabilnością połączenia</string>
     <string name="settings_p2p_profile_fast_description">Więcej połączeń z peerami dla trudnych lub wysokobitratowych torrentów</string>
@@ -1878,17 +1878,17 @@
     <string name="appearance_startup_splash_subtitle">Pokaż logo i wskaźnik ładowania po wyborze profilu</string>
     <string name="appearance_app_icon_and_banner">Ikona i baner aplikacji</string>
     <string name="appearance_app_icon_and_banner_subtitle">Zmień ikonę i baner aplikacji</string>
-    <string name="appearance_app_icon_arctic_blue">Arctic Blue</string>
+    <string name="appearance_app_icon_arctic_blue">Arktyczny błękit</string>
     <string name="appearance_app_icon_change_failed">Nie udało się zmienić ikony i baneru. Spróbuj ponownie.</string>
     <string name="appearance_app_icon_confirmation_message">Zmiana na %1$s uruchomi ponownie Nuvio Arc z nową ikoną. Ekran główny może potrzebować kilku sekund, aby ją pokazać, a baner TV może wymagać restartu urządzenia. Wybierz OK, aby kontynuować.</string>
     <string name="appearance_app_icon_confirmation_title">Zmienić ikonę aplikacji?</string>
-    <string name="appearance_app_icon_copper">Copper</string>
+    <string name="appearance_app_icon_copper">Miedź</string>
     <string name="appearance_app_icon_emerald">Emerald</string>
-    <string name="appearance_app_icon_graphite">Graphite</string>
+    <string name="appearance_app_icon_graphite">Grafit</string>
     <string name="appearance_app_icon_original">Oryginał</string>
     <string name="appearance_app_icon_picker_subtitle">Każdy styl zawiera pasującą ikonę kwadratową i baner TV</string>
     <string name="appearance_app_icon_picker_title">Wybierz ikonę i baner</string>
-    <string name="appearance_app_icon_rose_gold">Rose Gold</string>
+    <string name="appearance_app_icon_rose_gold">Różowe złoto</string>
     <string name="appearance_launcher_artwork">Grafika launchera</string>
     <string name="appearance_launcher_artwork_subtitle">Wybierz jak Nuvio Arc wygląda na ekranie głównym TV</string>
     <string name="ambient_mode_title">Tryb Ambient</string>
@@ -2018,7 +2018,7 @@
     <string name="collections_editor_delete_folder_subtitle">Spowoduje to trwałe usunięcie \"%1$s\" i jego zawartości.</string>
     <string name="collection_editor_remove_cd">Usuń</string>
     <string name="collection_editor_resolved_trakt_list">Rozwiązana lista Trakt</string>
-    <string name="collection_editor_trakt_name_placeholder">Weekend Watch, Award Winners</string>
+    <string name="collection_editor_trakt_name_placeholder">Na weekend, Nagradzane filmy</string>
     <string name="collection_editor_trakt_search_placeholder">Szukaj tytułu, URL Trakt lub ID listy</string>
     <string name="collections_editor_add_trakt_source">Dodaj listę Trakt</string>
     <string name="collections_editor_country_india">Indie</string>
@@ -2083,7 +2083,7 @@
     <string name="collections_editor_tmdb_mode_production">Produkcja</string>
     <string name="collections_editor_tmdb_mode_public_list">Lista publiczna</string>
     <string name="collections_editor_tmdb_movie_collection">Kolekcja filmów TMDB</string>
-    <string name="collections_editor_tmdb_movie_title_placeholder">Marvel Movies, Netflix Originals, Pixar</string>
+    <string name="collections_editor_tmdb_movie_title_placeholder">Filmy Marvela, Oryginalne produkcje Netflixa, Pixar</string>
     <string name="collections_editor_tmdb_networks_placeholder">213 dla Netflix</string>
     <string name="collections_editor_tmdb_person_credits">Filmografia osoby</string>
     <string name="collections_editor_tmdb_placeholder_collection">10 dla Star Wars Collection</string>
@@ -2092,7 +2092,7 @@
     <string name="collections_editor_tmdb_placeholder_network">213 dla Netflix, 49 dla HBO, 2739 dla Disney+</string>
     <string name="collections_editor_tmdb_rating_max_placeholder">10</string>
     <string name="collections_editor_tmdb_rating_min_placeholder">7.0</string>
-    <string name="collections_editor_tmdb_tv_title_placeholder">Best Action Movies, Korean Dramas, 2024 Animation</string>
+    <string name="collections_editor_tmdb_tv_title_placeholder">Najlepsze filmy akcji, Koreańskie dramy, Animacje 2024</string>
     <string name="collections_editor_tmdb_watch_region">Region oglądania</string>
     <string name="collections_editor_tmdb_watch_region_helper">Kod kraju ISO 3166-1, w którym tytuł jest dostępny. Przykład: US, GB.</string>
     <string name="collections_editor_tmdb_quick_watch_regions">Szybki wybór regionu</string>
@@ -2176,7 +2176,7 @@
     <string name="sponsors_tab">Sponsorzy</string>
     <string name="stream_filter_all">Wszystkie</string>
     <string name="subtitle_auto_sync_applied">Synchronizacja zastosowana: %1$s</string>
-    <string name="subtitle_auto_sync_select_addon_track">Wybierz ścieżkę napisów z dodatku, aby użyć Auto Sync.</string>
+    <string name="subtitle_auto_sync_select_addon_track">Wybierz ścieżkę napisów z dodatku, aby użyć automatycznej synchronizacji.</string>
     <string name="subtitle_timing_captured_at">Przechwycono o %1$s</string>
     <string name="subtitle_timing_capturing">Przechwytywanie…</string>
     <string name="subtitle_timing_loading">Ładowanie linii napisów…</string>
@@ -2355,7 +2355,6 @@
     <string name="collections_import_error_sources_array">Kolekcja \"%1$s\", folder \"%2$s\": \"sources\" musi być tablicą</string>
     <string name="contributor_role_translator">Tłumacz</string>
     <string name="contributors_error_api_http">Błąd API współtwórców: %1$d</string>
-    <string name="contributors_error_api_not_configured">API współtwórców nie jest skonfigurowane.</string>
     <string name="contributors_error_load">Nie można załadować współtwórców.</string>
     <string name="detail_all_previous_seasons_watched">Wszystkie poprzednie sezony już obejrzane</string>
     <string name="detail_error_load_lists_failed">Nie udało się załadować list</string>

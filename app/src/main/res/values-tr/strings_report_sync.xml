@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Ses görüntüye nasıl uymuyor?</string>
+    <string name="report_sync_hint">Biri konuşurken dudaklarına bak. Bildiklerini yanıtla veya yanıtlamadan devam et.</string>
+    <string name="report_sync_comes">Ses geliyor</string>
+    <string name="report_sync_gap">Ne kadar fark var</string>
+    <string name="report_sync_with">Şunda oluyor</string>
+    <string name="report_sync_not_sure">Emin değilim</string>
+    <string name="report_sync_early">Çok erken</string>
+    <string name="report_sync_late">Çok geç</string>
+    <string name="report_sync_drifts">Başta uyumlu, sonra kayıyor</string>
+    <string name="report_sync_slight">Zar zor fark ediliyor</string>
+    <string name="report_sync_half">Yaklaşık yarım saniye</string>
+    <string name="report_sync_second">Bir saniye veya fazlası</string>
+    <string name="report_sync_one_title">Yalnızca bu yapımda</string>
+    <string name="report_sync_everything">İzlediğim her şeyde</string>
+</resources>

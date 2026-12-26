@@ -3,7 +3,7 @@
     <string name="coming_up_filter_on_hold">Pristabdyti serialai</string>
     <string name="coming_up_filter_on_hold_sub">Serialai, kuriuos pristabdėte Simkl</string>
     <string name="coming_up_filter_not_started">Dar nepradėti serialai</string>
-    <string name="coming_up_filter_not_started_sub">Išsaugoti žiūrėjimo sąraše, Plan to watch ar bibliotekoje, nieko nepažiūrėta</string>
+    <string name="coming_up_filter_not_started_sub">Išsaugoti žiūrėjimo sąraše, „Planuojama žiūrėti“ ar bibliotekoje, nieko nepažiūrėta</string>
     <string name="coming_up_filter_films">Filmai</string>
     <string name="coming_up_filter_films_sub">Būsimi filmai, kuriuos išsaugojote</string>
 </resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Najniższa ocena</string>
+    <string name="scout_min_rating_sub">Scout pomija tytuły z niższą oceną w TMDB</string>
+    <string name="scout_min_rating_unrated">Tytuły jeszcze bez oceny liczą się jako 6</string>
+    <string name="scout_min_rating_none">Bez minimum</string>
+    <string name="scout_min_rating_usual">Zwykle</string>
+    <string name="scout_min_rating_few">Niektóre rzędy będą krótkie</string>
+</resources>

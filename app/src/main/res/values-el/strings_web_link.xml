@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Σάρωσε τον κωδικό με το κινητό σου ή πληκτρολόγησε τη διεύθυνση σε ένα πρόγραμμα περιήγησης.</string>
+    <string name="scout_picks_quick_failed">Δεν ήταν δυνατή η φόρτωση των τίτλων</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Για το πρόγραμμα αναπαραγωγής και τη σελίδα προφίλ, όπου δεν ενεργοποιείται η Λειτουργία περιβάλλοντος.</string>
+</resources>

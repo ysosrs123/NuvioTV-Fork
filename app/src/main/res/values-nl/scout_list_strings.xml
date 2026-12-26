@@ -2,14 +2,14 @@
 <resources>
     <string name="scout_region_south_asia">Zuid-Azië</string>
     <string name="scout_award_criterion">Criterion Collection</string>
-    <string name="scout_award_aacta">AACTA Awards</string>
+    <string name="scout_award_aacta">AACTA-prijzen</string>
     <string name="scout_award_cesar">César-prijzen</string>
     <string name="scout_award_goya">Goya-prijzen</string>
     <string name="scout_award_david">David di Donatello</string>
     <string name="scout_award_german">Duitse filmprijzen</string>
     <string name="scout_award_japan_academy">Japan Academy Prize</string>
     <string name="scout_award_korea">Koreaanse filmprijzen</string>
-    <string name="scout_award_golden_horse">Golden Horse Awards</string>
+    <string name="scout_award_golden_horse">Gouden Paard</string>
     <string name="scout_award_india">Indiase filmprijzen</string>
     <string name="scout_award_ariel">Ariel-prijzen</string>
     <string name="scout_award_guldbagge">Guldbagge</string>
@@ -30,7 +30,7 @@
     <string name="scout_award_european">Europese Filmprijzen</string>
     <string name="scout_award_spirit">Independent Spirit Awards</string>
     <string name="scout_award_canada">Canadian Screen Awards</string>
-    <string name="scout_award_hong_kong">Hong Kong Film Awards</string>
+    <string name="scout_award_hong_kong">Hongkongse filmprijzen</string>
     <string name="scout_award_golden_rooster">Gouden Haan</string>
     <string name="scout_award_silver_condor">Zilveren Condor</string>
     <string name="scout_award_grande_otelo">Grande Otelo-prijzen</string>

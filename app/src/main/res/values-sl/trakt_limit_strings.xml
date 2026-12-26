@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">Je omejitev povezav dosežena? Na app.trakt.tv/settings/apps odstrani aplikacijo, ki je ne uporabljaš več, nato znova vnesi kodo.</string>
+</resources>

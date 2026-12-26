@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Мінімальна оцінка</string>
+    <string name="scout_min_rating_sub">Scout пропускає назви з нижчою оцінкою на TMDB</string>
+    <string name="scout_min_rating_unrated">Фільми й серіали поки без оцінки рахуються як 6</string>
+    <string name="scout_min_rating_none">Без мінімуму</string>
+    <string name="scout_min_rating_usual">Звичайне значення</string>
+    <string name="scout_min_rating_few">Деякі ряди стануть короткими</string>
+</resources>

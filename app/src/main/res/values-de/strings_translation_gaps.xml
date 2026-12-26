@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Limit pro Auflösung und Qualität</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Begrenzt nach dem Sortieren wiederholte Ergebnisse für jede Kombination aus Auflösung und Qualität (zum Beispiel 4K REMUX oder 1080p WEB-DL).</string>
+    <string name="web_debrid_per_resolution_quality">Pro Auflösung und Qualität</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Păstrează cele mai recente două backupuri și cel mai recent cu parole</string>
+    <string name="backup_with_secrets">Cu parole și chei</string>
+    <string name="backup_replace_title">Înlocuiești un backup mai vechi?</string>
+    <string name="backup_replace_sub">Arc șterge acest backup după ce este salvat cel nou.</string>
+    <string name="backup_replace_title_two">Înlocuiești două backupuri mai vechi?</string>
+    <string name="backup_replace_sub_two">Arc șterge aceste backupuri după ce este salvat cel nou.</string>
+</resources>

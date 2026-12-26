@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Hoe loopt het geluid ongelijk?</string>
+    <string name="report_sync_hint">Let op de lippen als iemand praat. Beantwoord wat je kunt, of ga verder zonder.</string>
+    <string name="report_sync_comes">Het geluid komt</string>
+    <string name="report_sync_gap">Hoe groot is het verschil</string>
+    <string name="report_sync_with">Het gebeurt bij</string>
+    <string name="report_sync_not_sure">Weet ik niet</string>
+    <string name="report_sync_early">Te vroeg</string>
+    <string name="report_sync_late">Te laat</string>
+    <string name="report_sync_drifts">Eerst gelijk, daarna niet meer</string>
+    <string name="report_sync_slight">Nauwelijks merkbaar</string>
+    <string name="report_sync_half">Ongeveer een halve seconde</string>
+    <string name="report_sync_second">Een seconde of meer</string>
+    <string name="report_sync_one_title">Alleen deze titel</string>
+    <string name="report_sync_everything">Alles wat ik kijk</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Quét mã bằng điện thoại hoặc nhập địa chỉ vào trình duyệt web.</string>
+    <string name="scout_picks_quick_failed">Không thể tải các tựa phim</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Dành cho trình phát và trang hồ sơ, nơi Chế độ môi trường xung quanh không chạy.</string>
+</resources>

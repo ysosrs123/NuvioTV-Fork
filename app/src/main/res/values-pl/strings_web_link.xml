@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Zeskanuj kod telefonem lub wpisz adres w przeglądarce internetowej.</string>
+    <string name="scout_picks_quick_failed">Nie udało się wczytać tytułów</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Dla odtwarzacza i strony profili, gdzie Tryb Ambient nie działa.</string>
+</resources>

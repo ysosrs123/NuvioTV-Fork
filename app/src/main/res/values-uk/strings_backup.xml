@@ -80,5 +80,5 @@
     <string name="backup_web_sent">Надіслано. Продовжте на ТБ.</string>
     <string name="backup_web_not_backup">Цей файл не є копією Arc.</string>
     <string name="backup_web_failed">Не вдалося надіслати файл. Спробуйте ще раз.</string>
-    <string name="backup_trakt_sign_in_again">Вхід у Trakt залишається на пристрої, з якого зроблено цю резервну копію. Увійдіть у Trakt тут: «Налаштування > Tracking».</string>
+    <string name="backup_trakt_sign_in_again">Вхід у Trakt залишається на пристрої, з якого зроблено цю резервну копію. Увійдіть у Trakt тут: «Налаштування > Відстеження».</string>
 </resources>

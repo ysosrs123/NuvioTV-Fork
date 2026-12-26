@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_connection_limit_hint">已達到連線上限？請在 app.trakt.tv/settings/apps 移除不再使用的應用程式，然後重新輸入代碼。</string>
+</resources>

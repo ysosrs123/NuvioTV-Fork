@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">最新の2件と、パスワードを含む最新の1件を残します</string>
+    <string name="backup_with_secrets">パスワードとキーを含む</string>
+    <string name="backup_replace_title">古いバックアップを置き換えますか？</string>
+    <string name="backup_replace_sub">新しいバックアップの保存後、Arcはこのバックアップを削除します。</string>
+    <string name="backup_replace_title_two">古いバックアップを2件置き換えますか？</string>
+    <string name="backup_replace_sub_two">新しいバックアップの保存後、Arcはこれらのバックアップを削除します。</string>
+</resources>

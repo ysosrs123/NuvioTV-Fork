@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Как се разминава звукът?</string>
+    <string name="report_sync_hint">Гледайте устните, докато някой говори. Отговорете на каквото можете или продължете без отговор.</string>
+    <string name="report_sync_comes">Звукът идва</string>
+    <string name="report_sync_gap">Колко голяма е разликата</string>
+    <string name="report_sync_with">Случва се при</string>
+    <string name="report_sync_not_sure">Не съм сигурен</string>
+    <string name="report_sync_early">Твърде рано</string>
+    <string name="report_sync_late">Твърде късно</string>
+    <string name="report_sync_drifts">Първо точно, после се измества</string>
+    <string name="report_sync_slight">Едва забележимо</string>
+    <string name="report_sync_half">Около половин секунда</string>
+    <string name="report_sync_second">Секунда или повече</string>
+    <string name="report_sync_one_title">Само това заглавие</string>
+    <string name="report_sync_everything">Всичко, което гледам</string>
+</resources>

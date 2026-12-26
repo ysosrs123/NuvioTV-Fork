@@ -3,7 +3,7 @@
     <string name="coming_up_filter_on_hold">סדרות בהשהיה</string>
     <string name="coming_up_filter_on_hold_sub">סדרות שהשהית ב-Simkl</string>
     <string name="coming_up_filter_not_started">סדרות שעוד לא התחלת</string>
-    <string name="coming_up_filter_not_started_sub">שמורות ברשימת צפייה, Plan to watch או בספרייה שלך, בלי שצפית בכלום</string>
+    <string name="coming_up_filter_not_started_sub">שמורות ברשימת צפייה, \"מתוכנן לצפייה\" או בספרייה שלך, בלי שצפית בכלום</string>
     <string name="coming_up_filter_films">סרטים</string>
     <string name="coming_up_filter_films_sub">סרטים קרובים ששמרת</string>
 </resources>

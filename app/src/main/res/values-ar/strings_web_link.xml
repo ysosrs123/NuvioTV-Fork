@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">امسح الرمز بهاتفك، أو اكتب العنوان في متصفح الويب.</string>
+    <string name="scout_picks_quick_failed">تعذر تحميل العناوين</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">للمشغّل وصفحة الملفات الشخصية، حيث لا يعمل الوضع المحيطي.</string>
+</resources>

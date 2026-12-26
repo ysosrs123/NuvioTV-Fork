@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">Potreban je PIN profila %1$s da biste se odjavili</string>
+    <string name="sign_out_limits_return">Ograničenja uzrasta se vraćaju kada se ponovo prijavite na ovaj nalog na ovom uređaju.</string>
+</resources>

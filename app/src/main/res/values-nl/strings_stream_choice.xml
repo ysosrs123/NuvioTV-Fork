@@ -131,7 +131,7 @@
     <string name="stream_trait_hardcoded_subs">ingebrande ondertitels</string>
     <string name="stream_trait_sample">samples</string>
     <string name="stream_trait_disc_image">schijfimages</string>
-    <string name="stream_trait_extended">extended cuts</string>
+    <string name="stream_trait_extended">verlengde versies</string>
     <string name="stream_trait_dubbed">nagesynchroniseerde kopieën</string>
     <string name="stream_trait_multi">releases met meerdere audiosporen</string>
     <string name="stream_trait_sdr">SDR</string>

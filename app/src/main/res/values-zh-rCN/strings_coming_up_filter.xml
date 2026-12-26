@@ -3,7 +3,7 @@
     <string name="coming_up_filter_on_hold">暂停的剧集</string>
     <string name="coming_up_filter_on_hold_sub">你在 Simkl 中暂停的剧集</string>
     <string name="coming_up_filter_not_started">尚未开始的剧集</string>
-    <string name="coming_up_filter_not_started_sub">已保存到观看清单、Plan to watch 或媒体库，尚未观看</string>
+    <string name="coming_up_filter_not_started_sub">已保存到观看清单、「计划观看」或媒体库，尚未观看</string>
     <string name="coming_up_filter_films">电影</string>
     <string name="coming_up_filter_films_sub">你保存的即将上映的电影</string>
 </resources>

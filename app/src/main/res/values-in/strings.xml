@@ -101,7 +101,7 @@
     <string name="home_no_addons">Tidak ada addon terpasang. Tambahkan satu untuk memulai.</string>
     <string name="home_no_catalog_addons">Tidak ada addon katalog terpasang. Pasang addon katalog untuk melihat konten.</string>
     <string name="auth_notice_nuvio_logged_out">Anda telah keluar dari Nuvio. Silakan masuk kembali.</string>
-    <string name="auth_notice_trakt_logged_out">Sesi Trakt kedaluwarsa. Sambungkan kembali di Pengaturan > Tracking (sesi bertahan sekitar 7 hari).</string>
+    <string name="auth_notice_trakt_logged_out">Sesi Trakt kedaluwarsa. Sambungkan kembali di Pengaturan > Pelacakan (sesi bertahan sekitar 7 hari).</string>
     <string name="error_generic">Terjadi kesalahan</string>
 
     <!-- ErrorState -->
@@ -2388,10 +2388,10 @@
     <string name="cloud_library_select_type">Pilih tipe</string>
     <string name="cloud_library_status_ready">Siap diputar</string>
     <string name="cloud_library_type_all">Semua</string>
-    <string name="cloud_library_type_torrents">Torrents</string>
+    <string name="cloud_library_type_torrents">Torrent</string>
     <string name="cloud_library_type_usenet">Usenet</string>
     <string name="cloud_library_type_web">Web</string>
-    <string name="cloud_library_type_files">Files</string>
+    <string name="cloud_library_type_files">File</string>
 
     <!-- AccountSettingsContent -->
     <string name="account_loading">Memuat\u2026</string>
@@ -3170,7 +3170,6 @@
     <string name="supporters_error_load">Tidak dapat memuat donatur.</string>
     <string name="contributors_error_load">Tidak dapat memuat kontributor.</string>
     <string name="sponsors_error_load">Tidak dapat memuat sponsor.</string>
-    <string name="contributors_error_api_not_configured">API Kontributor belum dikonfigurasi.</string>
     <string name="contributors_error_api_http">Error API Kontributor: %1$d</string>
     <string name="supporters_error_api_http">Error API Donasi: %1$d</string>
     <string name="sponsors_error_api_http">Error API Sponsor: %1$d</string>
@@ -3749,7 +3748,7 @@
     <string name="debrid_filters_show_everything_action">Tampilkan semua</string>
     <string name="playback_net_device_memory_auto">Perangkat ini memiliki memori %1$s. Aplikasi mem-buffer hingga %2$d MB ke depan, lebih sedikit saat memori menipis.</string>
     <string name="playback_net_native_memory_sub">Membiarkan aplikasi menentukan ukuran buffer untuk perangkat ini dan menyimpannya di memori native, dengan seek lebih cepat. Mengaktifkannya juga mengatur nilai buffer dan jaringan di bawah untuk perangkat ini.</string>
-    <string name="playback_buffer_custom_desc">Gunakan nilai di bawah, bukan nilai bawaan aplikasi. Saat nonaktif: dengan ExoPlayer native memory aktif, aplikasi mem-buffer 15 hingga 45 detik dalam ukuran yang dipilihnya untuk perangkat ini; tanpa itu, buffer standar Media3.</string>
+    <string name="playback_buffer_custom_desc">Gunakan nilai di bawah, bukan nilai bawaan aplikasi. Saat nonaktif: dengan Memori Native ExoPlayer aktif, aplikasi mem-buffer 15 hingga 45 detik dalam ukuran yang dipilihnya untuk perangkat ini; tanpa itu, buffer standar Media3.</string>
     <string name="playback_buffer_ahead">Buffer ke depan</string>
     <string name="playback_buffer_ahead_sub">Seberapa banyak film yang disiapkan di depan posisi Anda. Aplikasi terus mengisinya sepanjang waktu. Lebih banyak membantu pada server yang tidak stabil; batasnya adalah memori perangkat ini.</string>
     <string name="playback_buffer_ahead_reach">Perangkat ini menampung sekitar %2$d detik remux 4K dan %3$d detik file web (%1$d MB kosong pada pemutaran terakhir).</string>
@@ -3758,7 +3757,7 @@
     <string name="playback_buffer_back_fitted">Disimpan di dalam Ukuran Buffer Target. Pada %1$d MB aplikasi menyimpan hingga sekitar %2$d detik (%3$d MB pada 80 Mbit/s), agar minimal 5 detik tetap tersedia ke depan.</string>
     <string name="playback_buffer_back_fitted_none">Disimpan di dalam Ukuran Buffer Target. Pada %1$d MB tidak ada ruang untuknya, jadi aplikasi menyimpan 5 detik ke depan sebagai gantinya.</string>
     <string name="playback_buffer_managed_desc">Menentukan buffer dari memori kosong perangkat ini saat pemutaran dimulai, dan mengecilkannya saat memori menipis. Nonaktifkan untuk memilih Ukuran Buffer Target sendiri: aplikasi lalu mempertahankan ukuran pilihan Anda saat memori menipis, dan jika memori perangkat benar-benar habis, Android bisa menutup pemutar. Pada perangkat kecil ukuran lebih besar bisa membuat pemutaran tersendat.</string>
-    <string name="playback_buffer_target_size_sub">Memori untuk buffer video ke depan. Batasnya mengikuti total memori perangkat ini. Saat Managed memory budget aktif, aplikasi menentukan ukurannya dari memori kosong saat pemutaran dimulai dan mengecilkan buffer selama memori perangkat menipis.</string>
+    <string name="playback_buffer_target_size_sub">Memori untuk buffer video ke depan. Batasnya mengikuti total memori perangkat ini. Saat Anggaran Memori Terkelola aktif, aplikasi menentukan ukurannya dari memori kosong saat pemutaran dimulai dan mengecilkan buffer selama memori perangkat menipis.</string>
     <string name="playback_buffer_target_stutter_warning">Perangkat ini memiliki memori %1$s. Di atas %2$d MB, pemutaran bisa tersendat.</string>
     <string name="playback_buffer_allow_large_desc">Memungkinkan Ukuran Buffer Target hingga 2 GB. Hanya untuk perangkat dengan memori 4 GB atau lebih; pada perangkat lebih kecil ukuran besar tersendat atau crash.</string>
     <string name="playback_net_auto_speedup">Percepatan otomatis</string>
@@ -3820,7 +3819,7 @@
     <string name="assessment_item_parallel">Koneksi Paralel</string>
     <string name="assessment_item_chunk">Ukuran Chunk</string>
     <string name="assessment_item_network_master">Jaringan Kustom</string>
-    <string name="assessment_item_perf_mode">ExoPlayer Native Memory</string>
+    <string name="assessment_item_perf_mode">Memori Native ExoPlayer</string>
     <string name="assessment_item_buffer_master">Buffer Pemutaran Kustom</string>
     <string name="assessment_item_managed_budget">Anggaran memori terkelola</string>
     <string name="assessment_item_target_buffer">Ukuran Buffer Target</string>
@@ -4129,7 +4128,7 @@
     <string name="seek_thumbnails_time_left_minutes">Sekitar %1$d mnt %2$d s lagi</string>
     <string name="seek_thumbnails_count">%1$d dari %2$d</string>
     <string name="seek_thumbnails_start_now">Mulai tonton sekarang</string>
-    <string name="seek_thumbnails_settings_hint">Aktifkan atau nonaktifkan di Pengaturan › Pemutaran › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Aktifkan atau nonaktifkan di Pengaturan › Pemutaran › Antarmuka Pemutar</string>
     <string name="seek_thumbnails_progress_chip">Thumbnail %1$d%%</string>
     <string name="party_title">Nonton bareng</string>
     <string name="party_settings_subtitle">Tonton hal yang sama pada saat yang sama dengan orang di rumah lain</string>
@@ -4285,7 +4284,7 @@
     <string name="party_avatar_set_lorelei">Wajah gambar tangan</string>
     <string name="party_avatar_set_notionists">Orang sketsa</string>
     <string name="party_avatar_set_bottts">Robot</string>
-    <string name="party_avatar_set_pixel_art">Pixel art</string>
+    <string name="party_avatar_set_pixel_art">Seni piksel</string>
     <string name="party_avatar_set_thumbs">Jempol</string>
     <string name="party_invite_leaves_current">Bergabung akan mengeluarkan Anda dari sesi saat ini.</string>
     <string name="layout_episode_synopsis_under_row">Sinopsis Episode di Bawah Baris</string>

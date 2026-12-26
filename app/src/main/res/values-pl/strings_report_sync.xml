@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Jak dźwięk nie pasuje do obrazu?</string>
+    <string name="report_sync_hint">Obserwuj usta mówiącej osoby. Odpowiedz, na co możesz, albo przejdź dalej bez odpowiedzi.</string>
+    <string name="report_sync_comes">Dźwięk pojawia się</string>
+    <string name="report_sync_gap">Jak duża różnica</string>
+    <string name="report_sync_with">Dzieje się to przy</string>
+    <string name="report_sync_not_sure">Nie wiem</string>
+    <string name="report_sync_early">Za wcześnie</string>
+    <string name="report_sync_late">Za późno</string>
+    <string name="report_sync_drifts">Dobrze, potem coraz gorzej</string>
+    <string name="report_sync_slight">Ledwo zauważalna</string>
+    <string name="report_sync_half">Około pół sekundy</string>
+    <string name="report_sync_second">Sekunda lub więcej</string>
+    <string name="report_sync_one_title">Tylko tym tytule</string>
+    <string name="report_sync_everything">Wszystkim, co oglądam</string>
+</resources>

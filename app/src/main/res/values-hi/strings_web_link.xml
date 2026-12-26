@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">अपने फ़ोन से कोड स्कैन करें, या पता किसी वेब ब्राउज़र में लिखें।</string>
+    <string name="scout_picks_quick_failed">टाइटल लोड नहीं हो सके</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">प्लेयर और प्रोफ़ाइल पेज के लिए, जहाँ एम्बिएंट मोड नहीं चलता।</string>
+</resources>

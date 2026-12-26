@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">Minimale beoordeling</string>
+    <string name="scout_min_rating_sub">Scout laat titels met een lagere TMDB-beoordeling weg</string>
+    <string name="scout_min_rating_unrated">Titels zonder beoordeling tellen voorlopig als 6</string>
+    <string name="scout_min_rating_none">Geen minimum</string>
+    <string name="scout_min_rating_usual">Gebruikelijk</string>
+    <string name="scout_min_rating_few">Sommige rijen worden kort</string>
+</resources>

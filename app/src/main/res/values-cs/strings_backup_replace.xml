@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Ponechá dvě nejnovější zálohy a nejnovější s hesly</string>
+    <string name="backup_with_secrets">S hesly a klíči</string>
+    <string name="backup_replace_title">Nahradit starší zálohu?</string>
+    <string name="backup_replace_sub">Arc tuto zálohu odstraní, jakmile bude nová uložena.</string>
+    <string name="backup_replace_title_two">Nahradit dvě starší zálohy?</string>
+    <string name="backup_replace_sub_two">Arc tyto zálohy odstraní, jakmile bude nová uložena.</string>
+</resources>

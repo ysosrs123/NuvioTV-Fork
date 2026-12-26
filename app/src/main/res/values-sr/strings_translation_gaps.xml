@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Ограничење по резолуцији и квалитету</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">После сортирања ограничава поновљене резултате за сваки пар резолуције и квалитета (на пример 4K REMUX или 1080p WEB-DL).</string>
+    <string name="web_debrid_per_resolution_quality">По резолуцији и квалитету</string>
+    <string name="sub_prefer_sdh">Дај предност SDH титловима</string>
+    <string name="sub_prefer_sdh_desc">Када се бирају потпуни титлови, изабери SDH (описи звука и имена говорника) уместо стандардних на истом језику</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Занемарује се док је укључено Дај предност SDH титловима</string>
+</resources>

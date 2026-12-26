@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">Hogyan csúszott el a hang?</string>
+    <string name="report_sync_hint">Figyeld a beszélő száját. Válaszolj, amire tudsz, vagy lépj tovább nélküle.</string>
+    <string name="report_sync_comes">A hang</string>
+    <string name="report_sync_gap">Mekkora az eltérés</string>
+    <string name="report_sync_with">Mikor fordul elő</string>
+    <string name="report_sync_not_sure">Nem tudom</string>
+    <string name="report_sync_early">Túl korán jön</string>
+    <string name="report_sync_late">Túl későn jön</string>
+    <string name="report_sync_drifts">Eleinte jó, aztán elcsúszik</string>
+    <string name="report_sync_slight">Alig észrevehető</string>
+    <string name="report_sync_half">Körülbelül fél másodperc</string>
+    <string name="report_sync_second">Egy másodperc vagy több</string>
+    <string name="report_sync_one_title">Csak ennél a címnél</string>
+    <string name="report_sync_everything">Mindennél, amit nézek</string>
+</resources>

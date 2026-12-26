@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">Bewaart de twee nieuwste back-ups en de nieuwste met wachtwoorden</string>
+    <string name="backup_with_secrets">Met wachtwoorden en sleutels</string>
+    <string name="backup_replace_title">Een oudere back-up vervangen?</string>
+    <string name="backup_replace_sub">Arc verwijdert deze back-up zodra de nieuwe is opgeslagen.</string>
+    <string name="backup_replace_title_two">Twee oudere back-ups vervangen?</string>
+    <string name="backup_replace_sub_two">Arc verwijdert deze back-ups zodra de nieuwe is opgeslagen.</string>
+</resources>

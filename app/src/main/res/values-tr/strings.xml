@@ -3406,7 +3406,6 @@
     <string name="supporters_error_load">Destekleyenler yüklenemedi.</string>
     <string name="contributors_error_load">Katkıda bulunanlar yüklenemedi.</string>
     <string name="sponsors_error_load">Sponsorlar yüklenemedi.</string>
-    <string name="contributors_error_api_not_configured">Katkıda bulunanlar API\'si yapılandırılmamış.</string>
     <string name="contributors_error_api_http">Katkıda bulunanlar API hatası: %1$d</string>
     <string name="supporters_error_api_http">Bağış API hatası: %1$d</string>
     <string name="sponsors_error_api_http">Sponsor API hatası: %1$d</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Scansiona il codice con il telefono o digita l\'indirizzo in un browser web.</string>
+    <string name="scout_picks_quick_failed">Impossibile caricare i titoli</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">Per il player e la pagina dei profili, dove la Modalità ambientale non si attiva.</string>
+</resources>

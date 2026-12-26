@@ -3,7 +3,7 @@
     <string name="coming_up_filter_on_hold">Pausierte Serien</string>
     <string name="coming_up_filter_on_hold_sub">Serien, die du in Simkl pausiert hast</string>
     <string name="coming_up_filter_not_started">Noch nicht begonnene Serien</string>
-    <string name="coming_up_filter_not_started_sub">Auf einer Merkliste, Plan to watch oder in deiner Bibliothek, noch nichts gesehen</string>
+    <string name="coming_up_filter_not_started_sub">Auf einer Merkliste, „Geplant“ oder in deiner Bibliothek, noch nichts gesehen</string>
     <string name="coming_up_filter_films">Filme</string>
     <string name="coming_up_filter_films_sub">Kommende Filme, die du gespeichert hast</string>
 </resources>

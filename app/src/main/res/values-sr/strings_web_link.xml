@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_link_scan">Скенирај код телефоном или унеси адресу у веб-прегледач.</string>
+    <string name="scout_picks_quick_failed">Наслови нису могли да се учитају</string>
+    <string name="appearance_screensaver_with_ambient_subtitle">За плејер и страницу са профилима, где Ambient режим не ради.</string>
+</resources>

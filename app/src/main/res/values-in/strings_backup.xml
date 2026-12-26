@@ -80,5 +80,5 @@
     <string name="backup_web_sent">Terkirim. Lanjutkan di TV.</string>
     <string name="backup_web_not_backup">File itu bukan cadangan Arc.</string>
     <string name="backup_web_failed">File tidak dapat dikirim. Coba lagi.</string>
-    <string name="backup_trakt_sign_in_again">Masuk Trakt Anda tetap di perangkat asal cadangan ini. Masuk ke Trakt di sini melalui Pengaturan > Tracking.</string>
+    <string name="backup_trakt_sign_in_again">Masuk Trakt Anda tetap di perangkat asal cadangan ini. Masuk ke Trakt di sini melalui Pengaturan > Pelacakan.</string>
 </resources>

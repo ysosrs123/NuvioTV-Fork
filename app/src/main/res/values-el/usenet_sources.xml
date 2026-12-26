@@ -178,7 +178,7 @@
     <string name="usenet_indexer_download_user_agent_description">Αποστέλλεται κατά τη λήψη των NZB αυτού του indexer. Αφήστε το στην καθολική ρύθμιση, εκτός αν αυτός ο indexer ζητά διαφορετικό.</string>
     <string name="usenet_indexer_movie_categories">Κατηγορίες ταινιών</string>
     <string name="usenet_indexer_tv_categories">Κατηγορίες σειρών</string>
-    <string name="usenet_indexer_categories_hint">Αριθμοί κατηγοριών Newznab, χωρισμένοι με κόμματα. Αφήστε το κενό για αναζήτηση με %1$s για ταινίες και %2$s για σειρές. Προσθέστε τις δικές του κατηγορίες του indexer όταν καταχωρεί κάποιες κυκλοφορίες εκτός αυτών.</string>
+    <string name="usenet_indexer_categories_hint">Αριθμοί κατηγοριών Newznab, χωρισμένοι με κόμματα. Αφήστε το κενό για αναζήτηση ταινιών στην κατηγορία %1$s και σειρών στην κατηγορία %2$s. Προσθέστε τις δικές του κατηγορίες του indexer όταν καταχωρεί κάποιες κυκλοφορίες εκτός αυτών.</string>
     <string name="usenet_indexer_categories_invalid">Χρησιμοποιήστε αριθμούς κατηγοριών χωρισμένους με κόμματα, όπως 2000,2100.</string>
     <string name="usenet_indexer_timeout">Χρονικό όριο αιτήματος</string>
     <string name="usenet_indexer_timeout_description">Πόσο μπορεί να διαρκέσει κάθε αίτημα σε αυτόν τον indexer πριν θεωρηθεί αποτυχημένο.</string>
@@ -257,7 +257,7 @@
     <string name="usenet_filter_excluded">Εξαίρεση</string>
     <string name="usenet_filter_excluded_hint">Απόκρυψη κυκλοφοριών που ταιριάζουν με οποιαδήποτε επιλεγμένη τιμή.</string>
     <string name="usenet_filter_included">Συμπερίληψη</string>
-    <string name="usenet_filter_included_hint">Διατηρήστε αντιστοιχίσεις μέσα από τα άλλα φίλτρα κατηγορίας, μεγέθους και ηλικίας. Οι έλεγχοι κωδικών πρόσβασης, οι κανόνες προφίλ και το όριο αποτελεσμάτων εξακολουθούν να ισχύουν.</string>
+    <string name="usenet_filter_included_hint">Διατηρήστε αντιστοιχίσεις μέσα από τα άλλα φίλτρα κατηγορίας, μεγέθους και ηλικίας. Οι έλεγχοι κωδικών πρόσβασης, οι κανόνες του προφίλ ταξινόμησης και το όριο αποτελεσμάτων εξακολουθούν να ισχύουν.</string>
     <string name="usenet_filter_preferred">Προτίμηση</string>
     <string name="usenet_filter_preferred_hint">Επιλέξτε τις τιμές που θα καταταχθούν πρώτες και μετά ορίστε τη σειρά προτίμησής τους.</string>
     <string name="usenet_filter_resolution">Ανάλυση</string>

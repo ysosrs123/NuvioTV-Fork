@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_out_pin_heading">サインアウトするには%1$sのPINが必要です</string>
+    <string name="sign_out_limits_return">このデバイスでこのアカウントにもう一度サインインすると、年齢制限は元に戻ります。</string>
+</resources>

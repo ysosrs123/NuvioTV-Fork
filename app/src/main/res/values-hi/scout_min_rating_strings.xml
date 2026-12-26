@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_min_rating">न्यूनतम रेटिंग</string>
+    <string name="scout_min_rating_sub">TMDB पर इससे कम रेटिंग वाले शीर्षक Scout छोड़ देता है</string>
+    <string name="scout_min_rating_unrated">जिन शीर्षकों की अभी रेटिंग नहीं है, वे 6 माने जाते हैं</string>
+    <string name="scout_min_rating_none">कोई न्यूनतम नहीं</string>
+    <string name="scout_min_rating_usual">सामान्य</string>
+    <string name="scout_min_rating_few">कुछ पंक्तियाँ छोटी हो जाती हैं</string>
+</resources>
