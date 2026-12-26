@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -48,6 +49,7 @@ class ProfileManager internal constructor(
 
     companion object {
         const val MAX_PROFILES = 6
+        private const val SWITCH_PUBLISH_WAIT_MS = 2_000L
     }
 
     /** Collects the profile store and runs a removed profile's data removal; tests pass their own dispatcher. */
@@ -56,6 +58,10 @@ class ProfileManager internal constructor(
     // An admission stamp also catches rapid selections whose intermediate ID is conflated.
     private val _profileSelectionRevision = kotlinx.coroutines.flow.MutableStateFlow(0L)
     internal val profileSelectionRevision: StateFlow<Long> get() = _profileSelectionRevision
+
+    private val _localListChanges = kotlinx.coroutines.flow.MutableStateFlow(0L)
+    /** Goes up once a profile created, changed or deleted on this box is saved, still inside the lifecycle lock. */
+    internal val localListChanges: StateFlow<Long> get() = _localListChanges
     internal val profileHistoryGenerationChanges: StateFlow<Long> get() = factory.historyGenerationChanges
 
     val resolvedActiveProfileId: StateFlow<Int?> = profileDataStore.activeProfileId
@@ -64,7 +70,8 @@ class ProfileManager internal constructor(
     private val _activeProfileUnpicked = kotlinx.coroutines.flow.MutableStateFlow(false)
 
     /**
-     * The profile in use was removed and nobody picked the one that took its place. True before [activeProfileId]
+     * The profile in use was removed and nobody picked the one that took its place, or it got a PIN on another device
+     * after this box had opened it. True before [activeProfileId]
      * shows that one, so its Home never comes up in between. See [ProfileDataStore.activeProfileUnpicked].
      */
     val activeProfileUnpicked: StateFlow<Boolean> get() = _activeProfileUnpicked
@@ -128,7 +135,11 @@ class ProfileManager internal constructor(
      */
     fun isProfileDeleted(profileId: Int): Boolean = factory.isProfileDeleted(profileId)
 
-    /** False when [id] is no longer listed and nothing was switched. */
+    /**
+     * Returns once [activeProfileId] and [resolvedActiveProfileId] hold [id], so what the caller starts next does not
+     * read the profile just left. The wait has a limit: the profile page must never hang on it. False when [id] is no
+     * longer listed and nothing was switched.
+     */
     suspend fun setActiveProfile(id: Int): Boolean = snapshotStorage.lifecycleMutex.withLock {
         val exists = profileDataStore.profilesList.first().any { it.id == id }
         if (exists) {
@@ -138,9 +149,25 @@ class ProfileManager internal constructor(
             // so turning the early search off here would leave it off until some setting is written.
             if (activeProfileId.value != id) com.nuvio.tv.core.stream.StreamPrefetchCache.updatePolicy(id, false)
             profileDataStore.setActiveProfile(id)
+            withTimeoutOrNull(SWITCH_PUBLISH_WAIT_MS) {
+                activeProfileId.first { it == id }
+                resolvedActiveProfileId.first { it == id }
+            }
             _activeProfileUnpicked.value = false
         }
         exists
+    }
+
+    /**
+     * Brings up the profile page when the open profile is one of [lockedElsewhere], opened here without its PIN. With
+     * [pick], only while no profile was picked since.
+     */
+    internal suspend fun askToPickAgain(lockedElsewhere: Set<Int>, pick: Long? = null) = snapshotStorage.lifecycleMutex.withLock {
+        if (activeProfileId.value !in lockedElsewhere) return@withLock
+        if (pick != null && _profileSelectionRevision.value != pick) return@withLock
+        _activeProfileUnpicked.value = true
+        // Only for a restart before the pick, and then the saved PIN state asks as well.
+        runCatching { profileDataStore.markActiveProfileUnpicked() }
     }
 
     suspend fun setRememberLastProfileEnabled(enabled: Boolean) {
@@ -180,6 +207,7 @@ class ProfileManager internal constructor(
         withContext(NonCancellable) {
             factory.markProfileCreated(nextId)
             profileDataStore.upsertProfile(profile)
+            _localListChanges.update { it + 1 }
             snapshotStorage.activateProfile(nextId)
             profiles.first { entries -> entries.any { it.id == nextId } }
             profile
@@ -194,6 +222,7 @@ class ProfileManager internal constructor(
         withContext(NonCancellable + dispatcher) {
             removeLocalProfileData(id)
             profileDataStore.deleteProfile(id)
+            _localListChanges.update { it + 1 }
             profiles.first { entries -> entries.none { it.id == id } }
             true
         }
@@ -234,6 +263,12 @@ class ProfileManager internal constructor(
             }
         }
 
+    /** The rating limits [account]'s profiles had on this box before it was signed out. */
+    fun putLimitsBack(account: String, profileIds: Set<Int>) {
+        runCatching { com.nuvio.tv.core.ratinglimit.ratingLimitGate(context).putBack(account, profileIds) }
+            .onFailure { android.util.Log.w("ProfileManager", "Rating limits not put back yet", it) }
+    }
+
     private suspend fun removeLocalProfileData(id: Int) = withContext(dispatcher) {
         if (id == 1) return@withContext
         // Credential stores write synchronously (e.g. SharedPreferences.commit()).
@@ -241,6 +276,7 @@ class ProfileManager internal constructor(
         runCatching { com.nuvio.tv.core.ratinglimit.ratingLimitGate(context).forgetProfile(id) }
         runCatching { pinAskStore(context).forgetProfile(id) }
         runCatching { com.nuvio.tv.core.sync.ProfileSettingsSyncStateStore.forgetProfile(context, id) }
+        runCatching { com.nuvio.tv.core.sync.AccountPendingChanges.forgetProfile(context, id) }
         snapshotStorage.clearProfile(id, retire = true)
         deleteProfileDataAsync(id)
     }
@@ -248,6 +284,7 @@ class ProfileManager internal constructor(
     suspend fun updateProfile(profile: UserProfile): Boolean = snapshotStorage.lifecycleMutex.withLock {
         if (profileDataStore.profilesList.first().none { it.id == profile.id }) return@withLock false
         profileDataStore.upsertProfile(profile)
+        _localListChanges.update { it + 1 }
         true
     }
 

@@ -22,11 +22,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -35,10 +37,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.tv.material3.Border
-import androidx.tv.material3.ClickableSurfaceDefaults
+import com.nuvio.tv.ui.light.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Surface
+import com.nuvio.tv.ui.light.Surface
 import androidx.tv.material3.Text
 
 @Composable
@@ -49,11 +51,13 @@ internal fun InputField(
     keyboardType: KeyboardType = KeyboardType.Text,
     isPassword: Boolean = false,
     imeAction: ImeAction = ImeAction.Done,
-    onImeAction: () -> Unit = {},
+    /** Without one, Next moves on to the next field. */
+    onImeAction: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val textFieldFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     var isEditing by remember { mutableStateOf(false) }
     var isFocused by remember { mutableStateOf(false) }
     val v2 = isV2Settings()
@@ -113,12 +117,12 @@ internal fun InputField(
             ),
             keyboardActions = KeyboardActions(
                 onDone = {
-                    onImeAction()
+                    onImeAction?.invoke()
                     isEditing = false
                     keyboardController?.hide()
                 },
                 onNext = {
-                    onImeAction()
+                    if (onImeAction != null) onImeAction() else focusManager.moveFocus(FocusDirection.Next)
                     isEditing = false
                     keyboardController?.hide()
                 }

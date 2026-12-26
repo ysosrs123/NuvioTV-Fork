@@ -64,7 +64,8 @@ class ProfileDeleteRemoteStepsTest {
                 },
                 mockk<RatingLimitGate>(relaxed = true) { every { limits } returns MutableStateFlow(emptyMap()) },
                 mockk(relaxed = true),
-                mockk(relaxed = true)
+                mockk(relaxed = true),
+                mockk<com.nuvio.tv.core.profile.ProfilePinMarks>(relaxed = true) { coEvery { refresh() } returns true }
             )
             assertRemoteDeleteSurvivesBack(viewModel, viewModel::deleteProfile)
         }

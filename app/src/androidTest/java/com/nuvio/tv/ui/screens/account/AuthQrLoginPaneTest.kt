@@ -19,6 +19,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.text.TextLayoutResult
@@ -74,20 +75,26 @@ class AuthQrLoginPaneTest {
                         onRefreshOrSignOut = {},
                         onBackOrContinue = {},
                         initialFocusRequester = remember { FocusRequester() },
+                        showSupportButton = true,
+                        supporterTier = null,
+                        onSupport = {},
                     )
                 }
             }
         }
         val refresh = localized.getString(R.string.auth_qr_refresh)
         val proceed = localized.getString(R.string.auth_qr_continue_without_account)
-        for (label in listOf(refresh, proceed)) {
+        val support = localized.getString(R.string.support_nuvio_button)
+        for (label in listOf(refresh, proceed, support)) {
             compose.onNodeWithText(label)
                 .assertIsDisplayed()
                 .assertHasClickAction()
                 .assertHeightIsAtLeast(32.dp)
             checkLabel(label)
         }
-        checkLabel(localized.getString(R.string.auth_qr_terms_link))
+        val terms = localized.getString(R.string.auth_qr_terms_link)
+        compose.onNodeWithText(terms).performScrollTo()
+        checkLabel(terms)
 
         val first = compose.onNodeWithText(refresh)
         val second = compose.onNodeWithText(proceed)

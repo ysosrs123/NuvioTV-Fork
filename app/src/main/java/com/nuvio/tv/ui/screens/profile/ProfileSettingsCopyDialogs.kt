@@ -27,8 +27,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
+import com.nuvio.tv.ui.light.Button
+import com.nuvio.tv.ui.light.ButtonDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -335,12 +335,13 @@ private fun SourceProfileButton(
     }
     if (arcLook() != ArcLook.STANDARD) {
         var focused by remember { mutableStateOf(false) }
+        val card = NuvioTheme.colors.BackgroundCard
         Button(
             onClick = onClick,
             enabled = enabled,
             modifier = modifier.fillMaxWidth()
                 .onFocusChanged { focused = it.isFocused }
-                .originalLookTab(focused, selected, CircleShape, NuvioTheme.colors.BackgroundCard),
+                .originalLookTab(focused, selected, CircleShape) { card },
             shape = ButtonDefaults.shape(CircleShape),
             colors = ButtonDefaults.colors(
                 containerColor = Color.Transparent,

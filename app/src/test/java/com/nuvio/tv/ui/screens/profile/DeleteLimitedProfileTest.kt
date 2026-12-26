@@ -107,7 +107,8 @@ class DeleteLimitedProfileTest {
                 every { limitFor(1) } returns null
                 every { limitFor(2) } answers { limit() }
             },
-            mockk(relaxed = true), mockk(relaxed = true)
+            mockk(relaxed = true), mockk(relaxed = true),
+            mockk<com.nuvio.tv.core.profile.ProfilePinMarks>(relaxed = true) { coEvery { refresh() } returns true }
         )
         // The page itself still knows nothing; only the saved state answers.
         every { lockStates.pinEnabled } returns savedPins

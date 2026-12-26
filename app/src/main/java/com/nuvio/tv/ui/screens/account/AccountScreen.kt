@@ -49,8 +49,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
+import com.nuvio.tv.ui.light.Button
+import com.nuvio.tv.ui.light.ButtonDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -74,6 +74,7 @@ fun AccountScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     var showSignOutConfirmation by remember { mutableStateOf(false) }
+    val signOutPin: SignOutPinViewModel = hiltViewModel()
 
     LaunchedEffect(uiState.authState) {
         if (uiState.authState is AuthState.FullAccount) {
@@ -198,13 +199,12 @@ fun AccountScreen(
 
     if (showSignOutConfirmation) {
         AccountSignOutConfirmationDialog(
-            onConfirm = {
-                viewModel.signOut()
-                showSignOutConfirmation = false
-            },
+            pin = signOutPin,
+            onSignOut = viewModel::signOut,
             onDismiss = { showSignOutConfirmation = false }
         )
     }
+    SignOutPinQuestion(signOutPin)
 }
 
 @Composable

@@ -88,6 +88,29 @@ class ProfileManagerRemovedProfileDataTest {
     }
 
     @Test
+    fun `the open profile is asked for again only when it is the locked one and nobody picked since`() = runTest {
+        val pick = manager.profileSelectionRevision.value
+        manager.askToPickAgain(setOf(2))
+        manager.askToPickAgain(setOf(1), pick + 1)
+        assertFalse(manager.activeProfileUnpicked.value)
+        manager.askToPickAgain(setOf(1), pick)
+        assertTrue(manager.activeProfileUnpicked.value)
+        coVerify(exactly = 1) { profileDataStore.markActiveProfileUnpicked() }
+    }
+
+    @Test
+    fun `only changes made on this box count as local list changes`() = runTest {
+        manager.replaceAllProfiles(listOf(profile(1), profile(2)))
+        assertEquals(0L, manager.localListChanges.value)
+        manager.updateProfile(profile(2))
+        assertEquals(1L, manager.localListChanges.value)
+        manager.deleteProfile(2)
+        assertEquals(2L, manager.localListChanges.value)
+        manager.deleteProfile(5)
+        assertEquals(2L, manager.localListChanges.value)
+    }
+
+    @Test
     fun `profiles added on another device are not treated as deleted`() = runTest {
         manager.replaceAllProfiles(listOf(profile(1), profile(2), profile(3), profile(4)))
 

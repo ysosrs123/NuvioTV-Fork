@@ -56,14 +56,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.domain.model.AuthState
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.nuvio.tv.R
 import com.nuvio.tv.core.util.firstGraphemeOrNull
 
@@ -144,6 +145,7 @@ private fun SignedInAccountSettingsContent(
 ) {
     val listState = rememberLazyListState()
     var showSignOutConfirmation by remember { mutableStateOf(false) }
+    val signOutPin: SignOutPinViewModel = hiltViewModel()
 
     Column(
         modifier = if (isV2Settings()) Modifier.fillMaxWidth() else Modifier.fillMaxSize(),
@@ -185,13 +187,12 @@ private fun SignedInAccountSettingsContent(
 
     if (showSignOutConfirmation) {
         AccountSignOutConfirmationDialog(
-            onConfirm = {
-                viewModel.signOut()
-                showSignOutConfirmation = false
-            },
+            pin = signOutPin,
+            onSignOut = viewModel::signOut,
             onDismiss = { showSignOutConfirmation = false }
         )
     }
+    SignOutPinQuestion(signOutPin)
 }
 
 @Composable

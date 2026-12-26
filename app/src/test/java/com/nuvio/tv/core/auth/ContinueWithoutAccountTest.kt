@@ -11,22 +11,35 @@ import io.github.jan.supabase.postgrest.Postgrest
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ContinueWithoutAccountTest {
+    private val firstStatusHandled = CompletableDeferred<Unit>()
+    private val status = MutableStateFlow<SessionStatus>(SessionStatus.Initializing)
     private val auth = mockk<Auth>(relaxed = true).also {
-        every { it.sessionStatus } returns MutableStateFlow<SessionStatus>(SessionStatus.Initializing)
+        every { it.sessionStatus } returns object : StateFlow<SessionStatus> by status {
+            override suspend fun collect(collector: FlowCollector<SessionStatus>): Nothing = status.collect {
+                collector.emit(it)
+                firstStatusHandled.complete(Unit)
+            }
+        }
     }
     private val reset = mockk<AccountLocalDataResetService>(relaxed = true)
 
-    private fun manager(): AuthManager {
+    /** The first status is handled in the background; in the app that is long done when somebody can press the button. */
+    private suspend fun manager(): AuthManager = newManager().also { firstStatusHandled.await() }
+
+    private fun newManager(): AuthManager {
         val config = mockk<ServerConfiguration>(relaxed = true)
         every { config.isCustom } returns false
         val httpClient = OkHttpClient()

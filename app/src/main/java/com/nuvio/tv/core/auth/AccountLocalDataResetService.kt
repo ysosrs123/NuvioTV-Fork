@@ -29,7 +29,8 @@ class AccountLocalDataResetService @Inject constructor(
     private val androidTvChannelManager: AndroidTvChannelManager,
     private val snapshotStorage: ContinueWatchingSnapshotStorage = ContinueWatchingSnapshotStorage(context)
 ) {
-    suspend fun clearAfterSignOut() = snapshotStorage.lifecycleMutex.withLock {
+    /** [owner] is the account whose data is on the box; its rating limits wait here for its next sign-in. */
+    suspend fun clearAfterSignOut(owner: String? = null) = snapshotStorage.lifecycleMutex.withLock {
         withContext(Dispatchers.IO + NonCancellable) {
             runCatching { androidTvChannelManager.clearAll() }
                 .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear Android TV channel data", it) }
@@ -45,7 +46,7 @@ class AccountLocalDataResetService @Inject constructor(
                 .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear saved PIN checks", it) }
             runCatching { credentialStores.forEach(ProfileScopedCredentialStore::clearAllProfiles) }
                 .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear profile credentials", it) }
-            runCatching { com.nuvio.tv.core.ratinglimit.ratingLimitGate(context).forgetAll() }
+            runCatching { com.nuvio.tv.core.ratinglimit.ratingLimitGate(context).let { if (owner != null) it.setAside(owner) else it.forgetAll() } }
                 .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear rating limits", it) }
             runCatching { com.nuvio.tv.core.profile.pinAskStore(context).forgetAll() }
                 .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear PIN choices", it) }

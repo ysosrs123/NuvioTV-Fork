@@ -51,6 +51,7 @@ class RatingLimitGate @Inject constructor(
     private val profileManager: ProfileManager
 ) {
     private val prefs by lazy { context.getSharedPreferences("arc_rating_limit", Context.MODE_PRIVATE) }
+    private val aside by lazy { LimitsSetAside(context.getSharedPreferences("arc_rating_limit_aside", Context.MODE_PRIVATE)) }
     private val _limits = MutableStateFlow<Map<Int, RatingLimit>>(emptyMap())
     val limits: StateFlow<Map<Int, RatingLimit>> = _limits.asStateFlow()
     @Volatile private var loaded = false
@@ -101,6 +102,28 @@ class RatingLimitGate @Inject constructor(
         prefs.edit().apply { prefs.all.keys.forEach { remove(it) } }.apply()
         _limits.value = emptyMap()
         synchronized(unlocked) { unlocked.clear() }
+    }
+
+    /** Takes every limit off the box; [account] gets its own back with [putBack]. */
+    fun setAside(account: String) {
+        ensureLoaded()
+        if (!aside.keep(account, _limits.value)) Log.w(TAG, "The limits could not be kept for the next sign-in")
+        forgetAll()
+    }
+
+    /**
+     * Before the profiles of [account] show up on this box. Where a profile already has a limit here, the stricter one
+     * counts.
+     */
+    fun putBack(account: String, profileIds: Set<Int>) {
+        ensureLoaded()
+        val back = aside.waiting(account, profileIds).filter { (id, limit) ->
+            _limits.value[id]?.let { here -> limit.highest < here.highest } ?: true
+        }
+        // Not lost when Arc is closed in between: the kept ones only go once these are on the storage.
+        val saved = back.isEmpty() || prefs.edit().apply { back.forEach { (id, limit) -> putString("p$id", limit.code) } }.commit()
+        _limits.value = _limits.value + back
+        if (saved) aside.done(account)
     }
 
     /** Unlocked titles last until the next profile pick, even when the same profile is picked again. */
