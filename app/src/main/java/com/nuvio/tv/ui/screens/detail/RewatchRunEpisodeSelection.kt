@@ -56,7 +56,7 @@ internal fun RewatchRunPosition.playActionFor(
  * A step that has not aired yet is skipped while [showUnairedNextUp] is off, and the first aired
  * episode after the run decides instead; an unaired step is offered again as soon as the user allows
  * unaired episodes. Airedness is the rule the Continue Watching Next Up row already applies, see
- * [isRunEpisodeOfferable], so the screen and the row cannot disagree about the same episode.
+ * [isEpisodeOfferable], so the screen and the row cannot disagree about the same episode.
  */
 internal fun nextEpisodeAfterRun(
     episodes: List<Video>,
@@ -71,22 +71,22 @@ internal fun nextEpisodeAfterRun(
             val season = video.season ?: return@firstOrNull false
             val episode = video.episode ?: return@firstOrNull false
             val afterRun = season > run.seasonNumber || (season == run.seasonNumber && episode > run.episodeNumber)
-            afterRun && isRunEpisodeOfferable(video, run.seasonNumber, showUnairedNextUp, clock)
+            afterRun && isEpisodeOfferable(video, run.seasonNumber, showUnairedNextUp, clock)
         }
 
 /**
  * Use the same airtime and seven-day preview window as Next Up. When previews are enabled,
  * allow undated steps across seasons so a catalogue without air dates can continue a run.
  */
-private fun isRunEpisodeOfferable(
+internal fun isEpisodeOfferable(
     video: Video,
-    runSeasonNumber: Int,
+    fromSeason: Int,
     showUnairedNextUp: Boolean,
     clock: Clock,
 ): Boolean {
     val season = video.season ?: return false
     if (!showUnairedNextUp) return !isNextUpEpisodeUnaired(video.released, clock)
-    if (season == runSeasonNumber) return true
+    if (season == fromSeason) return true
     val releaseDate = parseEpisodeReleaseLocalDate(video.released, clock.zone) ?: return true
     val daysUntilRelease = ChronoUnit.DAYS.between(LocalDate.now(clock), releaseDate)
     return daysUntilRelease <= CW_NEXT_UP_NEW_SEASON_UNAIRED_WINDOW_DAYS

@@ -127,6 +127,32 @@ class SavedCopyFirstTest {
         assertEquals(1, online)
     }
 
+    @Test fun checksWaitForThePlayerToCloseAndHoldNoSlotMeanwhile() = runTest {
+        val player = com.nuvio.tv.core.player.PlayerSessionTracker
+        var online = 0
+        var scrolling = true
+        val checks = SavedImageChecks(TestScope(StandardTestDispatcher(testScheduler)), scrolling = { scrolling })
+        val handOff = player.closeHandOff
+        player.closeHandOff = { it.run() }
+        checks.schedule("a") { online++ }
+        checks.schedule("b") { online++ }
+        testScheduler.runCurrent()
+        val film = player.open()
+        try {
+            scrolling = false
+            checks.schedule("c") { online++ }
+            repeat(3) { checks.schedule("c") { online++ } }
+            testScheduler.advanceTimeBy(3 * 60 * 60_000L)
+            assertEquals(0, online)
+            film.close()
+            testScheduler.advanceUntilIdle()
+            assertEquals(3, online)
+        } finally {
+            film.close()
+            player.closeHandOff = handOff
+        }
+    }
+
     private fun rewriting(cache: DiskCache, body: String, onFetch: () -> Unit = {}) = object : Fetcher.Factory<Uri> {
         override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher = object : Fetcher {
             override suspend fun fetch() = onFetch().let {

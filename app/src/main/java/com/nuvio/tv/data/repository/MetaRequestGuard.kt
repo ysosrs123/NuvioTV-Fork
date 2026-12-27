@@ -13,6 +13,12 @@ class MetaCaller(val name: String) : AbstractCoroutineContextElement(MetaCaller)
 /** A title page the viewer opened: it asks even an addon that is resting or a host that is paused, and leaves the rest as it was. */
 internal const val TITLE_PAGE_META_CALLER = "title-page"
 
+/** Home fetching the title page of the card in focus ahead of time. */
+internal const val HOME_DETAILS_META_CALLER = "home-details"
+
+/** Callers that show a title page, now or next, and so want more than the episodes of a title. */
+internal fun wantsWholeTitle(caller: String): Boolean = caller == TITLE_PAGE_META_CALLER || caller == HOME_DETAILS_META_CALLER
+
 /** Continue Watching lookups, which can wait while a film plays. */
 internal fun isBackgroundMetaCaller(caller: String): Boolean = caller == "cw" || caller.startsWith("cw-")
 

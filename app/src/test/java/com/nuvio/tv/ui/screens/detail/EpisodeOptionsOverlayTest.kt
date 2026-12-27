@@ -62,6 +62,13 @@ class EpisodeOptionsOverlayTest {
     }
 
     @Test
+    fun `the menu opens on Play, or on the first line that works`() {
+        assertEquals(3, initialEpisodeOverlayAction(listOf(true, true, true, true, true), play = 3))
+        assertEquals(1, initialEpisodeOverlayAction(listOf(false, true, true, false), play = 3))
+        assertEquals(0, initialEpisodeOverlayAction(listOf(false, false), play = 1))
+    }
+
+    @Test
     fun `overlay offers every episode action when all apply`() {
         assertEquals(
             listOf(

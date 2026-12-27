@@ -74,6 +74,9 @@ class MetaRepositoryImpl @Inject constructor(
         private const val MIN_META_TTL_MS = 5L * 60 * 1000
         private const val SERVER_META_TTL_MS = 60_000L
         private const val SERIES_FALLBACK_TIMEOUT_MS = 6_000L
+        private const val WHOLE_TITLE_SOURCES = 2
+        /** How long an answer with only part of a title waits for the others. A title page never waits. */
+        private const val WHOLE_TITLE_WAIT_MS = 1_500L
         /**
          * How long a meta lookup waits for the installed addon list to populate.
          *
@@ -129,7 +132,9 @@ class MetaRepositoryImpl @Inject constructor(
     /** Wrapper for cached meta with an expiration timestamp. */
     private data class CachedMeta(
         val meta: Meta,
-        val expiresAtMs: Long
+        val expiresAtMs: Long,
+        /** The other add-ons had their say about what this answer lacks. */
+        val othersAsked: Boolean = false
     ) {
         fun isExpired(): Boolean = System.currentTimeMillis() >= expiresAtMs
     }
@@ -226,6 +231,7 @@ class MetaRepositoryImpl @Inject constructor(
     private val inFlightMeta = ConcurrentHashMap<String, Deferred<SingleMetaFetch?>>()
     private val inFlightAddonMeta = ConcurrentHashMap<String, Deferred<MetaLookupResult>>()
     private val inFlightPrimaryMeta = ConcurrentHashMap<String, Deferred<Meta?>>()
+    private val inFlightWholeMeta = ConcurrentHashMap<String, Deferred<CachedMeta>>()
 
     internal val rateLimits = AddonRateLimits()
     internal val metaMisses = AddonMetaMisses()
@@ -454,7 +460,7 @@ class MetaRepositoryImpl @Inject constructor(
             return@flow
         }
         val cacheKey = metaLookupCacheKey(type, id)
-        addonMetaCache[cacheKey]?.let { cached ->
+        addonMetaCache[cacheKey]?.takeUnless { !it.isExpired() && lacksPart(it, currentCaller()) }?.let { cached ->
             if (!cached.isExpired()) {
                 emit(NetworkResult.Success(cached.meta))
                 return@flow
@@ -660,7 +666,9 @@ class MetaRepositoryImpl @Inject constructor(
                                 )
                             } ?: cached
                             addonMetaCache[cacheKey] = resolved
-                            return@async MetaLookupResult.Found(resolved.meta)
+                            return@async MetaLookupResult.Found(
+                                wholeMeta(cacheKey, resolved, addon, prioritizedCandidates, id, caller, fromTitlePage)
+                            )
                         }
 
                         holdWhilePlayerOpen(caller)
@@ -711,7 +719,9 @@ class MetaRepositoryImpl @Inject constructor(
                                     } ?: cached
                                     addonMetaCache[cacheKey] = resolved
                                     Log.d(TAG, "Meta fetch success addonId=${addon.id} type=$candidateType id=$id ttl=${ttlMs}ms")
-                                    return@async MetaLookupResult.Found(resolved.meta)
+                                    return@async MetaLookupResult.Found(
+                                        wholeMeta(cacheKey, resolved, addon, prioritizedCandidates, id, caller, fromTitlePage)
+                                    )
                                 }
                                 Log.d(TAG, "Meta response was null addonId=${addon.id} type=$candidateType id=$id")
                                 loopFailures += buildMissingMetaFailure(addon)
@@ -771,6 +781,61 @@ class MetaRepositoryImpl @Inject constructor(
         emit(lookupOutcome(deferred.await(), requestedType, id))
     }
 
+    /** Seasons are worth another request to everyone, a missing logo and facts only to a title page. */
+    private fun lacksPart(cached: CachedMeta, caller: String): Boolean {
+        if (cached.othersAsked) return false
+        val part = cached.meta.showPart()
+        return part == ShowPart.STARTS_LATE || (wantsWholeTitle(caller) && (part == ShowPart.HAS_GAPS || cached.meta.isThin()))
+    }
+
+    /**
+     * [found], and what the candidates after [from] know on top when it holds only part of the title. They get
+     * [WHOLE_TITLE_WAIT_MS], but a title page opens with [found]; a later answer reaches the cache and [awaitWholeMeta].
+     */
+    private suspend fun wholeMeta(
+        cacheKey: String,
+        found: CachedMeta,
+        from: Addon,
+        candidates: Collection<Pair<Addon, String>>,
+        id: String,
+        caller: String,
+        fromTitlePage: Boolean
+    ): Meta {
+        if (!lacksPart(found, caller)) return found.meta
+        val asked = normalizedAddonKey(from.baseUrl)
+        val others = candidates.filter { normalizedAddonKey(it.first.baseUrl) != asked }
+            .distinctBy { normalizedAddonKey(it.first.baseUrl) }
+        holdWhilePlayerOpen(caller)
+        val whole = inFlightWholeMeta.shareLookup(cacheKey) {
+            repositoryScope.async(start = CoroutineStart.LAZY) {
+                try {
+                    var joined = found
+                    for ((addon, type) in others.take(WHOLE_TITLE_SOURCES)) {
+                        val other = fetchCandidate(addon, type, id, caller, fromTitlePage, ADDON_REQUEST_TIMEOUT_MS) ?: continue
+                        joined = CachedMeta(joined.meta.joinedWith(other.meta), minOf(joined.expiresAtMs, other.expiresAtMs))
+                        if (!lacksPart(joined, caller)) break
+                    }
+                    if (joined !== found) {
+                        Log.i(TAG, "Meta joined id=$id episodes=${found.meta.videos.size}->${joined.meta.videos.size}")
+                    }
+                    joined.copy(othersAsked = true).also { addonMetaCache[cacheKey] = it }
+                } finally {
+                    inFlightWholeMeta.remove(cacheKey)
+                }
+            }
+        }
+        if (wantsWholeTitle(caller)) {
+            whole.start()
+            return found.meta
+        }
+        return withTimeoutOrNull(WHOLE_TITLE_WAIT_MS) { whole.await() }?.meta ?: found.meta
+    }
+
+    override suspend fun awaitWholeMeta(type: String, id: String): Meta? {
+        val cacheKey = metaLookupCacheKey(type, id)
+        return (inFlightWholeMeta[cacheKey]?.await() ?: addonMetaCache[cacheKey]?.takeIf { it.othersAsked && !it.isExpired() })?.meta
+    }
+
     /**
      * Asks the series add-ons that were not candidates for an anime item at the same time, with
      * a short deadline, and takes the first in installed order that has numbered episodes. A
@@ -806,8 +871,18 @@ class MetaRepositoryImpl @Inject constructor(
         }
     }
 
-    private suspend fun fetchSeriesCandidate(addon: Addon, id: String, caller: String, fromTitlePage: Boolean): CachedMeta? {
-        val cacheKey = addonMetaCacheKey(addon.baseUrl, "series", id)
+    private suspend fun fetchSeriesCandidate(addon: Addon, id: String, caller: String, fromTitlePage: Boolean): CachedMeta? =
+        fetchCandidate(addon, "series", id, caller, fromTitlePage, SERIES_FALLBACK_TIMEOUT_MS)
+
+    private suspend fun fetchCandidate(
+        addon: Addon,
+        type: String,
+        id: String,
+        caller: String,
+        fromTitlePage: Boolean,
+        timeoutMs: Long
+    ): CachedMeta? {
+        val cacheKey = addonMetaCacheKey(addon.baseUrl, type, id)
         metaCache[cacheKey]?.takeUnless { it.isExpired() }?.let { return it }
         val host = addonHost(addon.baseUrl)
         if (!fromTitlePage && (rateLimits.isPaused(host) || metaMisses.isResting(addon.missKey(id)))) {
@@ -816,8 +891,8 @@ class MetaRepositoryImpl @Inject constructor(
         }
         noteRequest(caller, addon.name)
         return try {
-            val response = withTimeoutOrNull(SERIES_FALLBACK_TIMEOUT_MS) {
-                api.getMeta(buildMetaUrl(addon.baseUrl, "series", id))
+            val response = withTimeoutOrNull(timeoutMs) {
+                api.getMeta(buildMetaUrl(addon.baseUrl, type, id))
             } ?: return null
             noteResponse(host, addon.name, response.code(), response.headers()["Retry-After"])
             if (!response.isSuccessful) return null
@@ -1274,6 +1349,7 @@ class MetaRepositoryImpl @Inject constructor(
         inFlightMeta.clear()
         inFlightAddonMeta.clear()
         inFlightPrimaryMeta.clear()
+        inFlightWholeMeta.clear()
     }
 
     private fun serverMeta(ref: ServerItemRef): Flow<NetworkResult<Meta>> = flow {

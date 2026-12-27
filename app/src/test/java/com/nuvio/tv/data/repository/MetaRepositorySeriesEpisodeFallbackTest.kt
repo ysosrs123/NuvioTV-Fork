@@ -15,9 +15,14 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
@@ -225,6 +230,103 @@ class MetaRepositorySeriesEpisodeFallbackTest {
         )
 
         assertEquals(1, meta.videos.size)
+    }
+
+    private fun season(number: Int, episodes: IntRange) =
+        episodes.map { VideoDto(id = "$contentId:$number:$it", name = "Episode $it", season = number, episode = it) }
+
+    private val library = withoutEpisodes.copy(videos = season(2, 1..8))
+    private val wholeShow = withEpisodes.copy(logo = "logo", videos = season(1, 1..13) + season(2, 1..12))
+
+    @Test
+    fun `a library with only the second season gets the rest from the next addon, once for everybody`() = runTest {
+        val api = apiAnswering(mapOf("a" to library, "b" to wholeShow))
+        val repository = newRepository(api, addon("a"), addon("b"))
+
+        val meta = success(repository.getMetaFromAllAddons("series", contentId).last())
+
+        assertEquals("Localized", meta.name)
+        assertEquals("logo", meta.logo)
+        assertEquals(25, meta.videos.size)
+        assertEquals(25, repository.getCachedMeta("series", contentId)?.videos?.size)
+        success(repository.getMetaFromAllAddons("series", contentId).last())
+        assertEquals(25, repository.awaitWholeMeta("series", contentId)?.videos?.size)
+        coVerify(exactly = 1) { api.getMeta(match { it.startsWith("https://a.") }) }
+        coVerify(exactly = 1) { api.getMeta(match { it.startsWith("https://b.") }) }
+    }
+
+    @Test
+    fun `a slow addon does not hold the page, its seasons come later`() = runTest {
+        val api = apiAnswering(mapOf("a" to library, "b" to wholeShow))
+        coEvery { api.getMeta(match { it.startsWith("https://b.") }) } coAnswers {
+            withContext(Dispatchers.IO) { delay(2_500) }
+            Response.success(MetaResponseDto(meta = wholeShow))
+        }
+        val repository = newRepository(api, addon("a"), addon("b"))
+
+        assertEquals(8, success(repository.getMetaFromAllAddons("series", contentId).last()).videos.size)
+        assertEquals(25, repository.awaitWholeMeta("series", contentId)?.videos?.size)
+        assertEquals(25, success(repository.getMetaFromAllAddons("series", contentId).last()).videos.size)
+        coVerify(exactly = 1) { api.getMeta(match { it.startsWith("https://b.") }) }
+    }
+
+    @Test
+    fun `after Home's look ahead the title page is not held up by an addon that never answers`() = runTest {
+        val api = apiAnswering(mapOf("a" to library))
+        coEvery { api.getMeta(match { it.startsWith("https://b.") }) } coAnswers { awaitCancellation() }
+        val repository = newRepository(api, addon("a"), addon("b"))
+        success(repository.getMetaFromAllAddons("series", contentId).flowOn(MetaCaller(HOME_DETAILS_META_CALLER)).last())
+
+        val asked = System.nanoTime()
+        val page = success(repository.getMetaFromAllAddons("series", contentId).flowOn(MetaCaller(TITLE_PAGE_META_CALLER)).last())
+
+        assertEquals(8, page.videos.size)
+        assertTrue("held up", (System.nanoTime() - asked) / 1_000_000 < 1_400)
+        coVerify(exactly = 1) { api.getMeta(match { it.startsWith("https://a.") }) }
+    }
+
+    @Test
+    fun `a partial show nobody can complete stays as it is and is not asked again`() = runTest {
+        val api = apiAnswering(mapOf("a" to library, "b" to null))
+        val repository = newRepository(api, addon("a"), addon("b"))
+
+        repeat(2) { assertEquals(8, success(repository.getMetaFromAllAddons("series", contentId).last()).videos.size) }
+
+        coVerify(exactly = 1) { api.getMeta(match { it.startsWith("https://b.") }) }
+    }
+
+    @Test
+    fun `a missing logo and cast are asked for for a title page only, also after Home had the title`() = runTest {
+        val api = apiAnswering(mapOf("a" to withoutEpisodes.copy(videos = season(1, 1..13)), "b" to wholeShow))
+        val repository = newRepository(api, addon("a"), addon("b"))
+
+        assertEquals(null, success(repository.getMetaFromAllAddons("series", contentId).last()).logo)
+        coVerify(exactly = 0) { api.getMeta(match { it.startsWith("https://b.") }) }
+
+        for (caller in listOf(HOME_DETAILS_META_CALLER, TITLE_PAGE_META_CALLER)) {
+            repository.clearCache()
+            success(repository.getMetaFromAllAddons("series", contentId).last())
+            success(repository.getMetaFromAllAddons("series", contentId).flowOn(MetaCaller(caller)).last())
+            assertEquals(caller, "logo", repository.awaitWholeMeta("series", contentId)?.logo)
+            assertEquals(caller, 25, repository.getCachedMeta("series", contentId)?.videos?.size)
+        }
+        coVerify(exactly = 3) { api.getMeta(match { it.startsWith("https://a.") }) }
+        coVerify(exactly = 2) { api.getMeta(match { it.startsWith("https://b.") }) }
+    }
+
+    @Test
+    fun `the title page opens with what it has and does not wait for a slow addon`() = runTest {
+        val api = apiAnswering(mapOf("a" to library))
+        coEvery { api.getMeta(match { it.startsWith("https://b.") }) } coAnswers {
+            withContext(Dispatchers.IO) { delay(1_000) }
+            Response.success(MetaResponseDto(meta = wholeShow))
+        }
+        val repository = newRepository(api, addon("a"), addon("b"))
+
+        val page = success(repository.getMetaFromAllAddons("series", contentId).flowOn(MetaCaller(TITLE_PAGE_META_CALLER)).last())
+
+        assertEquals(8, page.videos.size)
+        assertEquals(25, repository.awaitWholeMeta("series", contentId)?.videos?.size)
     }
 
     private fun success(result: NetworkResult<Meta>): Meta = (result as NetworkResult.Success).data

@@ -23,6 +23,10 @@ internal data class DetailPeopleState(
 internal fun MetaDetailsUiState.peopleState() = DetailPeopleState(
     meta?.cast.orEmpty(), meta?.castMembers.orEmpty(), meta?.productionCompanies.orEmpty(), meta?.networks.orEmpty())
 
+/** What is meant for the time before the details never touches a page that already has them, or its error. */
+internal inline fun MetaDetailsUiState.whileOpening(change: MetaDetailsUiState.() -> MetaDetailsUiState): MetaDetailsUiState =
+    if (isLoading && meta == null) change() else this
+
 /** Optional payloads are collected where displayed, without invalidating the navigation root. */
 internal fun MetaDetailsUiState.entryState() = copy(
     meta = meta?.copy(cast = emptyList(), castMembers = emptyList(), productionCompanies = emptyList(), networks = emptyList()),

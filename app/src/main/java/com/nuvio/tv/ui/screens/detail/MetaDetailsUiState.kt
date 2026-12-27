@@ -35,6 +35,8 @@ data class MetaDetailsUiState(
     val isLoading: Boolean = true,
     val heroPresentationToken: Int = 0,
     val heroTextHeld: Boolean = false,
+    /** What the list knew about the title, shown while its details load. */
+    val opening: Meta? = null,
     val heroSourceRow: HeroSourceRow = HeroSourceRow.OFF,
     /** Whether the hero keeps room for a ratings row; follows the settings, not the title. */
     val heroRatingsExpected: Boolean = false,

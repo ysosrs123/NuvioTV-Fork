@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.detail
 
+import com.nuvio.tv.domain.model.ScoreSource
 import com.nuvio.tv.core.stream.withFileSizeVisibility
 import com.nuvio.tv.core.stream.withProgress
 import com.nuvio.tv.core.stream.withSourceLineVisibility
@@ -20,6 +21,12 @@ import com.nuvio.tv.data.repository.MetaCaller
 import kotlinx.coroutines.async
 import com.nuvio.tv.data.repository.hasNumberedEpisodes
 import com.nuvio.tv.data.repository.withEpisodesFrom
+import com.nuvio.tv.data.repository.ShowPart
+import com.nuvio.tv.data.repository.isThin
+import com.nuvio.tv.data.repository.seasonKept
+import com.nuvio.tv.data.repository.stillLacksEpisodes
+import com.nuvio.tv.data.repository.withLateParts
+import com.nuvio.tv.data.repository.showPart
 import com.nuvio.tv.data.repository.TITLE_PAGE_META_CALLER
 import kotlinx.coroutines.flow.flowOn
 import com.nuvio.tv.core.tmdb.TmdbMovieCollection
@@ -62,6 +69,7 @@ import com.nuvio.tv.core.tracking.TrackingProgressRefreshCoordinator
 import com.nuvio.tv.domain.model.MDBListRatings
 import com.nuvio.tv.domain.model.MDBListSettings
 import com.nuvio.tv.domain.model.Meta
+import com.nuvio.tv.ui.screens.home.toMeta
 import com.nuvio.tv.domain.model.MetaTrailer
 import com.nuvio.tv.domain.model.NextToWatch
 import com.nuvio.tv.domain.model.resolveContentLanguage
@@ -133,6 +141,7 @@ private const val EPISODE_FOCUS_PREFETCH_DEBOUNCE_MS = 600L
 private const val SERVER_STATES_TIMEOUT_MS = 3_000L
 private const val ADDON_RETRY_WINDOW_MS = 60_000L
 internal const val HERO_TEXT_WAIT_MS = 300L
+private const val OPENING_LIBRARY_WAIT_MS = 80L
 
 /**
  * Whether pressing Back on the full-screen trailer should hand playback back to the
@@ -293,6 +302,9 @@ class MetaDetailsViewModel @Inject constructor(
     internal val homeDescription: String? =
         com.nuvio.tv.ui.screens.home.HeroBackdropState.takeOpeningText(itemId, itemType)
 
+    internal val openingFacts: com.nuvio.tv.ui.screens.home.OpeningFacts? =
+        com.nuvio.tv.ui.screens.home.HeroBackdropState.takeOpeningFacts(itemId, itemType)
+
     /** What a list showed for this title, to give the placeholder the page's height. Not a text to show. */
     internal val heightDescription: String? =
         com.nuvio.tv.ui.screens.home.HeroBackdropState.takeHeightText(itemId, itemType)
@@ -352,8 +364,8 @@ class MetaDetailsViewModel @Inject constructor(
         if (!detailsResumed.value || !com.nuvio.tv.core.stream.StreamPrefetchCache.speculationAllowed.value || type.isBlank() || videoId.isBlank()) return
         val key = com.nuvio.tv.core.stream.StreamPrefetchCache.keyOf(type, videoId, season, episode)
         // The length can arrive after the first ranking: rank again, from the same list, and keep the line up meanwhile.
-        val lengthArrived = key == lastStreamPrefetchKey
-        if (lengthArrived && runtimeMs == lastStreamPrefetchLength) return
+        val change = prefetchChange(key, runtimeMs, lastStreamPrefetchKey, lastStreamPrefetchLength) ?: return
+        val lengthArrived = change == PrefetchChange.LENGTH
         lastStreamPrefetchKey = key
         lastStreamPrefetchLength = runtimeMs
         val focused = source == "episode_focus"
@@ -632,7 +644,42 @@ class MetaDetailsViewModel @Inject constructor(
         observeShowFullReleaseDate()
         observeHideUnreleasedContent()
         observeRewatchRuns()
+        openingFacts?.let(::showOpening)
         loadMeta()
+    }
+
+    /** Shows what the list knew, once the settings that decide the hero's rows and buttons are read. */
+    private fun showOpening(facts: com.nuvio.tv.ui.screens.home.OpeningFacts) {
+        viewModelScope.launch {
+            val ratings = mdbListSettingsDataStore.settings.first()
+            val ratingsActive = mdbListRepository.isAvailable(ratings)
+            val sourceRow = playerSettingsDataStore.playerSettings.first()
+                .let { heroSourceRowFor(it.speculativeStreamSearchEnabled, it.streamAutoPlayMode, it.showSourceLineBadges) }
+            val labels = layoutPreferenceDataStore.detailButtonLabels.first()
+            val fullDate = layoutPreferenceDataStore.showFullReleaseDate.first()
+            val overallRatings = layoutPreferenceDataStore.homeImdbRatingsVisibility.first()
+            val saved = metaRepository.getCachedMeta(itemType, itemId)
+            val known = facts.copy(released = facts.released ?: saved?.released, imdbId = facts.imdbId ?: saved?.imdbId)
+                .toMeta(itemId, itemType, homeDescription, logo = null)
+            val tmdbSettings = tmdbSettingsDataStore.settings.first()
+            val shown = cachedEnrichmentFor(known, tmdbSettings)
+                ?.let { mergeEnrichment(known, it, tmdbSettings, isSeriesLikeType(known.apiType)) } ?: known
+            val inLibrary = kotlinx.coroutines.withTimeoutOrNull(OPENING_LIBRARY_WAIT_MS) {
+                libraryRepository.isInLibraryOrAlias(itemId, itemType, navigationAlias()).first()
+            }
+            _uiState.update {
+                it.whileOpening {
+                    copy(
+                        opening = shown,
+                        heroSourceRow = sourceRow,
+                        detailButtonLabels = labels,
+                        showFullReleaseDate = fullDate,
+                        overallRatingsVisibility = overallRatings,
+                        isInLibrary = inLibrary ?: isInLibrary
+                    ).withRatingSettings(ratingsActive, ratings)
+                }
+            }
+        }
     }
 
     /**
@@ -1012,8 +1059,8 @@ class MetaDetailsViewModel @Inject constructor(
     }
 
     /**
-     * Unmarks [profileId]'s locally watched episodes that the active provider's [providerProgressMap] does not
-     * have as completed. [providerProgressMap] was read for [profileId]; nothing runs once another profile is
+     * Hides [profileId]'s locally watched episodes that the active provider's [providerProgressMap] does not
+     * have as completed; they come back with Nuvio Sync as the source. [providerProgressMap] was read for [profileId]; nothing runs once another profile is
      * active, so one profile's episodes are never pruned by another profile's provider map.
      */
     private fun revalidateLocalWatchedEpisodesAgainstActiveProvider(
@@ -1043,12 +1090,8 @@ class MetaDetailsViewModel @Inject constructor(
             val staleEpisodes = staleLocalWatchedEpisodes(localWatched, providerProgressMap, loadedProgress)
 
             if (staleEpisodes.isNotEmpty()) {
-                Log.d(TAG, "revalidateWatchedEpisodes: pruning ${staleEpisodes.size} stale entries for $contentId")
-                watchedItemsPreferences.unmarkAsWatchedBatch(
-                    contentId = contentId,
-                    episodes = staleEpisodes.toList(),
-                    profileId = profileId
-                )
+                Log.d(TAG, "revalidateWatchedEpisodes: hiding ${staleEpisodes.size} entries the provider lacks for $contentId")
+                watchedItemsPreferences.setAsideEpisodes(contentId, staleEpisodes, profileId)
             }
         }
     }
@@ -1357,6 +1400,7 @@ class MetaDetailsViewModel @Inject constructor(
                     when (result) {
                         is NetworkResult.Success -> {
                             applyMetaWithEnrichment(result.data)
+                            joinMissingParts(result.data, metaLookupId)
                         }
                         is NetworkResult.Error -> {
                             // 2) Fallback: try originating addon if meta addons failed
@@ -1398,14 +1442,15 @@ class MetaDetailsViewModel @Inject constructor(
                 if (preferredMeta != null) {
                     val needsEpisodes = com.nuvio.tv.domain.model.isSeriesLikeType(preferredMeta.apiType, includeAnime = false) &&
                         !preferredMeta.hasNumberedEpisodes()
+                    val needsMore = !isServerItem && !needsEpisodes && (preferredMeta.showPart() != ShowPart.WHOLE || preferredMeta.isThin())
                     kotlinx.coroutines.coroutineScope {
-                        val episodeLookup = if (needsEpisodes) {
+                        val episodeLookup = if (needsEpisodes || needsMore) {
                             async {
                                 try {
                                     (metaRepository.getMetaFromAllAddons(type = itemType, id = metaLookupId)
                                         .flowOn(MetaCaller(TITLE_PAGE_META_CALLER))
                                         .first { it !is NetworkResult.Loading } as? NetworkResult.Success)
-                                        ?.data?.takeIf { it.hasNumberedEpisodes() }
+                                        ?.data?.takeIf { needsMore || it.hasNumberedEpisodes() }
                                 } catch (e: kotlinx.coroutines.CancellationException) {
                                     throw e
                                 } catch (e: Exception) {
@@ -1413,6 +1458,11 @@ class MetaDetailsViewModel @Inject constructor(
                                 }
                             }
                         } else null
+                        if (needsMore) {
+                            applyMetaWithEnrichment(preferredMeta)
+                            joinMissingParts(preferredMeta, metaLookupId, episodeLookup?.await())
+                            return@coroutineScope
+                        }
                         applyMetaWithEnrichment(preferredMeta)
                         episodeLookup?.await()?.let { withEpisodes ->
                             val shown = _uiState.value.meta
@@ -1426,7 +1476,10 @@ class MetaDetailsViewModel @Inject constructor(
                 } else {
                     metaRepository.getMetaFromAllAddons(type = itemType, id = metaLookupId).flowOn(MetaCaller(TITLE_PAGE_META_CALLER)).collect { result ->
                         when (result) {
-                            is NetworkResult.Success -> applyMetaWithEnrichment(result.data)
+                            is NetworkResult.Success -> {
+                                applyMetaWithEnrichment(result.data)
+                                joinMissingParts(result.data, metaLookupId)
+                            }
                             is NetworkResult.Error -> {
                                 if (!tryApplyTmdbFallbackMeta(metaLookupId)) {
                                     val errorMsg = buildMetaLoadErrorMessage(result.message, metaLookupId)
@@ -1442,6 +1495,51 @@ class MetaDetailsViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /**
+     * Adds what [answer] lacks when it holds only part of the title: what [known] or the other add-ons told after the
+     * page opened, and the episodes TMDB lists when seasons are still missing then.
+     */
+    private suspend fun joinMissingParts(answer: Meta, contentId: String, known: Meta? = null) {
+        if (isServerItem) return
+        val others = metaRepository.awaitWholeMeta(itemType, contentId) ?: known
+        val fromTmdb = if (answer.stillLacksEpisodes(others)) tmdbEpisodeList(answer, contentId) else null
+        val shown = _uiState.value.meta?.takeIf { it.id == answer.id } ?: return
+        val late = shown.withLateParts(others, fromTmdb)
+        late?.let { publishJoined(it) }
+        val merged = late ?: shown
+        val settings = tmdbSettingsDataStore.settings.first()
+        if (settings.enabled && settings.useEpisodes && merged.videos.size > answer.videos.size) {
+            tmdbService.ensureTmdbId(contentId, resolveTmdbContentType(merged).toApiString(), fallbackImdbId = merged.imdbId)
+                ?.let { launchEpisodeEnrichmentMerge(it, settings, merged.videos) }
+        }
+    }
+
+    /** The season on screen stays, whichever seasons come in beside it. */
+    private suspend fun publishJoined(merged: Meta) {
+        refreshNextToWatchFromSnapshot(merged, "joined")
+        val season = _uiState.value.selectedSeason
+        val mode = seasonSelectionMode
+        publishMetaToUi(merged)
+        seasonKept(season, _uiState.value.seasons)?.let { selectSeason(it, mode) }
+        reevaluateSeriesWatchedBadge()
+    }
+
+    /** [answer] with nothing but the episodes TMDB lists for it, or null when it lists none. */
+    private suspend fun tmdbEpisodeList(answer: Meta, contentId: String): Meta? {
+        val type = resolveTmdbContentType(answer)
+        if (type != ContentType.SERIES) return null
+        val tmdbId = tmdbService.ensureTmdbId(contentId, type.toApiString(), fallbackImdbId = answer.imdbId) ?: return null
+        val language = tmdbSettingsDataStore.settings.first().language
+        val seasons = tmdbMetadataService.fetchEnrichment(tmdbId = tmdbId, contentType = type, language = language)
+            ?.seasonNumbers?.takeIf { it.isNotEmpty() } ?: return null
+        val episodes = tmdbFallbackEpisodes(
+            contentId = contentId,
+            episodes = tmdbMetadataService.fetchEpisodeEnrichment(tmdbId, seasons, language),
+            episodeLabel = localizedContext.getString(R.string.episodes_episode)
+        )
+        return episodes.takeIf { it.isNotEmpty() }?.let { answer.copy(videos = it) }
     }
 
     /** [contentId] is the IMDb id when one is known: most sources know a title only by that. */
@@ -1464,7 +1562,7 @@ class MetaDetailsViewModel @Inject constructor(
                         name = hero.title ?: context.getString(R.string.detail_tmdb_fallback_title, tmdbId),
                         poster = hero.poster, posterShape = com.nuvio.tv.domain.model.PosterShape.POSTER,
                         background = hero.backdrop, logo = hero.logo, description = hero.description,
-                        releaseInfo = hero.releaseInfo, imdbRating = hero.rating?.toFloat(),
+                        releaseInfo = hero.releaseInfo, imdbRating = hero.rating?.toFloat(), scoreSource = ScoreSource.TMDB,
                         genres = hero.genres, runtime = hero.runtimeMinutes?.toString(),
                         director = emptyList(), cast = emptyList(), videos = emptyList(),
                         country = null, awards = null, language = null, links = emptyList()
@@ -1500,6 +1598,7 @@ class MetaDetailsViewModel @Inject constructor(
             releaseInfo = enrichment.releaseInfo,
             status = enrichment.status,
             imdbRating = enrichment.rating?.toFloat(),
+            scoreSource = ScoreSource.TMDB,
             genres = enrichment.genres,
             runtime = enrichment.runtimeMinutes?.toString(),
             director = enrichment.director,
@@ -1711,10 +1810,11 @@ class MetaDetailsViewModel @Inject constructor(
             )
         }
         val firstMeta = if (cachedEnrichment != null && tmdbSettings != null) {
-            mergeEnrichment(meta, cachedEnrichment, tmdbSettings, isSeriesLikeType(meta.apiType)).orOpeningText(homeDescription)
-        } else if (textComesFromTmdb && homeDescription != null) {
-            meta.copy(description = homeDescription)
-        } else meta.orOpeningText(homeDescription)
+            mergeEnrichment(meta, cachedEnrichment, tmdbSettings, isSeriesLikeType(meta.apiType))
+                .orOpeningText(homeDescription).withOpening(openingFacts)
+        } else if (textComesFromTmdb) {
+            (if (homeDescription != null) meta.copy(description = homeDescription) else meta).withOpening(openingFacts, keepShown = true)
+        } else meta.orOpeningText(homeDescription).withOpening(openingFacts)
         publishMetaToUi(firstMeta, earlyMdbListRatings)
         if (textWaitsForTmdb) releaseHeroTextAfterWait()
         // Queue now, but the job waits for hero readiness (or explicit Down navigation).
@@ -1728,7 +1828,7 @@ class MetaDetailsViewModel @Inject constructor(
         // Retain the early best-source head start, after the first hero frame.
         launchEarlyStreamPrefetch(meta)
         val enrichT0 = android.os.SystemClock.elapsedRealtime()
-        val enriched = (if (isServerItem) meta else enrichMeta(meta)).orOpeningText(homeDescription)
+        val enriched = (if (isServerItem) meta else enrichMeta(meta)).orOpeningText(homeDescription).withOpening(openingFacts)
         secondaryContentReady.value = true
         android.util.Log.i(
             "MetaTiming",
@@ -2782,9 +2882,14 @@ class MetaDetailsViewModel @Inject constructor(
 
         val nonSpecialEpisodes = allEpisodes.filter { (it.season ?: 0) > 0 }
         val episodePool = if (nonSpecialEpisodes.isNotEmpty()) nonSpecialEpisodes else allEpisodes
-        val (progressMap, watchedEpisodes) = com.nuvio.tv.data.mediaserver.mergeServerEpisodeStates(
+        val (knownProgress, watchedEpisodes) = com.nuvio.tv.data.mediaserver.mergeServerEpisodeStates(
             serverStates.withoutUnmarked(serverUnmarks.toMap()), localProgressMap, localWatchedEpisodes,
             _effectiveContentId.value, episodePool
+        )
+        val progressMap = withFinishedMarks(
+            knownProgress,
+            watchedItemsPreferences.getWatchedEpisodesWithTimestamps(_effectiveContentId.value).first(),
+            watchedEpisodes, episodePool, _effectiveContentId.value
         )
 
         // A rewatch run the user is following decides where Play goes while the canonical watch has
@@ -2866,19 +2971,7 @@ class MetaDetailsViewModel @Inject constructor(
                     val progressFurthest = furthestFromProgress?.let { (it.season ?: 0) to (it.episode ?: 0) }
                     if (progressFurthest == null || s > progressFurthest.first || (s == progressFurthest.first && e > progressFurthest.second)) {
                         episodePool.firstOrNull { it.season == s && it.episode == e }?.let { video ->
-                            WatchProgress(
-                                contentId = _effectiveContentId.value,
-                                contentType = "series",
-                                name = "",
-                                poster = null, backdrop = null, logo = null,
-                                videoId = video.id,
-                                season = video.season,
-                                episode = video.episode,
-                                episodeTitle = video.title,
-                                position = 1L, duration = 1L,
-                                lastWatched = System.currentTimeMillis(),
-                                progressPercent = 100f
-                            )
+                            finishedEpisode(_effectiveContentId.value, video, System.currentTimeMillis())
                         }
                     } else null
                 }
@@ -2905,19 +2998,7 @@ class MetaDetailsViewModel @Inject constructor(
                 highest?.let { (key, watchedAt) ->
                     val (s, e) = key
                     episodePool.firstOrNull { it.season == s && it.episode == e }?.let { video ->
-                        WatchProgress(
-                            contentId = _effectiveContentId.value,
-                            contentType = "series",
-                            name = "",
-                            poster = null, backdrop = null, logo = null,
-                            videoId = video.id,
-                            season = video.season,
-                            episode = video.episode,
-                            episodeTitle = video.title,
-                            position = 1L, duration = 1L,
-                            lastWatched = watchedAt,
-                            progressPercent = 100f
-                        )
+                        finishedEpisode(_effectiveContentId.value, video, watchedAt)
                     }
                 }
             }
@@ -2926,189 +3007,32 @@ class MetaDetailsViewModel @Inject constructor(
             episodePool.any { it.id == preferred.id }
         }
 
-        return buildNextToWatchFromLatestProgress(
-            latestProgress = effectiveLatestProgress,
+        val choice = chooseNextEpisode(
             episodes = episodePool,
-            fallbackProgressMap = progressMap,
+            latestProgress = effectiveLatestProgress,
+            progressMap = progressMap,
             watchedEpisodes = watchedEpisodes,
-            metaId = meta.id,
+            latestFirst = !useFurthestEpisode,
+            showUnaired = layoutPreferenceDataStore.showUnairedNextUp.first(),
             defaultEpisode = defaultEpisode,
-            isRewatchMode = !useFurthestEpisode
+            isResumable = ::shouldResumeProgress
         )
-    }
-
-    private fun buildNextToWatchFromLatestProgress(
-        latestProgress: WatchProgress?,
-        episodes: List<Video>,
-        fallbackProgressMap: Map<Pair<Int, Int>, WatchProgress>,
-        watchedEpisodes: Set<Pair<Int, Int>> = emptySet(),
-        metaId: String,
-        defaultEpisode: Video? = null,
-        isRewatchMode: Boolean = false
-    ): NextToWatch {
-        if (episodes.isEmpty()) {
-            return NextToWatch(
-                watchProgress = null,
-                isResume = false,
-                nextVideoId = metaId,
-                nextSeason = null,
-                nextEpisode = null,
-                displayText = localizedContext.getString(R.string.detail_btn_play)
-            )
-        }
-
-        val anchoredProgress = resolveNextToWatchLatestProgress(
-            latestProgress = latestProgress,
-            progressEntries = fallbackProgressMap.values,
-            isResumable = ::shouldResumeProgress,
-            nextUpFromFurthestEpisode = !isRewatchMode
+        return NextToWatch(
+            watchProgress = choice.progress,
+            isResume = choice.kind == NextEpisodeChoice.Kind.RESUME,
+            nextVideoId = choice.videoId ?: meta.id,
+            nextSeason = choice.season,
+            nextEpisode = choice.episode,
+            displayText = localizedContext.getString(
+                when (choice.kind) {
+                    NextEpisodeChoice.Kind.RESUME -> R.string.detail_btn_resume_episode
+                    NextEpisodeChoice.Kind.NEXT -> R.string.detail_btn_next_episode
+                    NextEpisodeChoice.Kind.PLAY, NextEpisodeChoice.Kind.CAUGHT_UP -> R.string.detail_btn_play_episode
+                },
+                choice.season, choice.episode
+            ),
+            isCaughtUp = choice.kind == NextEpisodeChoice.Kind.CAUGHT_UP
         )
-
-        if (anchoredProgress?.season != null && anchoredProgress.episode != null) {
-            val season = anchoredProgress.season
-            val episode = anchoredProgress.episode
-            val matchedIndex = episodes.indexOfFirst { it.season == season && it.episode == episode }
-
-            if (shouldResumeProgress(anchoredProgress)) {
-                val matchedEpisode = if (matchedIndex >= 0) episodes[matchedIndex] else null
-                return NextToWatch(
-                    watchProgress = anchoredProgress,
-                    isResume = true,
-                    nextVideoId = matchedEpisode?.id ?: anchoredProgress.videoId,
-                    nextSeason = season,
-                    nextEpisode = episode,
-                    displayText = localizedContext.getString(R.string.detail_btn_resume_episode, season, episode)
-                )
-            }
-
-            if (anchoredProgress.isCompleted() && matchedIndex >= 0) {
-                if (isRewatchMode) {
-                    // In rewatch mode, simply take the next episode regardless of watched state
-                    val next = episodes.getOrNull(matchedIndex + 1)
-                    if (next != null) {
-                        return NextToWatch(
-                            watchProgress = null,
-                            isResume = false,
-                            nextVideoId = next.id,
-                            nextSeason = next.season,
-                            nextEpisode = next.episode,
-                            displayText = localizedContext.getString(R.string.detail_btn_next_episode, next.season, next.episode)
-                        )
-                    }
-                } else {
-                    // Normal mode: skip already watched episodes
-                    val nextUnwatched = episodes.subList(matchedIndex + 1, episodes.size)
-                        .firstOrNull { candidate ->
-                            val s = candidate.season ?: return@firstOrNull true
-                            val e = candidate.episode ?: return@firstOrNull true
-                            val progress = fallbackProgressMap[s to e]
-                            val isWatched = progress?.isCompleted() == true || (s to e) in watchedEpisodes
-                            !isWatched
-                        }
-                    if (nextUnwatched != null) {
-                        return NextToWatch(
-                            watchProgress = null,
-                            isResume = false,
-                            nextVideoId = nextUnwatched.id,
-                            nextSeason = nextUnwatched.season,
-                            nextEpisode = nextUnwatched.episode,
-                            displayText = localizedContext.getString(R.string.detail_btn_next_episode, nextUnwatched.season, nextUnwatched.episode)
-                        )
-                    }
-                }
-            }
-        }
-
-        val resumable = resumableEntries(
-            entries = fallbackProgressMap.values,
-            isResumable = ::shouldResumeProgress,
-            nextUpFromFurthestEpisode = !isRewatchMode
-        )
-        var resumeEpisode: Video? = null
-        var resumeProgress: WatchProgress? = null
-        var nextUnwatchedEpisode: Video? = null
-
-        for (episode in episodes) {
-            val season = episode.season ?: continue
-            val ep = episode.episode ?: continue
-            val progress = fallbackProgressMap[season to ep]
-
-            if (progress != null) {
-                if (progress in resumable) {
-                    resumeEpisode = episode
-                    resumeProgress = progress
-                    break
-                } else if (progress.isCompleted()) {
-                    continue
-                }
-            }
-            // Check watchedEpisodes — covers both batch marks and episodes
-            // that haven't propagated to episodeProgressMap yet.
-            if (progress == null && (season to ep) in watchedEpisodes) {
-                continue
-            }
-            if (progress == null) {
-                if (nextUnwatchedEpisode == null) {
-                    nextUnwatchedEpisode = episode
-                }
-                if (resumeEpisode == null) {
-                    break
-                }
-            }
-        }
-
-        return when {
-            resumeEpisode != null && resumeProgress != null -> {
-                NextToWatch(
-                    watchProgress = resumeProgress,
-                    isResume = true,
-                    nextVideoId = resumeEpisode.id,
-                    nextSeason = resumeEpisode.season,
-                    nextEpisode = resumeEpisode.episode,
-                    displayText = localizedContext.getString(R.string.detail_btn_resume_episode, resumeEpisode.season, resumeEpisode.episode)
-                )
-            }
-            nextUnwatchedEpisode != null -> {
-                val hasWatchedSomething = fallbackProgressMap.isNotEmpty()
-                val preferredEpisode = if (hasWatchedSomething) nextUnwatchedEpisode else (defaultEpisode ?: nextUnwatchedEpisode)
-                val s = preferredEpisode.season
-                val e = preferredEpisode.episode
-                NextToWatch(
-                    watchProgress = null,
-                    isResume = false,
-                    nextVideoId = preferredEpisode.id,
-                    nextSeason = s,
-                    nextEpisode = e,
-                    displayText = if (hasWatchedSomething) {
-                        localizedContext.getString(R.string.detail_btn_next_episode, s, e)
-                    } else {
-                        localizedContext.getString(R.string.detail_btn_play_episode, s, e)
-                    }
-                )
-            }
-            else -> {
-                // Fork: this branch is reached only when every
-                // available episode is watched and none is resumable - e.g.
-                // the newest aired episode of an ongoing series was just
-                // finished and the next is unreleased. Target the LAST episode
-                // (an honest replay, not S1E1) and flag
-                // the state so the hero source line suppresses itself.
-                val lastEpisode = episodes.lastOrNull()
-                NextToWatch(
-                    watchProgress = null,
-                    isResume = false,
-                    nextVideoId = lastEpisode?.id ?: metaId,
-                    nextSeason = lastEpisode?.season,
-                    nextEpisode = lastEpisode?.episode,
-                    displayText = if (lastEpisode != null) {
-                        localizedContext.getString(R.string.detail_btn_play_episode, lastEpisode.season, lastEpisode.episode)
-                    } else {
-                        localizedContext.getString(R.string.detail_btn_play)
-                    },
-                    isCaughtUp = true
-                )
-            }
-        }
     }
 
     private fun findPreferredDefaultEpisode(meta: Meta): Video? {
@@ -4535,6 +4459,15 @@ internal fun withTmdbSeasonPosters(meta: Meta, posters: Map<Int, String>): Meta 
         meta.videos.map { video -> posters[video.season]?.let { video.copy(seasonPoster = it) } ?: video }
     }
     return meta.copy(seasonPosters = meta.seasonPosters + posters, videos = videos)
+}
+
+internal enum class PrefetchChange { TITLE, LENGTH }
+
+/** What is new since the last search; null when nothing is. */
+internal fun prefetchChange(key: String, lengthMs: Long?, lastKey: String?, lastLengthMs: Long?): PrefetchChange? = when {
+    key != lastKey -> PrefetchChange.TITLE
+    lengthMs != lastLengthMs -> PrefetchChange.LENGTH
+    else -> null
 }
 
 /** A search answers the details page's line when it is the page's own, or for the focused episode the line is about. */

@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.tmdb
 
+import com.nuvio.tv.domain.model.ScoreSource
 import android.util.Log
 import com.nuvio.tv.core.util.ArcDispatchers
 import com.nuvio.tv.data.repository.MDBListRepository
@@ -90,7 +91,8 @@ class MetaPreviewEnricher @Inject constructor(
             enriched = enriched.copy(
                 mdbListRatings = mdbResult.ratings,
                 mdbListRatingOrder = mdbSettings.ratingOrder,
-                imdbRating = mdbResult.ratings.imdb?.toFloat() ?: enriched.imdbRating
+                imdbRating = mdbResult.ratings.imdb?.toFloat() ?: enriched.imdbRating,
+                scoreSource = if (mdbResult.ratings.imdb != null) ScoreSource.IMDB else enriched.scoreSource
             )
         }
 
@@ -131,7 +133,7 @@ class MetaPreviewEnricher @Inject constructor(
         poster = poster, posterShape = posterShape,
         background = background, logo = logo,
         description = description, releaseInfo = releaseInfo,
-        imdbRating = imdbRating, genres = genres,
+        imdbRating = imdbRating, scoreSource = scoreSource, genres = genres,
         runtime = runtime, director = director,
         cast = emptyList(), videos = emptyList(),
         country = country, awards = null,

@@ -12,6 +12,7 @@ import coil3.memory.MemoryCache
 import coil3.network.HttpException
 import coil3.network.httpHeaders
 import coil3.request.Options
+import com.nuvio.tv.core.player.PlayerSessionTracker
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.cancellation.CancellationException
@@ -177,8 +178,8 @@ internal fun siteNeedsRest(error: Throwable): Boolean =
 
 /**
  * Online checks of saved pictures run in the background, two at a time, at most once per picture every 10 minutes.
- * They wait while Home is scrolling or still settling after it opened, and a site that answers 429 or 5xx is left
- * alone for 10 minutes.
+ * They wait while Home is scrolling or still settling after it opened and until the player has closed, and a site that
+ * answers 429 or 5xx is left alone for 10 minutes.
  */
 internal class SavedImageChecks(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
@@ -199,22 +200,30 @@ internal class SavedImageChecks(
         if (!running.add(key)) return
         scope.launch {
             try {
-                slots.withPermit {
-                    while (scrolling() || settling()) delay(SCROLL_WAIT_MS)
-                    if (resting(host)) return@withPermit
-                    try {
-                        check()
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        if (host != null && siteNeedsRest(e)) restingUntil[host] = now() + SITE_REST_MS
-                    }
-                }
+                do {
+                    PlayerSessionTracker.awaitClosed()
+                    val done = slots.withPermit { checkUnlessPlaying(host, check) }
+                } while (!done)
             } finally {
                 lastCheck[key] = now()
                 running.remove(key)
             }
         }
+    }
+
+    /** False when the player opened before the check began: the slot goes back and the check waits outside it. */
+    private suspend fun checkUnlessPlaying(host: String?, check: suspend () -> Unit): Boolean {
+        while (scrolling() || settling()) delay(SCROLL_WAIT_MS)
+        if (resting(host)) return true
+        if (PlayerSessionTracker.isOpenNow) return false
+        try {
+            check()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (host != null && siteNeedsRest(e)) restingUntil[host] = now() + SITE_REST_MS
+        }
+        return true
     }
 
     private fun resting(host: String?): Boolean = host != null && (restingUntil[host] ?: 0L) > now()

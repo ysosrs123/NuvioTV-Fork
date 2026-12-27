@@ -36,6 +36,12 @@ interface MetaRepository {
      * reading backdrop URLs synchronously before navigation.
      */
     fun getCachedMeta(type: String, id: String): Meta?
+
+    /**
+     * The title with what the other add-ons add to an answer that held only part of it, once they were asked;
+     * null when nobody had to be asked.
+     */
+    suspend fun awaitWholeMeta(type: String, id: String): Meta? = null
     
     fun clearCache()
 

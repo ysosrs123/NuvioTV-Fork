@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import com.nuvio.tv.core.poster.isPosterUrl
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.isPlaceholder
+import com.nuvio.tv.domain.model.isStableItemKeyOf
 
 data class PageHeroArtwork(val ownerKey: String?, val url: String?, val generation: Long)
 
@@ -52,6 +53,15 @@ object HeroBackdropState {
         return text?.takeIf { it.first == id && it.second == type }?.third
     }
 
+    private var openingFacts: Triple<String, String, OpeningFacts>? = null
+
+    /** What the list knew about the title just opened, once; null when another title was opened. */
+    fun takeOpeningFacts(id: String, type: String): OpeningFacts? {
+        val facts = openingFacts
+        openingFacts = null
+        return facts?.takeIf { it.first == id && it.second == type }?.third
+    }
+
     private var heightText: Triple<String, String, String>? = null
 
     /**
@@ -69,23 +79,36 @@ object HeroBackdropState {
         return text?.takeIf { it.first == id && it.second == type }?.third
     }
 
-    fun updateForTitle(id: String, type: String, url: String?, logoUrl: String? = null, description: String? = null) {
+    fun updateForTitle(
+        id: String,
+        type: String,
+        url: String?,
+        logoUrl: String? = null,
+        description: String? = null,
+        facts: OpeningFacts? = null
+    ) {
         update(url)
+        openingFacts = facts?.takeIf { it.name.isNotBlank() }?.let { Triple(id, type, it) }
         openingText = description?.takeIf(String::isNotBlank)?.let { Triple(id, type, it) }
         selectedTitle = id to type
         selectedLogoUrl = logoUrl?.takeIf(String::isNotBlank)
         selectPageArtwork("$type:$id", url)
     }
 
-    /** A Continue watching or Coming up card opens its title: the picture Home shows for it, else the card's own. */
-    internal fun updateForCard(item: ContinueWatchingItem) {
+    /**
+     * A Continue watching or Coming up card opens its title: the picture Home shows for it, else the card's own.
+     * [opening] is what is known about the title itself.
+     */
+    internal fun updateForCard(item: ContinueWatchingItem, opening: Pair<OpeningFacts, String?>? = null) {
         val shown = shownFor(item.contentId(), item.contentType()) { it == item.heroOwnerKey() }
-        val (backdrop, logo) = when (item) {
-            is ContinueWatchingItem.InProgress -> item.progress.backdrop to item.progress.logo
-            is ContinueWatchingItem.NextUp -> item.info.backdrop to item.info.logo
+        val (backdrop, logo, name) = when (item) {
+            is ContinueWatchingItem.InProgress -> Triple(item.progress.backdrop, item.progress.logo, item.progress.name)
+            is ContinueWatchingItem.NextUp -> Triple(item.info.backdrop, item.info.logo, item.info.name)
         }
-        // The words on these cards are about the episode, so the page brings its own description.
-        updateForTitle(item.contentId(), item.contentType(), shown ?: backdrop, logo)
+        // The words on these cards are about the episode, so only the title's own description is handed over.
+        updateForTitle(
+            item.contentId(), item.contentType(), shown ?: backdrop, logo, opening?.second, opening?.first ?: OpeningFacts(name)
+        )
     }
 
     /**
@@ -99,11 +122,11 @@ object HeroBackdropState {
         description: String? = null
     ) {
         val shown = shownFor(item.id, item.apiType) { key ->
-            if (ownerKey != null) key == ownerKey else isCatalogItemKey(key, item.id)
+            if (ownerKey != null) key == ownerKey else isStableItemKeyOf(key, item.apiType, item.id)
         }?.takeUnless { item.isPosterUrl(it) }
         updateForTitle(
             item.id, item.apiType, shown ?: enriched?.ownBackdrop() ?: item.ownBackdrop(),
-            enriched?.logo ?: item.logo, description
+            enriched?.logo ?: item.logo, description, item.openingFacts(enriched)
         )
     }
 
@@ -141,6 +164,7 @@ object HeroBackdropState {
         currentHeroBackdropUrl = null
         lastDisplayedUrl = null
         openingText = null
+        openingFacts = null
         heightText = null
         selectedTitle = null
         selectedLogoUrl = null

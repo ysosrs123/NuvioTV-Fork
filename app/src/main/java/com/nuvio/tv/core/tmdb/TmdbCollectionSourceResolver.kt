@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.tmdb
 
+import com.nuvio.tv.domain.model.ScoreSource
 import android.content.Context
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.R
@@ -209,6 +210,7 @@ class TmdbCollectionSourceResolver @Inject constructor(
                     releaseInfo = it.releaseDate?.take(4),
                     released = it.releaseDate?.takeIf { value -> value.isNotBlank() },
                     imdbRating = it.voteAverage?.toFloat(),
+                    scoreSource = ScoreSource.TMDB,
                     voteCount = it.voteCount,
                     genres = emptyList()
                 )
@@ -378,6 +380,7 @@ class TmdbCollectionSourceResolver @Inject constructor(
             releaseInfo = date?.take(4),
             released = date,
             imdbRating = voteAverage?.toFloat(),
+            scoreSource = ScoreSource.TMDB,
             voteCount = null,
             genres = emptyList(),
             originalLanguage = originalLanguage,
@@ -447,6 +450,7 @@ class TmdbCollectionSourceResolver @Inject constructor(
             releaseInfo = (releaseDate ?: firstAirDate)?.take(4),
             released = (releaseDate ?: firstAirDate)?.takeIf { it.isNotBlank() },
             imdbRating = voteAverage?.toFloat(),
+            scoreSource = ScoreSource.TMDB,
             voteCount = voteCount,
             genres = emptyList()
         )
@@ -479,6 +483,7 @@ class TmdbCollectionSourceResolver @Inject constructor(
                 TmdbCollectionMediaType.TV -> firstAirDate?.takeIf { it.isNotBlank() }
             },
             imdbRating = voteAverage?.toFloat(),
+            scoreSource = ScoreSource.TMDB,
             voteCount = voteCount,
             genres = emptyList(),
             originalLanguage = originalLanguage,
@@ -512,6 +517,7 @@ class TmdbCollectionSourceResolver @Inject constructor(
                 TmdbCollectionMediaType.TV -> firstAirDate?.takeIf { it.isNotBlank() }
             },
             imdbRating = voteAverage?.toFloat(),
+            scoreSource = ScoreSource.TMDB,
             voteCount = voteCount,
             genres = emptyList()
         )
@@ -543,6 +549,7 @@ class TmdbCollectionSourceResolver @Inject constructor(
                 TmdbCollectionMediaType.TV -> firstAirDate?.takeIf { it.isNotBlank() }
             },
             imdbRating = voteAverage?.toFloat(),
+            scoreSource = ScoreSource.TMDB,
             voteCount = voteCount,
             genres = emptyList()
         )

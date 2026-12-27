@@ -989,9 +989,12 @@ private fun EpisodeCard(
     val progressBgColor = remember { Color.Black.copy(alpha = 0.45f) }
     val progressFillColor = NuvioTheme.colors.Secondary
     val notStartedBadgeColor = remember(textSecondary) { textSecondary.copy(alpha = 0.9f) }
-    val thumbnailRequest = remember(context, episode.thumbnail, thumbnailWidthPx, thumbnailHeightPx, shouldBlur) {
+    // TMDB's picture may replace the add-on's a moment later: the first one stays until the second is there.
+    val shownStill = remember(episode.id, shouldBlur) { ShownStill() }
+    val thumbnailRequest = remember(context, episode.thumbnail, thumbnailWidthPx, thumbnailHeightPx, shouldBlur, shownStill) {
         ImageRequest.Builder(context)
             .data(episode.thumbnail)
+            .placeholderMemoryCacheKey(shownStill.key)
             .crossfade(true)
             .size(width = thumbnailWidthPx, height = thumbnailHeightPx)
             .apply {
@@ -1088,6 +1091,7 @@ private fun EpisodeCard(
                     AsyncImage(thumbnailRequest, episode.title.localizeEpisodeTitle(context),
                         Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
                         onSuccess = {
+                            shownStill.key = it.result.memoryCacheKey
                             if (it.result.image.isOpaqueBitmap()) stillScope.launch { delay(EPISODE_STILL_FADE_MS); stillCovers.value = true }
                         },
                         onError = { stillCovers.value = false })
@@ -1167,9 +1171,10 @@ private fun EpisodeCard(
                         }
                     },
                 contentScale = ContentScale.Crop,
-                placeholder = bgPainter,
+                placeholder = remember(thumbnailRequest, bgPainter) { bgPainter.takeIf { shownStill.key == null } },
                 error = bgPainter,
-                fallback = bgPainter
+                fallback = bgPainter,
+                onSuccess = { shownStill.key = it.result.memoryCacheKey }
             )
 
             Column(
@@ -1585,5 +1590,10 @@ private fun episodePendingKey(video: Video): String {
 
 /** Longer than Coil's crossfade, so the card colour is gone only once the still is fully in. */
 private const val EPISODE_STILL_FADE_MS = 400L
+
+/** The memory key of the picture a card shows. */
+private class ShownStill {
+    var key: coil3.memory.MemoryCache.Key? = null
+}
 
 private fun coil3.Image.isOpaqueBitmap(): Boolean = (this as? coil3.BitmapImage)?.bitmap?.hasAlpha() == false

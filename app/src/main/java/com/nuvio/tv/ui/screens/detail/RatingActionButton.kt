@@ -85,10 +85,10 @@ internal fun RatingActionButton(
             Icon(
                 imageVector = if (rated) Icons.Rounded.Star else Icons.Rounded.StarOutline,
                 contentDescription = null,
-                modifier = Modifier.size(17.dp)
+                modifier = Modifier.size(DETAIL_PILL_ICON)
             )
             androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
-            Text(pillLabel, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            Text(pillLabel, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
         return
     }

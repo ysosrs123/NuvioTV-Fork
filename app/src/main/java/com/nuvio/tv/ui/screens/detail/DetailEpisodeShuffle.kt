@@ -20,7 +20,7 @@ internal fun applyDetailShuffle(
     visit: Long,
     context: Context
 ): MetaDetailsUiState {
-    val meta = state.meta ?: return state
+    val meta = state.meta ?: return state.copy(randomEpisodeEnabled = profile.available)
     val settings = profile.settings(meta.id, meta.apiType)
     val result = state.copy(randomEpisodeEnabled = profile.available, episodeShuffle = settings, shufflePoolEmpty = false)
     if (!settings.enabled) {

@@ -108,6 +108,33 @@ class TmdbMetadataServiceTest {
     }
 
     @Test
+    fun `a page waiting for Home's request asks itself when Home stops it`() = runTest {
+        val api = mockk<TmdbApi>()
+        val slow = CompletableDeferred<Unit>()
+        var calls = 0
+        coEvery { api.getMovieDetails(any(), any(), any()) } coAnswers {
+            if (++calls == 1) slow.await()
+            Response.success(TmdbDetailsResponse(id = 10, title = "Hero", overview = "Synopsis"))
+        }
+        coEvery { api.getMovieImages(any(), any(), any()) } returns Response.success(TmdbImagesResponse())
+        coEvery { api.getMovieCredits(any(), any(), any()) } returns Response.success(TmdbCreditsResponse())
+        coEvery { api.getMovieReleaseDates(any(), any()) } returns Response.success(TmdbMovieReleaseDatesResponse())
+        coEvery { api.getMovieVideos(any(), any(), any()) } returns Response.success(TmdbVideosResponse(id = 10))
+        val service = TmdbMetadataService(api, StandardTestDispatcher(testScheduler))
+        val home = async { service.fetchEnrichment("10", ContentType.MOVIE, "en") }
+        advanceUntilIdle()
+        var hero: TmdbHeroContent? = null
+        val page = async { service.fetchEnrichment("10", ContentType.MOVIE, "en") { hero = it } }
+        advanceUntilIdle()
+        assertEquals(1, calls)
+        home.cancel()
+        advanceUntilIdle()
+        assertEquals("Synopsis", page.await()?.description)
+        assertEquals("Synopsis", hero?.description)
+        assertEquals(2, calls)
+    }
+
+    @Test
     fun `fetchEnrichment maps tmdb ids onto production and network companies`() = runTest {
         val api = mockk<TmdbApi>()
         coEvery { api.getMovieDetails(any(), any(), any()) } returns Response.success(
