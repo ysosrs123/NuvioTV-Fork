@@ -48,17 +48,19 @@ internal object PauseOnTimeline {
         else -> Release.PASS
     }
 
-    /** The position whose thumbnail stays above the bar: the glide's, or the last tap's while paused. */
+    /** The position whose thumbnail stays above the bar: the glide's, or the last tap's while paused or until OK. */
     fun thumbnailPositionMs(
         thumbPositionMs: Long?,
         pendingPositionMs: Long?,
         gliding: Boolean,
         playing: Boolean,
-        barShown: Boolean
+        barShown: Boolean,
+        waitsForOk: Boolean = false
     ): Long? = when {
         thumbPositionMs == null -> null
         gliding && pendingPositionMs != null -> thumbPositionMs
         !playing && barShown -> thumbPositionMs
+        waitsForOk && pendingPositionMs != null && barShown -> thumbPositionMs
         else -> null
     }
 

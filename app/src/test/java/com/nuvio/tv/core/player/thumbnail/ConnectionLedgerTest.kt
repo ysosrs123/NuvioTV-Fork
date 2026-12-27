@@ -617,4 +617,57 @@ class ConnectionLedgerTest {
         now += ConnectionLedger.IDLE_LEASE_MS
         assertTrue(noSlot(l, tb))
     }
+
+    @Test fun aSharedFilmTakesRoomFromTheThumbnailsWhilePaused() {
+        val l = ledger()
+        l.notePlaybackConnections(4)
+        l.notePlaybackState(healthy = true, quiet = true)
+        assertEquals(8, l.thumbnailRoom(tb))
+        val shared = (1..4).map { l.shared(tb2) }
+        assertEquals(4, l.thumbnailRoom(tb))
+        assertEquals("the player asks for fewer too", 4, l.playbackRoom(tb, 8, own = 0))
+        shared.forEach { it?.close() }
+        assertEquals(8, l.thumbnailRoom(tb))
+        assertEquals(0, l.inFlight(tb))
+    }
+
+    @Test fun aSharedFilmLeavesNoTraceInThePlayersOwnCount() {
+        val l = ledger()
+        l.notePlaybackConnections(4)
+        val playing = (1..4).map { l.playback(tb) }
+        val before = l.thumbnailRoom(tb)
+        assertEquals(4, before)
+        val shared = (1..4).map { l.shared(tb) }
+        assertEquals(8, l.inFlight(tb))
+        val more = l.playback(tb)
+        more?.close()
+        shared.forEach { it?.close() }
+        l.notePlaybackDownloads(tb, 4)
+        assertEquals(before, l.thumbnailRoom(tb))
+        playing.forEach { it?.close() }
+    }
+
+    @Test fun aRefusalOfASharedFilmQuietsTheThumbnails() {
+        val memory = FakeMemory()
+        val l = ledger()
+        l.attach(memory)
+        l.notePlaybackConnections(1)
+        l.notePlaybackState(healthy = true, quiet = false)
+        cleanFetches(l, jelly)
+        now += ConnectionBudget.TROUBLE_WINDOW_MS + 1
+        val before = l.thumbnailCap(jelly)
+        assertTrue(before > 2)
+        val kept = HashMap(memory.saved)
+        val shared = l.shared(cdn)
+        shared?.moveTo(jelly)
+        shared?.refused(Refusal.TOO_MANY)
+        shared?.close()
+        assertTrue(l.refusalQuietMs(jelly) > 0L)
+        assertEquals(0L, l.refusalQuietMs(cdn))
+        assertEquals(0, l.inFlight(jelly))
+        now += ConnectionLedger.REFUSAL_QUIET_MS
+        assertEquals(0L, l.refusalQuietMs(jelly))
+        assertEquals("the level stays", before, l.thumbnailCap(jelly))
+        assertEquals(kept, memory.saved)
+    }
 }

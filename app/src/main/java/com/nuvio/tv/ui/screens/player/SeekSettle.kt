@@ -16,12 +16,21 @@ internal class SeekSettle {
     var presses = 0
         private set
 
+    /** Confirm with OK: the film waits for the rest of this run, because its thumbnails can only be made then. */
+    var holdsForThumbnails = false
+        private set
+
     val open: Boolean get() = fromMs != null
 
     /** A seek key went down while playback stood at [playbackMs]. */
     fun press(playbackMs: Long) {
         if (fromMs == null) fromMs = playbackMs
         presses++
+    }
+
+    /** A key came up; once a run has to wait for a thumbnail it goes on waiting, so the film never starts and stops. */
+    fun waitForThumbnails(needed: Boolean) {
+        if (open && needed) holdsForThumbnails = true
     }
 
     /** The last press turned out to be a TV's backlog after a hold, not a press of its own. */
@@ -35,6 +44,7 @@ internal class SeekSettle {
         val run = Run(from, presses)
         fromMs = null
         presses = 0
+        holdsForThumbnails = false
         return run
     }
 
@@ -72,9 +82,14 @@ internal class SeekSettle {
 
         /**
          * Whether playback holds on the target while a run waits. On Confirm with OK the film plays on while the
-         * marker moves, so one tap never leaves a frozen picture; OK jumps, Back cancels.
+         * marker moves, so one tap never leaves a frozen picture; OK jumps, Back cancels. It only holds there, for
+         * [CONFIRM_PLAYING_IDLE_MS] at most, where the box makes no thumbnails while the film plays.
          */
-        fun holdsDuringWait(mode: SeekingMode): Boolean = mode != SeekingMode.CONFIRM
+        fun holdsDuringWait(mode: SeekingMode, forThumbnails: Boolean = false): Boolean =
+            mode != SeekingMode.CONFIRM || forThumbnails
+
+        /** Whether the thumbnail of a pending seek shows while the film plays: the viewer looks at it before pressing OK. */
+        fun showsWhilePlaying(mode: SeekingMode, open: Boolean): Boolean = open && mode == SeekingMode.CONFIRM
 
         /** Whether a run that waits out [waitMs] ends with the seek; on Confirm with OK only OK seeks. */
         fun seeksAfterWait(mode: SeekingMode): Boolean = mode != SeekingMode.CONFIRM

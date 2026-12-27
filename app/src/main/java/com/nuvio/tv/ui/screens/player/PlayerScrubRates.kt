@@ -9,7 +9,7 @@ import kotlin.math.pow
 /**
  * Remote seeking. A tap moves 10 s. A held key glides from its first repeat: the cursor moves every frame at
  * [START_SPEED] (film ms per ms) for the first [GLIDE_FROM_MS] of holding, then the speed doubles every 2.5 s up to
- * 480x (Gentle) or every 0.8 s up to a top that crosses the film in about 5 s (Balanced). A TV remote over HDMI-CEC
+ * 480x (Gentle and Confirm with OK) or every 0.8 s up to a top that crosses the film in about 5 s (Balanced). A TV remote over HDMI-CEC
  * stops at 5/6 of the top: some TVs send the release seconds after the key is let go.
  * Fast steps 10, 20, 30, then 60 s per key repeat like the official app; [StepChase] spreads every step over the
  * time to the next repeat, so the cursor still moves every frame.
@@ -35,7 +35,7 @@ object PlayerScrubRates {
     /** Top glide speed; [filmMs] is the title's length (0 when unknown). */
     fun topSpeed(mode: SeekingMode, filmMs: Long, tvRemote: Boolean = false): Double {
         val top = when (mode) {
-            SeekingMode.BALANCED, SeekingMode.CONFIRM -> (filmMs / BALANCED_CROSS_MS).coerceIn(BALANCED_MIN_TOP, BALANCED_MAX_TOP)
+            SeekingMode.BALANCED -> (filmMs / BALANCED_CROSS_MS).coerceIn(BALANCED_MIN_TOP, BALANCED_MAX_TOP)
             else -> GENTLE_MAX_SPEED
         }
         return if (tvRemote) top * TV_REMOTE_SHARE else top
@@ -43,7 +43,7 @@ object PlayerScrubRates {
 
     /** Film ms per ms for a key held for [holdDurationMs]. */
     fun glideSpeed(holdDurationMs: Long, mode: SeekingMode, filmMs: Long = 0L, tvRemote: Boolean = false): Double {
-        val doubling = if (mode == SeekingMode.BALANCED || mode == SeekingMode.CONFIRM) BALANCED_DOUBLING_MS else GENTLE_DOUBLING_MS
+        val doubling = if (mode == SeekingMode.BALANCED) BALANCED_DOUBLING_MS else GENTLE_DOUBLING_MS
         val ramp = START_SPEED * 2.0.pow((holdDurationMs - GLIDE_FROM_MS).coerceAtLeast(0L) / doubling)
         return min(topSpeed(mode, filmMs, tvRemote), ramp)
     }

@@ -190,10 +190,37 @@ class SeekSettleTest {
     }
 
     @Test
+    fun confirm_waitsForTheRestOfTheRunOnceAThumbnailNeedsIt() {
+        val settle = SeekSettle()
+        settle.waitForThumbnails(needed = true)
+        assertFalse(settle.holdsForThumbnails)
+
+        settle.press(playbackMs = 60_000L)
+        settle.waitForThumbnails(needed = false)
+        assertFalse(SeekSettle.holdsDuringWait(SeekingMode.CONFIRM, settle.holdsForThumbnails))
+        settle.press(playbackMs = 60_000L)
+        settle.waitForThumbnails(needed = true)
+        settle.press(playbackMs = 60_000L)
+        settle.waitForThumbnails(needed = false)
+        assertTrue(SeekSettle.holdsDuringWait(SeekingMode.CONFIRM, settle.holdsForThumbnails))
+
+        settle.end()
+        assertFalse(settle.holdsForThumbnails)
+    }
+
+    @Test
     fun confirm_keepsTheFilmPlayingWhileTheMarkerMoves() {
         assertFalse(SeekSettle.holdsDuringWait(SeekingMode.CONFIRM))
         for (mode in listOf(SeekingMode.GENTLE, SeekingMode.BALANCED, SeekingMode.FAST)) {
             assertTrue(SeekSettle.holdsDuringWait(mode))
+        }
+    }
+
+    @Test
+    fun `only a run that waits for OK shows its thumbnail while the film plays`() {
+        SeekingMode.entries.forEach { mode ->
+            assertEquals(mode == SeekingMode.CONFIRM, SeekSettle.showsWhilePlaying(mode, open = true))
+            assertFalse(SeekSettle.showsWhilePlaying(mode, open = false))
         }
     }
 }

@@ -183,13 +183,15 @@ private fun croppedPainter(shown: SeekThumbnails.Shown?): BitmapPainter? {
 /**
  * Thumbnails above the seek bar while a seek key is held: a strip once the title's coverage is stored, a single
  * picture until then. While paused, the picture of the last tap stays up, so the viewer can step back and forth
- * and look. A tap during playback shows nothing. The centre picture follows the glide's published position (a few
+ * and look. A tap during playback shows nothing, except on Confirm with OK, where it stays until OK, Back or the
+ * end of the wait. The centre picture follows the glide's published position (a few
  * times a second); the strip slides with the cursor every frame.
  */
 @Composable
 fun SeekThumbnailOverlayHost(
     uiState: PlayerUiState,
     viewModel: PlayerViewModel,
+    barShown: Boolean,
     modifier: Modifier = Modifier
 ) {
     val timeline by viewModel.playbackTimeline.collectAsState()
@@ -200,7 +202,8 @@ fun SeekThumbnailOverlayHost(
         pendingPositionMs = uiState.pendingPreviewSeekPosition,
         gliding = gliding,
         playing = uiState.isPlaying,
-        barShown = uiState.showControls || uiState.showSeekOverlay
+        barShown = barShown,
+        waitsForOk = uiState.seekWaitsForOk
     )
     val durationMs = timeline.duration
     DisposableEffect(Unit) { onDispose { SeekThumbnailOverlay.visible = false } }

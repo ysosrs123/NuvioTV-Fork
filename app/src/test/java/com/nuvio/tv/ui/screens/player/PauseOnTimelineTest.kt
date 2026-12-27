@@ -118,6 +118,15 @@ class PauseOnTimelineTest {
     }
 
     @Test
+    fun playing_aTapThatWaitsForOkShowsItsThumbnail() {
+        fun shown(pending: Long?, bar: Boolean = true) =
+            PauseOnTimeline.thumbnailPositionMs(90_000L, pending, gliding = false, playing = true, barShown = bar, waitsForOk = true)
+        assertEquals(90_000L, shown(pending = 90_000L))
+        assertNull(shown(pending = null))
+        assertNull(shown(pending = 90_000L, bar = false))
+    }
+
+    @Test
     fun noPosition_noThumbnail() {
         assertNull(PauseOnTimeline.thumbnailPositionMs(null, null, gliding = true, playing = false, barShown = true))
         assertNull(PauseOnTimeline.thumbnailPositionMs(null, null, gliding = false, playing = false, barShown = true))

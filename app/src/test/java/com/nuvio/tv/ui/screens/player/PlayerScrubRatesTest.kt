@@ -53,6 +53,13 @@ class PlayerScrubRatesTest {
     }
 
     @Test
+    fun confirmWithOk_speedsUpLikeGentle() {
+        for (tv in listOf(false, true)) for (t in 0L..20_000L step 500L) {
+            assertEquals(gentle(t, tv), PlayerScrubRates.glideSpeed(t, SeekingMode.CONFIRM, twoHours, tv), 1e-9)
+        }
+    }
+
+    @Test
     fun balanced_hasTheSameFirstSecondThenDoublesEveryPointEightSeconds() {
         for (t in listOf(0L, 400L, 1_000L)) assertEquals(gentle(t), balanced(t), 1e-9)
         assertEquals(60.0, balanced(1_800L), 1e-9)

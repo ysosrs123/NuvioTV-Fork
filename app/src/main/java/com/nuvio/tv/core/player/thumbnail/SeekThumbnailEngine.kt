@@ -551,7 +551,15 @@ object SeekThumbnails {
     /** MemAvailable the coverage pass needs while it is generating, else 0. Any thread. */
     fun memoryFloorBytes(): Long = session?.memoryFloorBytes() ?: 0L
 
+    /** Main thread: the generating screen ends without starting the film, unless the viewer asks for it. */
+    fun waitForViewerAfterPrepare() {
+        session?.notePrepareLeft()
+    }
+
     fun pausesPlaybackWhileScrubbing(): Boolean = server != null || session != null
+
+    /** Whether the thumbnail for [positionMs] is missing and this box can only make it while the film is paused. */
+    fun needsPauseAt(positionMs: Long): Boolean = server == null && session?.needsPauseAt(positionMs) == true
 
     internal fun isCurrentOrStarting(identity: String): Boolean =
         session?.identity == identity || pendingIdentity == identity
@@ -722,22 +730,23 @@ object SeekThumbnails {
     /** Bytes of saved thumbnails on disk. Call on an IO thread. */
     fun storedBytes(context: Context): Long = ThumbStore.totalBytes(context)
 
-    /** Retention and budget clean-up of stored thumbnails, delayed so it stays off cold start. */
+    /** Retention and budget clean-up of stored thumbnails, delayed so it stays off cold start and out of a film. */
     fun scheduleStartupHousekeeping(context: Context) {
         val app = context.applicationContext
         CoroutineScope(Dispatchers.IO).launch {
             delay(STARTUP_HOUSEKEEPING_DELAY_MS)
-            runCatching { ThumbStore.housekeeping(app, activeKey = session?.storeKey) }
-            runCatching {   // spools left behind when the process was killed
-                val active = session?.spoolDirPath
-                File(File(app.cacheDir, ThumbStore.DIR), SPOOL_DIR).listFiles()
-                    ?.filter { it.absolutePath != active }?.forEach { it.deleteRecursively() }
-            }
-                .onFailure { Log.w(TAG, "startup housekeeping failed: ${it.javaClass.simpleName}") }
             runCatching {   // TorBox copies an earlier run added for thumbnails and could not remove
                 val debrid = EntryPointAccessors.fromApplication(app, ThumbnailCopyDebridEntryPoint::class.java)
                 if (debrid.thumbnailCopyAdded().hasRecords()) debrid.thumbnailCopyDebrid().sweepLeftovers()
             }
+            // Spools left behind when the process was killed; listed before the wait, so none belongs to a later film.
+            val active = session?.spoolDirPath
+            val spools = runCatching { File(File(app.cacheDir, ThumbStore.DIR), SPOOL_DIR).listFiles() }.getOrNull()
+                ?.filter { it.absolutePath != active }.orEmpty()
+            PlayerSessionTracker.awaitClosed()
+            runCatching { ThumbStore.housekeeping(app, activeKey = session?.storeKey) }
+            runCatching { spools.forEach { it.deleteRecursively() } }
+                .onFailure { Log.w(TAG, "startup housekeeping failed: ${it.javaClass.simpleName}") }
         }
     }
 
@@ -3453,6 +3462,13 @@ object SeekThumbnails {
             val kf = slotKeyframe.getOrElse(slot) { -1 }
             val pts = index?.keyframes?.ptsUs ?: return -1L
             return if (kf in pts.indices) pts[kf] / 1000L else -1L
+        }
+
+        fun needsPauseAt(positionMs: Long): Boolean {
+            val st = store ?: return false
+            if (ended || slotKeyframe.isEmpty() || !fourK || !remux || MemoryGovernor.isStrongBox || stripsWhilePlaying()) return false
+            if (memoryRefusals.held(st.isEmpty() && borrow == null, SystemClock.elapsedRealtime())) return false
+            return nearestStoredSlot(st, slotOf(positionMs)) == null
         }
 
         /** The stored slot (memory or disk) nearest to [slot] within [reach], exact slot first. */

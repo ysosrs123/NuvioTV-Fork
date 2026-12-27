@@ -281,12 +281,14 @@ internal class ConnectionLedger(
         fun forget(keys: Collection<String>)
     }
 
-    internal enum class Kind { PLAYBACK, STREAM, THUMBNAIL }
+    internal enum class Kind { PLAYBACK, STREAM, SHARED, THUMBNAIL }
 
     private class Entry {
         var playback = 0
         /** Playback's single open streams (part of [playback]); idle while playback yields. */
         var streams = 0
+        /** A film handed on to another device (part of [playback]); never part of [playbackPeak]. */
+        var shared = 0
         var thumbs = 0
         var playbackPeak = 0
         /** Playback's download count on this server as it plays, null until one is noted. */
@@ -377,7 +379,7 @@ internal class ConnectionLedger(
         playbackConnections = n.coerceAtLeast(1)
         lock.withLock {
             for (e in entries.values) {
-                e.playbackPeak = e.playback
+                e.playbackPeak = e.playback - e.shared
                 e.downloads = null
             }
         }
@@ -395,7 +397,7 @@ internal class ConnectionLedger(
             val e = entry(key)
             if (e.downloads == count) return
             e.downloads = count
-            e.playbackPeak = minOf(e.playback, count)
+            e.playbackPeak = minOf(e.playback - e.shared, count)
             freed.signalAll()
         }
     }
@@ -567,9 +569,13 @@ internal class ConnectionLedger(
     }
 
     /** Playback's request: counted at once, never waits. [stream]: a single open stream that may sit idle. */
-    fun playback(url: String?, stream: Boolean = false): Slot? = runCatching {
+    fun playback(url: String?, stream: Boolean = false): Slot? = opened(url, if (stream) Kind.STREAM else Kind.PLAYBACK)
+
+    /** A request for a film another device watches: takes room like playback, but says nothing about the player's own use. */
+    fun shared(url: String?): Slot? = opened(url, Kind.SHARED)
+
+    private fun opened(url: String?, kind: Kind): Slot? = runCatching {
         val key = LedgerKey.of(url)
-        val kind = if (stream) Kind.STREAM else Kind.PLAYBACK
         lock.withLock { if (key != null) add(entry(key), kind) }
         Slot(key, kind, clock(), busy = false)
     }.getOrNull()
@@ -650,10 +656,14 @@ internal class ConnectionLedger(
     private fun add(e: Entry, kind: Kind) {
         when (kind) {
             Kind.THUMBNAIL -> e.thumbs++
+            Kind.SHARED -> {
+                e.playback++
+                e.shared++
+            }
             Kind.PLAYBACK, Kind.STREAM -> {
                 e.playback++
                 if (kind == Kind.STREAM) e.streams++
-                e.playbackPeak = maxOf(e.playbackPeak, e.playback)
+                e.playbackPeak = maxOf(e.playbackPeak, e.playback - e.shared)
             }
         }
     }
@@ -661,8 +671,9 @@ internal class ConnectionLedger(
     private fun remove(e: Entry, kind: Kind) {
         when (kind) {
             Kind.THUMBNAIL -> e.thumbs = (e.thumbs - 1).coerceAtLeast(0)
-            Kind.PLAYBACK, Kind.STREAM -> {
+            Kind.PLAYBACK, Kind.STREAM, Kind.SHARED -> {
                 e.playback = (e.playback - 1).coerceAtLeast(0)
+                if (kind == Kind.SHARED) e.shared = (e.shared - 1).coerceAtLeast(0)
                 if (kind == Kind.STREAM) e.streams = (e.streams - 1).coerceAtLeast(0)
             }
         }
@@ -741,8 +752,14 @@ internal class ConnectionLedger(
                     val e = entries[k] ?: return
                     val now = clock()
                     if (refusal == Refusal.TOO_MANY) {
-                        tooMany(k, e, now, if (kind == Kind.THUMBNAIL) "a thumbnail" else "playback")
+                        tooMany(k, e, now, when (kind) {
+                            Kind.THUMBNAIL -> "a thumbnail"
+                            Kind.SHARED -> "a shared film"
+                            else -> "playback"
+                        })
                     }
+                    // It says nothing about what the server takes without the other device.
+                    if (kind == Kind.SHARED) return
                     if (kind == Kind.THUMBNAIL) {
                         val b = budgetOf(k, e)
                         if (b.refused(refusal, startedAtMs, now, playbackOf(e), yielding(now))) {
