@@ -2,6 +2,7 @@ package com.nuvio.tv.data.mediaserver
 
 import com.nuvio.tv.core.tracking.TrackingExternalIds
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -58,7 +59,27 @@ interface ServerProvider {
 
     suspend fun preparePlayback(session: ServerSession, request: ServerPlaybackRequest): ServerPlaybackSession
 
+    /**
+     * True when an add-on's bridge can be behind such an address, where each [preparePlayback] may make a debrid link
+     * or count as a Usenet grab: it is asked at the switch only, not once more before it.
+     */
+    val askOnlyAtTheSwitch: Boolean
+        get() = false
+
     suspend fun report(session: ServerSession, playback: ServerPlaybackSession, event: ServerPlaybackEvent) = Unit
+
+    /**
+     * Closes [playback]'s session, which no film was played from, without telling the server a position: a stop at 0
+     * could replace its resume point. Null when this server keeps nothing open for such a session.
+     */
+    fun discard(session: ServerSession, playback: ServerPlaybackSession): Job? = null
+
+    /** True when this server closes sessions by itself and [sessionEnd] can say why. */
+    val endsSessions: Boolean
+        get() = false
+
+    /** Why the server closed [playback]'s session, as its last answer to a report said; null while it is open. */
+    fun sessionEnd(playback: ServerPlaybackSession): ServerSessionEnd? = null
 
     suspend fun signOut(session: ServerSession) = Unit
 
@@ -96,6 +117,9 @@ interface ServerProvider {
 
     /** Where the server is now according to its account service, for when no saved address answers; null without one. */
     suspend fun listedAddresses(session: ServerSession): ServerAddresses? = null
+
+    /** Whether [lookupTitle] searches by name and follows [ServerTitleQuery.years]. */
+    val searchesTitlesByName: Boolean get() = false
 
     /** Items of [library] that may be [query]; null when the server cannot look up a single title this way. */
     suspend fun lookupTitle(
@@ -212,8 +236,12 @@ data class ServerTitleQuery(
     val ids: TrackingExternalIds,
     val name: String?,
     val year: Int?,
-    val originalName: String? = null
+    val originalName: String? = null,
+    val years: TitleSearchYears = TitleSearchYears.ALL
 )
+
+/** Which years a search by name covers: the title's own, the rest, or one after the other. */
+enum class TitleSearchYears { EXACT, ANY, ALL }
 
 data class ServerEpisode(
     val itemId: String,

@@ -880,11 +880,11 @@ class ServerRepository(
         val before = previous?.libraries.orEmpty()
         val unseen = if (byName) emptySet() else previous?.untickedUnseen.orEmpty()
         val selection = unseen.associateWith { false } + before.associate { it.id to it.selected }
-        val selectionByName = if (byName) before.associate { it.name.lowercase() to it.selected } else emptyMap()
+        val selectionByName = if (byName) before.associate { it.nameForMatching() to it.selected } else emptyMap()
         val unticked = if (byName) emptySet() else selection.filterValues { !it }.keys
         return copy(
             libraries = current.map { library ->
-                library.copy(selected = selection[library.id] ?: selectionByName[library.name.lowercase()] ?: true)
+                library.copy(selected = selection[library.id] ?: selectionByName[library.nameForMatching()] ?: true)
             },
             untickedUnseen = unticked - current.map { it.id }.toSet()
         )
@@ -914,3 +914,11 @@ class ServerRepository(
         const val FIRST_ADDRESS_RETRY_MS = 10 * 60_000L
     }
 }
+
+/**
+ * A library's name to recognise it by when its id has changed. One half of a mixed library ends in Arc's own word for
+ * films or series, which differs between languages and versions, so its kind stands there instead.
+ */
+internal fun ServerLibrary.nameForMatching(): String =
+    if (id.endsWith(":${kind.contentType}") && " · " in name) name.substringBeforeLast(" · ").lowercase() + "\n" + kind.contentType
+    else name.lowercase()

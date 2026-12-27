@@ -69,6 +69,9 @@ internal abstract class MediaBrowserProvider(
 ) : ServerProvider {
     override val capabilities: Set<ServerCapability> = ServerCapability.entries.toSet()
 
+    /** AIOStreams answers at such an address as well. */
+    override val askOnlyAtTheSwitch: Boolean get() = true
+
     protected val client = MediaBrowserClient(authorizationHeader, http, identity)
     private val fallbackGenres = ConcurrentHashMap<String, String>()
     private val aioStreamsServers = ConcurrentHashMap<String, Boolean>()

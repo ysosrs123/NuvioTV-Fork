@@ -13,12 +13,24 @@ import com.nuvio.tv.data.mediaserver.ServerPlaybackTarget
 import com.nuvio.tv.data.mediaserver.ServerPlayerCapabilities
 import com.nuvio.tv.data.mediaserver.ServerSegment
 import com.nuvio.tv.data.mediaserver.ServerSegmentKind
+import com.nuvio.tv.data.mediaserver.ServerSessionEnd
 import com.nuvio.tv.data.mediaserver.ServerSession
 import com.nuvio.tv.data.mediaserver.ServerSignInIssue
 import com.nuvio.tv.data.mediaserver.mediabrowser.TestHttp
 import com.nuvio.tv.data.mediaserver.mediabrowser.testIdentity
 import com.nuvio.tv.data.mediaserver.mediabrowser.text
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -517,6 +529,37 @@ class SiloNativePlaybackTest {
     }
 
     @Test
+    fun theServersReasonForClosingASessionIsRead() = runTest {
+        fun problem(status: Int, type: String, extra: String = "") =
+            Reply(status, """{"type":"https://siloserver.org/docs/api/v2/problems/$type","title":"x","status":$status,"detail":"","instance":"i"$extra}""")
+        val answers = mapOf(
+            problem(410, "playback_session_paused_timeout") to ServerSessionEnd.PAUSED_TOO_LONG,
+            problem(410, "playback_session_ended", ""","reason":"admin"""") to ServerSessionEnd.BY_ADMIN,
+            problem(410, "playback_session_ended", ""","reason":"no_progress"""") to ServerSessionEnd.OTHER,
+            problem(410, "playback_session_ended") to ServerSessionEnd.OTHER,
+            problem(404, "not_found") to ServerSessionEnd.FORGOTTEN
+        )
+        answers.forEach { (answer, end) ->
+            val (provider, _) = silo { request -> answer.takeIf { request.url.encodedPath == "/api/v2/playback/s-1/progress" } }
+            val playback = provider.preparePlayback(session(), request())
+            assertEquals(null, provider.sessionEnd(playback))
+
+            provider.report(session(), playback, ServerPlaybackEvent(ServerPlaybackEventType.PROGRESS, 10_000L, true))
+
+            assertEquals(end, provider.sessionEnd(playback))
+        }
+    }
+
+    @Test
+    fun theStartAsksToBeToldAboutAPauseThatRanTooLong() = runTest {
+        val (provider, http) = silo()
+        provider.preparePlayback(session(), request())
+
+        val start = http.requests.single { it.url.encodedPath == "/api/v2/playback/start" }
+        assertTrue("paused_timeout_v1" in start.text)
+    }
+
+    @Test
     fun markersAndChaptersNameThePlayedFile() = runTest {
         val (provider, http) = silo()
 
@@ -615,5 +658,162 @@ class SiloNativePlaybackTest {
 
         assertEquals(listOf("POST"), http.requests.filter { it.url.encodedPath == "/api/v2/watched/movie-tmdb-603" }.map { it.method })
         assertTrue(http.requests.none { it.url.encodedPath.startsWith("/api/v2/playback/s-1") })
+    }
+
+    private fun TestHttp.starts() = requests.count { it.url.encodedPath == "/api/v2/playback/start" }
+
+    private fun TestHttp.closed() = requests.filter { it.method == "DELETE" }
+
+    private fun limitReached() = """{"protocol_version":3,"outcome":"adaptation_unavailable","terminal":{"reason":"stream_limit_reached","message":"m","retryable":true}}"""
+
+    private suspend fun waitUntil(met: () -> Boolean) = withContext(Dispatchers.IO) {
+        withTimeout(5_000L) { while (!met()) delay(5L) }
+    }
+
+    @Test
+    fun aSessionNothingWasPlayedFromIsClosedWithoutAPosition() = runTest {
+        val (provider, http) = silo()
+        val playback = provider.preparePlayback(session(), request("43"))
+
+        provider.discard(session(), playback)!!.join()
+
+        val stop = http.closed().single()
+        assertEquals("/api/v2/playback/s-1", stop.url.encodedPath)
+        val body = Json.parseToJsonElement(stop.text).jsonObject
+        assertEquals(setOf("installation_id", "stop_id"), body.keys)
+        assertNull(provider.discard(session(), playback))
+    }
+
+    @Test
+    fun aFilmThatIsPlayingIsNeverDiscarded() = runTest {
+        val (provider, http) = silo()
+        val playback = provider.preparePlayback(session(), request("43"))
+        provider.report(session(), playback, ServerPlaybackEvent(ServerPlaybackEventType.START, 0L, isPaused = false))
+
+        assertNull(provider.discard(session(), playback))
+        assertTrue(http.closed().isEmpty())
+    }
+
+    @Test
+    fun leavingBeforeTheStartIsSentOpensNothing() = runTest {
+        val asked = CountDownLatch(1)
+        val go = CountDownLatch(1)
+        val (provider, http) = silo { request ->
+            if (request.url.encodedPath.startsWith("/api/v2/watch/")) {
+                asked.countDown()
+                go.await(5, TimeUnit.SECONDS)
+            }
+            null
+        }
+        val press = launch(Dispatchers.IO) { provider.preparePlayback(session(), request("43")) }
+        withContext(Dispatchers.IO) { asked.await(5, TimeUnit.SECONDS) }
+
+        press.cancelAndJoin()
+        go.countDown()
+
+        assertEquals(0, http.starts())
+        assertTrue(http.closed().isEmpty())
+    }
+
+    @Test
+    fun leavingWhileSiloAnswersClosesTheSessionItOpens() = runTest {
+        val asked = CountDownLatch(1)
+        val go = CountDownLatch(1)
+        val (provider, http) = silo { request ->
+            if (request.url.encodedPath == "/api/v2/playback/start") {
+                asked.countDown()
+                go.await(5, TimeUnit.SECONDS)
+            }
+            null
+        }
+        val press = launch(Dispatchers.IO) { provider.preparePlayback(session(), request("43")) }
+        withContext(Dispatchers.IO) { asked.await(5, TimeUnit.SECONDS) }
+
+        press.cancelAndJoin()
+        assertTrue(http.closed().isEmpty())
+        go.countDown()
+
+        waitUntil { http.closed().size == 1 }
+        assertEquals("/api/v2/playback/s-1", http.closed().single().url.encodedPath)
+    }
+
+    @Test
+    fun aSecondPressRightAfterBackStartsOnAServerWithRoomForOneStream() = runBlocking {
+        val asked = CountDownLatch(1)
+        val go = CountDownLatch(1)
+        val opened = AtomicInteger()
+        val open = AtomicInteger()
+        val answers = ConcurrentHashMap<Request, Reply>()
+        fun answer(request: Request): Reply? =
+            when {
+                request.url.encodedPath == "/api/v2/playback/start" -> {
+                    if (open.get() > 0) {
+                        go.countDown()
+                        Reply(201, limitReached())
+                    } else {
+                        open.incrementAndGet()
+                        if (opened.incrementAndGet() == 1) {
+                            asked.countDown()
+                            go.await(5, TimeUnit.SECONDS)
+                        }
+                        Reply(201, decision())
+                    }
+                }
+                request.method == "DELETE" -> Reply(200, """{"outcome":"stopped"}""").also { open.decrementAndGet() }
+                else -> null
+            }
+        // The status and the body are read one after the other.
+        val (provider, http) = silo { request -> answers[request] ?: answer(request)?.also { answers[request] = it } }
+        val press = launch(Dispatchers.IO) { provider.preparePlayback(session(), request("43")) }
+        withContext(Dispatchers.IO) { asked.await(5, TimeUnit.SECONDS) }
+        press.cancelAndJoin()
+
+        val playback = provider.preparePlayback(session(), request("43"))
+
+        assertEquals("s-1", playback.playSessionId)
+        assertEquals(3, http.starts())
+        assertEquals(1, http.closed().size)
+        val attempts = http.requests.filter { it.url.encodedPath == "/api/v2/playback/start" }
+            .map { Json.parseToJsonElement(it.text).jsonObject["playback_attempt_id"]!!.jsonPrimitive.content }
+        assertEquals(3, attempts.toSet().size)
+    }
+
+    @Test
+    fun aStreamLimitWithNothingBeingClosedIsAskedOnlyOnce() = runTest {
+        val (provider, http) = silo(start = limitReached())
+
+        try {
+            provider.preparePlayback(session(), request("43"))
+            fail("expected the stream limit")
+        } catch (error: ServerException) {
+            assertEquals(ServerFailure.STREAM_LIMIT, error.failure)
+        }
+        assertEquals(1, http.starts())
+    }
+
+    @Test
+    fun aStartThatFailsAfterSiloOpenedTheSessionClosesIt() = runTest {
+        val asked = AtomicInteger()
+        var clock = 1_000L
+        val http = TestHttp(
+            status = { if (it.url.encodedPath.endsWith("/capabilities") && asked.get() > 1) 503 else if (it.url.encodedPath.endsWith("/start")) 201 else 200 },
+            responder = { request ->
+                when (request.url.encodedPath) {
+                    "/api/v2/playback/capabilities" -> capabilities
+                    "/api/v2/watch/movie-tmdb-603" -> watch
+                    "/api/v2/playback/start" -> decision().also { asked.set(2); clock += 60 * 60_000L }
+                    else -> """{"outcome":"stopped"}"""
+                }
+            }
+        )
+        val provider = SiloNativeProvider(http.client, testIdentity, now = { clock })
+
+        try {
+            provider.preparePlayback(session(), request("43"))
+            fail("expected a failure")
+        } catch (_: ServerException) {
+        }
+
+        waitUntil { http.closed().size == 1 }
     }
 }

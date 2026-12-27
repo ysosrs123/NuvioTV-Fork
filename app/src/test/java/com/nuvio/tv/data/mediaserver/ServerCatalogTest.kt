@@ -703,6 +703,32 @@ class ServerCatalogTest {
     )
 
     @Test
+    fun aMixedLibraryIsRecognisedByNameInAnyWording() {
+        fun half(id: String, name: String, kind: ServerMediaKind) = ServerLibrary(id, name, kind).nameForMatching()
+        val saved = half("12:movie", "Kids · Movies", ServerMediaKind.MOVIE)
+        assertEquals(saved, half("77:movie", "Kids · Films", ServerMediaKind.MOVIE))
+        assertEquals(saved, half("77:movie", "Kids · Filme", ServerMediaKind.MOVIE))
+        assertTrue(saved != half("77:series", "Kids · Series", ServerMediaKind.SERIES))
+        assertEquals("tv · 4k", half("5", "TV · 4K", ServerMediaKind.SERIES))
+    }
+
+    @Test
+    fun anotherWordForMoviesChangesTheLabelsAndNoRowsPlace() = runTest {
+        val (repository, _) = fakeServerRepository(
+            FakeServerProvider(), libraries = listOf(FakeServerProvider.MOVIE_LIBRARY, FakeServerProvider.SERIES_LIBRARY)
+        )
+        suspend fun rows(word: String) = ServerCatalog(
+            repository, addonRepository, serverArtwork(FakeMetaRepository()),
+            kindName = { if (it == ServerMediaKind.SERIES) "Series" else word }
+        ).addons.first { it.isNotEmpty() }.flatMap { addon -> addon.catalogs.map { Triple(addon.id, it.apiType, it.id) to it.name } }
+
+        val before = rows("Movies")
+        val after = rows("Films")
+        assertEquals(before.map { it.first }, after.map { it.first })
+        assertEquals(1, before.zip(after).count { (old, new) -> old.second.replace("Movies", "Films") == new.second && old.second != new.second })
+    }
+
+    @Test
     fun aServerRowRemembersWhichItemEachCatalogIdCameFrom() = runTest {
         val provider = FakeServerProvider().apply {
             indexedIds["0"] = TrackingExternalIds(imdb = "tt0111161", tmdb = 278)

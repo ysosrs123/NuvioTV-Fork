@@ -4,6 +4,7 @@ import com.nuvio.tv.core.tracking.TrackingExternalIds
 import com.nuvio.tv.data.mediaserver.DrawnArtworkWidths
 import com.nuvio.tv.data.mediaserver.ServerCandidate
 import com.nuvio.tv.data.mediaserver.ServerCapability
+import com.nuvio.tv.data.mediaserver.ServerConnectTimeout
 import com.nuvio.tv.data.mediaserver.ServerEpisode
 import com.nuvio.tv.data.mediaserver.ServerIndexEntry
 import com.nuvio.tv.data.mediaserver.ServerException
@@ -13,6 +14,7 @@ import com.nuvio.tv.data.mediaserver.ServerHomeRow
 import com.nuvio.tv.data.mediaserver.ServerItemDetails
 import com.nuvio.tv.data.mediaserver.ServerLibrary
 import com.nuvio.tv.data.mediaserver.catalogIds
+import com.nuvio.tv.data.mediaserver.forLog
 import com.nuvio.tv.data.mediaserver.serverChannelLayout
 import com.nuvio.tv.data.mediaserver.ServerLibraryFilter
 import com.nuvio.tv.data.mediaserver.ServerLocation
@@ -38,6 +40,7 @@ import com.nuvio.tv.data.mediaserver.ServerTrickplaySet
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.data.mediaserver.ServerSession
+import com.nuvio.tv.data.mediaserver.ServerSessionEnd
 import com.nuvio.tv.data.mediaserver.ServerSignIn
 import com.nuvio.tv.data.mediaserver.ServerSignInIssue
 import com.nuvio.tv.data.mediaserver.ServerSort
@@ -52,11 +55,23 @@ import com.nuvio.tv.data.mediaserver.mediabrowser.normalizeServerAddress
 import com.nuvio.tv.data.mediaserver.mediabrowser.pathSegment
 import java.time.Instant
 import java.util.Collections
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.JsonObject
@@ -90,7 +105,10 @@ class SiloNativeProvider internal constructor(
 
     private val client = MediaBrowserClient("Authorization", http, identity)
     private val json = client.json
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val closingJobs = HashMap<String, MutableSet<Job>>()
     private val playStates = java.util.concurrent.ConcurrentHashMap<String, SiloPlayState>()
+    private val sessionEnds = java.util.concurrent.ConcurrentHashMap<String, ServerSessionEnd>()
     private val installations = java.util.concurrent.ConcurrentHashMap<String, String>()
     private val legacyQuality: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     private val playbackCapabilityCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, PlaybackCapabilitiesWire>>()
@@ -720,23 +738,57 @@ class SiloNativeProvider internal constructor(
             ?: state.versions.firstOrNull()?.fileId
             ?: throw ServerException(ServerFailure.NOT_FOUND)
         val direct = request.capabilities.allowDirectPlay
-        val attemptId = java.util.UUID.randomUUID().toString()
-        fun startBody(legacy: Boolean) = siloStartBody(
-            installationId = installationId,
-            fileId = fileId,
-            profileId = credential.profileId,
-            attemptId = attemptId,
-            direct = direct,
-            audioIndex = request.audioStreamIndex,
-            subtitleIndex = request.subtitleStreamIndex,
-            model = identity.device,
-            appVersion = identity.version,
-            legacyQuality = legacy
-        )
+        val startBody = { attemptId: String, legacy: Boolean ->
+            siloStartBody(
+                installationId = installationId,
+                fileId = fileId,
+                profileId = credential.profileId,
+                attemptId = attemptId,
+                direct = direct,
+                audioIndex = request.audioStreamIndex,
+                subtitleIndex = request.subtitleStreamIndex,
+                model = identity.device,
+                appVersion = identity.version,
+                legacyQuality = legacy
+            )
+        }
+        var (body, decision) = askToStart(session, installationId, startBody)
+        // A session given up a moment ago may still count.
+        if (decision.isStreamLimit() && awaitClosing(session)) {
+            askToStart(session, installationId, startBody).let { (nextBody, next) ->
+                body = nextBody
+                decision = next
+            }
+        }
+        val started = decision.plan
+        val startedSession = decision.sessionId
+        if (decision.outcome != "playable" || started == null || startedSession.isNullOrBlank() || started.stream.url.isBlank()) {
+            if (installationIdChanged(decision)) installations.remove(cacheKey(session))
+            val failure = if (decision.isStreamLimit()) ServerFailure.STREAM_LIMIT else ServerFailure.UNSUPPORTED
+            throw ServerException(failure, decision.terminal?.message, detail = decision.terminal?.message, code = decision.terminal?.reason)
+        }
+        return try {
+            playbackSession(session, request, state, fileId, installationId, body, startedSession, started)
+        } catch (error: Throwable) {
+            playStates.remove(startedSession)
+            close(session, startedSession, installationId)
+            throw error
+        }
+    }
+
+    private fun DecisionWire.isStreamLimit(): Boolean = outcome != "playable" && terminal?.reason in STREAM_LIMIT_REASONS
+
+    /** One start, sent again in the old form to a server that refuses the new one. */
+    private suspend fun askToStart(
+        session: ServerSession,
+        installationId: String,
+        startBody: (attemptId: String, legacy: Boolean) -> JsonObject
+    ): Pair<JsonObject, DecisionWire> {
         val key = cacheKey(session)
-        var body = startBody(key in legacyQuality)
-        val decision = try {
-            sendJson(session, "POST", PLAYBACK_START_PATH, body.toString(), DecisionWire.serializer())
+        val attemptId = java.util.UUID.randomUUID().toString()
+        val body = startBody(attemptId, key in legacyQuality)
+        return try {
+            body to startAnswer(session, installationId, body)
         } catch (error: ServerException) {
             if (error.httpStatus != 422 && error.code != VALIDATION_FAILED) throw error
             // Rejected in the old form as well: the next play asks in the new form again.
@@ -744,17 +796,95 @@ class SiloNativeProvider internal constructor(
                 legacyQuality -= key
                 throw error
             }
-            body = startBody(legacy = true)
-            sendJson(session, "POST", PLAYBACK_START_PATH, body.toString(), DecisionWire.serializer())
-                .also { legacyQuality += key }
+            val old = startBody(attemptId, true)
+            (old to startAnswer(session, installationId, old)).also { legacyQuality += key }
         }
-        val started = decision.plan
-        val startedSession = decision.sessionId
-        if (decision.outcome != "playable" || started == null || startedSession.isNullOrBlank() || started.stream.url.isBlank()) {
-            if (installationIdChanged(decision)) installations.remove(cacheKey(session))
-            val failure = if (decision.terminal?.reason in STREAM_LIMIT_REASONS) ServerFailure.STREAM_LIMIT else ServerFailure.UNSUPPORTED
-            throw ServerException(failure, decision.terminal?.message, detail = decision.terminal?.message, code = decision.terminal?.reason)
+    }
+
+    /**
+     * Silo opens the session as it answers. When the viewer leaves meanwhile, the answer is still waited for, so the
+     * session it names can be closed.
+     */
+    private suspend fun startAnswer(session: ServerSession, installationId: String, body: JsonObject): DecisionWire {
+        val answer = scope.async(currentCoroutineContext()[ServerConnectTimeout] ?: EmptyCoroutineContext) {
+            runCatching { sendJson(session, "POST", PLAYBACK_START_PATH, body.toString(), DecisionWire.serializer()) }
         }
+        try {
+            return answer.await().getOrThrow()
+        } catch (error: CancellationException) {
+            if (!currentCoroutineContext().isActive) {
+                closing(session) {
+                    val late = answer.await().getOrNull()?.sessionId
+                    if (!late.isNullOrBlank()) sendDiscard(session, late, installationId)
+                }
+            }
+            throw error
+        }
+    }
+
+    override fun discard(session: ServerSession, playback: ServerPlaybackSession): Job? {
+        val sessionId = playback.playSessionId ?: return null
+        val state = playStates[sessionId]?.takeUnless { it.started } ?: return null
+        playStates.remove(sessionId)
+        return close(session, sessionId, state.installationId)
+    }
+
+    private fun close(session: ServerSession, sessionId: String, installationId: String): Job =
+        closing(session) { sendDiscard(session, sessionId, installationId) }
+
+    private suspend fun sendDiscard(session: ServerSession, sessionId: String, installationId: String) =
+        stopWithRetries(
+            session,
+            "$PLAYBACK_PATH/${pathSegment(sessionId)}",
+            siloDiscardBody(installationId, java.util.UUID.randomUUID().toString()).toString()
+        )
+
+    /** Known from here on, so a start refused for the stream limit can wait for it. Silo closes a lost one itself. */
+    private fun closing(session: ServerSession, block: suspend () -> Unit): Job {
+        val key = cacheKey(session)
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            try {
+                block()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                if ((error as? ServerException)?.failure != ServerFailure.NOT_FOUND) {
+                    android.util.Log.w(TAG, "Unused session not closed: ${error.forLog()}")
+                }
+            }
+        }
+        synchronized(closingJobs) { closingJobs.getOrPut(key) { mutableSetOf() } += job }
+        job.invokeOnCompletion {
+            synchronized(closingJobs) {
+                closingJobs[key]?.let { jobs ->
+                    jobs -= job
+                    if (jobs.isEmpty()) closingJobs -= key
+                }
+            }
+        }
+        job.start()
+        return job
+    }
+
+    /** False when no session of this sign-in is being closed. */
+    private suspend fun awaitClosing(session: ServerSession): Boolean {
+        val jobs = synchronized(closingJobs) { closingJobs[cacheKey(session)]?.toList() } ?: return false
+        withTimeoutOrNull(CLOSE_WAIT_MS) { jobs.joinAll() }
+        return true
+    }
+
+    private suspend fun playbackSession(
+        session: ServerSession,
+        request: ServerPlaybackRequest,
+        state: WatchStateWire,
+        fileId: String,
+        installationId: String,
+        body: JsonObject,
+        startedSession: String,
+        started: PlanWire
+    ): ServerPlaybackSession {
+        val itemId = request.target.item.itemId
+        val direct = request.capabilities.allowDirectPlay
         val (sessionId, plan) = seekablePlan(session, body, startedSession, started)
         val effectiveFile = plan.effectiveMediaFileId?.takeIf { it.isNotBlank() } ?: fileId
         val version = state.versions.firstOrNull { it.fileId == effectiveFile }
@@ -868,7 +998,25 @@ class SiloNativeProvider internal constructor(
         } catch (error: ServerException) {
             if (error.failure != ServerFailure.NOT_FOUND && error.httpStatus != SESSION_ENDED_STATUS) throw error
             playStates.remove(sessionId)
+            if (event.type == ServerPlaybackEventType.STOP) return
+            val end = error.sessionEnd()
+            if (sessionEnds.size >= SESSION_ENDS_KEPT) sessionEnds.clear()
+            if (sessionEnds.put(sessionId, end) == null) {
+                android.util.Log.i(TAG, "Silo ended the playback session: $end (${error.forLog()})")
+            }
         }
+    }
+
+    override val endsSessions: Boolean = true
+
+    override fun sessionEnd(playback: ServerPlaybackSession): ServerSessionEnd? = playback.playSessionId?.let(sessionEnds::get)
+
+    /** An end Silo gives no reason for counts as final, the way its API asks players to read it. */
+    private fun ServerException.sessionEnd(): ServerSessionEnd = when {
+        httpStatus != SESSION_ENDED_STATUS -> ServerSessionEnd.FORGOTTEN
+        code == PAUSED_TIMEOUT -> ServerSessionEnd.PAUSED_TOO_LONG
+        reason == "admin" -> ServerSessionEnd.BY_ADMIN
+        else -> ServerSessionEnd.OTHER
     }
 
     /** Silo keeps the first stop; the same stop is sent again after a lost connection or a busy server. */
@@ -1292,6 +1440,7 @@ class SiloNativeProvider internal constructor(
         const val WATCH_PROVIDERS_PATH = "/api/v2/watch-providers"
         const val PLAYBACK_PROTOCOL = 3
         const val CAPABILITIES_TTL_MS = 10 * 60_000L
+        const val CLOSE_WAIT_MS = 5_000L
         const val RECENT_PLAY_MS = 10 * 60_000L
         const val STOP_TRIES = 3
         const val MAX_REPLANS = 3
@@ -1313,6 +1462,9 @@ class SiloNativeProvider internal constructor(
         val STREAM_LIMIT_REASONS = setOf("capacity_unavailable", "stream_limit_reached", "transcode_limit_reached")
         const val VALIDATION_FAILED = "validation_failed"
         const val SESSION_ENDED_STATUS = 410
+        const val PAUSED_TIMEOUT = "playback_session_paused_timeout"
+        const val SESSION_ENDS_KEPT = 16
+        const val TAG = "SiloPlayback"
         const val DEVICE_NAME_MAX = 120
         const val UNWATCHED_GROUPS = "[{\"match\":\"all\",\"rules\":[{\"field\":\"watched\",\"op\":\"is\",\"value\":false}]}]"
         const val RENEW_BEFORE_MS = 60_000L

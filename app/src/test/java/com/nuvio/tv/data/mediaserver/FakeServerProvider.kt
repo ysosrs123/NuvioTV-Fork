@@ -19,6 +19,7 @@ internal class FakeServerProvider(
     homeRows: Boolean = false
 ) : ServerProvider {
     override val displayName: String = "Fake"
+    override var askOnlyAtTheSwitch = false
     override val minimumVersion: String = "1.0"
     override val capabilities: Set<ServerCapability> = setOf(
         ServerCapability.SEARCH,
@@ -64,7 +65,30 @@ internal class FakeServerProvider(
 
     val downAddresses = mutableSetOf<String>()
     var streamLimit: Int? = null
+
+    /** Gives every session a link of its own, as Silo does. */
+    var ownLinks = false
+    var nextFile: String? = null
+
+    /** Sessions the server has closed, by link; the reason is known once a report was answered with it. */
+    val closed: MutableMap<String, ServerSessionEnd> = java.util.concurrent.ConcurrentHashMap()
+    private val told: MutableMap<String, ServerSessionEnd> = java.util.concurrent.ConcurrentHashMap()
+    override val endsSessions: Boolean get() = ownLinks
+    override fun sessionEnd(playback: ServerPlaybackSession): ServerSessionEnd? = told[playback.url]
     var streamsElsewhere = 0
+
+    /** Closes unplayed sessions when told to, as Silo does. */
+    var closesUnplayed = false
+    val discarded = mutableListOf<String>()
+
+    override fun discard(session: ServerSession, playback: ServerPlaybackSession): kotlinx.coroutines.Job? {
+        if (!closesUnplayed) return null
+        synchronized(discarded) { discarded += playback.url }
+        return kotlinx.coroutines.CompletableDeferred(Unit)
+    }
+
+    /** Runs just before an opened session is handed out. */
+    var beforeAnswer: suspend () -> Unit = {}
     var playbackFailure: ServerFailure? = null
     var stopReportDelayMs = 0L
     val playing = mutableSetOf<String>()
@@ -248,13 +272,15 @@ internal class FakeServerProvider(
         streamLimit?.let { limit ->
             if (synchronized(playing) { playing.size } + streamsElsewhere >= limit) throw ServerException(ServerFailure.STREAM_LIMIT)
         }
+        beforeAnswer()
         if (transcodes) {
             val audio = request.audioStreamIndex ?: 1
             val subtitle = request.subtitleStreamIndex
             return ServerPlaybackSession(
                 target = request.target,
                 mediaSourceId = request.target.mediaSourceId ?: "default",
-                url = "https://fake.example/${request.target.item.itemId}/master.m3u8?AudioStreamIndex=$audio&SubtitleStreamIndex=$subtitle",
+                url = "https://fake.example/${request.target.item.itemId}/master.m3u8?AudioStreamIndex=$audio&SubtitleStreamIndex=$subtitle" +
+                    if (ownLinks) "&s=${playbackRequests.size}" else "",
                 headers = emptyMap(),
                 subtitles = emptyList(),
                 playSessionId = "ps$audio",
@@ -284,10 +310,18 @@ internal class FakeServerProvider(
         }
         return ServerPlaybackSession(
             target = request.target,
-            mediaSourceId = request.target.mediaSourceId ?: "default",
-            url = "https://fake.example/${request.target.item.itemId}",
+            mediaSourceId = nextFile ?: request.target.mediaSourceId ?: "default",
+            url = "https://fake.example/${request.target.item.itemId}" + if (ownLinks) "?s=${playbackRequests.size}" else "",
             headers = emptyMap(),
-            subtitles = emptyList(),
+            subtitles = if (!ownLinks) emptyList() else listOf(
+                com.nuvio.tv.domain.model.Subtitle(
+                    id = "fake:1",
+                    url = "https://fake.example/sub?s=${playbackRequests.size}",
+                    lang = "en",
+                    addonName = "Fake",
+                    addonLogo = null
+                )
+            ),
             playSessionId = null,
             playMethod = ServerPlayMethod.DIRECT_PLAY,
             transcodeOffered = offersTranscode
@@ -301,6 +335,10 @@ internal class FakeServerProvider(
 
     override suspend fun report(session: ServerSession, playback: ServerPlaybackSession, event: ServerPlaybackEvent) {
         if (event.type == ServerPlaybackEventType.STOP && stopReportDelayMs > 0L) kotlinx.coroutines.delay(stopReportDelayMs)
+        closed[playback.url]?.let {
+            told[playback.url] = it
+            return
+        }
         synchronized(reported) {
             reported += event.type
             reportedPositions += event.positionMs
@@ -327,6 +365,8 @@ internal class FakeServerProvider(
             .map { ServerIndexEntry(it.key, it.value) }
         return ServerPage(entries.drop(start).take(limit), entries.size)
     }
+
+    override var searchesTitlesByName: Boolean = false
 
     override suspend fun lookupTitle(
         session: ServerSession,

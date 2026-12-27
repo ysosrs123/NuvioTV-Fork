@@ -334,6 +334,19 @@ class ServerPlaybackSession(
     override fun toString(): String = "ServerPlaybackSession(item=${target.item.itemId}, method=$playMethod)"
 }
 
+/** Why the server closed a playback session by itself. */
+enum class ServerSessionEnd {
+    PAUSED_TOO_LONG,
+    /** The server no longer knows the session: it idled out, or the server restarted. */
+    FORGOTTEN,
+    BY_ADMIN,
+    OTHER;
+
+    /** The viewer pressing play may open a new session; the other ends are the server's decision to stop. */
+    val startsOver: Boolean
+        get() = this == PAUSED_TOO_LONG || this == FORGOTTEN
+}
+
 enum class ServerSegmentKind {
     INTRO,
     RECAP,
@@ -409,7 +422,9 @@ class ServerException(
     val detail: String? = null,
     val httpStatus: Int? = null,
     val address: String? = null,
-    val code: String? = null
+    val code: String? = null,
+    /** Silo's word for who ended a playback session, such as "admin". */
+    val reason: String? = null
 ) : Exception(message ?: failure.name)
 
 /** A failure for a log line: its kind, HTTP status, Silo's problem code and whether the network failed. */

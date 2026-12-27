@@ -9,6 +9,7 @@ import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBehaviorHints
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
@@ -101,9 +102,11 @@ class ServerStreams @Inject constructor(
         return connections
             .filter { matcher.supports(it, request.kind) }
             .map { connection ->
+                // Only the first try looks afresh: a later one joins the lookup that try left running.
+                val refresh = AtomicBoolean(forceRefresh)
                 source(connection, preferred = connection.useCatalogMetadata) {
                     suspend fun load(): List<Stream> {
-                        val refs = matcher.match(connection, request, forceRefresh)
+                        val refs = matcher.match(connection, request, refresh.getAndSet(false))
                         matchedItems = refs.size
                         return refs.flatMap { candidates(it, templates) }.oneRowPerServerFile()
                     }

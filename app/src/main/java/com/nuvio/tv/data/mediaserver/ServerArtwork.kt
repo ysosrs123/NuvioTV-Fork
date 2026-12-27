@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.mediaserver
 
+import com.nuvio.tv.domain.model.ScoreSource
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.MetaPreview
@@ -56,7 +57,8 @@ class ServerArtwork internal constructor(
         val landscapePoster: String?,
         val description: String?,
         val imdbRating: Float?,
-        val genres: List<String>
+        val genres: List<String>,
+        val scoreSource: ScoreSource
     )
 
     private class Entry(val artwork: Artwork?, val expiresAtMs: Long)
@@ -224,6 +226,7 @@ class ServerArtwork internal constructor(
             landscapePoster = landscapePoster?.takeIf { it.isNotBlank() },
             description = description?.takeIf { it.isNotBlank() },
             imdbRating = imdbRating,
+            scoreSource = scoreSource,
             genres = genres
         )
         return artwork.takeIf { it.poster != null || it.background != null || it.logo != null }
@@ -238,6 +241,7 @@ class ServerArtwork internal constructor(
         landscapePoster = artwork.landscapePoster ?: landscapePoster,
         description = artwork.description ?: description,
         imdbRating = artwork.imdbRating ?: imdbRating,
+        scoreSource = if (artwork.imdbRating != null) artwork.scoreSource else scoreSource,
         genres = artwork.genres.ifEmpty { genres }
     )
 

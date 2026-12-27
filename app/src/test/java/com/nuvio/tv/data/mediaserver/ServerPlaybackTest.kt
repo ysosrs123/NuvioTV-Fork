@@ -11,8 +11,10 @@ import com.nuvio.tv.domain.repository.MetaRepository
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.runTest
@@ -657,4 +659,65 @@ class ServerPlaybackTest {
 
     private fun nuvioProgress(positionMs: Long, lastWatched: Long) =
         WatchProgress("tt1", "movie", "Film", null, null, null, "tt1", null, null, null, positionMs, 60_000L, lastWatched = lastWatched)
+
+    @Test
+    fun aSessionThatNeverPlayedIsClosedWithoutAPosition() = runBlocking {
+        val harness = harness(FakeServerProvider().apply { closesUnplayed = true })
+        val session = harness.playback.prepare(ServerPlaybackTarget(ServerItemRef(harness.connection.id, "1"), "src-1"))
+
+        harness.playback.stop(session.url)
+        harness.playback.stop(session.url)
+
+        assertEquals(listOf(session.url), harness.provider.discarded)
+        assertTrue(harness.provider.reported.isEmpty())
+    }
+
+    @Test
+    fun aFilmThatPlayedIsStoppedNotDiscarded() {
+        val harness = harness(FakeServerProvider().apply { closesUnplayed = true })
+        val current = startPlaying(harness, "1")
+
+        harness.playback.stop(current)
+
+        assertTrue(harness.provider.discarded.isEmpty())
+        assertEquals(ServerPlaybackEventType.STOP, harness.provider.reported.last())
+    }
+
+    @Test
+    fun openingAnotherFilmLeavesThePlayingOneAlone() {
+        val harness = harness(FakeServerProvider().apply { closesUnplayed = true })
+        val current = startPlaying(harness, "1")
+
+        runBlocking { harness.playback.prepare(ServerPlaybackTarget(ServerItemRef(harness.connection.id, "2"), "src-2")) }
+
+        assertTrue(harness.playback.isServerSource(current))
+        assertTrue(harness.provider.discarded.isEmpty())
+    }
+
+    @Test
+    fun aSessionOpenedForSomebodyWhoLeftIsClosedAndNotKept() = runBlocking {
+        val harness = harness(FakeServerProvider().apply { closesUnplayed = true })
+        val current = startPlaying(harness, "1")
+        val press = launch(start = CoroutineStart.LAZY) {
+            harness.playback.prepare(ServerPlaybackTarget(ServerItemRef(harness.connection.id, "2"), "src-2"))
+        }
+        harness.provider.beforeAnswer = { press.cancel() }
+
+        press.join()
+
+        assertEquals(listOf("https://fake.example/2"), harness.provider.discarded)
+        assertFalse(harness.playback.isServerSource("https://fake.example/2"))
+        assertTrue(harness.playback.isServerSource(current))
+    }
+
+    @Test
+    fun aFailedDirectPlayIsClosedOnceItsConversionIsOpen() = runBlocking {
+        val harness = harness(FakeServerProvider(offersTranscode = true).apply { closesUnplayed = true })
+        val failed = harness.playback.prepare(ServerPlaybackTarget(ServerItemRef(harness.connection.id, "1"), "src-1"))
+
+        val converted = harness.playback.fallback(failed.url)
+
+        assertTrue(harness.playback.isServerSource(converted!!.url))
+        assertEquals(listOf(failed.url), harness.provider.discarded)
+    }
 }

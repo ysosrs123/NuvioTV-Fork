@@ -246,17 +246,25 @@ class ServerMatcher internal constructor(
         query: ServerTitleQuery,
         libraries: List<ServerLibrary>
     ): List<String>? = coroutineScope {
-        val found = libraries.map { library ->
-            async { repository.call(connection.id) { provider, session -> provider.lookupTitle(session, library, query) } }
-        }.awaitAll()
-        if (found.any { it == null }) return@coroutineScope null
-        found.zip(libraries).forEach { (entries, library) ->
-            val kept = verifiedTitleMatches(entries.orEmpty(), query)
-            Log.i(TAG, "MATCH ${connection.providerId} ${library.name}: ${entries.orEmpty().size} answers for " +
-                "${query.describe()}, kept ${kept.size}" +
-                entries.orEmpty().take(3).joinToString("") { " [${it.itemId} ${it.ids.describe()} ${it.year}]" })
+        suspend fun ask(years: TitleSearchYears): List<List<ServerIndexEntry>>? = libraries.map { library ->
+            async {
+                repository.call(connection.id) { provider, session -> provider.lookupTitle(session, library, query.copy(years = years)) }
+            }
+        }.awaitAll().takeIf { null !in it }?.map { it.orEmpty() }
+        // Once a library has the title, the others are not searched again without its year.
+        val inSteps = libraries.size > 1 && query.year != null && repository.provider(connection)?.searchesTitlesByName == true
+        var found = ask(if (inSteps) TitleSearchYears.EXACT else TitleSearchYears.ALL) ?: return@coroutineScope null
+        if (inSteps && found.all { verifiedTitleMatches(it, query).isEmpty() }) {
+            val anyYear = ask(TitleSearchYears.ANY) ?: return@coroutineScope null
+            found = found.zip(anyYear) { exact, any -> (exact + any).distinctBy { it.itemId } }
         }
-        found.flatMap { verifiedTitleMatches(it.orEmpty(), query) }.distinct()
+        found.zip(libraries).forEach { (entries, library) ->
+            val kept = verifiedTitleMatches(entries, query)
+            Log.i(TAG, "MATCH ${connection.providerId} ${library.name}: ${entries.size} answers for " +
+                "${query.describe()}, kept ${kept.size}" +
+                entries.take(3).joinToString("") { " [${it.itemId} ${it.ids.describe()} ${it.year}]" })
+        }
+        found.flatMap { verifiedTitleMatches(it, query) }.distinct()
     }
 
     private suspend fun index(connection: ServerConnection, library: ServerLibrary, forceRefresh: Boolean): LibraryIndex {

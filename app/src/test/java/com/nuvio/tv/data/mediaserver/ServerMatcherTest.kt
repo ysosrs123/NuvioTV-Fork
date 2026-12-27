@@ -335,6 +335,58 @@ class ServerMatcherTest {
         assertEquals(0, provider.indexRequests)
     }
 
+    private val filmLibraries = (1..6).map { ServerLibrary("films$it", "Films $it", ServerMediaKind.MOVIE) }
+
+    private fun nameSearches(answer: (ServerLibrary, TitleSearchYears) -> List<ServerIndexEntry>) = FakeServerProvider().apply {
+        searchesTitlesByName = true
+        titleLookup = { library, query -> answer(library, query.years) }
+    }
+
+    private fun heatRequest(matcher: ServerMatcher) = matcher.request("movie", "tt0113277", null, null)!!.copy(name = "Heat", year = 1995)
+
+    @Test
+    fun aTitleFoundInOneLibraryIsNotSearchedForInEveryYearInTheOthers() = runBlocking {
+        val heat = TrackingExternalIds(imdb = "tt0113277")
+        val provider = nameSearches { library, _ ->
+            if (library.id == "films2" || library.id == "films5") listOf(ServerIndexEntry(library.id + "-heat", heat, 1995)) else emptyList()
+        }
+        val (matcher, _, connection) = matcher(provider, filmLibraries)
+
+        val found = matcher.match(connection, heatRequest(matcher), forceRefresh = false)
+
+        assertEquals(listOf("films2-heat", "films5-heat"), found.map { it.itemId })
+        assertEquals(List(6) { TitleSearchYears.EXACT }, provider.titleQueries.map { it.years })
+    }
+
+    @Test
+    fun aTitleTheYearMissesIsStillSearchedForWithoutIt() = runBlocking {
+        val heat = TrackingExternalIds(imdb = "tt0113277")
+        val provider = nameSearches { library, years ->
+            if (library.id == "films3" && years == TitleSearchYears.ANY) listOf(ServerIndexEntry("heat", heat, 1996)) else emptyList()
+        }
+        val (matcher, _, connection) = matcher(provider, filmLibraries)
+
+        val found = matcher.match(connection, heatRequest(matcher), forceRefresh = false)
+
+        assertEquals(listOf("heat"), found.map { it.itemId })
+        assertEquals(6, provider.titleQueries.count { it.years == TitleSearchYears.EXACT })
+        assertEquals(6, provider.titleQueries.count { it.years == TitleSearchYears.ANY })
+    }
+
+    @Test
+    fun anotherFilmOfThatNameAndYearDoesNotEndTheSearch() = runBlocking {
+        val provider = nameSearches { library, years ->
+            when {
+                library.id != "films1" -> emptyList()
+                years == TitleSearchYears.EXACT -> listOf(ServerIndexEntry("other", TrackingExternalIds(imdb = "tt9999999"), 1995))
+                else -> listOf(ServerIndexEntry("heat", TrackingExternalIds(imdb = "tt0113277"), 1996))
+            }
+        }
+        val (matcher, _, connection) = matcher(provider, filmLibraries)
+
+        assertEquals(listOf("heat"), matcher.match(connection, heatRequest(matcher), forceRefresh = false).map { it.itemId })
+    }
+
     @Test
     fun aSameNameTitleWithAnotherImdbIdIsNeverAMatch() = runBlocking {
         every { metaRepository.getCachedMeta("movie", "tt1160419") } returns

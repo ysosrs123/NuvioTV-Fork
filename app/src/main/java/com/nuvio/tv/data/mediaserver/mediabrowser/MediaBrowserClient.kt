@@ -223,7 +223,7 @@ internal class MediaBrowserClient(
             status in 500..599 -> ServerFailure.UNREACHABLE
             else -> ServerFailure.FAILED
         }
-        throw ServerException(failure, "HTTP $status", detail = errorDetail(body), httpStatus = status, code = problemCode(body))
+        throw ServerException(failure, "HTTP $status", detail = errorDetail(body), httpStatus = status, code = problemCode(body), reason = problemReason(body))
     }
 
     /** The last part of a problem body's type, the way Silo names its errors. */
@@ -231,6 +231,12 @@ internal class MediaBrowserClient(
         json.parseToJsonElement(body).jsonObject["type"]?.jsonPrimitive?.contentOrNull
             ?.substringAfterLast('/')
             ?.takeIf { it.isNotBlank() }
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun problemReason(body: String): String? = try {
+        json.parseToJsonElement(body).jsonObject["reason"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
     } catch (_: Exception) {
         null
     }

@@ -7,6 +7,7 @@ import androidx.media3.common.PlaybackException
 import com.nuvio.tv.R
 import com.nuvio.tv.data.mediaserver.ServerPlayMethod
 import com.nuvio.tv.data.mediaserver.ServerPlaybackSession
+import com.nuvio.tv.data.mediaserver.ServerSessionEnd
 import com.nuvio.tv.data.mediaserver.ServerTrack
 import com.nuvio.tv.data.mediaserver.labelRes
 import com.nuvio.tv.data.mediaserver.newerServerResume
@@ -239,6 +240,46 @@ internal fun PlayerRuntimeController.tryServerFallback(error: PlaybackException)
     return true
 }
 
+/**
+ * Rebuilds the player with a new session after the server closed this one and its link could not be swapped under
+ * the running player. It is the same source, so it does not count as a failover. An administrator's end stops the
+ * film with a message instead; [otherwise] takes over when the server gives no new session.
+ */
+internal fun PlayerRuntimeController.tryNewServerSession(positionMs: Long, otherwise: () -> Unit): Boolean {
+    val closedUrl = currentStreamUrl
+    if (!serverPlayback.mayStartOver(closedUrl) || serverReopenTriedUrl == closedUrl) return false
+    serverReopenTriedUrl = closedUrl
+    errorRetryJob?.cancel()
+    errorRetryJob = scope.launch {
+        showRecoveryOverlay()
+        val session = serverPlayback.reopen(closedUrl)
+        if (currentStreamUrl != closedUrl) {
+            session?.let { serverPlayback.stop(it.url) }
+            return@launch
+        }
+        when {
+            session != null -> restartServerSession(session, positionMs)
+            serverPlayback.sessionEnd(closedUrl) == ServerSessionEnd.BY_ADMIN -> showServerEndedPlayback()
+            else -> otherwise()
+        }
+    }
+    return true
+}
+
+private fun PlayerRuntimeController.showServerEndedPlayback() {
+    cancelNextEpisodeAutoPlayOnFatalError()
+    cancelStartupWatchdog()
+    _uiState.update {
+        it.copy(
+            error = context.getString(R.string.servers_playback_ended_by_admin),
+            errorCard = null,
+            isBuffering = false,
+            showLoadingOverlay = false,
+            showPauseOverlay = false
+        )
+    }
+}
+
 internal fun PlayerRuntimeController.selectServerAudio(index: Int) {
     serverAudioChosenByUser = true
     switchServerAudio(index)
@@ -293,7 +334,9 @@ private fun PlayerRuntimeController.restartServerSession(session: ServerPlayback
         responseHeaders = emptyMap()
     )
     currentStreamResponseHeaders = emptyMap()
-    streamSubtitles = session.subtitles + streamSubtitles.filterNot { it.id.startsWith("${session.mediaSourceId}:") }
+    val reissued = session.subtitles.mapTo(HashSet()) { it.id }
+    streamSubtitles = session.subtitles +
+        streamSubtitles.filterNot { it.id in reissued || it.id.startsWith("${session.mediaSourceId}:") }
     hasRetriedCurrentStreamAfter416 = false
     hasRetriedCurrentStreamAfterUnexpectedNpe = false
     hasRetriedCurrentStreamAfterMediaPeriodHolderCrash = false

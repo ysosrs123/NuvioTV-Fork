@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.mediaserver.plex
 
+import com.nuvio.tv.domain.model.ScoreSource
 import com.nuvio.tv.core.tracking.TrackingExternalIds
 import com.nuvio.tv.data.mediaserver.DrawnArtworkWidths
 import com.nuvio.tv.data.mediaserver.ServerIndexEntry
@@ -226,6 +227,7 @@ internal class PlexMapper(private val address: String, private val connectionId:
             description = item.summary,
             releaseInfo = item.year?.toString(),
             imdbRating = item.audienceRating?.oneDecimal() ?: item.rating?.oneDecimal(),
+            scoreSource = ScoreSource.OTHER,
             genres = item.genres.mapNotNull { it.tag },
             released = item.originallyAvailableAt
         )
@@ -248,6 +250,7 @@ internal class PlexMapper(private val address: String, private val connectionId:
             releaseInfo = item.year?.toString(),
             status = null,
             imdbRating = item.audienceRating?.oneDecimal() ?: item.rating?.oneDecimal(),
+            scoreSource = ScoreSource.OTHER,
             genres = item.genres.mapNotNull { it.tag },
             runtime = item.duration?.takeIf { it > 0 }?.let { "${(it / 60_000L).coerceAtLeast(1)} min" },
             director = item.directors.mapNotNull { it.tag },

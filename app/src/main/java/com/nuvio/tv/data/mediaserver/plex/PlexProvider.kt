@@ -4,6 +4,7 @@ import com.nuvio.tv.core.tracking.TrackingExternalIds
 import com.nuvio.tv.data.mediaserver.ServerAddresses
 import com.nuvio.tv.data.mediaserver.ServerBytes
 import com.nuvio.tv.data.mediaserver.ServerCandidate
+import com.nuvio.tv.data.mediaserver.TitleSearchYears
 import com.nuvio.tv.data.mediaserver.serverChannelLayout
 import com.nuvio.tv.data.mediaserver.ServerCapability
 import com.nuvio.tv.data.mediaserver.ServerChapter
@@ -286,13 +287,20 @@ class PlexProvider internal constructor(
         return ServerPage(reply.metadata.map(mapper::indexEntry), reply.totalSize)
     }
 
+    override val searchesTitlesByName: Boolean = true
+
     /** A title search in [library]; the matcher compares the ids of what comes back. */
     override suspend fun lookupTitle(session: ServerSession, library: ServerLibrary, query: ServerTitleQuery): List<ServerIndexEntry>? {
         val names = listOfNotNull(query.name, query.originalName).map(String::trim).filter(String::isNotEmpty).distinct()
         if (names.isEmpty()) return null
         val mapper = mapper(session)
         val found = mutableListOf<ServerIndexEntry>()
-        val years = listOfNotNull(query.year?.toString()) + listOf(null)
+        val year = query.year?.toString()
+        val years = when (query.years) {
+            TitleSearchYears.EXACT -> listOf(year)
+            TitleSearchYears.ANY -> listOf(null)
+            TitleSearchYears.ALL -> listOf(year, null).distinct()
+        }
         for (name in names) {
             for (year in years) {
                 val reply = get(

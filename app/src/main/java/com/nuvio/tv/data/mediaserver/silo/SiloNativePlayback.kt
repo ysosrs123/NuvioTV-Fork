@@ -216,7 +216,7 @@ internal fun siloStartBody(
 ): JsonObject = buildJsonObject {
     put("installation_id", installationId)
     put("protocol_version", PROTOCOL_VERSION)
-    put("client_features", strings(listOf("playback_plan_v3", "direct_stream_resume_v1")))
+    put("client_features", strings(listOf("playback_plan_v3", "direct_stream_resume_v1", "paused_timeout_v1")))
     put("file_id", fileId)
     put("profile_id", profileId)
     put("playback_attempt_id", attemptId)
@@ -344,6 +344,13 @@ internal fun siloStopBody(installationId: String, stopId: String, sequence: Long
         put("sequence", sequence)
         put("position", positionSeconds)
         put("is_paused", true)
+    }
+
+/** Closes a session without a last sample, so Silo keeps the resume point it has. */
+internal fun siloDiscardBody(installationId: String, stopId: String): JsonObject =
+    buildJsonObject {
+        put("installation_id", installationId)
+        put("stop_id", stopId)
     }
 
 internal fun siloProgressBody(installationId: String, sequence: Long, positionSeconds: Double, paused: Boolean): JsonObject =

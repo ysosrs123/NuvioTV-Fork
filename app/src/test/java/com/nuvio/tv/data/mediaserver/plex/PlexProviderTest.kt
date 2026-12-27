@@ -16,6 +16,7 @@ import com.nuvio.tv.data.mediaserver.ServerSegmentKind
 import com.nuvio.tv.data.mediaserver.ServerSession
 import com.nuvio.tv.data.mediaserver.ServerSignInIssue
 import com.nuvio.tv.data.mediaserver.ServerTitleQuery
+import com.nuvio.tv.data.mediaserver.TitleSearchYears
 import com.nuvio.tv.core.tracking.TrackingExternalIds
 import com.nuvio.tv.data.mediaserver.mediabrowser.TestHttp
 import com.nuvio.tv.data.mediaserver.mediabrowser.testIdentity
@@ -463,6 +464,25 @@ class PlexProviderTest {
 
         assertEquals(listOf("202", "101"), found.map { it.itemId })
         assertEquals(2, http.requests.size)
+    }
+
+    @Test
+    fun titleLookupKeepsToTheYearsItIsAskedFor() = runTest {
+        val query = ServerTitleQuery(TrackingExternalIds(imdb = "tt0133093"), "Matrix", 1999, originalName = "The Matrix")
+        suspend fun searches(years: TitleSearchYears): List<Pair<String?, String?>> {
+            val (provider, http) = plex { request ->
+                if (request.url.encodedPath == "/library/sections/1/all") Reply(200, container(""""Metadata":[]""")) else null
+            }
+            provider.lookupTitle(session(), movies, query.copy(years = years))
+            return http.requests.map { it.url.queryParameter("title") to it.url.queryParameter("year") }
+        }
+
+        assertEquals(listOf("Matrix" to "1999", "The Matrix" to "1999"), searches(TitleSearchYears.EXACT))
+        assertEquals(listOf("Matrix" to null, "The Matrix" to null), searches(TitleSearchYears.ANY))
+        assertEquals(
+            listOf("Matrix" to "1999", "Matrix" to null, "The Matrix" to "1999", "The Matrix" to null),
+            searches(TitleSearchYears.ALL)
+        )
     }
 
     @Test
