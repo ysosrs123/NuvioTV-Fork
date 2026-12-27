@@ -1,6 +1,7 @@
 package com.nuvio.tv.core.scout.ask
 
-import fi.iki.elonen.NanoHTTPD
+import android.content.Context
+import com.nuvio.tv.core.server.PhonePageServer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -12,10 +13,8 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.addJsonObject
 import java.io.ByteArrayInputStream
 import java.nio.charset.StandardCharsets
-import java.security.SecureRandom
 
 private const val MAX_BODY_BYTES = 16 * 1024
-private const val TOKEN_HEADER = "x-ask-token"
 
 data class AskPhoneKeyStatus(val provider: AskProvider, val hasKey: Boolean, val model: String)
 
@@ -27,36 +26,30 @@ data class AskPhoneState(
     val testGood: Boolean
 )
 
-internal fun newAskPhoneToken(): String {
-    val bytes = ByteArray(16).also(SecureRandom()::nextBytes)
-    return bytes.joinToString("") { "%02x".format(it) }
-}
-
 /**
- * Runs only while the Ask screen is open. The code in the QR is needed for every request, so another
- * device on the network cannot add a key or a question; a stored key is never sent back out.
+ * Runs only while the Ask screen is in front. Another device on the network cannot add a key or a question; a stored
+ * key is never sent back out.
  */
 class AskPhoneServer(
-    private val token: String,
     private val page: () -> String,
     private val state: () -> AskPhoneState,
     private val onKey: (AskConfig) -> Boolean,
     private val onQuestion: (String) -> Unit,
     private val logo: () -> ByteArray?,
-    port: Int
-) : NanoHTTPD(port) {
+    port: Int,
+    context: Context? = null
+) : PhonePageServer(port, context) {
     private val json = Json { ignoreUnknownKeys = true }
 
-    override fun serve(session: IHTTPSession): Response {
-        if (session.method == Method.GET && session.uri == "/") {
-            return if (session.parameters["t"]?.firstOrNull() == token) html(page()) else forbidden()
-        }
+    /** The page asks for the state every two seconds. */
+    override fun countsAsUse(session: IHTTPSession): Boolean = session.uri != "/api/state"
+
+    override fun answer(session: IHTTPSession): Response {
+        if (session.method == Method.GET && session.uri == "/") return html(page())
         if (session.method == Method.GET && session.uri == "/logo.png") {
-            if (session.parameters["t"]?.firstOrNull() != token) return forbidden()
             val bytes = logo() ?: return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "Not found").closing()
             return newFixedLengthResponse(Response.Status.OK, "image/png", ByteArrayInputStream(bytes), bytes.size.toLong())
         }
-        if (session.headers[TOKEN_HEADER] != token) return forbidden()
         return when {
             session.method == Method.GET && session.uri == "/api/state" -> ok(stateJson(state()).toString())
             session.method == Method.POST && session.uri == "/api/key" -> handleKey(session)
@@ -96,7 +89,6 @@ class AskPhoneServer(
 
     private fun html(body: String) = newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", body)
     private fun ok(body: String) = newFixedLengthResponse(Response.Status.OK, "application/json; charset=utf-8", body)
-    private fun forbidden() = newFixedLengthResponse(Response.Status.FORBIDDEN, MIME_PLAINTEXT, "Scan the code on the TV again").closing()
     private fun badRequest() = newFixedLengthResponse(Response.Status.BAD_REQUEST, "application/json; charset=utf-8", """{"error":"bad request"}""").closing()
 
     /** A refused request's body may be unread, and would be taken for the next request on the same connection. */
@@ -104,18 +96,18 @@ class AskPhoneServer(
 
     companion object {
         fun startOnAvailablePort(
-            token: String,
             page: () -> String,
             state: () -> AskPhoneState,
             onKey: (AskConfig) -> Boolean,
             onQuestion: (String) -> Unit,
             logo: () -> ByteArray? = { null },
             startPort: Int = 8103,
-            maxAttempts: Int = 10
+            maxAttempts: Int = 10,
+            context: Context? = null
         ): AskPhoneServer? {
             for (port in startPort until startPort + maxAttempts) {
                 try {
-                    return AskPhoneServer(token, page, state, onKey, onQuestion, logo, port).also { it.start(SOCKET_READ_TIMEOUT, false) }
+                    return AskPhoneServer(page, state, onKey, onQuestion, logo, port, context).also { it.start(SOCKET_READ_TIMEOUT, false) }
                 } catch (_: Exception) {
                 }
             }

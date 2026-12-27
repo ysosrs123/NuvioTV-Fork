@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.scout
 
+import com.nuvio.tv.domain.model.ScoreSource
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.poster.CustomPosterScreen
 import com.nuvio.tv.core.tmdb.TmdbService
@@ -66,6 +67,7 @@ class ScoutMixSuggestions @Inject constructor(
         releaseInfo = released?.take(4),
         released = released,
         imdbRating = rating,
+        scoreSource = ScoreSource.TMDB,
         voteCount = votes,
         genres = emptyList()
     )

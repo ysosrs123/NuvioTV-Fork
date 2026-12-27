@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.scout
 
+import com.nuvio.tv.domain.model.ScoreSource
 import com.nuvio.tv.LocaleCache
 import com.nuvio.tv.core.util.StartupLatencyTrace
 import com.nuvio.tv.core.util.withAppLocale
@@ -480,6 +481,7 @@ class ScoutCatalogProvider @Inject constructor(
         releaseInfo = released?.take(4),
         released = released,
         imdbRating = rating,
+        scoreSource = ScoreSource.TMDB,
         voteCount = votes,
         genres = emptyList(),
         scoutReason = when {

@@ -269,7 +269,8 @@ class ScoutPicksFinder @Inject constructor(
         val profile = engine.activeProfile()
         val moodsChecked = withContext(Dispatchers.IO) { moodAi.read(profile).moods.values.sumOf { it.checkedAt } }
         val limit = scoutLimit(context)?.code.orEmpty()
-        return "$key|${tmdbSettings.settings.first().language}|${pool()?.builtAt}|$rated|$profile|$moodsChecked|$limit|${profileNow.settings.minRating}|r$ROW_RULES"
+        val leftOut = profileNow.settings.run { leaveOutGenres.sorted() + leaveOutLanguages.sorted() }.joinToString(",")
+        return "$key|${tmdbSettings.settings.first().language}|${pool()?.builtAt}|$rated|$profile|$moodsChecked|$limit|${profileNow.settings.minRating}|$leftOut|r$ROW_RULES"
     }
 
     /** A row built in the last day, without anything the profile has since seen or rated. */

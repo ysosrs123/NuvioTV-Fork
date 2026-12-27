@@ -4,10 +4,8 @@ package com.nuvio.tv.ui.scout
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +19,6 @@ import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
@@ -127,17 +124,12 @@ fun ScoutRateRow(
     modifier: Modifier = Modifier,
     firstFocus: FocusRequester? = null
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    SharedWidthRow(spacing = 8.dp, modifier = modifier.fillMaxWidth()) {
         ScoutRating.entries.forEach { rating ->
             ScoutRateChip(
                 rating = rating,
                 selected = current == rating,
                 onClick = { onRate(if (current == rating) null else rating) },
-                modifier = Modifier.weight(1f),
                 focusRequester = firstFocus.takeIf { rating == (current ?: ScoutRating.LIKE) }
             )
         }

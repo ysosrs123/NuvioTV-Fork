@@ -317,6 +317,12 @@ class ScoutReadyMixBuilder @Inject constructor(
         )
     }
 
+    /** Whether Home has a mix of the viewer's own to show, under the rating limit of the profile in use. */
+    suspend fun anyShown(mixes: List<ScoutMix>): Boolean {
+        val limit = scoutLimit(context)
+        return mixes.any { it.fittingLimit(limit).shows.isNotEmpty() }
+    }
+
     /** The episodes whose show fits the rating limit of the profile in use. */
     suspend fun fittingLimit(episodes: List<ScoutOccasionEpisode>): List<ScoutOccasionEpisode> =
         scoutKeepFitting(scoutLimit(context), episodes) { it.imdb to "series" }

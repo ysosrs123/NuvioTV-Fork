@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.scout
 
+import com.nuvio.tv.domain.model.ScoreSource
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -153,6 +154,7 @@ private fun ScoutPick.toCard() = MetaPreview(
     releaseInfo = released?.take(4),
     released = released,
     imdbRating = rating,
+    scoreSource = ScoreSource.TMDB,
     voteCount = votes,
     genres = emptyList()
 )

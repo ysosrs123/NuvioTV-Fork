@@ -102,6 +102,46 @@ class ScoutCountryShelfTest {
         assertEquals(1, top.first().rank)
     }
 
+    private fun seen(id: String, type: String, title: String) = com.nuvio.tv.domain.model.WatchedItem(
+        contentId = id, contentType = type, title = title, releaseInfo = null, watchedAt = 1L
+    )
+
+    @Test
+    fun `with watched titles hidden the Top 10 leaves them out and the rest keep their numbers`() {
+        val finished = scoutFinished(emptyList(), setOf("tmdb:2", "tt5"), emptySet()) { imdb, _ -> 5.takeIf { imdb == "tt5" } }
+        val top = scoutCountryShown(ScoutCountryRow.TOP, list(12), keys(2, 5), finished)
+        assertEquals(listOf(1, 3, 4, 6, 7, 8, 9, 10), top.map { it.rank })
+        assertFalse(top.any { it.watched })
+    }
+
+    @Test
+    fun `a show only started stays in the Top 10 with its mark, a finished one goes`() {
+        val shows = (1..10).map { candidate(it, (100 - it).toDouble(), tv = true) }
+        val watched = ScoutExclusions(tmdbKeys = setOf("tv:1", "tv:2"))
+        val finished = scoutFinished(emptyList(), emptySet(), setOf("tmdb:2")) { _, _ -> null }
+        val top = scoutCountryShown(ScoutCountryRow.TOP, shows, watched, finished)
+        assertEquals(9, top.size)
+        assertTrue(top.first { it.pick.tmdbId == 1 }.watched)
+        assertFalse(top.any { it.pick.tmdbId == 2 })
+    }
+
+    @Test
+    fun `a film and a show with the same number or name are not mixed up`() {
+        val history = listOf(seen("tt9", "movie", "Fargo"), seen("tt8", "series", "Fargo"))
+        val finished = scoutFinished(history, setOf("tt9", "tmdb:7"), emptySet()) { _, _ -> null }
+        val film = candidate(1, 1.0).pick.copy(name = "Fargo", released = null)
+        assertTrue(finished.has(film))
+        assertFalse(finished.has(film.copy(tv = true)))
+        assertTrue(finished.has(candidate(7, 1.0).pick))
+        assertFalse(finished.has(candidate(7, 1.0, tv = true).pick))
+    }
+
+    @Test
+    fun `a Top 10 watched to the last title is not shown`() {
+        val finished = scoutFinished(emptyList(), (1..10).map { "tmdb:$it" }.toSet(), emptySet()) { _, _ -> null }
+        assertTrue(scoutCountryShown(ScoutCountryRow.TOP, list(10), ScoutExclusions(), finished).isEmpty())
+    }
+
     @Test
     fun `a row with fewer than ten titles is hidden`() {
         ScoutCountryRow.entries.forEach { row ->

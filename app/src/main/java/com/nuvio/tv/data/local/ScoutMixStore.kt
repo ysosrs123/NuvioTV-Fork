@@ -78,6 +78,10 @@ class ScoutMixStore @Inject constructor(
         factory.get(profileManager.activeProfileId.value, FEATURE).edit { it[HIDDEN_SEASONS] = scoutHideSeason(it[HIDDEN_SEASONS], key) }
     }
 
+    suspend fun showSeason(key: String) {
+        factory.get(profileManager.activeProfileId.value, FEATURE).edit { it[HIDDEN_SEASONS] = scoutShowSeason(it[HIDDEN_SEASONS], key) }
+    }
+
     fun profileId(): Int = profileManager.activeProfileId.value
 
     suspend fun readyMix(profileId: Int, id: String): ScoutMix? = observeReady(profileId).first().firstOrNull { it.id == id }
@@ -229,5 +233,7 @@ internal fun scoutHiddenSeasons(raw: String?): Set<String> = raw.orEmpty().split
 
 internal fun scoutHideSeason(raw: String?, key: String): String =
     (raw.orEmpty().split('|').filter { it.isNotBlank() && it != key } + key).takeLast(HIDDEN_KEEP).joinToString("|")
+
+internal fun scoutShowSeason(raw: String?, key: String): String = scoutHiddenSeasons(raw).filter { it != key }.joinToString("|")
 
 private fun JSONObject.textOrNull(key: String): String? = optString(key).takeIf { has(key) && it.isNotBlank() }

@@ -72,7 +72,9 @@ class ScoutEngineTest {
         levels: Map<String, Int?> = emptyMap(),
         improved: ScoutImproved? = null,
         limit: com.nuvio.tv.core.ratinglimit.RatingLimit? = null,
-        playing: MutableStateFlow<Boolean> = MutableStateFlow(false)
+        playing: MutableStateFlow<Boolean> = MutableStateFlow(false),
+        moods: ScoutMoodCheck = mockk(relaxed = true),
+        tags: ScoutAiTags = mockk(relaxed = true)
     ): ScoutEngine {
         val gate = mockk<com.nuvio.tv.core.ratinglimit.RatingLimitGate> {
             every { limitFor(any()) } returns limit
@@ -94,7 +96,7 @@ class ScoutEngineTest {
             coEvery { ageCeiling(any(), any(), any()) } returns ceiling
             every { knownAgeLevels(any()) } returns levels
         }
-        return ScoutEngine(context, tmdb, service, settings, dagger.Lazy { progress }, mockk(relaxed = true), dagger.Lazy { mockk(relaxed = true) }, store, profiles, support, picks, dagger.Lazy { mockk<ScoutMoodCheck>(relaxed = true) }, dagger.Lazy { gate }, dagger.Lazy { mockk<ScoutAiTags>(relaxed = true) },
+        return ScoutEngine(context, tmdb, service, settings, dagger.Lazy { progress }, mockk(relaxed = true), dagger.Lazy { mockk(relaxed = true) }, store, profiles, support, picks, dagger.Lazy { moods }, dagger.Lazy { gate }, dagger.Lazy { tags },
             dagger.Lazy { mockk<com.nuvio.tv.core.player.ScreensaverController> { every { playbackActive } returns playing } })
     }
 
@@ -311,6 +313,43 @@ class ScoutEngineTest {
     }
 
     @Test
+    fun `picks are not rebuilt in the background while a paused film is open`() = runBlocking {
+        stubDiscover((1..30).map { disc(it) })
+        val e = engine(emptyList())
+        val film = com.nuvio.tv.core.player.PlayerSessionTracker.open()
+        val job = launch(Dispatchers.Default) { e.followProfiles(checkEveryMs = 60_000) }
+        try {
+            delay(300)
+            assertNull(e.pool.value)
+            film.close()
+            withTimeout(15_000) { while (e.pool.value == null) delay(10) }
+        } finally {
+            film.close()
+            job.cancel()
+        }
+    }
+
+    @Test
+    fun `a film opened between two stages holds the next one back`() = runBlocking {
+        stubDiscover((1..30).map { disc(it) })
+        var tagged = 0
+        var film: com.nuvio.tv.core.player.PlayerSessionTracker.Session? = null
+        val moods = mockk<ScoutMoodCheck> { coEvery { runIfDue(any()) } answers { film = com.nuvio.tv.core.player.PlayerSessionTracker.open() } }
+        val tags = mockk<ScoutAiTags> { coEvery { runIfDue(any()) } answers { tagged++; Unit } }
+        val job = launch(Dispatchers.Default) { engine(emptyList(), moods = moods, tags = tags).followProfiles(checkEveryMs = 60_000) }
+        try {
+            withTimeout(5_000) { while (film == null) delay(10) }
+            delay(300)
+            assertEquals(0, tagged)
+            film!!.close()
+            withTimeout(15_000) { while (tagged == 0) delay(10) }
+        } finally {
+            film?.close()
+            job.cancel()
+        }
+    }
+
+    @Test
     fun `picks are not rebuilt in the background while Scout is hidden everywhere`() = runBlocking {
         stubDiscover((1..30).map { disc(it) })
         val e = engine(emptyList(), profile = ScoutProfile(settings = hiddenEverywhere))
@@ -451,6 +490,23 @@ class ScoutEngineTest {
         assertNotNull(e.pool.value)
         e.forget(2)
         assertNull(e.pool.value)
+    }
+
+    @Test
+    fun `another choice rebuilds at once, another history waits for its turn`() {
+        fun signature(genres: Set<Int> = emptySet(), languages: Set<String> = emptySet(), rating: Float = 6f, seeds: String = "tt1:4,tmdb:12:3") =
+            seeds + "," + com.nuvio.tv.domain.model.scoutHistorySignature(emptyList(), genres, languages, rating)
+        val before = signature(setOf(27), setOf("hi"), 6.5f)
+        val built = { signed: String -> com.nuvio.tv.domain.model.ScoutPool(builtAt = 1L, historySignature = signed) }
+
+        assertFalse(scoutChoicesChanged(null, before))
+        assertFalse(scoutChoicesChanged(built(before), before))
+        assertFalse(scoutChoicesChanged(built(before), signature(setOf(27), setOf("hi"), 6.5f, seeds = "tt9:1")))
+        assertFalse(scoutChoicesChanged(built("$before|limit=pg"), before))
+        assertTrue(scoutChoicesChanged(built(before), signature(setOf(27), setOf("hi"), 7f)))
+        assertTrue(scoutChoicesChanged(built(before), signature(setOf(27, 53), setOf("hi"), 6.5f)))
+        assertTrue(scoutChoicesChanged(built(before), signature(setOf(27), emptySet(), 6.5f)))
+        assertTrue(scoutChoicesChanged(built(before), signature()))
     }
 
     @Test

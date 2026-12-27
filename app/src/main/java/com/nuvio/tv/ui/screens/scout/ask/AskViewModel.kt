@@ -34,13 +34,13 @@ import com.nuvio.tv.core.scout.ask.AskRowsStore
 import com.nuvio.tv.core.scout.ask.AskRunner
 import com.nuvio.tv.core.scout.ask.AskSavedRow
 import com.nuvio.tv.core.scout.ask.AskService
-import com.nuvio.tv.core.scout.ask.newAskPhoneToken
 import com.nuvio.tv.core.util.readAppLogoBytes
 import com.nuvio.tv.core.server.DeviceIpAddress
 import com.nuvio.tv.core.util.withAppLocale
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -124,7 +124,6 @@ class AskViewModel @Inject constructor(
     private val _state = MutableStateFlow(AskUiState())
     val state: StateFlow<AskUiState> = _state.asStateFlow()
 
-    private val token = newAskPhoneToken()
     private val startQuestion: String? = savedStateHandle.get<String>(ARG_QUESTION)
     val leavesWithBack: Boolean get() = startQuestion != null
     /** Opened from Settings to add or change AI keys only. */
@@ -133,6 +132,7 @@ class AskViewModel @Inject constructor(
     private var server: AskPhoneServer? = null
     @Volatile
     private var phoneWanted = false
+    private var phoneRun = 0
     private var askJob: Job? = null
 
     init {
@@ -216,6 +216,7 @@ class AskViewModel @Inject constructor(
     fun startPhonePage() {
         if (phoneWanted) return
         phoneWanted = true
+        val run = ++phoneRun
         val ip = DeviceIpAddress.get(context)
         if (ip == null) {
             _state.update { it.copy(phoneError = text(R.string.error_network_required)) }
@@ -223,25 +224,27 @@ class AskViewModel @Inject constructor(
         }
         viewModelScope.launch(Dispatchers.IO) {
             val started = AskPhoneServer.startOnAvailablePort(
-                token = token,
-                page = { AskPhonePage.html(context, token, startOnKey = _state.value.stage == AskStage.CHOOSE_AI) },
+                page = { AskPhonePage.html(context, startOnKey = _state.value.stage == AskStage.CHOOSE_AI) },
                 state = ::phoneState,
                 onKey = ::acceptKey,
                 onQuestion = { viewModelScope.launch { ask(it) } },
-                logo = { logoBytes }
+                logo = { logoBytes },
+                context = context
             )
             if (started == null) {
                 _state.update { it.copy(phoneError = text(R.string.error_server_ports_unavailable)) }
                 return@launch
             }
-            if (!phoneWanted) {
+            // Closed meanwhile, and perhaps opened again: then the newer one is the page. Leaving the screen for good must not
+            // skip this, or the server would run on.
+            val stillWanted = withContext(NonCancellable + Dispatchers.Main) { (phoneWanted && run == phoneRun).also { if (it) server = started } }
+            if (!stillWanted) {
                 started.stop()
                 return@launch
             }
-            server = started
-            val url = "http://$ip:${started.listeningPort}/?t=$token"
-            val qr = QrCodeGenerator.generate(url, 512)
-            _state.update { it.copy(phoneUrl = "http://$ip:${started.listeningPort}", phoneQr = qr, phoneError = null) }
+            val url = "http://$ip:${started.listeningPort}"
+            val qr = QrCodeGenerator.generate(started.qrLink(url), 512)
+            withContext(Dispatchers.Main) { if (server === started) _state.update { it.copy(phoneUrl = url, phoneQr = qr, phoneError = null) } }
         }
     }
 

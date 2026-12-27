@@ -1,6 +1,7 @@
 package com.nuvio.tv.core.scout.sync
 
 import android.util.Log
+import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.ScoutOutItem
 import com.nuvio.tv.data.local.ScoutStore
@@ -143,12 +144,14 @@ class ScoutRatingSync @Inject constructor(
                     simklSync.state.map { it.snapshot.storageRevision to it.hasLoaded }.distinctUntilChanged().collectLatest { (_, loaded) ->
                         if (!loaded) return@collectLatest
                         delay(SETTLE_MS)
+                        PlayerSessionTracker.awaitClosed()
                         pull(simklClient, profileId)
                     }
                 }
                 while (true) {
-                    val now = System.currentTimeMillis()
                     polled.forEach { client ->
+                        PlayerSessionTracker.awaitClosed()
+                        val now = System.currentTimeMillis()
                         if (client.connected() && now - store.lastPulled(profileId, client.providerId.storageId) >= PULL_EVERY_MS) {
                             pull(client, profileId)
                         }

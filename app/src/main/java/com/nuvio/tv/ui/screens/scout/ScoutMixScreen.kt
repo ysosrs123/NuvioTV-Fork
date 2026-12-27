@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -199,7 +198,7 @@ fun ScoutMixScreen(
             ) {
                 if (episode != null) ScoutHeroLogo(current?.shows?.firstOrNull { it.sameShow(episode.show) }?.logo ?: episode.meta.logo, episode.meta.name, if (compact) LOGO_SMALL else LOGO_TALL)
                 else MixMessageFor(state.loading, pick)
-                Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm), modifier = Modifier.focusGroup()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm), modifier = Modifier.scoutRowEnd()) {
                     if (episode != null || (state.loading && !ranOut)) {
                         MixButton(
                             label = stringResource(if (counting) R.string.scout_mixes_play_now else R.string.scout_mixes_play),

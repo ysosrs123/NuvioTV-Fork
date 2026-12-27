@@ -86,7 +86,7 @@
     <string name="scout_question_error_answer">The answer could not be read. Try again.</string>
     <string name="scout_question_error_nothing">No matching titles came back. Try asking another way.</string>
     <string name="scout_question_error_rejected">The service refused the request. Check the settings on the phone page.</string>
-    <string name="scout_question_error_daily_limit">This profile reached its AI daily limit. Scout\'s AI starts again tomorrow, or change the limit in Settings, Playback, AI daily limit.</string>
+    <string name="scout_question_error_daily_limit">This profile reached its AI daily limit. Scout\'s AI starts again tomorrow, or change the limit in Settings, AI daily limit.</string>
 
     <string name="scout_web_title">Scout: ask and AI key</string>
     <string name="scout_web_question_title">Ask</string>

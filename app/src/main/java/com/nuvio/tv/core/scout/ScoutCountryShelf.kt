@@ -3,13 +3,18 @@ package com.nuvio.tv.core.scout
 import android.content.Context
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.ratinglimit.ratingLimitGateOrNull
+import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.data.local.ScoutStore
 import com.nuvio.tv.data.local.TmdbSettingsDataStore
+import com.nuvio.tv.data.local.WatchedSeriesStateHolder
 import com.nuvio.tv.data.remote.api.TmdbApi
 import com.nuvio.tv.data.remote.api.TmdbDiscoverResult
 import com.nuvio.tv.domain.model.ScoutExclusions
 import com.nuvio.tv.domain.model.ScoutPick
 import com.nuvio.tv.domain.model.TmdbCollectionFilters
+import com.nuvio.tv.domain.model.WatchedItem
+import com.nuvio.tv.domain.model.WatchedTitlesMode
+import com.nuvio.tv.domain.model.scoutExclusionName
 import com.squareup.moshi.JsonClass
 import com.squareup.moshi.Moshi
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -23,6 +28,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.time.LocalDate
 import java.util.Locale
@@ -47,6 +53,7 @@ private const val POPULAR = "popularity.desc"
 private const val SERIES_PEOPLE_MEAN = "10763,10764,10766,10767"
 private const val HORROR = "27"
 private const val DATES_AT_ONCE = 3
+private const val FINISHED_WAIT_MS = 1_500L
 
 /** A title as TMDB gave it for a row, with what the row is ordered and labelled by. */
 @JsonClass(generateAdapter = true)
@@ -122,15 +129,42 @@ internal fun scoutCountryCandidates(
     return candidates.filterNot { out.blocks(it.pick) }
 }
 
-/** The row as shown: the Top 10 numbered and its watched titles marked, and nothing at all when too few are left. */
-internal fun scoutCountryShown(row: ScoutCountryRow, fitting: List<ScoutCountryCandidate>, watched: ScoutExclusions): List<ScoutCountryTitle> {
+/** What Watched titles on Hide leaves out of the Top 10, as on Home: watched films and shows watched to the end. */
+internal class ScoutFinished(private val films: ScoutExclusions, private val shows: ScoutExclusions) {
+    fun has(pick: ScoutPick): Boolean = (if (pick.tv) shows else films).blocks(pick)
+}
+
+internal fun scoutFinished(
+    history: List<WatchedItem>,
+    movieIds: Set<String>,
+    seriesIds: Set<String>,
+    tmdbFor: (imdbId: String, tv: Boolean) -> Int?
+): ScoutFinished {
+    fun marks(ids: Set<String>, type: String) = ScoutExclusions(
+        names = history.filter { it.contentId in ids && (it.contentType.trim().lowercase() == "movie") == (type == "movie") }
+            .map { scoutExclusionName(it.title, it.releaseInfo) }.toSet(),
+        tmdbKeys = scoutTmdbKeys(ids.map { it to type }, tmdbFor)
+    )
+    return ScoutFinished(films = marks(movieIds, "movie"), shows = marks(seriesIds, "series"))
+}
+
+/**
+ * The row as shown: the Top 10 numbered and its watched titles marked, and nothing at all when too few are left.
+ * What [finished] holds is taken out after the numbering, so the others keep their place in the chart.
+ */
+internal fun scoutCountryShown(
+    row: ScoutCountryRow,
+    fitting: List<ScoutCountryCandidate>,
+    watched: ScoutExclusions,
+    finished: ScoutFinished? = null
+): List<ScoutCountryTitle> {
     val most = if (row == ScoutCountryRow.TOP) SCOUT_COUNTRY_TOP_SIZE else SCOUT_COUNTRY_ROW_MOST
     val kept = fitting.take(most)
     if (kept.size < SCOUT_COUNTRY_FEWEST) return emptyList()
     return kept.mapIndexed { index, candidate ->
         if (row == ScoutCountryRow.TOP) ScoutCountryTitle(candidate.pick, rank = index + 1, watched = watched.blocks(candidate.pick))
         else ScoutCountryTitle(candidate.pick, opened = candidate.opened)
-    }
+    }.filterNot { finished?.has(it.pick) == true }
 }
 
 /** One row from what TMDB gave: Scout's leave-outs, then the profile's rating limit, then the row's own rules. */
@@ -140,12 +174,13 @@ internal suspend fun scoutCountryRowFor(
     neverShow: ScoutExclusions,
     scoutLeavesOut: ScoutExclusions,
     watched: ScoutExclusions,
-    limit: ScoutLimit?
+    limit: ScoutLimit?,
+    finished: ScoutFinished? = null
 ): List<ScoutCountryTitle> {
     val allowed = scoutCountryCandidates(row, candidates, neverShow, scoutLeavesOut)
     val most = if (row == ScoutCountryRow.TOP) SCOUT_COUNTRY_TOP_SIZE else SCOUT_COUNTRY_ROW_MOST
     val fitting = scoutKeepFitting(limit, allowed, most) { "tmdb:${it.pick.tmdbId}" to if (it.pick.tv) "series" else "movie" }
-    return scoutCountryShown(row, fitting, watched)
+    return scoutCountryShown(row, fitting, watched, finished)
 }
 
 /** The day a film opened in the country's cinemas: its earliest theatrical date there. */
@@ -216,7 +251,9 @@ class ScoutCountryShelfSource @Inject constructor(
     private val tmdbSettings: TmdbSettingsDataStore,
     private val finder: ScoutPicksFinder,
     private val engine: ScoutEngine,
-    private val store: ScoutStore
+    private val store: ScoutStore,
+    private val layout: LayoutPreferenceDataStore,
+    private val finishedShows: WatchedSeriesStateHolder
 ) {
     private val adapter = Moshi.Builder().build().adapter(ScoutCountryKeptFile::class.java)
     private val file get() = File(context.filesDir, "scout/country_rows.json")
@@ -232,11 +269,21 @@ class ScoutCountryShelfSource @Inject constructor(
         val scoutLeavesOut = finder.exclusions()
         val neverShow = ScoutExclusions().withNotForMe(store.current()).copy(minRating = 0f)
         val watched = engine.watchedMarks()
+        val finished = finishedToHide()
         val limit = scoutRowLimit(ratingLimitGateOrNull(context), family)
         val shown = ScoutCountryRow.entries.associateWith { row ->
-            withContext(Dispatchers.Default) { scoutCountryRowFor(row, raw[row].orEmpty(), neverShow, scoutLeavesOut, watched, limit) }
+            withContext(Dispatchers.Default) { scoutCountryRowFor(row, raw[row].orEmpty(), neverShow, scoutLeavesOut, watched, limit, finished) }
         }.filterValues { it.isNotEmpty() }
         return ScoutCountryShelfResult(shown, failed)
+    }
+
+    /** Null while Watched titles is not on Hide, or when the lists take too long: then nothing is hidden on a guess. */
+    private suspend fun finishedToHide(): ScoutFinished? {
+        if (layout.watchedTitlesMode.first() != WatchedTitlesMode.HIDE) return null
+        return withTimeoutOrNull(FINISHED_WAIT_MS) {
+            finishedShows.loadFromDisk()
+            engine.finished(finishedShows.fullyWatchedSeriesIds.first())
+        }
     }
 
     /** Each row on its own: kept today, asked for, or, when TMDB cannot be reached, the last copy whatever its age. */

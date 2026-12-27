@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.scout
 
+import com.nuvio.tv.domain.model.ScoreSource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -105,6 +106,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Border
 import com.nuvio.tv.ui.light.Button
@@ -139,7 +142,9 @@ import com.nuvio.tv.domain.model.UserProfile
 import com.nuvio.tv.ui.components.NuvioCard
 import com.nuvio.tv.ui.components.posteroptions.PosterOptionsHost
 import com.nuvio.tv.ui.components.posteroptions.PosterOptionsViewModel
+import com.nuvio.tv.ui.screens.home.HeroBackdropState
 import com.nuvio.tv.ui.screens.home.MODERN_LANDSCAPE_LOGO_GRADIENT
+import com.nuvio.tv.ui.screens.home.rowPosterOpener
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.contentTextDirection
 import com.nuvio.tv.ui.util.rememberRawSvgPainter
@@ -251,13 +256,16 @@ fun ScoutScreen(
     LaunchedEffect(countryOpen) { if (countryOpen) countryModel.refresh() }
     LaunchedEffect(countryState.available) { if (!countryState.available) countryOpen = false }
     BackHandler(enabled = countryOpen) { countryOpen = false }
+    remember { viewModel.focusSpot.comeBack(land = !mixesOpen && !countryOpen && !showThumbs && !state.asking && state.pinFor == null); true }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.focusSpot.leave() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.focusSpot.stayed() }
     // One modifier per key, kept: a new one on every pass would stop each word, tab and tile from skipping.
     val focusModifiers = remember { HashMap<String, Modifier>() }
     fun focus(key: String): Modifier = focusModifiers.getOrPut(key) {
         if (focusModifiers.size >= FOCUS_MODIFIER_CAP) focusModifiers.clear()
         Modifier
             .focusRequester(requesters.getOrPut(key) { FocusRequester() })
-            .onFocusChanged { if (it.isFocused && viewModel.focusPending == null) viewModel.focusKey = key }
+            .onFocusChanged { if (it.isFocused) viewModel.focusSpot.focused(key) }
     }
 
     BackHandler(enabled = showThumbs) { showThumbs = false }
@@ -376,7 +384,7 @@ fun ScoutScreen(
                     modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = FOCUS_ROOM),
                     contentAlignment = BiasAlignment(-1f, HERO_BLOCK_BIAS)
                 ) {
-                    ScoutReadyHero(readyState, ::focus, onPlay = play, onSave = readyModel::save, onAdjust = { onMixOwn(if (state.kids) com.nuvio.tv.core.scout.ScoutMixRecipe.decode(it)?.copy(family = true)?.encode() ?: it else it) })
+                    ScoutReadyHero(readyState, ::focus, onPlay = play, onSave = readyModel::save, onAdjust = { onMixOwn(if (state.kids) com.nuvio.tv.core.scout.ScoutMixRecipe.decode(it)?.copy(family = true)?.encode() ?: it else it) }, onHome = readyModel::setOnHome)
                 }
                 ScoutReadyRows(
                     state = readyState,
@@ -409,7 +417,7 @@ fun ScoutScreen(
                             focus = ::focus,
                             controller = posterOptions.controller,
                             onPlay = { onPlayTitle("tmdb:${pick.tmdbId}", if (pick.tv) "series" else "movie", pick.backdrop, logo) },
-                            onDetails = { onOpenTitle("tmdb:${pick.tmdbId}", if (pick.tv) "series" else "movie") },
+                            onDetails = { onOpenTitle.openPick(pick, logo) },
                             onRate = { rating = pick },
                             kind = scoutCountryRowName(row, countryState.country)
                         )
@@ -422,7 +430,7 @@ fun ScoutScreen(
                     entry = entry,
                     onTab = countryModel::focusTab,
                     onFocusTitle = countryModel::focusTitle,
-                    onOpen = { onOpenTitle("tmdb:${it.pick.tmdbId}", if (it.pick.tv) "series" else "movie") },
+                    onOpen = { onOpenTitle.openPick(it.pick, countryState.logos[it.pick.key]) },
                     onLongPress = { posterOptions.controller.show(it.pick.toPreview(), null) }
                 )
                 ScoutCountryFirstFocus(countryState, viewModel.focusKey, entry)
@@ -452,7 +460,7 @@ fun ScoutScreen(
                             focus = ::focus,
                             controller = posterOptions.controller,
                             onPlay = { onPlayTitle("tmdb:${hero.pick.tmdbId}", if (hero.pick.tv) "series" else "movie", hero.pick.backdrop, state.heroLogo) },
-                            onDetails = { onOpenTitle("tmdb:${hero.pick.tmdbId}", if (hero.pick.tv) "series" else "movie") },
+                            onDetails = { onOpenTitle.openPick(hero.pick, state.heroLogo) },
                             onRate = { rating = hero.pick }
                         )
                     }
@@ -561,7 +569,9 @@ fun ScoutScreen(
     PosterOptionsHost(
         state = optionsState,
         controller = posterOptions.controller,
-        onNavigateToDetail = { id, type, _ -> onOpenTitle(id, type) },
+        onNavigateToDetail = remember(optionsState.target, onOpenTitle) {
+            rowPosterOpener(listOfNotNull(optionsState.target)) { id, type, _ -> onOpenTitle(id, type) }
+        },
         onMoreLike = { item ->
             state.row.firstOrNull { "tmdb:${it.tmdbId}" == item.id }?.let { viewModel.moreLike(it) }
         }
@@ -763,7 +773,7 @@ private fun ScoutHeroBlock(
     ScoutHeroFit(NuvioTheme.spacing.md) {
         kind?.let { Box(Modifier.layoutId(HERO_KIND)) { ScoutHeroKind(it, Icons.Default.Public) } }
         ScoutHeroLogo(logo, pick.name, if (compact) LOGO_SMALL else LOGO_TALL)
-        Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm), modifier = Modifier.focusGroup()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm), modifier = Modifier.scoutRowEnd()) {
             ScoutChip(stringResource(R.string.hero_play), primary = !v2, onClick = onPlay, modifier = focus("hero_play"), icon = {
                 Icon(Icons.Default.PlayArrow, null, Modifier.size(18.dp))
             })
@@ -898,7 +908,7 @@ private fun ScoutPickRow(
                     title = pick.name,
                     line = scoutReasonLine(ScoutShownPick(pick, state.details[pick.key], pick.key in state.everyone, pick.aiReason.takeIf { state.asking })),
                     height = height,
-                    onClick = { onOpenTitle("tmdb:${pick.tmdbId}", if (pick.tv) "series" else "movie") },
+                    onClick = { onOpenTitle.openPick(pick, state.heroLogo.takeIf { state.hero?.pick?.key == pick.key }) },
                     onLongClick = { onLongPress(pick) },
                     onFocused = { viewModel.focusPick(pick) },
                     modifier = Modifier.focusProperties { canFocus = !state.rowLoading }.then(focus("pick_${pick.key}"))
@@ -921,6 +931,21 @@ private fun ScoutPickRow(
     }
 }
 
+/** Opens a pick's page with the picture Scout shows for it. */
+private fun ((String, String) -> Unit).openPick(pick: ScoutPick, logo: String?) {
+    val type = if (pick.tv) "series" else "movie"
+    HeroBackdropState.updateForTitle(
+        "tmdb:${pick.tmdbId}", type, pick.backdrop, logo, pick.overview,
+        com.nuvio.tv.ui.screens.home.OpeningFacts(
+            name = pick.name,
+            releaseInfo = pick.released?.take(4)?.takeUnless { pick.tv },
+            released = pick.released?.takeIf { it.length == 10 }?.let { "${it}T00:00:00.000Z" },
+            language = pick.language
+        )
+    )
+    this("tmdb:${pick.tmdbId}", type)
+}
+
 private fun ScoutPick.toPreview() = MetaPreview(
     id = "tmdb:$tmdbId",
     type = if (tv) ContentType.SERIES else ContentType.MOVIE,
@@ -934,6 +959,7 @@ private fun ScoutPick.toPreview() = MetaPreview(
     releaseInfo = released?.take(4),
     released = released,
     imdbRating = rating,
+    scoreSource = ScoreSource.TMDB,
     voteCount = votes,
     genres = emptyList()
 )
@@ -1008,6 +1034,13 @@ internal fun Modifier.scoutRowBounds(): Modifier = focusProperties {
     }
 }.focusGroup()
 
+/** The last button of a hero is the end: going on does not land on a tab above it. The way back to the menu stays open. */
+@Composable
+internal fun Modifier.scoutRowEnd(): Modifier {
+    val towardsEnd = if (LocalLayoutDirection.current == LayoutDirection.Rtl) FocusDirection.Left else FocusDirection.Right
+    return focusProperties { onExit = { if (requestedFocusDirection == towardsEnd) cancelFocusChange() } }.focusGroup()
+}
+
 @Composable
 internal fun ScoutQuestion(label: String, bounded: Boolean = true, chips: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
@@ -1037,7 +1070,7 @@ internal fun ScoutChip(
     val press = { if (enabled) onClick() }
     val chip = modifier
         .onFocusChanged { focused = it.isFocused }
-        .alpha(if (enabled) 1f else .45f)
+        .alpha(if (enabled || focused) 1f else .45f)
     if (LocalV2Appearance.current != null) {
         val shape = RoundedCornerShape(NuvioTheme.radii.md)
         val fill = when {

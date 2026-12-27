@@ -5,11 +5,11 @@
     <string name="scout_your_taste_sub">See what Scout has learnt and adjust it</string>
     <string name="scout_q_who">Who is watching</string>
     <string name="scout_watch_anything">Anything</string>
-    <string name="scout_watch_movie">Movie</string>
+    <string name="scout_watch_movie">Film</string>
     <string name="scout_watch_series">Series</string>
     <string name="scout_watch_anime">Anime</string>
     <string name="scout_watch_documentary">Documentary</string>
-    <string name="scout_title_movies">Movies</string>
+    <string name="scout_title_movies">Films</string>
     <string name="scout_title_series">Series</string>
     <string name="scout_title_documentaries">Documentaries</string>
     <string name="scout_time_any">Any length</string>

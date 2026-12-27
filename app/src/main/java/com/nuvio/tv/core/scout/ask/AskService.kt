@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.scout.ask
 
+import com.nuvio.tv.domain.model.ScoreSource
 import android.content.Context
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.aitranslate.AiSubtitleService
@@ -141,6 +142,7 @@ class TmdbAskTitleLookup @Inject constructor(
             releaseInfo = date?.take(4),
             released = date,
             imdbRating = voteAverage?.toFloat(),
+            scoreSource = ScoreSource.TMDB,
             voteCount = voteCount,
             genres = emptyList()
         )

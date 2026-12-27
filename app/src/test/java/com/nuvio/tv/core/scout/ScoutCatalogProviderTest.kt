@@ -39,10 +39,11 @@ class ScoutCatalogProviderTest {
         pool: ScoutPool? = fullPool,
         profile: ScoutProfile = ScoutProfile(),
         hide: Set<String> = emptySet(),
-        resolver: com.nuvio.tv.core.tmdb.TmdbCollectionSourceResolver = mockk()
+        resolver: com.nuvio.tv.core.tmdb.TmdbCollectionSourceResolver = mockk(),
+        words: String = "text"
     ): ScoutCatalogProvider {
         val context = mockk<Context>(relaxed = true) {
-            every { getString(any()) } returns "text"
+            every { getString(any()) } returns words
             every { getString(any(), *anyVararg()) } returns "text"
         }
         val engine = mockk<ScoutEngine> { every { this@mockk.pool } returns MutableStateFlow(pool) }
@@ -261,6 +262,19 @@ class ScoutCatalogProviderTest {
         val folders = provider.tilesFor(fullPool, ScoutProfile(settings = ScoutSettings(tilesRow = true))).single().folders
         assertEquals("own art", folders.single { it.id == korea.id }.heroBackdropUrl)
         assertNull(folders.single { it.id == "mood_feel_good" }.heroBackdropUrl)
+    }
+
+    @Test
+    fun `other words change what a tile says, not which tile it is`() {
+        val settings = ScoutProfile(settings = ScoutSettings(tilesRow = true))
+        val before = provider(words = "Movies")
+        val after = provider(words = "Films")
+        fun keys(p: ScoutCatalogProvider) = p.tilesFor(fullPool, settings).single().let { row -> listOf(row.id) + row.folders.map { it.id } } +
+            p.allSlicesCollection().folders.map { it.id } + p.addonsFor(fullPool, settings).flatMap { addon -> listOf(addon.id) + addon.catalogs.map { it.id } }
+        assertEquals(keys(before), keys(after))
+        fun sources(p: ScoutCatalogProvider) = p.allSlicesCollection().folders.flatMap { it.sources }.filterIsInstance<com.nuvio.tv.domain.model.TmdbCollectionSource>()
+        assertEquals(sources(before).map { it.copy(title = "") }, sources(after).map { it.copy(title = "") })
+        assertTrue(sources(before).all { it.title == "Movies" } && sources(after).all { it.title == "Films" })
     }
 
     @Test

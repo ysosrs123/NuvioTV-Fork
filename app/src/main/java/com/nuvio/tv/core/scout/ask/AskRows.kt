@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.scout.ask
 
+import com.nuvio.tv.domain.model.ScoreSource
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -61,7 +62,8 @@ data class AskSavedItem(
     val rating: Float? = null,
     val reason: String = "",
     val imdbId: String? = null,
-    val logo: String? = null
+    val logo: String? = null,
+    val scoreSource: String? = null
 )
 
 @Serializable
@@ -88,6 +90,7 @@ internal fun AskItem.toSaved() = AskSavedItem(
     overview = meta.description?.take(MAX_OVERVIEW),
     year = meta.releaseInfo,
     rating = meta.imdbRating,
+    scoreSource = meta.scoreSource.name,
     reason = reason
 )
 
@@ -104,6 +107,7 @@ internal fun AskSavedItem.toMeta() = MetaPreview(
     description = overview,
     releaseInfo = year,
     imdbRating = rating,
+    scoreSource = ScoreSource.fromStored(scoreSource) ?: ScoreSource.OTHER,
     genres = emptyList()
 )
 

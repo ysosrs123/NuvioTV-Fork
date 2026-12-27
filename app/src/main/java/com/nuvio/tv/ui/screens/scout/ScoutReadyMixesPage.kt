@@ -1,7 +1,6 @@
 package com.nuvio.tv.ui.screens.scout
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +20,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +42,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.core.scout.ScoutMixDecade
+import com.nuvio.tv.core.scout.ScoutOccasion
 import com.nuvio.tv.core.scout.ScoutReadyMix
 import com.nuvio.tv.core.scout.ScoutReadyMixBuilder
 import com.nuvio.tv.core.scout.ScoutReadyMixes
@@ -49,6 +51,7 @@ import com.nuvio.tv.core.scout.ScoutTasteRepository
 import com.nuvio.tv.core.scout.scoutRegion
 import com.nuvio.tv.core.scout.suitsFamily
 import com.nuvio.tv.data.local.ScoutMixStore
+import com.nuvio.tv.data.local.ScoutStore
 import com.nuvio.tv.ui.components.NuvioScrollDefaults
 import com.nuvio.tv.ui.screens.calendar.calendarNameList
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
@@ -61,6 +64,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -76,6 +81,7 @@ private const val READY_FOCUS_TRIES = 8
 internal const val READY_FOCUS_PLAY = "ready_play"
 private const val READY_FOCUS_SAVE = "ready_save"
 private const val READY_FOCUS_ADJUST = "ready_adjust"
+private const val READY_FOCUS_HOME = "ready_home"
 internal const val READY_FOCUS_OWN = "ready_own"
 
 /** What a tile shows before its mix is made: the first shows Scout would put in, and their artwork. */
@@ -93,7 +99,10 @@ data class ScoutReadyState(
     val tab: ScoutReadyTab = ScoutReadyTab.DECADES,
     val tiles: List<ScoutReadyTileState> = emptyList(),
     val focused: String? = null,
-    val savedIds: Set<String> = emptySet()
+    val savedIds: Set<String> = emptySet(),
+    val hiddenSeasons: Set<String> = emptySet(),
+    /** Home has a Mixes row, which is where the holiday in season shows itself. */
+    val mixesOnHome: Boolean = false
 ) {
     val focusedTile: ScoutReadyTileState? get() = tiles.firstOrNull { it.mix.id == focused } ?: tiles.firstOrNull()
 }
@@ -102,7 +111,8 @@ data class ScoutReadyState(
 class ScoutReadyMixesViewModel @Inject constructor(
     private val builder: ScoutReadyMixBuilder,
     private val store: ScoutMixStore,
-    private val tasteRepository: ScoutTasteRepository
+    private val tasteRepository: ScoutTasteRepository,
+    private val scout: ScoutStore
 ) : ViewModel() {
     private val _state = MutableStateFlow(ScoutReadyState())
     val state: StateFlow<ScoutReadyState> = _state.asStateFlow()
@@ -116,6 +126,13 @@ class ScoutReadyMixesViewModel @Inject constructor(
         viewModelScope.launch { taste = runCatching { tasteRepository.countryWeights() }.getOrDefault(emptyMap()) }
         viewModelScope.launch {
             store.mixes.collect { mixes -> _state.update { it.copy(savedIds = mixes.mapNotNull { mix -> mix.savedFrom }.toSet()) } }
+        }
+        viewModelScope.launch {
+            combine(store.mixes, store.hiddenSeasons, scout.profile) { mixes, hidden, profile ->
+                hidden to (profile.settings.mixesRow && builder.anyShown(mixes))
+            }.distinctUntilChanged().collect { (hidden, onHome) ->
+                _state.update { it.copy(hiddenSeasons = hidden, mixesOnHome = onHome) }
+            }
         }
     }
 
@@ -143,6 +160,11 @@ class ScoutReadyMixesViewModel @Inject constructor(
         }
     }
 
+    fun setOnHome(occasion: ScoutOccasion, on: Boolean) {
+        val key = occasion.seasonKey(LocalDate.now())
+        viewModelScope.launch { if (on) store.showSeason(key) else store.hideSeason(key) }
+    }
+
     /** With Family night on, the mix is made to suit everyone before it opens; otherwise it opens at once. */
     fun prepare(id: String, go: () -> Unit) {
         if (!family) {
@@ -162,7 +184,9 @@ class ScoutReadyMixesViewModel @Inject constructor(
                 tab = tab,
                 tiles = scoutDistinctArt(mixes.map { loaded[it.id] ?: ScoutReadyTileState(it) }.filterNot { it.hidden }),
                 focused = mixes.firstOrNull()?.id,
-                savedIds = now.savedIds
+                savedIds = now.savedIds,
+                hiddenSeasons = now.hiddenSeasons,
+                mixesOnHome = now.mixesOnHome
             )
         }
         loadJob?.cancel()
@@ -243,7 +267,8 @@ internal fun ScoutReadyHero(
     focus: (String) -> Modifier,
     onPlay: (String) -> Unit,
     onSave: (String) -> Unit,
-    onAdjust: (String) -> Unit
+    onAdjust: (String) -> Unit,
+    onHome: (ScoutOccasion, Boolean) -> Unit
 ) {
     val tile = state.focusedTile ?: return
     val mix = tile.mix
@@ -261,7 +286,7 @@ internal fun ScoutReadyHero(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth(.62f)
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm), modifier = Modifier.focusGroup()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm), modifier = Modifier.scoutRowEnd()) {
             ScoutChip(stringResource(R.string.hero_play), onClick = { onPlay(mix.id) }, modifier = focus(READY_FOCUS_PLAY), icon = {
                 Icon(Icons.Default.PlayArrow, null, Modifier.size(18.dp))
             })
@@ -276,6 +301,15 @@ internal fun ScoutReadyHero(
                 ScoutChip(stringResource(R.string.scout_premix_adjust), onClick = { onAdjust(recipe.encode()) }, modifier = focus(READY_FOCUS_ADJUST), icon = {
                     Icon(Icons.Default.Tune, null, Modifier.size(18.dp))
                 })
+            }
+            mix.occasion?.takeIf { state.mixesOnHome && it == ScoutReadyMixes.inSeason(LocalDate.now())?.occasion }?.let { occasion ->
+                val hidden = occasion.seasonKey(LocalDate.now()) in state.hiddenSeasons
+                ScoutChip(
+                    stringResource(if (hidden) R.string.scout_premix_show_on_home else R.string.scout_mixes_menu_hide),
+                    onClick = { onHome(occasion, hidden) },
+                    modifier = focus(READY_FOCUS_HOME),
+                    icon = { Icon(if (hidden) Icons.Default.Visibility else Icons.Default.VisibilityOff, null, Modifier.size(18.dp)) }
+                )
             }
         }
         Text(

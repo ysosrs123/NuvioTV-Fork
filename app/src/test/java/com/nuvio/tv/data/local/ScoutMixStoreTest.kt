@@ -87,4 +87,13 @@ class ScoutMixStoreTest {
         assertEquals(20, scoutHiddenSeasons(raw).size)
         assertEquals(emptySet<String>(), scoutHiddenSeasons(null))
     }
+
+    @Test
+    fun `a hidden season comes back alone and one that was never hidden changes nothing`() {
+        val raw = scoutHideSeason(scoutHideSeason(null, "thanksgiving:2026"), "christmas:2026")
+        assertEquals(setOf("thanksgiving:2026"), scoutHiddenSeasons(scoutShowSeason(raw, "christmas:2026")))
+        assertEquals(scoutHiddenSeasons(raw), scoutHiddenSeasons(scoutShowSeason(raw, "christmas:2027")))
+        assertEquals(emptySet<String>(), scoutHiddenSeasons(scoutShowSeason(null, "christmas:2026")))
+        assertEquals(setOf("christmas:2026"), scoutHiddenSeasons(scoutHideSeason(scoutShowSeason(raw, "thanksgiving:2026"), "christmas:2026")))
+    }
 }

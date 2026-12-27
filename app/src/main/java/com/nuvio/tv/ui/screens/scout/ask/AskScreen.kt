@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.scout.ask
 
+import com.nuvio.tv.ui.components.dialogButtons
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -108,11 +109,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nuvio.tv.ui.screens.addon.PhoneUseKeepsScreenOn
 import com.nuvio.tv.ui.screens.detail.detailStartInset
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
+import com.nuvio.tv.ui.screens.home.HeroBackdropState
 import com.nuvio.tv.ui.screens.home.MODERN_LANDSCAPE_LOGO_GRADIENT
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Border
 import com.nuvio.tv.ui.light.Card
@@ -166,10 +170,12 @@ fun AskScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    DisposableEffect(Unit) {
+    // Closed while Arc isn't on the screen; coming back opens it with a new QR code.
+    LifecycleStartEffect(viewModel) {
         viewModel.startPhonePage()
-        onDispose { viewModel.stopPhonePage() }
+        onStopOrDispose { viewModel.stopPhonePage() }
     }
+    PhoneUseKeepsScreenOn()
     BackHandler {
         when (state.stage) {
             AskStage.THINKING -> if (viewModel.leavesWithBack) onBack() else viewModel.cancelAsk()
@@ -515,7 +521,7 @@ private fun AskContent(state: AskUiState, viewModel: AskViewModel) {
         ) {
             val cancel = remember { FocusRequester() }
             LaunchedEffect(Unit) { runCatching { cancel.requestFocus() } }
-            Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
+            Row(modifier = Modifier.dialogButtons(), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
                 AskButton(stringResource(R.string.action_cancel), { askToClear = false }, Modifier.focusRequester(cancel))
                 AskButton(stringResource(R.string.scout_question_clear), {
                     askToClear = false
@@ -529,7 +535,7 @@ private fun AskContent(state: AskUiState, viewModel: AskViewModel) {
         NuvioDialog(onDismiss = { askToRemove = null }, title = item.question) {
             val confirm = remember { FocusRequester() }
             LaunchedEffect(Unit) { runCatching { confirm.requestFocus() } }
-            Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
+            Row(modifier = Modifier.dialogButtons(), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
                 AskButton(stringResource(R.string.scout_question_remove_one), {
                     askToRemove = null
                     removedAt = asked.indexOf(item).coerceAtLeast(0)
@@ -1164,7 +1170,10 @@ private fun ResultsContent(state: AskUiState, viewModel: AskViewModel, onOpenTit
                         focusRequester = if (index == focusedIndex) first else null,
                         showReleaseInfo = true,
                         onFocused = { focusedId = item.meta.id },
-                        onClick = { onOpenTitle(item.meta.id, item.meta.apiType) }
+                        onClick = {
+                            HeroBackdropState.updateForPoster(item.meta)
+                            onOpenTitle(item.meta.id, item.meta.apiType)
+                        }
                     )
                 }
             }
