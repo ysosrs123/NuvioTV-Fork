@@ -220,7 +220,7 @@ private fun SliderSettingsItemLayout(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = NuvioTheme.textStyles.settingName,
                         color = settingsRowText(NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha), isFocused),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -241,7 +241,7 @@ private fun SliderSettingsItemLayout(
 
                 Text(
                     text = valueText.keepLtr(),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = NuvioTheme.textStyles.settingName,
                     color = settingsRowText(NuvioTheme.colors.Primary.copy(alpha = contentAlpha), isFocused)
                 )
             }
@@ -400,7 +400,7 @@ internal fun ColorSettingsItem(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyLarge,
+                style = NuvioTheme.textStyles.settingName,
                 color = settingsRowText(NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha), isFocused),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">What TMDB fills in</string>
+    <string name="settings_fold_tmdb_sub">Artwork, cast, trailers and texts</string>
+    <string name="settings_fold_everything">Everything</string>
+    <string name="settings_fold_idle">When nobody is using it</string>
+    <string name="settings_fold_idle_sub">Dim the screen or show artwork, so nothing burns in</string>
+    <string name="settings_fold_fine_tune">Fine-tune this look</string>
+    <string name="settings_fold_fine_tune_sub">Glass colour, frost and the ring</string>
+</resources>

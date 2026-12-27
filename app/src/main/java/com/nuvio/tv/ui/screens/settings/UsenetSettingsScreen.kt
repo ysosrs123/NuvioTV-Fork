@@ -32,6 +32,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.tv.material3.Text
@@ -190,12 +192,13 @@ internal fun UsenetSettingsContent(
                 // Only the header: the reports stay separate lazy items so the remote can reach each one.
                 val open = UsenetSettingsSection.DIAGNOSTICS in expanded
                 val section = UsenetSettingsSection.DIAGNOSTICS
+                val openOrClosed = stringResource(if (open) R.string.layout_open else R.string.layout_closed)
                 SettingsGroupCard {
                     SettingsActionRow(
                         title = stringResource(section.title),
                         subtitle = stringResource(section.description),
-                        value = stringResource(if (open) R.string.layout_open else R.string.layout_closed),
                         onClick = { toggle(section) },
+                        modifier = Modifier.semantics { stateDescription = openOrClosed },
                         leadingIcon = section.icon,
                         trailingIcon = if (open) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight
                     )
@@ -216,6 +219,7 @@ internal fun UsenetSettingsContent(
                 serverUrl = setup.url,
                 instruction = stringResource(R.string.usenet_phone_qr_instruction),
                 onClose = sourcesViewModel::stopPhoneSetup,
+                code = setup.code,
                 status = setup.lastSaved?.let { stringResource(R.string.usenet_phone_saved_on_tv, it) }
             )
         }

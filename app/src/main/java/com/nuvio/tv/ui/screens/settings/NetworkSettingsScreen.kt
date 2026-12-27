@@ -193,6 +193,11 @@ fun AdvancedSettingsContent(
     val dvPlayerSettings by playbackVm.playerSettings.collectAsStateWithLifecycle(
         initialValue = com.nuvio.tv.data.local.PlayerSettings()
     )
+    val releaseDecoderOnBackground by playbackVm.releaseDecoderOnBackground.collectAsStateWithLifecycle(initialValue = false)
+    val zeroDoviLevel5 by playbackVm.zeroDoviLevel5.collectAsStateWithLifecycle(initialValue = false)
+    var playbackDialog by remember { mutableStateOf<PlaybackDialog?>(null) }
+    val onPlaybackUpdate: PlaybackSettingsUpdate = remember(playbackVm, scope) { { block -> scope.launch { playbackVm.block() } } }
+    PlaybackFixesDialogs(playbackDialog, dvPlayerSettings, onPlaybackUpdate) { playbackDialog = null }
     val dvDiagnostics by playbackVm.lastPlaybackDiagnostics.collectAsStateWithLifecycle(
         initialValue = com.nuvio.tv.core.player.LastPlaybackDiagnostics.EMPTY
     )
@@ -352,27 +357,8 @@ fun AdvancedSettingsContent(
             }
         }
 
-        item(key = "experience_mode_settings") {
-            SettingsGroupCard(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.experience_mode_group_title)
-            ) {
-                SettingsActionRow(
-                    title = stringResource(R.string.experience_mode_switch_to_essential),
-                    subtitle = stringResource(R.string.experience_mode_switch_to_essential_subtitle),
-                    value = stringResource(R.string.experience_mode_advanced),
-                    onClick = { showExperienceModeConfirmation = true },
-                    modifier = if (initialFocusRequester != null) {
-                        Modifier.focusRequester(initialFocusRequester)
-                    } else {
-                        Modifier
-                    }
-                )
-            }
-        }
-
         item(key = "dns_settings") {
-            DnsSettingsGroup()
+            DnsSettingsGroup(initialFocusRequester = initialFocusRequester)
         }
 
         item(key = "performance_settings") {
@@ -885,6 +871,32 @@ fun AdvancedSettingsContent(
                 dvCurrentlyEnabled = dvPlayerSettings.dv7HandlingMode != Dv7HandlingMode.OFF,
                 tunnelStallClasses = rememberedTunnelStallClasses(dvPlayerSettings)
             )
+        }
+
+        item(key = "playback_fixes") {
+            SettingsGroupCard(modifier = Modifier.fillMaxWidth(), title = stringResource(R.string.settings_playback)) {
+                PlaybackFixesFold(
+                    settings = dvPlayerSettings,
+                    releaseDecoderOnBackground = releaseDecoderOnBackground,
+                    zeroDoviLevel5 = zeroDoviLevel5,
+                    onUpdate = onPlaybackUpdate,
+                    onOpenDialog = { playbackDialog = it }
+                )
+            }
+        }
+
+        item(key = "experience_mode_settings") {
+            SettingsGroupCard(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.experience_mode_group_title)
+            ) {
+                SettingsActionRow(
+                    title = stringResource(R.string.experience_mode_switch_to_essential),
+                    subtitle = stringResource(R.string.experience_mode_switch_to_essential_subtitle),
+                    value = stringResource(R.string.experience_mode_advanced),
+                    onClick = { showExperienceModeConfirmation = true }
+                )
+            }
         }
     }
         SettingsVerticalScrollIndicators(state = networkListState)

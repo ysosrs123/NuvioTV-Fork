@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.components.dialogButtons
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -849,7 +850,7 @@ internal fun SettingsToggleRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = NuvioTheme.textStyles.settingName,
                         color = settingsRowText(NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha), isFocused),
                         maxLines = titleMaxLines,
                         overflow = TextOverflow.Ellipsis,
@@ -978,7 +979,7 @@ internal fun SettingsActionRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = annotatedTitle ?: AnnotatedString(title),
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = NuvioTheme.textStyles.settingName,
                         color = settingsRowText(NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha), isFocused),
                         maxLines = titleMaxLines,
                         overflow = TextOverflow.Ellipsis,
@@ -1116,7 +1117,7 @@ internal fun <T> SettingsSingleChoiceDialog(
                                 Text(
                                     text = option.title,
                                     color = settingsPickerText(titleColor, rowFocused),
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = NuvioTheme.textStyles.settingName,
                                     fontFamily = option.titleFontFamily
                                 )
                                 if (!option.description.isNullOrBlank()) {
@@ -1254,7 +1255,7 @@ internal fun <T> SettingsMultiChoiceDialog(
                                     Text(
                                         text = option.title,
                                         color = settingsPickerText(titleColor, rowFocused),
-                                        style = MaterialTheme.typography.bodyLarge,
+                                        style = NuvioTheme.textStyles.settingName,
                                         fontFamily = option.titleFontFamily
                                     )
                                     if (!option.description.isNullOrBlank()) {
@@ -1372,7 +1373,7 @@ internal fun SettingsDialogActionRow(
     content: @Composable RowScope.() -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().dialogButtons(),
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm, horizontalAlignment),
         verticalAlignment = Alignment.CenterVertically,
         content = content
@@ -1431,12 +1432,13 @@ internal fun SettingsDialogActionButton(
                 text = text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = if (destructive) {
-                    if (focused) Color.Unspecified else NuvioTheme.colors.Error
-                } else if (primary && com.nuvio.tv.ui.v2.components.arcLook() != com.nuvio.tv.ui.v2.components.ArcLook.PURE_BLACK) {
-                    if (focused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(NuvioTheme.colors.Secondary)
-                    else NuvioTheme.colors.Secondary
-                } else Color.Unspecified
+                // The highlighted body carries the accent already, so accent text on it can't be read.
+                color = when {
+                    focused -> Color.Unspecified
+                    destructive -> NuvioTheme.colors.Error
+                    primary && com.nuvio.tv.ui.v2.components.arcLook() != com.nuvio.tv.ui.v2.components.ArcLook.PURE_BLACK -> NuvioTheme.colors.Secondary
+                    else -> Color.Unspecified
+                }
             )
         }
         return

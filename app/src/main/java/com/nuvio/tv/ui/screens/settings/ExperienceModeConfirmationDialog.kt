@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.components.dialogButtons
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +52,7 @@ internal fun ExperienceModeConfirmationDialog(
         suppressFirstKeyUp = false
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.dialogButtons().fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
             Button(

@@ -53,6 +53,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import com.nuvio.tv.core.streamrules.ViewingStyle
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
@@ -69,7 +70,8 @@ class PlaybackSettingsViewModel @Inject constructor(
     private val torrentSettings: TorrentSettings,
     private val torrentService: TorrentService,
     private val serverRepository: com.nuvio.tv.data.mediaserver.ServerRepository,
-    private val usenetSourceSettings: com.nuvio.tv.core.usenet.UsenetSourceSettings
+    private val usenetSourceSettings: com.nuvio.tv.core.usenet.UsenetSourceSettings,
+    streamChoice: com.nuvio.tv.data.local.StreamChoiceSettingsDataStore
 ) : ViewModel() {
 
     fun serverAuthHeaders(streamUrl: String?): Map<String, String> = serverRepository.authHeadersFor(streamUrl)
@@ -333,6 +335,8 @@ class PlaybackSettingsViewModel @Inject constructor(
     val remoteButtons: Flow<RemoteButtonMap> = deviceLocalPlayerPreferences.remoteButtons
 
     val menuButton: Flow<com.nuvio.tv.data.local.MenuButton?> = deviceLocalPlayerPreferences.menuButton
+
+    val viewingStyle: Flow<ViewingStyle> = streamChoice.settings.map { it.style ?: ViewingStyle.CUSTOM }.distinctUntilChanged()
 
     suspend fun setMenuButton(button: com.nuvio.tv.data.local.MenuButton?) {
         deviceLocalPlayerPreferences.setMenuButton(button)
@@ -639,6 +643,17 @@ class PlaybackSettingsViewModel @Inject constructor(
     }
     suspend fun setBufferEngineEnabled(enabled: Boolean) {
         playerSettingsDataStore.setBufferEngineEnabled(enabled)
+    }
+
+    /** Back to what Arc works out by itself; the numbers set by hand stay saved for another time. */
+    suspend fun setBufferingAutomatic() {
+        val usual = com.nuvio.tv.data.local.PlayerSettings()
+        setBufferEngineEnabled(false)
+        setParallelNetworkEnabled(false)
+        setAutoSpeedupEnabled(usual.autoSpeedupEnabled)
+        setVodCacheEnabled(usual.vodCacheEnabled)
+        setVodCacheSizeMode(usual.vodCacheSizeMode)
+        playerSettingsDataStore.leaveNuvioPerformanceMode()
     }
 
     suspend fun setParallelNetworkEnabled(enabled: Boolean) {

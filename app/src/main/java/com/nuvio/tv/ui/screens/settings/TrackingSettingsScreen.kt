@@ -75,6 +75,8 @@ internal fun TrackingSettingsContent(
     weTrakrViewModel: WeTrakrTrackerViewModel = hiltViewModel(),
     initialFocusRequester: FocusRequester? = null,
     standalone: Boolean = false,
+    after: (@Composable () -> Unit)? = null,
+    startAtAfter: Boolean = false,
     onBackPress: (() -> Unit)? = null
 ) {
     val traktState by traktViewModel.uiState.collectAsStateWithLifecycle()
@@ -243,6 +245,8 @@ internal fun TrackingSettingsContent(
 
     TrackingSettingsOverview(
         standalone = standalone,
+        after = after,
+        startAtAfter = startAtAfter,
         traktState = traktState,
         simklState = simklState,
         mdbListState = mdbListState,
@@ -679,6 +683,9 @@ internal fun TrackingSettingsContent(
 @Composable
 internal fun TrackingSettingsOverview(
     standalone: Boolean = true,
+    after: (@Composable () -> Unit)? = null,
+    /** The highlight returns to one of the rows in [after], so the list starts there. */
+    startAtAfter: Boolean = false,
     traktState: TraktUiState,
     simklState: SimklSettingsUiState,
     mdbListState: MdbListTrackerUiState,
@@ -716,7 +723,10 @@ internal fun TrackingSettingsOverview(
     ratingsFocusRequester: FocusRequester? = null,
     onRatingsClick: () -> Unit = {}
 ) {
-    val listState = rememberLazyListState()
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = if (startAtAfter) 2 else 0)
+    // Back on the menu, the page is entered at its first row again.
+    val returned = remember { startAtAfter }
+    LaunchedEffect(startAtAfter) { if (returned && !startAtAfter) listState.scrollToItem(0) }
     val traktPresentation = traktConnectionPresentation(traktState)
     val simklPresentation = simklConnectionPresentation(simklState)
     val mdbListPresentation = mdbListConnectionPresentation(mdbListState)
@@ -732,8 +742,8 @@ internal fun TrackingSettingsOverview(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             SettingsDetailHeader(
-                title = stringResource(R.string.settings_tracking_title),
-                subtitle = stringResource(R.string.settings_tracking_description)
+                title = stringResource(if (after != null) R.string.settings_menu_tracking else R.string.settings_tracking_title),
+                subtitle = stringResource(if (after != null) R.string.settings_menu_tracking_sub else R.string.settings_tracking_description)
             )
             Box(modifier = Modifier.weight(1f)) {
                 LazyColumn(
@@ -867,6 +877,7 @@ internal fun TrackingSettingsOverview(
                             }
                         }
                     }
+                    if (after != null) item(key = "tracking_after") { SettingsGroupCard(modifier = Modifier.fillMaxWidth()) { after() } }
                     if (traktConnected) {
                         item(key = "tracking_trakt_features") {
                             SettingsGroupCard(

@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -106,69 +108,74 @@ internal fun HexColorEditor(
         },
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(NuvioTheme.colors.Background, RoundedCornerShape(12.dp))
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Box(
-                Modifier
-                    .size(32.dp)
-                    .background(Color((color ?: initialColor) or 0xFF000000.toInt()), RoundedCornerShape(8.dp))
-            )
-            Text(
-                text = "#" + digits.padEnd(6, '–'),
-                style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Monospace),
-                color = NuvioTheme.colors.TextPrimary,
-                // The mark that the next key replaces the whole value.
-                modifier = if (replaceOnInput) {
-                    val white = Color.White
-                    Modifier.arcInset(RoundedCornerShape(4.dp), white.copy(alpha = 0.14f))
-                } else {
-                    Modifier
-                }
-            )
-        }
-
         Column(
-            modifier = Modifier.settingsOptionRow(firstKeyFocusRequester),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            "0123456789ABCDEF".chunked(4).forEachIndexed { rowIndex, row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEachIndexed { columnIndex, character ->
-                        Button(
-                            onClick = { enter(character) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(36.dp)
-                                .then(
-                                    if (rowIndex == 0 && columnIndex == 0) Modifier.focusRequester(firstKeyFocusRequester)
-                                    else Modifier
-                                )
-                        ) {
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Text(character.toString(), style = MaterialTheme.typography.bodyMedium)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(NuvioTheme.colors.Background, RoundedCornerShape(12.dp))
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Box(
+                    Modifier
+                        .size(32.dp)
+                        .background(Color((color ?: initialColor) or 0xFF000000.toInt()), RoundedCornerShape(8.dp))
+                )
+                Text(
+                    text = "#" + digits.padEnd(6, '–'),
+                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Monospace),
+                    color = NuvioTheme.colors.TextPrimary,
+                    // The mark that the next key replaces the whole value.
+                    modifier = if (replaceOnInput) {
+                        val white = Color.White
+                        Modifier.arcInset(RoundedCornerShape(4.dp), white.copy(alpha = 0.14f))
+                    } else {
+                        Modifier
+                    }
+                )
+            }
+
+            Column(
+                modifier = Modifier.settingsOptionRow(firstKeyFocusRequester),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                "0123456789ABCDEF".chunked(4).forEachIndexed { rowIndex, row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEachIndexed { columnIndex, character ->
+                            Button(
+                                onClick = { enter(character) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(36.dp)
+                                    .then(
+                                        if (rowIndex == 0 && columnIndex == 0) Modifier.focusRequester(firstKeyFocusRequester)
+                                        else Modifier
+                                    )
+                            ) {
+                                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    Text(character.toString(), style = MaterialTheme.typography.bodyMedium)
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        Row(
-            modifier = Modifier.settingsOptionRow(clearFocusRequester),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Button(
-                onClick = { digits = ""; replaceOnInput = false },
-                modifier = Modifier.weight(1f).height(36.dp).focusRequester(clearFocusRequester)
-            ) { Text(stringResource(R.string.custom_theme_hex_clear)) }
-            Button(onClick = ::delete, modifier = Modifier.weight(1f).height(36.dp)) {
-                Text(stringResource(R.string.custom_theme_hex_delete))
+            Row(
+                modifier = Modifier.settingsOptionRow(clearFocusRequester),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = { digits = ""; replaceOnInput = false },
+                    modifier = Modifier.weight(1f).height(36.dp).focusRequester(clearFocusRequester)
+                ) { Text(stringResource(R.string.custom_theme_hex_clear)) }
+                Button(onClick = ::delete, modifier = Modifier.weight(1f).height(36.dp)) {
+                    Text(stringResource(R.string.custom_theme_hex_delete))
+                }
             }
         }
         Row(

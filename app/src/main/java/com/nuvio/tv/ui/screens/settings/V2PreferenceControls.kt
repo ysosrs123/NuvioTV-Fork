@@ -130,23 +130,6 @@ internal fun V2PreferenceControls(part: V2PreferencePart, initialFocusRequester:
                     V2AppearancePreferenceStore.update(context) { it.copy(visualStyle = value) }
                 }
             )
-            if (appearance.visualStyle == VisualStyle.CINEMATIC_GLASS) {
-                V2ChoiceRow(
-                    title = stringResource(R.string.v2_frost_title),
-                    subtitle = stringResource(if (LocalVisualQuality.current.supportsLiveBlur &&
-                        LocalVisualQuality.current.tier != VisualQualityTier.PERFORMANCE)
-                        R.string.v2_frost_hint else R.string.v2_frost_hint_no_blur),
-                    selected = appearance.glassPreset,
-                    options = listOf(
-                        GlassPreset.CLEAR to stringResource(R.string.v2_glass_clear),
-                        GlassPreset.LIGHT_FROST to stringResource(R.string.v2_glass_light_frost),
-                        GlassPreset.BALANCED to stringResource(R.string.v2_glass_balanced),
-                        GlassPreset.FROSTED to stringResource(R.string.v2_glass_frosted)
-                    ),
-                    onSelect = { value -> V2AppearancePreferenceStore.update(context) { it.copy(glassPreset = value) } }
-                )
-            }
-            if (appearance.visualStyle.isGlass) GlassColourRows(appearance, matchAccent = true)
             V2ChoiceRow(
                 title = stringResource(R.string.v2_focus_style_title),
                 selected = appearance.focusStyle,
@@ -159,23 +142,44 @@ internal fun V2PreferenceControls(part: V2PreferencePart, initialFocusRequester:
                     V2AppearancePreferenceStore.update(context) { it.copy(focusStyle = value) }
                 }
             )
-            if (appearance.focusStyle == FocusStyle.GLINT) {
-                V2ChoiceRow(
-                    title = stringResource(R.string.v2_glint_ring_title),
-                    selected = appearance.glintRing ?: GlintFollowsLook,
-                    options = listOf(
-                        GlintFollowsLook to stringResource(R.string.v2_page_background_look),
-                        com.nuvio.tv.domain.model.GlintRing.FROST to stringResource(R.string.v2_glint_frost),
-                        com.nuvio.tv.domain.model.GlintRing.LIQUID to stringResource(R.string.v2_glint_liquid),
-                        com.nuvio.tv.domain.model.GlintRing.STREAK to stringResource(R.string.v2_glint_streak),
-                        com.nuvio.tv.domain.model.GlintRing.PRISM to stringResource(R.string.v2_glint_prism)
-                    ),
-                    onSelect = { value ->
-                        V2AppearancePreferenceStore.update(context) {
-                            it.copy(glintRing = value as? com.nuvio.tv.domain.model.GlintRing)
-                        }
+            if (appearance.visualStyle.isGlass || appearance.focusStyle == FocusStyle.GLINT) {
+                SettingsFoldRow(SettingsFold.FINE_TUNE_LOOK) {
+                    if (appearance.visualStyle == VisualStyle.CINEMATIC_GLASS) {
+                        V2ChoiceRow(
+                            title = stringResource(R.string.v2_frost_title),
+                            subtitle = stringResource(if (LocalVisualQuality.current.supportsLiveBlur &&
+                                LocalVisualQuality.current.tier != VisualQualityTier.PERFORMANCE)
+                                R.string.v2_frost_hint else R.string.v2_frost_hint_no_blur),
+                            selected = appearance.glassPreset,
+                            options = listOf(
+                                GlassPreset.CLEAR to stringResource(R.string.v2_glass_clear),
+                                GlassPreset.LIGHT_FROST to stringResource(R.string.v2_glass_light_frost),
+                                GlassPreset.BALANCED to stringResource(R.string.v2_glass_balanced),
+                                GlassPreset.FROSTED to stringResource(R.string.v2_glass_frosted)
+                            ),
+                            onSelect = { value -> V2AppearancePreferenceStore.update(context) { it.copy(glassPreset = value) } }
+                        )
                     }
-                )
+                    if (appearance.visualStyle.isGlass) GlassColourRows(appearance, matchAccent = true)
+                    if (appearance.focusStyle == FocusStyle.GLINT) {
+                        V2ChoiceRow(
+                            title = stringResource(R.string.v2_glint_ring_title),
+                            selected = appearance.glintRing ?: GlintFollowsLook,
+                            options = listOf(
+                                GlintFollowsLook to stringResource(R.string.v2_page_background_look),
+                                com.nuvio.tv.domain.model.GlintRing.FROST to stringResource(R.string.v2_glint_frost),
+                                com.nuvio.tv.domain.model.GlintRing.LIQUID to stringResource(R.string.v2_glint_liquid),
+                                com.nuvio.tv.domain.model.GlintRing.STREAK to stringResource(R.string.v2_glint_streak),
+                                com.nuvio.tv.domain.model.GlintRing.PRISM to stringResource(R.string.v2_glint_prism)
+                            ),
+                            onSelect = { value ->
+                                V2AppearancePreferenceStore.update(context) {
+                                    it.copy(glintRing = value as? com.nuvio.tv.domain.model.GlintRing)
+                                }
+                            }
+                        )
+                    }
+                }
             }
             V2ChoiceRow(
                 title = stringResource(R.string.v2_settings_background),
@@ -259,6 +263,7 @@ internal fun V2PreferenceControls(part: V2PreferencePart, initialFocusRequester:
                     value = device.autoScaleFineTunePercent,
                     valueText = "${device.autoScaleFineTunePercent}%",
                     minValue = -10, maxValue = 10, step = 2,
+                    modifier = Modifier.staysInViewWhenScaled(),
                     onValueChange = { value -> scope.launch {
                         DeviceUiPreferenceStore.update(context) { it.copy(autoScaleFineTunePercent = value) }
                     } },
@@ -270,6 +275,7 @@ internal fun V2PreferenceControls(part: V2PreferencePart, initialFocusRequester:
                     value = device.manualUiScalePercent,
                     valueText = "${device.manualUiScalePercent}%",
                     minValue = 75, maxValue = 115, step = 5,
+                    modifier = Modifier.staysInViewWhenScaled(),
                     onValueChange = { value -> scope.launch {
                         DeviceUiPreferenceStore.update(context) { it.copy(manualUiScalePercent = value) }
                     } },

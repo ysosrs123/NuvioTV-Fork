@@ -1,6 +1,7 @@
 @file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.components.dialogButtons
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +60,8 @@ import com.nuvio.tv.data.local.SubtitleStyleSettings
 import com.nuvio.tv.domain.model.SubtitleFont
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
+import com.nuvio.tv.ui.screens.addon.PhonePageCode
+import com.nuvio.tv.ui.screens.addon.PhonePageWatch
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.onMenuKey
 
@@ -286,7 +289,7 @@ private fun RemoveImportedFontDialog(font: ImportedSubtitleFont, onConfirm: () -
         suppressFirstKeyUp = false
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.dialogButtons().fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
             Button(
@@ -328,6 +331,7 @@ private fun SubtitleFontImportDialog(state: SubtitleFontImportState, onClose: ()
         width = 640.dp,
         suppressFirstKeyUp = false
     ) {
+        if (state.code != null) PhonePageWatch(awaitingAnswer = state.addedName != null, onClose = onClose)
         Row(
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xl),
             verticalAlignment = Alignment.CenterVertically
@@ -357,11 +361,12 @@ private fun SubtitleFontImportDialog(state: SubtitleFontImportState, onClose: ()
                                 style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr)
                             )
                         }
+                        state.code?.let { PhonePageCode(it) }
                     }
                 }
             }
         }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        Row(modifier = Modifier.dialogButtons().fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Button(
                 onClick = onClose,
                 modifier = Modifier.focusRequester(closeFocus),

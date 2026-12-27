@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,66 +49,87 @@ internal fun PlaybackBufferNetworkSection(
     val context = LocalContext.current
     val isSupported = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
     var showPerformanceModeWarning by remember { mutableStateOf(false) }
-
-    SettingsToggleRow(
-        title = stringResource(R.string.playback_net_nuvio_performance_mode),
-        subtitle = stringResource(R.string.playback_net_native_memory_sub),
-        checked = isSupported && settings.nuvioPerformanceModeEnabled,
-        onToggle = {
-            if (isSupported) {
-                updateMemory { setNuvioPerformanceModeEnabled(!settings.nuvioPerformanceModeEnabled) }
-            } else {
-                showPerformanceModeWarning = true
-            }
-        }
+    var showChoice by remember { mutableStateOf(false) }
+    var found by remember { mutableStateOf(false) }
+    var byHand by rememberSaveable { mutableStateOf(bufferingByHand(settings)) }
+    SettingsActionRow(
+        title = stringResource(R.string.settings_buffering),
+        subtitle = stringResource(R.string.settings_buffering_sub),
+        value = stringResource(if (byHand || bufferingByHand(settings)) R.string.settings_by_hand else R.string.playback_net_connections_auto),
+        onClick = { showChoice = true }
     )
-    if (!isSupported && showPerformanceModeWarning) {
-        SettingsNote(
-            text = stringResource(R.string.playback_net_nuvio_performance_mode_not_supported),
-            tone = SettingsNoteTone.Danger
+    if (showChoice) {
+        BufferingDialog(
+            byHand = byHand || bufferingByHand(settings),
+            onChosen = { hand ->
+                byHand = hand
+                found = false
+                if (!hand) updateMemory { setBufferingAutomatic() }
+                showChoice = false
+            },
+            onDismiss = { showChoice = false }
         )
-    } else if (isSupported && settings.nuvioPerformanceModeEnabled) {
-        SettingsNote(
-            text = stringResource(
-                R.string.playback_net_device_memory_auto,
-                NuvioExoPlayerPerformanceHelper.getFriendlyRamLabel(context),
-                NuvioExoPlayerPerformanceHelper.getAutoBufferMb(context)
+    }
+    // A search result for one of the rows shows them, without choosing anything.
+    val wanted = LocalSettingsJump.current?.target?.entry?.let(::isBufferingRow) == true
+    LaunchedEffect(wanted) { if (wanted) found = true }
+    if (byHand || found || wanted || bufferingByHand(settings)) {
+        SettingsToggleRow(
+            title = stringResource(R.string.playback_net_nuvio_performance_mode),
+            subtitle = stringResource(R.string.playback_net_native_memory_sub),
+            checked = isSupported && settings.nuvioPerformanceModeEnabled,
+            onToggle = {
+                if (isSupported) {
+                    updateMemory { setNuvioPerformanceModeEnabled(!settings.nuvioPerformanceModeEnabled) }
+                } else {
+                    showPerformanceModeWarning = true
+                }
+            }
+        )
+        if (!isSupported && showPerformanceModeWarning) {
+            SettingsNote(
+                text = stringResource(R.string.playback_net_nuvio_performance_mode_not_supported),
+                tone = SettingsNoteTone.Danger
             )
-        )
-    }
-
-    SettingsToggleRow(
-        title = stringResource(R.string.playback_buffer_custom),
-        subtitle = stringResource(R.string.playback_buffer_custom_desc),
-        checked = settings.bufferEngineEnabled,
-        onToggle = {
-            val enable = !settings.bufferEngineEnabled
-            if (enable) {
-                updateMemory { setBufferEngineEnabled(true) }
-            } else {
-                onUpdate { setBufferEngineEnabled(false) }
-            }
+        } else if (isSupported && settings.nuvioPerformanceModeEnabled) {
+            SettingsNote(
+                text = stringResource(
+                    R.string.playback_net_device_memory_auto,
+                    NuvioExoPlayerPerformanceHelper.getFriendlyRamLabel(context),
+                    NuvioExoPlayerPerformanceHelper.getAutoBufferMb(context)
+                )
+            )
         }
-    )
-
-    if (settings.bufferEngineEnabled) {
-        CustomBufferControls(settings = settings, onUpdate = onUpdate, updateMemory = updateMemory)
+        SettingsToggleRow(
+            title = stringResource(R.string.playback_buffer_custom),
+            subtitle = stringResource(R.string.playback_buffer_custom_desc),
+            checked = settings.bufferEngineEnabled,
+            onToggle = {
+                val enable = !settings.bufferEngineEnabled
+                if (enable) {
+                    updateMemory { setBufferEngineEnabled(true) }
+                } else {
+                    onUpdate { setBufferEngineEnabled(false) }
+                }
+            }
+        )
+        if (settings.bufferEngineEnabled) {
+            CustomBufferControls(settings = settings, onUpdate = onUpdate, updateMemory = updateMemory)
+        }
+        SettingsSectionLabel(text = stringResource(R.string.playback_cache_header))
+        DiskCacheControls(settings = settings, onUpdate = onUpdate)
+        SettingsSectionLabel(text = stringResource(R.string.playback_network_label))
+        SettingsToggleRow(
+            title = stringResource(R.string.playback_net_auto_speedup),
+            subtitle = stringResource(R.string.playback_net_auto_speedup_sub),
+            checked = settings.autoSpeedupEnabled,
+            onToggle = { onUpdate { setAutoSpeedupEnabled(!settings.autoSpeedupEnabled) } }
+        )
+        if (settings.autoSpeedupEnabled && settings.parallelNetworkEnabled) {
+            SettingsNote(text = stringResource(R.string.playback_net_auto_speedup_custom_note))
+        }
+        ParallelNetworkControls(settings = settings, updateMemory = updateMemory)
     }
-
-    SettingsSectionLabel(text = stringResource(R.string.playback_cache_header))
-    DiskCacheControls(settings = settings, onUpdate = onUpdate)
-
-    SettingsSectionLabel(text = stringResource(R.string.playback_network_label))
-    SettingsToggleRow(
-        title = stringResource(R.string.playback_net_auto_speedup),
-        subtitle = stringResource(R.string.playback_net_auto_speedup_sub),
-        checked = settings.autoSpeedupEnabled,
-        onToggle = { onUpdate { setAutoSpeedupEnabled(!settings.autoSpeedupEnabled) } }
-    )
-    if (settings.autoSpeedupEnabled && settings.parallelNetworkEnabled) {
-        SettingsNote(text = stringResource(R.string.playback_net_auto_speedup_custom_note))
-    }
-    ParallelNetworkControls(settings = settings, updateMemory = updateMemory)
 }
 
 @androidx.annotation.OptIn(UnstableApi::class)

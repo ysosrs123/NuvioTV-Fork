@@ -122,33 +122,35 @@ internal fun CalendarComingUpRowSetting(viewModel: CalendarSettingsViewModel = h
     )
     if (!current.comingUpRow) return
     val filter = current.comingUpFilter
-    SettingsToggleRow(
-        title = stringResource(R.string.coming_up_filter_on_hold),
-        subtitle = stringResource(R.string.coming_up_filter_on_hold_sub),
-        checked = filter.onHoldShows,
-        onToggle = { viewModel.setComingUpFilter(filter.copy(onHoldShows = !filter.onHoldShows)) }
-    )
-    SettingsToggleRow(
-        title = stringResource(R.string.coming_up_filter_not_started),
-        subtitle = stringResource(R.string.coming_up_filter_not_started_sub),
-        checked = filter.notStartedShows,
-        onToggle = { viewModel.setComingUpFilter(filter.copy(notStartedShows = !filter.notStartedShows)) }
-    )
-    SettingsToggleRow(
-        title = stringResource(R.string.coming_up_filter_films),
-        subtitle = stringResource(R.string.coming_up_filter_films_sub),
-        checked = filter.films,
-        onToggle = { viewModel.setComingUpFilter(filter.copy(films = !filter.films)) }
-    )
-    var open by remember { mutableStateOf(false) }
     val hiddenCount = current.comingUpHiddenKeys.size
-    SettingsActionRow(
-        title = stringResource(R.string.calendar_coming_up_hidden),
-        subtitle = stringResource(R.string.calendar_coming_up_hidden_sub),
-        value = if (hiddenCount == 0) stringResource(R.string.action_none)
-        else pluralStringResource(R.plurals.calendar_setting_hidden_value, hiddenCount, hiddenCount),
-        onClick = { open = true }
-    )
+    var open by remember { mutableStateOf(false) }
+    SettingsFoldRow(SettingsFold.COMING_UP_FOLLOWS, changed = filter != ComingUpFilter() || hiddenCount > 0) {
+        SettingsToggleRow(
+            title = stringResource(R.string.coming_up_filter_on_hold),
+            subtitle = stringResource(R.string.coming_up_filter_on_hold_sub),
+            checked = filter.onHoldShows,
+            onToggle = { viewModel.setComingUpFilter(filter.copy(onHoldShows = !filter.onHoldShows)) }
+        )
+        SettingsToggleRow(
+            title = stringResource(R.string.coming_up_filter_not_started),
+            subtitle = stringResource(R.string.coming_up_filter_not_started_sub),
+            checked = filter.notStartedShows,
+            onToggle = { viewModel.setComingUpFilter(filter.copy(notStartedShows = !filter.notStartedShows)) }
+        )
+        SettingsToggleRow(
+            title = stringResource(R.string.coming_up_filter_films),
+            subtitle = stringResource(R.string.coming_up_filter_films_sub),
+            checked = filter.films,
+            onToggle = { viewModel.setComingUpFilter(filter.copy(films = !filter.films)) }
+        )
+        SettingsActionRow(
+            title = stringResource(R.string.calendar_coming_up_hidden),
+            subtitle = stringResource(R.string.calendar_coming_up_hidden_sub),
+            value = if (hiddenCount == 0) stringResource(R.string.action_none)
+            else pluralStringResource(R.plurals.calendar_setting_hidden_value, hiddenCount, hiddenCount),
+            onClick = { open = true }
+        )
+    }
     if (open) {
         ComingUpHiddenDialog(
             settings = current,

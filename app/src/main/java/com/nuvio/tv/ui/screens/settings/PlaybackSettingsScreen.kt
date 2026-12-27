@@ -84,12 +84,22 @@ private const val VIDEO_JUMP_GLOW_MS = 1_600L
 private const val PLAYBACK_ENTRY_FOCUS_FRAMES = 10
 
 @Composable
-fun PlaybackSettingsContent(
+internal fun PlaybackSettingsContent(
     viewModel: PlaybackSettingsViewModel = hiltViewModel(),
     initialFocusRequester: FocusRequester? = null,
     onOpenConnectedServices: (() -> Unit)? = null,
-    returnToQualityRules: Boolean = false
+    returnToQualityRules: Boolean = false,
+    /** The sections of this page; one alone stands open, without its own row. Null shows all. */
+    only: List<PlaybackSection>? = null,
+    title: String = stringResource(R.string.playback_title),
+    subtitle: String = stringResource(R.string.playback_subtitle),
+    after: (@Composable () -> Unit)? = null,
+    /** The highlight returns to one of the rows in [after], so the list starts there. */
+    startAtEnd: Boolean = false,
+    /** Used by that row; the page holds the highlight for it until the settings are read. */
+    returnFocusRequester: FocusRequester? = null
 ) {
+    val entryFocus = initialFocusRequester ?: returnFocusRequester
     val loadedSettings by viewModel.playerSettings.collectAsStateWithLifecycle(initialValue = null)
     val playerSettings = loadedSettings ?: PlayerSettings()
     // The sections wait for the saved settings, so they never show defaults first; a holder keeps the
@@ -100,12 +110,13 @@ fun PlaybackSettingsContent(
         entryPending = false
         repeat(PLAYBACK_ENTRY_FOCUS_FRAMES) {
             withFrameNanos { }
-            if (runCatching { initialFocusRequester?.requestFocus() == true }.getOrDefault(false)) return@LaunchedEffect
+            if (runCatching { entryFocus?.requestFocus() == true }.getOrDefault(false)) return@LaunchedEffect
         }
     }
     val transparentLetterbox by viewModel.transparentLetterbox.collectAsStateWithLifecycle(initialValue = false)
     val remoteButtons by viewModel.remoteButtons.collectAsStateWithLifecycle(initialValue = RemoteButtonMap.DEFAULT)
     val menuButton by viewModel.menuButton.collectAsStateWithLifecycle(initialValue = null)
+    val viewingStyle by viewModel.viewingStyle.collectAsStateWithLifecycle(initialValue = null)
     val zeroDoviLevel5 by viewModel.zeroDoviLevel5.collectAsStateWithLifecycle(initialValue = false)
     val releaseDecoderOnBackground by viewModel.releaseDecoderOnBackground.collectAsStateWithLifecycle(initialValue = false)
     val torrentSettings by viewModel.torrentSettingsFlow.collectAsStateWithLifecycle(initialValue = TorrentSettingsData())
@@ -178,10 +189,7 @@ fun PlaybackSettingsContent(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        SettingsDetailHeader(
-            title = stringResource(R.string.playback_title),
-            subtitle = stringResource(R.string.playback_subtitle)
-        )
+        SettingsDetailHeader(title = title, subtitle = subtitle)
 
         SettingsGroupCard(
             modifier = Modifier
@@ -189,8 +197,8 @@ fun PlaybackSettingsContent(
                 .weight(1f)
         ) {
             if (loadedSettings == null) {
-                if (initialFocusRequester != null) {
-                    SettingsEntryHolder(initialFocusRequester) { entryPending = it }
+                if (entryFocus != null) {
+                    SettingsEntryHolder(entryFocus) { entryPending = it }
                 }
             } else PlaybackSettingsSections(
                 playerSettings = playerSettings,
@@ -215,6 +223,10 @@ fun PlaybackSettingsContent(
                 initialFocusRequester = initialFocusRequester,
                 onOpenConnectedServices = onOpenConnectedServices,
                 returnToQualityRules = returnToQualityRules,
+                viewingStyle = viewingStyle,
+                only = only,
+                after = after,
+                startAtEnd = startAtEnd,
                 onShowControlLayoutEditor = if (layoutSnapshot == null || openingLayoutEditor) null else ({
                     openDialog = null
                     openingLayoutEditor = true

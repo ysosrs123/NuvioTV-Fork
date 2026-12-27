@@ -61,7 +61,7 @@ data class UsenetSourcesUiState(
 )
 
 /** The QR code shown while a phone can edit sources; [lastSaved] names the source it saved last. */
-data class UsenetPhoneSetupUiState(val url: String, val qrCode: Bitmap, val lastSaved: String? = null)
+data class UsenetPhoneSetupUiState(val url: String, val qrCode: Bitmap, val code: String, val lastSaved: String? = null)
 
 /**
  * The tuning dialog of one provider: before [running] starts, while it measures ([progress]), and
@@ -252,12 +252,13 @@ class UsenetSourcesViewModel @Inject constructor(
             setup = PhoneSetup(current.profileId),
             page = { UsenetSourcesWebPage.html(localized) },
             text = localized::getString,
-            logo = { logo }
+            logo = { logo },
+            context = localized
         ) ?: return toast(R.string.error_server_ports_unavailable)
         phoneServer = server
-        val url = "http://$ip:${server.listeningPort}/?t=${server.token}" +
-            (add?.let { "&${UsenetSourcesConfigServer.ADD_PARAM}=$it" } ?: "")
-        phone.value = UsenetPhoneSetupUiState(url, QrCodeGenerator.generate(url, 512))
+        val url = "http://$ip:${server.listeningPort}"
+        val link = server.qrLink(url) + (add?.let { "&${UsenetSourcesConfigServer.ADD_PARAM}=$it" } ?: "")
+        phone.value = UsenetPhoneSetupUiState(url, QrCodeGenerator.generate(link, 512), server.code)
     }
 
     fun stopPhoneSetup() {

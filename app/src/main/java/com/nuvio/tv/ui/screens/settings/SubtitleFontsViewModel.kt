@@ -17,7 +17,6 @@ import com.nuvio.tv.domain.repository.WatchProgressRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +32,7 @@ data class SubtitleFontImportState(
     val isActive: Boolean = false,
     val qrCodeBitmap: Bitmap? = null,
     val serverUrl: String? = null,
+    val code: String? = null,
     val error: String? = null,
     val addedName: String? = null
 )
@@ -56,7 +56,6 @@ class SubtitleFontsViewModel @Inject constructor(
     private val mutableImportState = MutableStateFlow(SubtitleFontImportState())
     val importState: StateFlow<SubtitleFontImportState> = mutableImportState.asStateFlow()
     private var server: SubtitleFontUploadServer? = null
-    private var idleJob: Job? = null
 
     fun remove(font: ImportedSubtitleFont) {
         viewModelScope.launch {
@@ -82,22 +81,13 @@ class SubtitleFontsViewModel @Inject constructor(
             return
         }
         server = startedServer
-        val url = "http://$ip:${startedServer.listeningPort}/?k=${startedServer.key}"
+        val url = "http://$ip:${startedServer.listeningPort}"
         mutableImportState.value = SubtitleFontImportState(
             isActive = true,
-            qrCodeBitmap = QrCodeGenerator.generate(url, 512),
-            serverUrl = url
+            qrCodeBitmap = QrCodeGenerator.generate(startedServer.qrLink(url), 512),
+            serverUrl = url,
+            code = startedServer.code
         )
-        idleJob = viewModelScope.launch {
-            while (true) {
-                delay(IDLE_CHECK_MS)
-                val running = server ?: break
-                if (System.currentTimeMillis() - running.lastActivityAt >= IDLE_TIMEOUT_MS) {
-                    stopImport()
-                    break
-                }
-            }
-        }
     }
 
     fun stopImport() {
@@ -124,8 +114,6 @@ class SubtitleFontsViewModel @Inject constructor(
     }
 
     private fun stopServer() {
-        idleJob?.cancel()
-        idleJob = null
         server?.stop()
         server = null
     }
@@ -137,7 +125,5 @@ class SubtitleFontsViewModel @Inject constructor(
 
     private companion object {
         const val IMPORT_CLOSE_DELAY_MS = 1_200L
-        const val IDLE_TIMEOUT_MS = 5 * 60_000L
-        const val IDLE_CHECK_MS = 15_000L
     }
 }

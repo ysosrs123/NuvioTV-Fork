@@ -56,7 +56,7 @@ private class SettingsSearchItem(
     val path: String
 )
 
-private fun Context.searchItems(entries: List<SettingsSearchEntry>): List<SettingsSearchItem> {
+private fun Context.searchItems(entries: List<SettingsSearchEntry>, isEssentialMode: Boolean): List<SettingsSearchItem> {
     val english = createConfigurationContext(
         Configuration(resources.configuration).apply { setLocale(Locale.ENGLISH) }
     )
@@ -76,7 +76,11 @@ private fun Context.searchItems(entries: List<SettingsSearchEntry>): List<Settin
             entry.integration == IntegrationSettingsSection.AnimeSkip -> "Anime-Skip"
             else -> null
         }
-        val path = listOfNotNull(text(entry.category.searchTitle()), section).joinToString(" › ")
+        val page = entry.page(isEssentialMode)
+        val menu = page.menuEntry(entry.pageSection(isEssentialMode), isEssentialMode)
+        val onPage = if (page != menu && page != SettingsCategory.INTEGRATION) text(page.searchTitle())
+            else section.takeIf { page != SettingsCategory.SOUND && page != SettingsCategory.SUBTITLES && page != SettingsCategory.PICTURE }
+        val path = listOfNotNull(text(menu.menuTitle(isEssentialMode)), onPage).distinct().joinToString(" › ")
         SettingsSearchItem(
             doc = SettingsSearchDoc(
                 key = index,
@@ -84,7 +88,7 @@ private fun Context.searchItems(entries: List<SettingsSearchEntry>): List<Settin
                 altTitle = normalizeSettingsSearchText(entry.literalTitle ?: english.text(entry.title)),
                 explanation = normalizeSettingsSearchText(explanation),
                 altExplanation = normalizeSettingsSearchText(english.text(entry.explanation)),
-                keywords = normalizeSettingsSearchText(entry.keywords.joinToString(" ")),
+                keywords = normalizeSettingsSearchText((entry.keywords + formerPageName(entry) + text(entry.category.searchTitle()) + english.text(entry.category.searchTitle()) + listOfNotNull(section) + listOfNotNull(SETTINGS_EVERYDAY_WORDS[entry.title])).joinToString(" ")),
                 path = normalizeSettingsSearchText(path)
             ),
             entry = entry,
@@ -94,6 +98,10 @@ private fun Context.searchItems(entries: List<SettingsSearchEntry>): List<Settin
         )
     }
 }
+
+/** "Source choice" was called "Stream choice" up to 1.2.0, and people still look for that. */
+private fun formerPageName(entry: SettingsSearchEntry): List<String> =
+    if (entry.playback == PlaybackSection.STREAM_SELECTION) listOf("stream choice") else emptyList()
 
 private fun underlined(text: String, query: String): AnnotatedString = buildAnnotatedString {
     append(text)
@@ -136,7 +144,7 @@ internal fun SettingsSearchContent(
                 it.fitsStyle(customStyle)
         }
     }
-    val items = remember(context, inReach) { context.searchItems(inReach) }
+    val items = remember(context, inReach) { context.searchItems(inReach, isEssentialMode) }
     val found = remember(items, query) {
         val byKey = items.associateBy { it.doc.key }
         searchSettings(items.map { it.doc }, query).mapNotNull { byKey[it.key] }

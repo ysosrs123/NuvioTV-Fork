@@ -11,6 +11,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -47,7 +49,7 @@ private fun dnsServiceLabel(service: DnsService): String = when (service) {
 }
 
 @Composable
-internal fun DnsSettingsGroup(modifier: Modifier = Modifier) {
+internal fun DnsSettingsGroup(modifier: Modifier = Modifier, initialFocusRequester: FocusRequester? = null) {
     val choice by ArcDns.choice.collectAsStateWithLifecycle()
     val reachable by ArcDns.reachable.collectAsStateWithLifecycle()
     var showPicker by remember { mutableStateOf(false) }
@@ -66,7 +68,8 @@ internal fun DnsSettingsGroup(modifier: Modifier = Modifier) {
             title = stringResource(R.string.advanced_dns),
             subtitle = stringResource(R.string.advanced_dns_subtitle),
             value = label,
-            onClick = { showPicker = true }
+            onClick = { showPicker = true },
+            modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
         )
         if (choice.service != DnsService.SYSTEM) {
             if (reachable) {

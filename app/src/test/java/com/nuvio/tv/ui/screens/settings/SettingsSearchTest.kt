@@ -52,6 +52,16 @@ class SettingsSearchTest {
     }
 
     @Test
+    fun `movie and stream still find film and source`() {
+        val docs = listOf(doc(1, "Film recommendation timing"), doc(2, "Source selection"), doc(3, "Subtitle size"), doc(4, "Stream proxy"))
+        for (word in listOf("movie", "Movies", "movi")) assertEquals(word, listOf(1), keys(docs, word))
+        for (word in listOf("stream", "strea")) assertEquals(word, setOf(2, 4), keys(docs, word).toSet())
+        assertEquals(listOf(2), keys(docs, "streams"))
+        assertEquals(emptyList<Int>(), keys(docs, "str").filter { it != 4 })
+        assertEquals(listOf(1), keys(docs, "movie timing"))
+    }
+
+    @Test
     fun `a blank search finds nothing`() {
         assertEquals(emptyList<Int>(), keys(listOf(doc(1, "Night mode")), "   "))
     }
@@ -152,6 +162,39 @@ class SettingsSearchTest {
         assertFalse(jump.busy)
     }
 
+    @Test
+    fun `a row that waits for another setting leads to that setting`() {
+        val receiver = SETTINGS_SEARCH_ENTRIES.single { it.title == R.string.audio_surround_allow_dtshd }
+        assertEquals(R.string.audio_surround_format_mode, receiver.shownBy()?.title)
+        assertEquals(null, receiver.shownBy()?.shownBy())
+        val sources = SETTINGS_SEARCH_ENTRIES.single { it.title == R.string.autoplay_allowed_sources }
+        assertEquals(R.string.autoplay_stream_selection, sources.shownBy()?.shownBy()?.title)
+    }
+
+    @Test
+    fun `every waiting row is searchable, its setting is on the same page and no two wait for each other`() {
+        SETTINGS_ROW_SHOWN_BY.keys.forEach { row ->
+            val entries = SETTINGS_SEARCH_ENTRIES.filter { it.title == row }
+            assertTrue(entries.isNotEmpty())
+            entries.forEach { entry ->
+                val chain = generateSequence(entry) { it.shownBy() }.take(5).toList()
+                assertTrue(entry.toString(), chain.size in 2..4)
+                listOf(true, false).forEach { essential -> assertEquals(entry.toString(), 1, chain.map { it.page(essential) }.distinct().size) }
+            }
+        }
+    }
+
+    @Test
+    fun `walking a page to its end is told for that jump only`() {
+        val jump = SettingsJumpState()
+        jump.start(SettingsSearchEntry(0, 0, SettingsCategory.PLAYBACK), "A")
+        val first = jump.target!!.id
+        jump.pageWalked(first)
+        jump.start(SettingsSearchEntry(0, 0, SettingsCategory.PLAYBACK), "B")
+        assertEquals(first, jump.walkedThrough)
+        assertFalse(jump.walkedThrough == jump.target!!.id)
+    }
+
     private val settingsFolder = File(
         listOf(File("src/main"), File("app/src/main")).first { it.isDirectory },
         "java/com/nuvio/tv/ui/screens/settings"
@@ -239,7 +282,7 @@ class SettingsSearchTest {
         assertTrue(atmosphere > page.indexOf("V2PreferenceControls("))
         assertTrue(atmosphere > page.indexOf("R.string.v2_look_standard"))
         assertTrue(atmosphere > page.indexOf("title = stringResource(R.string.appearance_color_theme)"))
-        assertTrue(atmosphere < page.indexOf("R.string.appearance_screensaver_group_title"))
+        assertTrue(atmosphere < page.indexOf("SettingsFold.WHEN_IDLE"))
         assertEquals(atmosphere, page.lastIndexOf("AtmosphereAppearanceRow("))
     }
 

@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.components.dialogButtons
 import android.util.Log
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -77,7 +78,7 @@ internal fun UiDiagnosticsSettingsRow() {
                 modifier = Modifier.heightIn(max = 280.dp)
                     .verticalScroll(rememberScrollState()).focusable()
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(modifier = Modifier.dialogButtons(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 SettingsDialogActionButton(
                     text = stringResource(R.string.action_close),
                     onClick = ::dismiss,

@@ -24,6 +24,10 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.*
 import com.nuvio.tv.ui.light.Card
@@ -41,11 +45,20 @@ internal fun <T> V2VisualOptions(title: String, selectedValue: T, options: List<
     val values = options.map { it.first }
     val requesters = remember(values) { values.associateWith { FocusRequester() } }
     val entry = requesters.getValue(selectedValue)
-    val stacked = options.size > 3
+    BoxWithConstraints {
+    val names = options.map { it.second }
+    fun cardRoom(columns: Int) = (maxWidth - 10.dp * (columns - 1)) / columns - CHOICE_CARD_CHROME
+    // Four names that would be split next to each other stand in two rows.
+    val columns = if (names.size > 3 && rememberNameLines(names, cardRoom(names.size)) == null) 2 else names.size
+    val card = cardRoom(columns)
+    val stacked = columns > 3 || rememberNameLines(names, card - CHOICE_PICTURE) == null
+    val stackedLines = if (columns > 3) 2 else rememberNameLines(names, card) ?: 2
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = MaterialTheme.typography.titleSmall, color = NuvioTheme.colors.TextPrimary)
-        Row(Modifier.fillMaxWidth().settingsOptionRow(entry), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            options.forEach { (value, label) ->
+        Column(Modifier.fillMaxWidth().settingsOptionRow(entry), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        options.chunked(columns).forEach { inRow ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            inRow.forEach { (value, label) ->
                 var focused by remember { mutableStateOf(false) }
                 val chosen = selectedValue == value
                 val shape = RoundedCornerShape(12.dp)
@@ -70,7 +83,7 @@ internal fun <T> V2VisualOptions(title: String, selectedValue: T, options: List<
                     val labelRow: @Composable (Modifier) -> Unit = { rowModifier ->
                         Row(rowModifier, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(label, style = MaterialTheme.typography.labelLarge, color = Color.White,
-                                minLines = if (stacked) 2 else 1, maxLines = 2,
+                                minLines = if (stacked) stackedLines else 1, maxLines = 2,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f))
                             Canvas(Modifier.padding(start = 10.dp).size(16.dp)) {
@@ -89,9 +102,38 @@ internal fun <T> V2VisualOptions(title: String, selectedValue: T, options: List<
                     }
                 }
             }
+            repeat(columns - inRow.size) { Spacer(Modifier.weight(1f)) }
+        }
+        }
         }
     }
+    }
 }
+
+/** What a card spends besides the name: its padding, and the circle with the space before it. */
+private val CHOICE_CARD_CHROME = 46.dp
+
+/** The picture beside a name, with the space after it. */
+private val CHOICE_PICTURE = 122.dp
+
+/** Lines the longest name takes in [room], or null when one doesn't fit without splitting a word or losing its end. */
+@Composable
+private fun rememberNameLines(names: List<String>, room: Dp): Int? {
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val roomPx = with(LocalDensity.current) { room.roundToPx() }
+    return remember(names, roomPx, style, measurer) {
+        fittingLines(
+            wordWidths = names.map { name -> name.split(' ').maxOf { measurer.measure(it, style, maxLines = 1).size.width } },
+            lines = names.map { if (roomPx <= 0) Int.MAX_VALUE else measurer.measure(it, style, constraints = Constraints(maxWidth = roomPx)).lineCount },
+            room = roomPx
+        )
+    }
+}
+
+/** The most lines any name takes, or null when a word is wider than the room or a name needs more than two lines. */
+internal fun fittingLines(wordWidths: List<Int>, lines: List<Int>, room: Int): Int? =
+    if (wordWidths.any { it > room } || lines.any { it > 2 }) null else lines.maxOrNull() ?: 1
 
 @Composable
 private fun <T> V2OptionPreview(value: T, accent: Color, modifier: Modifier) {

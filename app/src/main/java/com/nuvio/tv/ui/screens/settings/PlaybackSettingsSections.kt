@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.Column
 import com.nuvio.tv.data.local.MenuButton
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -37,6 +39,7 @@ import com.nuvio.tv.data.local.PlayerPreference
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.RemoteButtonMap
 import com.nuvio.tv.data.local.SeekingMode
+import com.nuvio.tv.core.streamrules.ViewingStyle
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.components.P2pConsentDialog
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
@@ -64,9 +67,16 @@ internal fun PlaybackSettingsSections(
     initialFocusRequester: FocusRequester? = null,
     onOpenConnectedServices: (() -> Unit)? = null,
     onShowControlLayoutEditor: (() -> Unit)? = null,
-    returnToQualityRules: Boolean = false
+    returnToQualityRules: Boolean = false,
+    viewingStyle: ViewingStyle? = null,
+    only: List<PlaybackSection>? = null,
+    after: (@Composable () -> Unit)? = null,
+    startAtEnd: Boolean = false
 ) {
-    val sections = remember(playerSettings.usesExoPlayerEngine) { visiblePlaybackSections(playerSettings) }
+    val sections = remember(playerSettings.usesExoPlayerEngine, only) {
+        visiblePlaybackSections(playerSettings).filter { only == null || it in only }
+    }
+    val alone = only?.singleOrNull()
     var expandedSections by rememberSaveable {
         mutableStateOf(
             if (returnToQualityRules) listOf(PlaybackSection.STREAM_SELECTION.name) else emptyList()
@@ -74,7 +84,10 @@ internal fun PlaybackSettingsSections(
     }
     val qualityRulesFocusRequester = initialFocusRequester.takeIf { returnToQualityRules }
     val headerFocusRequester = initialFocusRequester.takeIf { !returnToQualityRules }
-    val listState = rememberLazyListState()
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = if (startAtEnd) sections.size else 0)
+    // Back on the menu, the page is entered at its first row again.
+    val returned = remember { startAtEnd }
+    LaunchedEffect(startAtEnd) { if (returned && !startAtEnd) listState.scrollToItem(0) }
     val jumpTarget = LocalSettingsJump.current?.target?.entry?.playback
     LaunchedEffect(jumpTarget) {
         if (jumpTarget != null && jumpTarget.name !in expandedSections) expandedSections = expandedSections + jumpTarget.name
@@ -89,6 +102,31 @@ internal fun PlaybackSettingsSections(
             verticalArrangement = Arrangement.spacedBy(if (isV2Settings()) 6.dp else NuvioTheme.spacing.md)
         ) {
             items(items = sections, key = { it.name }) { section ->
+                if (section == alone) {
+                    Column(
+                        modifier = Modifier.then(if (headerFocusRequester != null) Modifier.focusRequester(headerFocusRequester) else Modifier).focusGroup(),
+                        verticalArrangement = Arrangement.spacedBy(if (isFlatSettingsStyle()) 4.dp else NuvioTheme.spacing.sm)
+                    ) {
+                        PlaybackSectionContent(
+                            section = section,
+                            playerSettings = playerSettings,
+                            p2p = p2p,
+                            transparentLetterbox = transparentLetterbox,
+                            remoteButtons = remoteButtons,
+                            menuButton = menuButton,
+                            zeroDoviLevel5 = zeroDoviLevel5,
+                            releaseDecoderOnBackground = releaseDecoderOnBackground,
+                            onUpdate = onUpdate,
+                            onOpenDialog = onOpenDialog,
+                            onMemorySettingChanged = onMemorySettingChanged,
+                            onClearTorrentCache = onClearTorrentCache,
+                            onOpenConnectedServices = onOpenConnectedServices,
+                            onShowControlLayoutEditor = onShowControlLayoutEditor,
+                            qualityRulesFocusRequester = qualityRulesFocusRequester
+                        )
+                    }
+                    return@items
+                }
                 val expanded = section.name in expandedSections
                 SettingsCollapsibleSection(
                     title = stringResource(section.title),
@@ -103,6 +141,7 @@ internal fun PlaybackSettingsSections(
                         }
                     },
                     focusRequester = if (section == sections.first()) headerFocusRequester else null,
+                    state = playbackSectionState(section, playerSettings, p2p.enabled, remoteButtons, menuButton, viewingStyle),
                     modifier = Modifier.testTag(PlaybackSettingsTestTags.section(section))
                 ) {
                     PlaybackSectionContent(
@@ -124,6 +163,7 @@ internal fun PlaybackSettingsSections(
                     )
                 }
             }
+            if (after != null) item(key = "after") { Column { after() } }
         }
         SettingsVerticalScrollIndicators(state = listState)
     }
@@ -202,7 +242,6 @@ private fun PlaybackThumbnailRows(
     val seekThumbPrepareRead by remember(context) { SeekThumbnailPreferences.prepareModeFlow(context) }
         .collectAsState<ThumbPrepareMode, ThumbPrepareMode?>(initial = null)
     val seekThumbPrepare = seekThumbPrepareRead ?: ThumbPrepareMode.OFF
-    val seekThumbHardware by remember(context) { SeekThumbnailPreferences.hardwareFlow(context) }.collectAsState(initial = true)
     var seekThumbStoredBytes by remember { mutableStateOf(-1L) }
     val seekThumbScope = rememberCoroutineScope()
     var showClearSeekThumbs by remember { mutableStateOf(false) }
@@ -229,13 +268,6 @@ private fun PlaybackThumbnailRows(
         value = stringResource(seekThumbPrepare.label),
         enabled = internalPlayer && seekThumbsOn,
         onClick = { onOpenDialog(PlaybackDialog.SEEK_THUMBNAIL_PREPARE) }
-    )
-    SettingsToggleRow(
-        title = stringResource(R.string.seek_thumbnails_hardware_title),
-        subtitle = stringResource(R.string.seek_thumbnails_hardware_subtitle),
-        checked = seekThumbHardware,
-        onToggle = { seekThumbScope.launch { SeekThumbnailPreferences.setHardware(context, !seekThumbHardware) } },
-        enabled = internalPlayer && seekThumbsOn
     )
     val seekThumbStoredLabel = when {
         seekThumbStoredBytes < 0L -> null

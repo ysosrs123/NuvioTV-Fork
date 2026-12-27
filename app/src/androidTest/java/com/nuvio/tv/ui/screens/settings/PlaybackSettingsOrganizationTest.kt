@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -152,7 +153,7 @@ class PlaybackSettingsOrganizationTest {
         composeRule.onNode(
             hasClickAction() and
                 hasText(context.getString(section.title)) and
-                hasText(context.getString(currentState)) and
+                hasStateDescription(context.getString(currentState)) and
                 hasAnyAncestor(hasTestTag(PlaybackSettingsTestTags.section(section)))
         ).performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitForIdle()

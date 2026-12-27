@@ -70,16 +70,6 @@ internal fun PlaybackVideoSection(
         displayCapabilities.apiSupported &&
         !displayCapabilities.supportsFrameRateSwitching) ||
         (settings.resolutionMatchingEnabled && !resolutionSwitchingSupported)
-
-    SettingsToggleRow(
-        title = stringResource(R.string.playback_dim_hdr_overlays),
-        subtitle = stringResource(R.string.playback_dim_hdr_overlays_sub),
-        checked = settings.dimHdrOverlays,
-        onToggle = { onUpdate { setDimHdrOverlays(!settings.dimHdrOverlays) } },
-        enabled = enabled
-    )
-
-    SettingsSectionLabel(text = stringResource(R.string.playback_auto_frame_rate))
     SettingsActionRow(
         title = stringResource(R.string.playback_afr_mode),
         subtitle = null,
@@ -90,56 +80,6 @@ internal fun PlaybackVideoSection(
         modifier = Modifier.focusRequester(frameRateFocusRequester),
         onClick = { onOpenDialog(PlaybackDialog.FRAME_RATE_MATCHING) }
     )
-    SettingsToggleRow(
-        title = stringResource(R.string.playback_resolution_matching),
-        subtitle = stringResource(
-            if (resolutionSwitchingSupported) R.string.playback_resolution_matching_sub
-            else R.string.playback_resolution_matching_unsupported_sub
-        ),
-        checked = settings.resolutionMatchingEnabled,
-        onToggle = { onUpdate { setResolutionMatchingEnabled(!settings.resolutionMatchingEnabled) } },
-        titleTrailingIcon = if (settings.resolutionMatchingEnabled && !resolutionSwitchingSupported) {
-            Icons.Default.Warning
-        } else {
-            null
-        },
-        titleTrailingIconTint = NuvioTheme.colors.Warning,
-        enabled = enabled
-    )
-    if (otherSizesRowShown(settings, displayCapabilities)) {
-        SettingsToggleRow(
-            title = stringResource(R.string.playback_afr_other_sizes),
-            subtitle = stringResource(R.string.playback_afr_other_sizes_sub),
-            checked = settings.afrAllowOtherSizes,
-            onToggle = { onUpdate { setAfrAllowOtherSizes(!settings.afrAllowOtherSizes) } },
-            enabled = enabled
-        )
-    }
-    if (settings.frameRateMatchingMode != FrameRateMatchingMode.OFF && displayCapabilities.offersSeamlessRates) {
-        SettingsToggleRow(
-            title = stringResource(R.string.playback_afr_seamless_switch),
-            subtitle = stringResource(R.string.playback_afr_seamless_switch_sub),
-            checked = settings.afrAllowSeamlessSwitch,
-            onToggle = { onUpdate { setAfrAllowSeamlessSwitch(!settings.afrAllowSeamlessSwitch) } },
-            enabled = enabled
-        )
-    }
-    if (settings.frameRateMatchingMode != FrameRateMatchingMode.OFF) {
-        SettingsActionRow(
-            title = stringResource(R.string.playback_afr_settle_delay),
-            subtitle = stringResource(R.string.playback_afr_settle_delay_sub),
-            value = afrSettleDelayLabel(settings.afrSettleDelaySeconds),
-            enabled = enabled,
-            onClick = { onOpenDialog(PlaybackDialog.AFR_SETTLE_DELAY) }
-        )
-        SettingsToggleRow(
-            title = stringResource(R.string.playback_afr_allow_low_rates),
-            subtitle = stringResource(R.string.playback_afr_allow_low_rates_sub),
-            checked = settings.afrAllowLowRates,
-            onToggle = { onUpdate { setAfrAllowLowRates(!settings.afrAllowLowRates) } },
-            enabled = enabled
-        )
-    }
     AfrCapabilityWarningCard(
         snapshot = displayCapabilities,
         afrModeOn = settings.frameRateMatchingMode != FrameRateMatchingMode.OFF,
@@ -149,10 +89,7 @@ internal fun PlaybackVideoSection(
         onDisableResolutionOnly = { onUpdate { setResolutionMatchingEnabled(false) } },
         focusAfterDisable = frameRateFocusRequester
     )
-
     if (settings.usesExoPlayerEngine) {
-        val dv81Conversion = settings.dv7HandlingMode == Dv7HandlingMode.DV81_LIBDOVI
-        SettingsSectionLabel(text = stringResource(R.string.playback_dv_hdr_label))
         SettingsActionRow(
             title = stringResource(R.string.dv7_handling_title),
             subtitle = null,
@@ -169,74 +106,74 @@ internal fun PlaybackVideoSection(
                 onClick = { onOpenDialog(PlaybackDialog.DV_OUTPUT) }
             )
         }
-        if (dv81Conversion) {
+    }
+    SettingsFoldRow(SettingsFold.MORE_VIDEO, changed = videoExtrasChanged(settings, transparentLetterbox)) {
+        SettingsToggleRow(
+            title = stringResource(R.string.playback_resolution_matching),
+            subtitle = stringResource(
+                if (resolutionSwitchingSupported) R.string.playback_resolution_matching_sub
+                else R.string.playback_resolution_matching_unsupported_sub
+            ),
+            checked = settings.resolutionMatchingEnabled,
+            onToggle = { onUpdate { setResolutionMatchingEnabled(!settings.resolutionMatchingEnabled) } },
+            titleTrailingIcon = if (settings.resolutionMatchingEnabled && !resolutionSwitchingSupported) {
+                Icons.Default.Warning
+            } else {
+                null
+            },
+            titleTrailingIconTint = NuvioTheme.colors.Warning,
+            enabled = enabled
+        )
+        if (otherSizesRowShown(settings, displayCapabilities)) {
             SettingsToggleRow(
-                title = stringResource(R.string.audio_dv5_to_dv81_title),
-                subtitle = stringResource(R.string.audio_dv5_to_dv81_sub),
-                checked = settings.dv5ToDv81Enabled,
-                onToggle = { onUpdate { setDv5ToDv81Enabled(!settings.dv5ToDv81Enabled) } },
+                title = stringResource(R.string.playback_afr_other_sizes),
+                subtitle = stringResource(R.string.playback_afr_other_sizes_sub),
+                checked = settings.afrAllowOtherSizes,
+                onToggle = { onUpdate { setAfrAllowOtherSizes(!settings.afrAllowOtherSizes) } },
+                enabled = enabled
+            )
+        }
+        if (settings.frameRateMatchingMode != FrameRateMatchingMode.OFF && displayCapabilities.offersSeamlessRates) {
+            SettingsToggleRow(
+                title = stringResource(R.string.playback_afr_seamless_switch),
+                subtitle = stringResource(R.string.playback_afr_seamless_switch_sub),
+                checked = settings.afrAllowSeamlessSwitch,
+                onToggle = { onUpdate { setAfrAllowSeamlessSwitch(!settings.afrAllowSeamlessSwitch) } },
+                enabled = enabled
+            )
+        }
+        if (settings.frameRateMatchingMode != FrameRateMatchingMode.OFF) {
+            SettingsToggleRow(
+                title = stringResource(R.string.playback_afr_allow_low_rates),
+                subtitle = stringResource(R.string.playback_afr_allow_low_rates_sub),
+                checked = settings.afrAllowLowRates,
+                onToggle = { onUpdate { setAfrAllowLowRates(!settings.afrAllowLowRates) } },
                 enabled = enabled
             )
         }
         SettingsToggleRow(
-            title = stringResource(R.string.audio_zero_dovi_l5_title),
-            subtitle = stringResource(R.string.audio_zero_dovi_l5_sub),
-            checked = zeroDoviLevel5,
-            onToggle = { onUpdate { setZeroDoviLevel5(!zeroDoviLevel5) } },
+            title = stringResource(R.string.playback_dim_hdr_overlays),
+            subtitle = stringResource(R.string.playback_dim_hdr_overlays_sub),
+            checked = settings.dimHdrOverlays,
+            onToggle = { onUpdate { setDimHdrOverlays(!settings.dimHdrOverlays) } },
             enabled = enabled
         )
-        SettingsToggleRow(
-            title = stringResource(R.string.audio_strip_hdr10plus_title),
-            subtitle = stringResource(R.string.audio_strip_hdr10plus_sub),
-            checked = settings.stripHdr10PlusSei,
-            onToggle = { onUpdate { setStripHdr10PlusSei(!settings.stripHdr10PlusSei) } },
-            enabled = enabled
-        )
-        SettingsToggleRow(
-            title = stringResource(R.string.audio_inject_hdr10_sei_title),
-            subtitle = stringResource(R.string.audio_inject_hdr10_sei_sub),
-            checked = settings.injectHdr10MetadataOnStrip,
-            onToggle = { onUpdate { setInjectHdr10MetadataOnStrip(!settings.injectHdr10MetadataOnStrip) } },
-            enabled = enabled && (
-                settings.dv7HandlingMode == Dv7HandlingMode.STRIP_DV ||
-                    settings.dv7HandlingMode == Dv7HandlingMode.HDR10_BASE_LAYER
-                )
-        )
-        SettingsToggleRow(
-            title = stringResource(R.string.playback_true_black_letterbox),
-            subtitle = stringResource(R.string.playback_true_black_letterbox_sub),
-            checked = transparentLetterbox,
-            onToggle = { onUpdate { setTransparentLetterbox(!transparentLetterbox) } },
-            enabled = enabled
-        )
-
-    }
-
-    if (settings.usesMpvEngine) {
-        SettingsSectionLabel(text = stringResource(R.string.playback_mpv_decoding_label))
-        SettingsActionRow(
-            title = stringResource(R.string.audio_mpv_hwdec_title),
-            subtitle = null,
-            value = mpvHardwareDecodeModeLabel(settings.mpvHardwareDecodeMode),
-            enabled = enabled,
-            onClick = { onOpenDialog(PlaybackDialog.MPV_HARDWARE_DECODE_MODE) }
-        )
-        SettingsActionRow(
-            title = stringResource(R.string.mpv_direct_decode_title),
-            subtitle = stringResource(R.string.mpv_direct_decode_subtitle),
-            value = mpvDirectDecodeModeLabel(settings.mpvDirectDecodeMode),
-            enabled = enabled,
-            onClick = { onOpenDialog(PlaybackDialog.MPV_DIRECT_DECODE_MODE) }
-        )
-        SettingsToggleRow(
-            title = stringResource(R.string.audio_mpv_hi10p_gnext_sw_title),
-            subtitle = stringResource(R.string.audio_mpv_hi10p_gnext_sw_subtitle),
-            checked = settings.mpvHi10pGnextSoftwareFallbackEnabled,
-            onToggle = {
-                onUpdate { setMpvHi10pGnextSoftwareFallbackEnabled(!settings.mpvHi10pGnextSoftwareFallbackEnabled) }
-            },
-            enabled = enabled
-        )
+        if (settings.usesExoPlayerEngine) {
+            SettingsToggleRow(
+                title = stringResource(R.string.audio_strip_hdr10plus_title),
+                subtitle = stringResource(R.string.audio_strip_hdr10plus_sub),
+                checked = settings.stripHdr10PlusSei,
+                onToggle = { onUpdate { setStripHdr10PlusSei(!settings.stripHdr10PlusSei) } },
+                enabled = enabled
+            )
+            SettingsToggleRow(
+                title = stringResource(R.string.playback_true_black_letterbox),
+                subtitle = stringResource(R.string.playback_true_black_letterbox_sub),
+                checked = transparentLetterbox,
+                onToggle = { onUpdate { setTransparentLetterbox(!transparentLetterbox) } },
+                enabled = enabled
+            )
+        }
     }
 }
 
@@ -318,7 +255,7 @@ private fun dv7HandlingModeLabel(mode: Dv7HandlingMode): String = when (mode) {
 }
 
 @Composable
-private fun mpvHardwareDecodeModeLabel(mode: MpvHardwareDecodeMode): String = when (mode) {
+internal fun mpvHardwareDecodeModeLabel(mode: MpvHardwareDecodeMode): String = when (mode) {
     MpvHardwareDecodeMode.LEGACY_DIRECT_COPY -> stringResource(R.string.audio_mpv_hwdec_legacy_direct_copy)
     MpvHardwareDecodeMode.AUTO_SAFE -> stringResource(R.string.audio_mpv_hwdec_auto_safe)
     MpvHardwareDecodeMode.HARDWARE_COPY -> stringResource(R.string.audio_mpv_hwdec_hardware_copy)
@@ -327,7 +264,7 @@ private fun mpvHardwareDecodeModeLabel(mode: MpvHardwareDecodeMode): String = wh
 }
 
 @Composable
-private fun mpvDirectDecodeModeLabel(mode: MpvDirectDecodeMode): String = when (mode) {
+internal fun mpvDirectDecodeModeLabel(mode: MpvDirectDecodeMode): String = when (mode) {
     MpvDirectDecodeMode.AUTOMATIC -> stringResource(R.string.mpv_direct_decode_automatic)
     MpvDirectDecodeMode.ALWAYS -> stringResource(R.string.mpv_direct_decode_always)
     MpvDirectDecodeMode.OFF -> stringResource(R.string.mpv_direct_decode_off)
@@ -511,7 +448,7 @@ private fun FrameRateMatchingDialog(
 private val AFR_SETTLE_DELAY_CHOICES = listOf(0, 3, 4, 5, 6, 8, 10)
 
 @Composable
-private fun afrSettleDelayLabel(seconds: Int): String =
+internal fun afrSettleDelayLabel(seconds: Int): String =
     if (seconds <= 0) stringResource(R.string.playback_afr_settle_delay_auto)
     else stringResource(R.string.playback_afr_settle_delay_seconds, seconds)
 

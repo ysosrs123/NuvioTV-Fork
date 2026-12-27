@@ -44,6 +44,12 @@ import java.util.concurrent.TimeUnit
 private enum class StreamChoiceDialog { STYLE, SOUND, START, CHECK_TV }
 
 @Composable
+internal fun listExtrasOff(viewModel: StreamChoiceSettingsViewModel = hiltViewModel()): Boolean {
+    val choice by viewModel.settings.collectAsState()
+    return choice.listExtras == false
+}
+
+@Composable
 internal fun StreamListExtrasRow(viewModel: StreamChoiceSettingsViewModel = hiltViewModel()) {
     val choice by viewModel.settings.collectAsState()
     val on = choice.listExtras != false
@@ -186,12 +192,14 @@ private fun ViewingStyleDialog(current: ViewingStyle, onChosen: (ViewingStyle) -
 @Composable
 private fun SoundSystemDialog(current: SoundSystem, facts: DeviceFacts?, onChosen: (SoundSystem) -> Unit, onDismiss: () -> Unit) {
     val res = LocalContext.current.resources
+    // The text under Automatic stays as it was on opening, also when the box reports its sound again meanwhile.
+    val shown = remember { facts }
     SettingsSingleChoiceDialog(
         title = stringResource(R.string.stream_choice_sound),
         subtitle = stringResource(R.string.stream_choice_sound_dialog_subtitle),
         options = SoundSystem.entries.map {
-            val description = if (it == SoundSystem.AUTOMATIC && facts?.known == true) {
-                ReasonText.soundName(res, TvFactsText.automaticSound(facts))
+            val description = if (it == SoundSystem.AUTOMATIC && shown?.known == true) {
+                ReasonText.soundName(res, TvFactsText.automaticSound(shown))
             } else {
                 stringResource(ReasonText.soundDescriptionRes(it))
             }

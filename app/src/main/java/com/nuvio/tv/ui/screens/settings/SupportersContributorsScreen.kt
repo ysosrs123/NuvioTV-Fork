@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.components.dialogButtons
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -1133,7 +1134,7 @@ private fun SponsorDetailsDialog(
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+        Row(modifier = Modifier.dialogButtons(), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
             SupportersButton(
                 text = stringResource(R.string.sponsors_open_channel),
                 onClick = {
@@ -1189,7 +1190,7 @@ private fun SupporterDetailsDialog(
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+        Row(modifier = Modifier.dialogButtons(), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
             SupportersButton(
                 text = stringResource(R.string.supporters_open_donations),
                 onClick = {
@@ -1278,7 +1279,7 @@ private fun ContributorDetailsDialog(
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+        Row(modifier = Modifier.dialogButtons(), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
             SupportersButton(
                 text = stringResource(R.string.contributors_open_github),
                 onClick = {

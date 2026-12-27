@@ -35,6 +35,9 @@ internal class SettingsJumpState {
         private set
     var landedTitle by mutableStateOf<String?>(null)
         private set
+    /** The jump whose page has been walked to its end without the row turning up. */
+    var walkedThrough by mutableStateOf<Long?>(null)
+        private set
     private var nextId = 0L
 
     val busy: Boolean get() = target != null || landedTitle != null
@@ -52,6 +55,10 @@ internal class SettingsJumpState {
 
     fun giveUp() {
         target = null
+    }
+
+    fun pageWalked(id: Long) {
+        walkedThrough = id
     }
 
     fun clearLanded() {
@@ -97,7 +104,7 @@ internal fun SettingsJumpScroll(
     startIndex: Int = 0
 ) {
     val jump = LocalSettingsJump.current ?: return
-    val id = jump.target?.takeIf { it.entry.category == category }?.id
+    val id = jump.target?.takeIf { (it.entry.category == category || it.entry.page(isEssentialMode = false) == category) }?.id
     val walked = remember { booleanArrayOf(false) }
     LaunchedEffect(id) {
         if (id == null) {
@@ -113,7 +120,11 @@ internal fun SettingsJumpScroll(
         while (jump.target?.id == id) {
             withFrameNanos { }
             withFrameNanos { }
-            if (jump.target?.id != id || !listState.canScrollForward) break
+            if (jump.target?.id != id) break
+            if (!listState.canScrollForward) {
+                jump.pageWalked(id)
+                break
+            }
             runCatching { listState.scrollBy(listState.layoutInfo.viewportSize.height * SCROLL_STEP_OF_PAGE) }
         }
     }

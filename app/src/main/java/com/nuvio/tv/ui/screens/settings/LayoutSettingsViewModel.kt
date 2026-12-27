@@ -100,7 +100,7 @@ data class LayoutSettingsUiState(
     val detailPageTrailerPauseOnScroll: Boolean = true,
     val trailerSubtitlesEnabled: Boolean = false,
     val trailerContinueFromHome: Boolean = false,
-    val preferExternalMetaAddonDetail: Boolean = false,
+    val preferExternalMetaAddonDetail: Boolean = true,
     val hideUnreleasedContent: Boolean = false,
     val watchedTitlesMode: WatchedTitlesMode = WatchedTitlesMode.SHOW,
     val hidePlanToWatch: Boolean = false,
@@ -710,6 +710,10 @@ class LayoutSettingsViewModel @Inject constructor(
         viewModelScope.launch { streamBadgeSettingsDataStore.setShowAddonLogo(enabled) }
     }
 
+    fun setTidySourceCards(choice: Boolean?) {
+        viewModelScope.launch { streamBadgeSettingsDataStore.setTidyCards(choice) }
+    }
+
     fun setShowBadgesInPlayer(enabled: Boolean) {
         viewModelScope.launch { streamBadgeSettingsDataStore.setShowInPlayer(enabled) }
     }
@@ -1308,6 +1312,9 @@ data class StreamBadgeSettingsUiState(
 
     val showAddonLogo: Boolean
         get() = settings.showAddonLogo
+
+    val tidyCards: Boolean?
+        get() = settings.tidyCards
 
     val showInPlayer: Boolean
         get() = settings.showInPlayer

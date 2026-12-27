@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Account &amp; profiles</string>
+    <string name="settings_menu_account_sub">Your account, who is watching, and your backup</string>
+    <string name="settings_menu_look">Look</string>
+    <string name="settings_menu_look_sub">Style, colours, text size, language and Atmosphere</string>
+    <string name="settings_menu_home">Home &amp; pages</string>
+    <string name="settings_menu_home_sub">Rows, posters, Continue watching, trailers and spoilers</string>
+    <string name="settings_menu_sources">Sources</string>
+    <string name="settings_menu_sources_sub">Where Arc looks, and what it picks</string>
+    <string name="settings_menu_playback_sub">The player, the next episode, skipping and buffering</string>
+    <string name="settings_menu_sound">Sound</string>
+    <string name="settings_menu_sound_sub">Languages, night mode and your speakers</string>
+    <string name="settings_menu_subtitles">Subtitles</string>
+    <string name="settings_menu_subtitles_sub">Which ones, how they look, timing and translation</string>
+    <string name="settings_menu_picture">Picture</string>
+    <string name="settings_menu_picture_sub">Frame rate, Dolby Vision and HDR</string>
+    <string name="settings_menu_tracking">Tracking &amp; ratings</string>
+    <string name="settings_menu_tracking_sub">Trackers, scores and title details</string>
+    <string name="settings_menu_help">Help &amp; system</string>
+    <string name="settings_menu_help_sub">Report a problem, check this box, updates and storage</string>
+    <string name="settings_group_where">Where Arc looks</string>
+    <string name="settings_group_picks">What Arc picks</string>
+    <string name="settings_group_wrong">Something wrong?</string>
+    <string name="settings_check_box_sub">Internet, sources, formats and recommended settings</string>
+    <string name="settings_moved_title">The settings menu has changed</string>
+    <string name="settings_moved_body">Everything is still here, in fewer places. Search in Settings also finds the old names.</string>
+    <string name="settings_source_cards">Source cards</string>
+</resources>

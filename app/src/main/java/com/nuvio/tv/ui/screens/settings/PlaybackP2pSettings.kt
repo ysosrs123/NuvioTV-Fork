@@ -15,7 +15,7 @@ import com.nuvio.tv.core.torrent.torrentMemoryOnlyAllowed
 
 internal data class P2pSettingsUi(
     val enabled: Boolean = false,
-    val hideStats: Boolean = false,
+    val hideStats: Boolean = true,
     val profile: TorrentProfile = TorrentProfile.BALANCED,
     val cacheSize: TorrentCacheSize = TorrentCacheSize.GB_2,
     val cacheSummary: String = "",
@@ -41,30 +41,32 @@ internal fun PlaybackP2pSection(
             }
         }
     )
-    SettingsToggleRow(
-        title = stringResource(R.string.settings_p2p_hide_stats_title),
-        subtitle = stringResource(R.string.settings_p2p_hide_stats_subtitle),
-        checked = p2p.hideStats,
-        onToggle = { onUpdate { setHideTorrentStats(!p2p.hideStats) } }
-    )
-    SettingsActionRow(
-        title = stringResource(R.string.settings_p2p_profile_title),
-        subtitle = stringResource(profileDescription(p2p.profile)),
-        value = stringResource(profileLabel(p2p.profile)),
-        onClick = { onOpenDialog(PlaybackDialog.TORRENT_PROFILE) }
-    )
-    SettingsActionRow(
-        title = stringResource(R.string.settings_p2p_cache_size_title),
-        subtitle = stringResource(R.string.settings_p2p_cache_size_description),
-        value = stringResource(cacheSizeLabel(p2p.cacheSize.forBox(torrentMemoryOnlyAllowed(LocalContext.current)))),
-        onClick = { onOpenDialog(PlaybackDialog.TORRENT_CACHE_SIZE) }
-    )
-    SettingsActionRow(
-        title = stringResource(R.string.settings_p2p_clear_cache_title),
-        subtitle = p2p.cacheSummary,
-        onClick = onClearTorrentCache,
-        enabled = p2p.cacheClearEnabled
-    )
+    SettingsFoldRow(SettingsFold.MORE_TORRENTS, changed = p2p.hideStats != P2pSettingsUi().hideStats || p2p.profile != P2pSettingsUi().profile || p2p.cacheSize != P2pSettingsUi().cacheSize) {
+        SettingsToggleRow(
+            title = stringResource(R.string.settings_p2p_hide_stats_title),
+            subtitle = stringResource(R.string.settings_p2p_hide_stats_subtitle),
+            checked = p2p.hideStats,
+            onToggle = { onUpdate { setHideTorrentStats(!p2p.hideStats) } }
+        )
+        SettingsActionRow(
+            title = stringResource(R.string.settings_p2p_profile_title),
+            subtitle = stringResource(profileDescription(p2p.profile)),
+            value = stringResource(profileLabel(p2p.profile)),
+            onClick = { onOpenDialog(PlaybackDialog.TORRENT_PROFILE) }
+        )
+        SettingsActionRow(
+            title = stringResource(R.string.settings_p2p_cache_size_title),
+            subtitle = stringResource(R.string.settings_p2p_cache_size_description),
+            value = stringResource(cacheSizeLabel(p2p.cacheSize.forBox(torrentMemoryOnlyAllowed(LocalContext.current)))),
+            onClick = { onOpenDialog(PlaybackDialog.TORRENT_CACHE_SIZE) }
+        )
+        SettingsActionRow(
+            title = stringResource(R.string.settings_p2p_clear_cache_title),
+            subtitle = p2p.cacheSummary,
+            onClick = onClearTorrentCache,
+            enabled = p2p.cacheClearEnabled
+        )
+    }
 }
 
 @Composable

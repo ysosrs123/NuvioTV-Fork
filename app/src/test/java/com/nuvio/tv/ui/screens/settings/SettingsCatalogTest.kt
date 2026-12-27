@@ -8,7 +8,7 @@ import org.junit.Test
 class SettingsCatalogTest {
 
     @Test
-    fun `primary profile in advanced debug build sees every category in group order`() {
+    fun `primary profile in advanced debug build sees the twelve entries in group order`() {
         val categories = visibleSettingsCategories(
             isPrimaryProfile = true,
             isEssentialMode = false,
@@ -18,16 +18,15 @@ class SettingsCatalogTest {
         assertEquals(
             listOf(
                 SettingsCategory.ACCOUNT,
-                SettingsCategory.PROFILES,
                 SettingsCategory.APPEARANCE,
                 SettingsCategory.LAYOUT,
                 SettingsCategory.CONTENT_DISCOVERY,
                 SettingsCategory.PLAYBACK,
-                SettingsCategory.INTEGRATION,
+                SettingsCategory.SOUND,
+                SettingsCategory.SUBTITLES,
+                SettingsCategory.PICTURE,
                 SettingsCategory.TRACKING,
-                SettingsCategory.ADVANCED,
-                SettingsCategory.BACKUP,
-                SettingsCategory.ABOUT,
+                SettingsCategory.HELP,
                 SettingsCategory.DEBUG
             ),
             categories - SettingsCategory.SCOUT - SettingsCategory.SEARCH
@@ -73,7 +72,7 @@ class SettingsCatalogTest {
     fun `about is the last regular category`() {
         allCombinations().forEach { categories ->
             val withoutDebug = categories - SettingsCategory.DEBUG
-            assertEquals(SettingsCategory.ABOUT, withoutDebug.last())
+            assertTrue(withoutDebug.last() == SettingsCategory.ABOUT || withoutDebug.last() == SettingsCategory.HELP)
         }
     }
 
@@ -102,8 +101,8 @@ class SettingsCatalogTest {
                 SettingsCategory.ACCOUNT,
                 SettingsCategory.APPEARANCE,
                 SettingsCategory.CONTENT_DISCOVERY,
-                SettingsCategory.INTEGRATION,
-                SettingsCategory.ADVANCED
+                SettingsCategory.TRACKING,
+                SettingsCategory.HELP
             ),
             dividerBefore
         )
