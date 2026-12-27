@@ -44,6 +44,18 @@ fun CatalogRow.stableItemKey(item: MetaPreview, occurrence: Int = 0): String {
     return if (occurrence == 0) identity else "$identity#$occurrence"
 }
 
+/** Whether [key] is the card of this very title, in whichever row and place; a repeat ends in "#n". */
+fun isStableItemKeyOf(key: String, apiType: String, id: String): Boolean {
+    val identity = "_$apiType:$id"
+    var rest = key
+    while (!rest.endsWith(identity)) {
+        val repeat = rest.substringAfterLast('#', "")
+        if (repeat.isEmpty() || !repeat.all(Char::isDigit)) return false
+        rest = rest.substringBeforeLast('#')
+    }
+    return true
+}
+
 /** Item keys for the whole row, aligned with [items], for callers that only have an index. */
 fun CatalogRow.stableItemKeys(): List<String> {
     val seen = HashMap<String, Int>()

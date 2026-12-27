@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.domain.model.ScoreSource
 import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.viewModelScope
@@ -116,7 +117,10 @@ internal data class CwMetaSummary(
     val videos: List<CwVideoSummary>,
     val status: String? = null,
     val runtime: String? = null,
-    val ageRating: String? = null
+    val ageRating: String? = null,
+    /** The release date of the title itself. */
+    val released: String? = null,
+    val scoreSource: ScoreSource = ScoreSource.IMDB
 ) {
     fun watchableEpisodes(clock: Clock = Clock.systemDefaultZone()): List<CwVideoSummary> {
         val candidates = videos.filter { it.season != null && it.episode != null && (it.season ?: 0) > 0 }
@@ -218,6 +222,7 @@ private fun Meta.toCwSummary(): CwMetaSummary = CwMetaSummary(
     genres = genres,
     releaseInfo = releaseInfo,
     imdbRating = imdbRating,
+    scoreSource = scoreSource,
     language = language,
     country = country,
     videos = videos.map { v ->
@@ -236,7 +241,8 @@ private fun Meta.toCwSummary(): CwMetaSummary = CwMetaSummary(
     },
     status = status,
     runtime = runtime,
-    ageRating = ageRating
+    ageRating = ageRating,
+    released = released
 )
 
 private data class NextUpTmdbData(
@@ -249,7 +255,8 @@ private data class NextUpTmdbData(
     val airDate: String?,
     val overview: String?,
     val showDescription: String?,
-    val rating: Double?,
+    val imdbRating: Double? = null,
+    val tmdbRating: Double? = null,
     val contentLanguage: String? = null
 )
 
@@ -586,7 +593,8 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                                     progress = displayProgress,
                                                     episodeThumbnail = cached?.takeIf { sameEpisode }?.episodeThumbnail,
                                                     episodeDescription = cached?.takeIf { sameEpisode }?.episodeDescription,
-                                                    episodeImdbRating = cached?.takeIf { sameEpisode }?.episodeImdbRating,
+                                                    episodeImdbRating = cached?.takeIf { sameEpisode }?.knownScore(),
+                                                    scoreSource = cached.knownScoreSource(),
                                                     genres = cached?.genres ?: emptyList(),
                                                     releaseInfo = cached?.releaseInfo,
                                                     contentLanguage = cached?.contentLanguage
@@ -624,7 +632,8 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                                     ),
                                                     episodeThumbnail = cached.episodeThumbnail,
                                                     episodeDescription = cached.episodeDescription,
-                                                    episodeImdbRating = cached.episodeImdbRating,
+                                                    episodeImdbRating = cached.knownScore(),
+                                                    scoreSource = cached.knownScoreSource(),
                                                     genres = cached.genres,
                                                     releaseInfo = cached.releaseInfo
                                                 )
@@ -774,6 +783,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                                     episodeThumbnail = item.episodeThumbnail?.takeIf { it !in brokenUrls },
                                                     episodeDescription = item.episodeDescription,
                                                     episodeImdbRating = item.episodeImdbRating,
+                                                    scoreSource = item.scoreSource.name,
                                                     genres = item.genres, releaseInfo = item.releaseInfo,
                                                     contentLanguage = item.contentLanguage,
                                                     ratingVisible = !isSeries ||
@@ -1395,6 +1405,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                             lastWatched = p.lastWatched, progressPercent = p.progressPercent,
                                             episodeThumbnail = ip.episodeThumbnail?.takeIf { it !in brokenUrls },
                                             episodeDescription = ip.episodeDescription, episodeImdbRating = ip.episodeImdbRating,
+                                            scoreSource = ip.scoreSource.name,
                                             genres = ip.genres, releaseInfo = ip.releaseInfo,
                                             contentLanguage = ip.contentLanguage,
                                             ratingVisible = !isSeries || ratingVisibility.showEpisodeRating(isWatched = p.isCompleted())
@@ -2285,7 +2296,6 @@ private suspend fun HomeViewModel.enrichInProgressItem(
             debug = debug
         )
     } else null
-    val imdbRating = tmdbData?.rating?.toFloat() ?: meta.imdbRating
 
     // Fetch episode rating: external wins over addon (same as detail screen).
     val episodeRating = if (isSeriesTypeCW(item.progress.contentType) &&
@@ -2306,6 +2316,12 @@ private suspend fun HomeViewModel.enrichInProgressItem(
     } else null
 
     val settings = currentTmdbSettings
+    val filmScore = filmScore(
+        imdb = tmdbData?.imdbRating.takeIf { settings.useBasicInfo },
+        own = meta.imdbRating,
+        ownSource = meta.scoreSource,
+        tmdb = tmdbData?.tmdbRating.takeIf { settings.useBasicInfo }
+    )
     item.copy(
         progress = item.progress.copy(
             videoId = if (item.progress.source != WatchProgress.SOURCE_LOCAL && video != null) {
@@ -2330,7 +2346,8 @@ private suspend fun HomeViewModel.enrichInProgressItem(
             ?: meta.description?.takeIf { it.isNotBlank() }
             ?: item.episodeDescription,
         episodeThumbnail = if (settings.useEpisodes) tmdbData?.thumbnail ?: video?.thumbnail.normalizeImageUrl() ?: item.episodeThumbnail else video?.thumbnail.normalizeImageUrl() ?: item.episodeThumbnail,
-        episodeImdbRating = if (isSeriesTypeCW(item.progress.contentType)) episodeRating else if (settings.useBasicInfo) imdbRating else meta.imdbRating,
+        episodeImdbRating = if (isSeriesTypeCW(item.progress.contentType)) episodeRating else filmScore?.first,
+        scoreSource = if (isSeriesTypeCW(item.progress.contentType)) ScoreSource.IMDB else filmScore?.second ?: ScoreSource.IMDB,
         genres = genres,
         releaseInfo = releaseInfo,
         contentLanguage = tmdbData?.contentLanguage
@@ -3100,6 +3117,7 @@ private fun HomeViewModel.persistLocalContinueWatchingMetadata(
                 episodeThumbnail = ip.episodeThumbnail?.takeIf { it !in brokenUrls },
                 episodeDescription = ip.episodeDescription,
                 episodeImdbRating = ip.episodeImdbRating,
+                scoreSource = ip.scoreSource.name,
                 genres = ip.genres,
                 releaseInfo = ip.releaseInfo,
                 contentLanguage = ip.contentLanguage,
@@ -3248,6 +3266,7 @@ private suspend fun HomeViewModel.applyContinueWatchingEnrichmentOverlay(
                         episodeThumbnail = overlay.episodeThumbnail ?: item.episodeThumbnail,
                         episodeDescription = overlay.episodeDescription ?: item.episodeDescription,
                         episodeImdbRating = overlay.episodeImdbRating ?: item.episodeImdbRating,
+                        scoreSource = if (overlay.episodeImdbRating != null) overlay.scoreSource else item.scoreSource,
                         genres = overlay.genres.ifEmpty { item.genres },
                         releaseInfo = overlay.releaseInfo ?: item.releaseInfo,
                         contentLanguage = overlay.contentLanguage ?: item.contentLanguage,
@@ -3437,7 +3456,8 @@ private suspend fun HomeViewModel.resolveContinueWatchingTmdbData(
                 airDate = null,
                 overview = it.description?.trim()?.takeIf { t -> t.isNotEmpty() },
                 showDescription = null,
-                rating = mdbImdbRating ?: it.rating,
+                imdbRating = mdbImdbRating,
+                tmdbRating = it.rating,
                 contentLanguage = it.language
             )
         }
@@ -3487,7 +3507,6 @@ private suspend fun HomeViewModel.resolveContinueWatchingTmdbData(
         airDate = episodeMeta?.airDate?.trim()?.takeIf { it.isNotEmpty() },
         overview = episodeMeta?.overview?.trim()?.takeIf { it.isNotEmpty() },
         showDescription = showMeta?.description?.trim()?.takeIf { it.isNotEmpty() },
-        rating = showMeta?.rating,
         contentLanguage = showMeta?.language
     )
 

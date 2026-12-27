@@ -269,6 +269,86 @@ class HomeCatalogSyncSupportTest {
         assertFalse(payload.items.last().enabled)
     }
 
+    @Test
+    fun `rows of an add-on that is switched off keep their place, name and switch`() {
+        val on = testAddon("on", "https://on.example", listOf(row("a"), row("b")))
+        val off = testAddon("off", "https://off.example", listOf(row("x"))).copy(enabled = false)
+        val account = listOf(item("on", "a", 0), item("off", "x", 1, title = "Mine"), item("on", "b", 2))
+
+        val payload = buildHomeCatalogSyncPayload(
+            addons = listOf(on),
+            collections = emptyList(),
+            localState = LocalHomeCatalogSettingsState(
+                orderKeys = listOf(key("on", "b"), key("off", "x"), key("on", "a")),
+                disabledKeys = setOf(key("off", "x")),
+                customTitles = mapOf(key("off", "x") to "Mine")
+            ),
+            absentRows = rowsOfAbsentAddons(account, listOf(on, off))
+        )
+
+        assertEquals(listOf("b", "x", "a"), payload.items.map { it.catalogId })
+        assertEquals(listOf(0, 1, 2), payload.items.map { it.order })
+        assertEquals("Mine", payload.items[1].customTitle)
+        assertFalse(payload.items[1].enabled)
+    }
+
+    @Test
+    fun `rows stay while the add-on they may belong to has not been read`() {
+        val on = testAddon("on", "https://on.example", listOf(row("a")))
+        val account = listOf(item("on", "a", 0), item("late", "x", 1, enabled = false, title = "Mine"))
+
+        assertEquals(listOf(account[1]), rowsOfAbsentAddons(account, listOf(on, unread("https://late.example"))))
+
+        val payload = buildHomeCatalogSyncPayload(listOf(on), emptyList(), LocalHomeCatalogSettingsState(), listOf(account[1]))
+        assertEquals(listOf(account[0], account[1]), payload.items)
+    }
+
+    @Test
+    fun `rows of a removed add-on go, and so does a row its add-on no longer offers`() {
+        val on = testAddon("on", "https://on.example", listOf(row("a")))
+        val off = testAddon("off", "https://off.example", listOf(row("x"))).copy(enabled = false)
+        val account = listOf(item("on", "a", 0), item("on", "gone", 1), item("removed", "x", 2))
+
+        assertEquals(emptyList<SyncCatalogItem>(), rowsOfAbsentAddons(account, listOf(on)))
+        assertEquals(emptyList<SyncCatalogItem>(), rowsOfAbsentAddons(account, listOf(on, off)))
+        assertEquals(listOf("removed"), rowsOfAbsentAddons(account, listOf(on, unread("https://late.example"))).map { it.addonId })
+    }
+
+    @Test
+    fun `a collection is never taken from the account's copy`() {
+        val account = listOf(SyncCatalogItem(addonId = "", type = "", catalogId = "", isCollection = true, collectionId = "c"))
+
+        assertEquals(emptyList<SyncCatalogItem>(), rowsOfAbsentAddons(account, listOf(unread("https://late.example"))))
+    }
+
+    @Test
+    fun `only an add-on that is off or unread asks for the account's rows`() {
+        val on = testAddon("on", "https://on.example", listOf(row("a")))
+        val withoutRows = testAddon("streams", "https://streams.example", emptyList())
+
+        assertFalse(listOf(on, withoutRows).anyWithoutRows())
+        assertTrue(listOf(on, withoutRows.copy(enabled = false)).anyWithoutRows())
+        assertTrue(listOf(on, unread("https://late.example")).anyWithoutRows())
+    }
+
+    @Test
+    fun `rows a page could not show go back behind their old neighbour`() {
+        val saved = listOf("first", "a", "x", "y", "b", "collection_old")
+
+        assertEquals(listOf("first", "b", "a", "x", "y"), listOf("b", "a").withRowsNotShown(saved, setOf("a", "b")))
+        assertEquals(listOf("b", "a"), listOf("b", "a").withRowsNotShown(listOf("a", "b"), setOf("a", "b")))
+        assertEquals(listOf("b"), listOf("b").withRowsNotShown(listOf("a", "b"), setOf("a", "b")))
+    }
+
+    private fun row(id: String) = CatalogDescriptor(type = ContentType.MOVIE, id = id, name = id, showInHome = true, hasExplicitShowInHome = true)
+
+    private fun key(addonId: String, id: String) = homeCatalogKey(addonId, "movie", id)
+
+    private fun item(addonId: String, id: String, order: Int, enabled: Boolean = true, title: String = "") =
+        SyncCatalogItem(addonId = addonId, type = "movie", catalogId = id, enabled = enabled, order = order, customTitle = title)
+
+    private fun unread(url: String) = testAddon(id = url, baseUrl = url, catalogs = emptyList()).copy(version = "")
+
     private fun testAddon(
         id: String,
         baseUrl: String,

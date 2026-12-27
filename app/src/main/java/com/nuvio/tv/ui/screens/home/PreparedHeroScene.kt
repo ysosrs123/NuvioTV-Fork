@@ -198,7 +198,8 @@ internal fun presentedHeroScene(shown: ModernHeroSceneState, live: ModernHeroSce
                 ageRatingText = live.preview?.ageRatingText ?: shown.preview.ageRatingText,
                 statusText = live.preview?.statusText ?: shown.preview.statusText,
                 mdbListRatings = live.preview?.mdbListRatings ?: shown.preview.mdbListRatings,
-                imdbText = live.preview?.imdbText ?: shown.preview.imdbText
+                imdbText = live.preview?.imdbText ?: shown.preview.imdbText,
+                scoreSource = live.preview?.takeIf { it.imdbText != null }?.scoreSource ?: shown.preview.scoreSource
             )
         )
     }

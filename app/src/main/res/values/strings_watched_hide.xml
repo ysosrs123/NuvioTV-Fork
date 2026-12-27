@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">Watched films and fully watched shows are left out of Home rows, the banner, collections and Scout. Continue Watching is not affected.</string>
+</resources>

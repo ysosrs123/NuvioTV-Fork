@@ -205,7 +205,7 @@ class HomeCatalogSettingsSyncService @Inject constructor(
                 }
             }
 
-            val localPayload = loadLocalPayload()
+            val localPayload = loadLocalPayload(withAbsentRows = false)
             val remoteBlob = fetchRemoteBlob(profileId)
             if (currentScope(profileId) != syncScope) {
                 return Result.success(false)
@@ -271,10 +271,26 @@ class HomeCatalogSettingsSyncService @Inject constructor(
         }
     }
 
-    private suspend fun loadLocalPayload(): SyncHomeCatalogPayload {
-        val addons = addonRepository.getInstalledAddons().first().enabledAddons()
+    private suspend fun loadLocalPayload(withAbsentRows: Boolean = true): SyncHomeCatalogPayload {
+        val installed = addonRepository.getInstalledAddons().first()
         val collections = collectionsDataStore.getCurrentCollections()
-        return layoutPreferenceDataStore.exportCatalogSettingsToSyncPayload(addons, collections)
+        val absentRows = if (withAbsentRows && installed.anyWithoutRows()) rowsOfAbsentAddons(accountRows(), installed) else emptyList()
+        return layoutPreferenceDataStore.exportCatalogSettingsToSyncPayload(installed.enabledAddons(), collections, absentRows)
+    }
+
+    /** Fails when the account has rows that can't be read: sending without them would take them away. */
+    private suspend fun accountRows(): List<SyncCatalogItem> {
+        val scope = currentScope(profileManager.activeProfileId.value) ?: return emptyList()
+        val settings = cachedSharedSettings?.takeIf { it.scope == scope }?.settingsJson
+            ?: (fetchRemoteBlob(scope.profileId)?.settingsJson ?: buildJsonObject { }).also {
+                if (currentScope(scope.profileId) == scope) cachedSharedSettings = CachedSharedSettings(scope, it)
+            }
+        return try {
+            json.decodeFromJsonElement(SyncHomeCatalogPayload.serializer(), settings).items
+        } catch (e: IllegalArgumentException) {
+            Log.w(TAG, "The account's Home rows can't be read, so none are sent while an add-on is off or unread profile=${scope.profileId}")
+            throw e
+        }
     }
 
     private suspend fun pushPayload(syncScope: HomeCatalogSyncScope, payload: SyncHomeCatalogPayload) {

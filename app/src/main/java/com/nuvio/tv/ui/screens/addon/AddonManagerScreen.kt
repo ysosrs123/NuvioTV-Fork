@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.addon
 
+import com.nuvio.tv.ui.components.dialogButtons
 import com.nuvio.tv.ui.v2.components.arcInset
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
@@ -864,7 +865,7 @@ fun AddonManagerScreen(
                 suppressFirstKeyUp = false
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.dialogButtons().fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md, Alignment.End)
                 ) {
                     Button(

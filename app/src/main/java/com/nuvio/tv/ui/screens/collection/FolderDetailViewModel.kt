@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.collection
 
+import com.nuvio.tv.domain.model.ScoreSource
 import com.nuvio.tv.data.mediaserver.ServerCatalog
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
@@ -47,11 +48,15 @@ import com.nuvio.tv.domain.repository.WatchProgressRepository
 import com.nuvio.tv.ui.screens.home.GridItem
 import com.nuvio.tv.ui.screens.home.HomeRow
 import com.nuvio.tv.ui.screens.home.HomeUiState
+import com.nuvio.tv.ui.screens.home.HomeWatchedIds
 import com.nuvio.tv.ui.screens.home.ModernCarouselRowBuildCache
 import com.nuvio.tv.ui.screens.home.ModernHomePresentationInput
 import com.nuvio.tv.domain.model.PLACEHOLDER_IMAGE_URL
 import com.nuvio.tv.ui.screens.home.buildModernHomePresentation
 import com.nuvio.tv.ui.screens.home.homeItemStatusKey
+import com.nuvio.tv.ui.screens.home.withoutWatched
+import com.nuvio.tv.ui.screens.home.WATCHED_REFILL_MAX_PAGES
+import com.nuvio.tv.ui.screens.home.WATCHED_REFILL_MIN_TITLES
 import com.nuvio.tv.domain.repository.CatalogRepository
 import com.nuvio.tv.core.poster.withCustomPosterUrls
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -68,6 +73,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -126,6 +132,14 @@ data class FolderDetailGridFocusState(
 )
 
 private const val TRAILER_PREVIEW_DEBOUNCE_MS = 180L
+private const val WATCHED_LISTS_WAIT_MS = 1_500L
+private const val EMPTY_AFTER_HIDING_MAX_PAGES = 10
+
+/** Another page for a row that hiding left short; an empty one gets more tries, since it can't be scrolled for more. */
+internal fun needsPageAfterHiding(row: CatalogRow, pagesFetched: Int): Boolean {
+    val most = if (row.items.isEmpty()) EMPTY_AFTER_HIDING_MAX_PAGES else WATCHED_REFILL_MAX_PAGES
+    return row.hasMore && !row.isLoading && row.items.size < WATCHED_REFILL_MIN_TITLES && pagesFetched < most
+}
 
 @HiltViewModel
 class FolderDetailViewModel @Inject constructor(
@@ -159,6 +173,13 @@ class FolderDetailViewModel @Inject constructor(
     val uiState: StateFlow<FolderDetailUiState> = _uiState.asStateFlow()
 
     private var movieWatchedJob: Job? = null
+
+    /**
+     * What Watched titles on Hide leaves out here, as it was when the page opened: a title marked watched on this
+     * page stays, dimmed, until the page is opened again, so nothing goes from under the focus.
+     */
+    private var hiddenWatched: HomeWatchedIds? = null
+    private val pagesAfterHiding = mutableMapOf<Int, Int>()
     private var enrichFocusJob: Job? = null
     private val enrichedItemIds = java.util.Collections.synchronizedSet(mutableSetOf<String>())
     private val backgroundMetaPrefetchedIds = java.util.Collections.synchronizedSet(mutableSetOf<String>())
@@ -301,7 +322,9 @@ class FolderDetailViewModel @Inject constructor(
             val catalogTypeSuffixEnabled = layoutPreferenceDataStore.catalogTypeSuffixEnabled.first()
             val hideUnreleasedContent = layoutPreferenceDataStore.hideUnreleasedContent.first()
             val showFullReleaseDate = layoutPreferenceDataStore.showFullReleaseDate.first()
-            val dimWatched = layoutPreferenceDataStore.watchedTitlesMode.first() != WatchedTitlesMode.SHOW
+            val watchedTitles = layoutPreferenceDataStore.watchedTitlesMode.first()
+            val dimWatched = watchedTitles != WatchedTitlesMode.SHOW
+            hiddenWatched = if (watchedTitles == WatchedTitlesMode.HIDE) watchedIdsNow() else null
             val modernLandscapePosters = layoutPreferenceDataStore.landscapePosterScope.first().onAllScreens
             val modernFullScreenBackdrop = layoutPreferenceDataStore.modernHeroFullScreenBackdropEnabled.first()
             val alwaysShowLandscapeClearlogo = layoutPreferenceDataStore.alwaysShowLandscapeClearlogo.first()
@@ -434,6 +457,25 @@ class FolderDetailViewModel @Inject constructor(
                 loadSourceForTab(index + tabOffset, source)
             }
         }
+    }
+
+    private suspend fun watchedIdsNow(): HomeWatchedIds? = withTimeoutOrNull(WATCHED_LISTS_WAIT_MS) {
+        watchedSeriesStateHolder.loadFromDisk()
+        HomeWatchedIds(
+            movieIds = watchProgressRepository.observeWatchedMovieIds().first(),
+            seriesIds = watchedSeriesStateHolder.fullyWatchedSeriesIds.first()
+        )
+    }
+
+    private fun CatalogRow.withoutHidden(): CatalogRow = hiddenWatched?.let { withoutWatched(it) } ?: this
+
+    private fun loadPageAfterHiding(tabIndex: Int) {
+        val hidden = hiddenWatched ?: return
+        val row = _uiState.value.tabs.getOrNull(tabIndex)?.catalogRow ?: return
+        val pages = pagesAfterHiding[tabIndex] ?: 0
+        if (hidden.isEmpty || !needsPageAfterHiding(row, pages)) return
+        pagesAfterHiding[tabIndex] = pages + 1
+        loadMoreItems(tabIndex)
     }
 
     private fun rebuildAllTab() {
@@ -728,7 +770,7 @@ class FolderDetailViewModel @Inject constructor(
                             poster = item.poster, posterShape = item.posterShape,
                             background = item.background, logo = item.logo,
                             description = item.description, releaseInfo = item.releaseInfo,
-                            imdbRating = item.imdbRating, genres = item.genres,
+                            imdbRating = item.imdbRating, scoreSource = item.scoreSource, genres = item.genres,
                             runtime = item.runtime, director = item.director,
                             cast = emptyList(), videos = emptyList(),
                             country = item.country, awards = null,
@@ -744,7 +786,8 @@ class FolderDetailViewModel @Inject constructor(
                             current.copy(
                                 mdbListRatings = result.ratings,
                                 mdbListRatingOrder = ratingOrder,
-                                imdbRating = result.ratings.imdb?.toFloat() ?: current.imdbRating
+                                imdbRating = result.ratings.imdb?.toFloat() ?: current.imdbRating,
+                                scoreSource = if (result.ratings.imdb != null) ScoreSource.IMDB else current.scoreSource
                             )
                         }
                         val existing = _enrichedPreviews.value[item.id]
@@ -859,7 +902,7 @@ class FolderDetailViewModel @Inject constructor(
                             val tabs = state.tabs.toMutableList()
                             if (tabIndex < tabs.size) {
                                 tabs[tabIndex] = tabs[tabIndex].copy(
-                                    catalogRow = result.data.filteredForRelease(state.hideUnreleasedContent),
+                                    catalogRow = result.data.filteredForRelease(state.hideUnreleasedContent).withoutHidden(),
                                     isLoading = false
                                 )
                             }
@@ -867,6 +910,7 @@ class FolderDetailViewModel @Inject constructor(
                         }
                         rebuildAllTab()
                         rebuildFollowLayoutState()
+                        loadPageAfterHiding(tabIndex)
                     }
                     is NetworkResult.Error -> {
                         _uiState.update { state ->
@@ -958,12 +1002,13 @@ class FolderDetailViewModel @Inject constructor(
 
                             val tabs = s.tabs.toMutableList()
                             tabs[tabIndex] = tabs[tabIndex].copy(
-                                catalogRow = mergedRow.copy(isLoading = false)
+                                catalogRow = mergedRow.withoutHidden().copy(isLoading = false)
                             )
                             s.copy(tabs = tabs)
                         }
                         rebuildAllTab()
                         rebuildFollowLayoutState()
+                        loadPageAfterHiding(tabIndex)
                     }
                     is NetworkResult.Error -> {
                         _uiState.update { s ->
@@ -1114,11 +1159,12 @@ class FolderDetailViewModel @Inject constructor(
                             } else {
                                 filteredData
                             }
-                            if (tabIndex < tabs.size) tabs[tabIndex] = tabs[tabIndex].copy(catalogRow = row.copy(items = scoutVisible(row.items).withCustomPosterUrls(com.nuvio.tv.core.poster.patternForScreen(posterPattern, com.nuvio.tv.core.poster.CustomPosterScreen.COLLECTIONS, enabledScreens))), isLoading = false)
+                            if (tabIndex < tabs.size) tabs[tabIndex] = tabs[tabIndex].copy(catalogRow = row.copy(items = scoutVisible(row.withoutHidden().items).withCustomPosterUrls(com.nuvio.tv.core.poster.patternForScreen(posterPattern, com.nuvio.tv.core.poster.CustomPosterScreen.COLLECTIONS, enabledScreens))), isLoading = false)
                             s.copy(tabs = tabs)
                         }
                         rebuildAllTab()
                         rebuildFollowLayoutState()
+                        loadPageAfterHiding(tabIndex)
                     }
                     is NetworkResult.Error -> {
                         _uiState.update { s ->
@@ -1177,11 +1223,12 @@ class FolderDetailViewModel @Inject constructor(
                             } else {
                                 filteredData
                             }
-                            if (tabIndex < tabs.size) tabs[tabIndex] = tabs[tabIndex].copy(catalogRow = row.copy(items = row.items.withCustomPosterUrls(com.nuvio.tv.core.poster.patternForScreen(posterPattern, com.nuvio.tv.core.poster.CustomPosterScreen.COLLECTIONS, enabledScreens))), isLoading = false)
+                            if (tabIndex < tabs.size) tabs[tabIndex] = tabs[tabIndex].copy(catalogRow = row.copy(items = row.withoutHidden().items.withCustomPosterUrls(com.nuvio.tv.core.poster.patternForScreen(posterPattern, com.nuvio.tv.core.poster.CustomPosterScreen.COLLECTIONS, enabledScreens))), isLoading = false)
                             s.copy(tabs = tabs)
                         }
                         rebuildAllTab()
                         rebuildFollowLayoutState()
+                        loadPageAfterHiding(tabIndex)
                     }
                     is NetworkResult.Error -> {
                         _uiState.update { s ->
@@ -1450,6 +1497,7 @@ class FolderDetailViewModel @Inject constructor(
                                     logo = meta.logo?.takeIf { it.isNotBlank() } ?: merged.logo,
                                     genres = meta.genres.takeIf { it.isNotEmpty() } ?: merged.genres,
                                     imdbRating = meta.imdbRating ?: merged.imdbRating,
+                                    scoreSource = if (meta.imdbRating != null) meta.scoreSource else merged.scoreSource,
                                     releaseInfo = meta.releaseInfo?.takeIf { it.isNotBlank() } ?: merged.releaseInfo,
                                     trailerYtIds = meta.trailerYtIds.takeIf { it.isNotEmpty() } ?: merged.trailerYtIds,
                                     trailerUrls = meta.trailerUrls.takeIf { it.isNotEmpty() } ?: merged.trailerUrls
@@ -1627,7 +1675,8 @@ class FolderDetailViewModel @Inject constructor(
                 item.copy(
                     mdbListRatings = ratings,
                     mdbListRatingOrder = order,
-                    imdbRating = ratings.imdb?.toFloat() ?: item.imdbRating
+                    imdbRating = ratings.imdb?.toFloat() ?: item.imdbRating,
+                    scoreSource = if (ratings.imdb != null) ScoreSource.IMDB else item.scoreSource
                 )
             } else item
         } else item
@@ -1752,6 +1801,7 @@ class FolderDetailViewModel @Inject constructor(
                                 logo = meta.logo?.takeIf { it.isNotBlank() } ?: merged.logo,
                                 genres = meta.genres.takeIf { it.isNotEmpty() } ?: merged.genres,
                                 imdbRating = meta.imdbRating ?: merged.imdbRating,
+                                scoreSource = if (meta.imdbRating != null) meta.scoreSource else merged.scoreSource,
                                 releaseInfo = meta.releaseInfo?.takeIf { it.isNotBlank() } ?: merged.releaseInfo
                             )
                         }

@@ -46,7 +46,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.tv.material3.MaterialTheme
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -254,13 +253,13 @@ internal fun ModernHomeRowsList(
 
     val density = LocalDensity.current
     val rowTitleMeasurer = rememberTextMeasurer()
-    val rowTitleBase = MaterialTheme.typography.titleMedium
+    val textStyles = NuvioTheme.textStyles
     val rowTitleSidesPx = with(density) { modernRowTitleStart(isV2).roundToPx() + MODERN_ROW_TITLE_END.roundToPx() }
     fun rowRestPx(title: String): Int {
         val maxWidth = (verticalRowListState.layoutInfo.viewportSize.width - rowTitleSidesPx).coerceAtLeast(0)
         val titleHeight = rowTitleMeasurer.measure(
             text = title,
-            style = modernRowTitleStyle(rowTitleBase, title),
+            style = modernRowTitleStyle(textStyles, title),
             constraints = Constraints(maxWidth = maxWidth)
         ).size.height
         return with(density) {

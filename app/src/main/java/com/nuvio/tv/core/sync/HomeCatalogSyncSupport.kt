@@ -54,6 +54,43 @@ internal fun List<String>.withLocalServerKeys(local: List<String>): List<String>
 internal fun withLocalDeviceOnlyDisabled(incoming: Iterable<String>, local: Iterable<String>): List<String> =
     (incoming.filterNot(::isDeviceOnlyCatalogKey) + local.filter(::isDeviceOnlyCatalogKey)).distinct()
 
+private const val COLLECTION_KEY_PREFIX = "collection_"
+
+/**
+ * An order made from the rows a page could show, with the [saved] rows it couldn't put back behind their old
+ * neighbours. Their add-on or server may be switched off or out of reach just now.
+ */
+internal fun List<String>.withRowsNotShown(saved: List<String>, shown: Set<String>): List<String> {
+    val order = toMutableList()
+    val present = order.toHashSet()
+    var neighbour: String? = null
+    for (key in saved) {
+        if (key !in present && key !in shown && !key.startsWith(COLLECTION_KEY_PREFIX)) {
+            order.add(neighbour?.let { order.indexOf(it) + 1 } ?: 0, key)
+            present += key
+        }
+        if (key in present) neighbour = key
+    }
+    return order
+}
+
+/** An installed add-on whose manifest hasn't been read, so neither its id nor its rows are known. */
+private val Addon.isUnread: Boolean
+    get() = version.isEmpty() && catalogs.isEmpty() && id == baseUrl
+
+internal fun List<Addon>.anyWithoutRows(): Boolean = any { !it.enabled || it.isUnread }
+
+/**
+ * The [account]'s rows whose add-on is installed here but switched off or not read yet. While one add-on is unread,
+ * a row nobody here knows may be its row, so it stays.
+ */
+internal fun rowsOfAbsentAddons(account: List<SyncCatalogItem>, addons: List<Addon>): List<SyncCatalogItem> {
+    val unread = addons.any { it.isUnread }
+    val off = addons.filter { !it.enabled && !it.isUnread }.mapTo(HashSet()) { it.id }
+    val on = addons.filter { it.enabled && !it.isUnread }.mapTo(HashSet()) { it.id }
+    return account.filter { !it.isCollection && it.addonId !in on && (it.addonId in off || unread) }
+}
+
 internal fun homeLegacyDisabledCatalogKey(
     addonBaseUrl: String,
     type: String,
@@ -82,9 +119,12 @@ internal fun isHomeCatalogDisabled(
 internal fun buildHomeCatalogSyncPayload(
     addons: List<Addon>,
     collections: List<Collection>,
-    localState: LocalHomeCatalogSettingsState
+    localState: LocalHomeCatalogSettingsState,
+    absentRows: List<SyncCatalogItem> = emptyList()
 ): SyncHomeCatalogPayload {
     val catalogEntries = buildCatalogEntries(addons)
+    val absentByKey = absentRows.associateBy { homeCatalogKey(it.addonId, it.type, it.catalogId) } -
+        catalogEntries.mapTo(HashSet()) { it.key }
     val collectionEntries = collections.map { collection ->
         HomeCatalogSyncEntry(
             key = homeCollectionKey(collection.id),
@@ -98,15 +138,23 @@ internal fun buildHomeCatalogSyncPayload(
 
     val savedValid = localState.orderKeys
         .asSequence()
-        .filter { it in entryByKey }
+        .filter { it in entryByKey || it in absentByKey }
         .distinct()
         .toList()
     val savedSet = savedValid.toSet()
     val mergedOrder = savedValid +
         catalogKeys.filterNot { it in savedSet } +
-        collectionKeys.filterNot { it in savedSet }
+        collectionKeys.filterNot { it in savedSet } +
+        absentByKey.keys.filterNot { it in savedSet }
 
     val items = mergedOrder.mapIndexedNotNull { index, key ->
+        absentByKey[key]?.let { row ->
+            return@mapIndexedNotNull if (key in savedSet || key in localState.disabledKeys) {
+                row.copy(enabled = key !in localState.disabledKeys, order = index, customTitle = localState.customTitles[key].orEmpty())
+            } else {
+                row.copy(order = index)
+            }
+        }
         val entry = entryByKey[key] ?: return@mapIndexedNotNull null
         if (entry.isCollection) {
             SyncCatalogItem(

@@ -106,7 +106,8 @@ sealed class ContinueWatchingItem {
         val originalPoster: String? = null,
         val customLandscapePoster: String? = null,
         val mdbListRatings: com.nuvio.tv.domain.model.MDBListRatings? = null,
-        val episodesLeft: Int? = null
+        val episodesLeft: Int? = null,
+        val scoreSource: com.nuvio.tv.domain.model.ScoreSource = com.nuvio.tv.domain.model.ScoreSource.IMDB
     ) : ContinueWatchingItem()
 
     @Immutable

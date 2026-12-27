@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.collection
 
+import com.nuvio.tv.ui.components.dialogButtons
 import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.ui.v2.components.ArcOwnButton
 import android.os.Build
@@ -397,7 +398,7 @@ fun CollectionManagementScreen(
             suppressFirstKeyUp = false
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.dialogButtons().fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md, Alignment.End)
             ) {
                 Button(

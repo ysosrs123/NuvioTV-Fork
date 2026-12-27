@@ -14,7 +14,9 @@ internal const val WATCHED_REFILL_MAX_PAGES = 2
 internal data class HomeWatchedIds(
     val movieIds: Set<String> = emptySet(),
     val seriesIds: Set<String> = emptySet()
-)
+) {
+    val isEmpty: Boolean get() = movieIds.isEmpty() && seriesIds.isEmpty()
+}
 
 /** [ids] stays null until the watched lists have been read, so nothing is hidden on a guess. */
 internal data class HomeWatchedFilter(

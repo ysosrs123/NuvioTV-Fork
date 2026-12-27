@@ -315,7 +315,7 @@ fun CatalogRowSection(
                         modifier = Modifier.weight(1f, fill = false)
                             .then(if (updatingLabel != null) Modifier.alpha(UPDATING_ROW_ALPHA) else Modifier),
                         text = catalogTitle.ifBlank { " " },
-                        style = MaterialTheme.typography.headlineMedium.copy(
+                        style = NuvioTheme.textStyles.rowTitle.copy(
                             textDirection = catalogTitle.contentTextDirection()
                         ),
                         color = if (catalogTitle.isBlank()) Color.Transparent else NuvioTheme.colors.TextPrimary,

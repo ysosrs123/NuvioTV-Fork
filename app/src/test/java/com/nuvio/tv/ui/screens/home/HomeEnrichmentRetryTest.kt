@@ -18,13 +18,16 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -149,6 +152,7 @@ class HomeEnrichmentRetryTest {
 
         viewModel.onItemFocusPipeline(item(itemId))
         awaitCalls(calls, 1, "TMDB succeeding should not stop the external fetch being attempted")
+        awaitSettled(viewModel)
 
         // The state the second gate reads: TMDB resolved and is cached, external failed and is not.
         assertTrue("TMDB should be cached after it resolved", itemId in viewModel.prefetchedTmdbIds)
@@ -319,10 +323,24 @@ class HomeEnrichmentRetryTest {
         assertEquals("a not-found answer must not be refetched", 1, calls.get())
     }
 
-    private suspend fun focusAndSettle(viewModel: HomeViewModel, item: MetaPreview) {
+    /**
+     * Waits for the focus job itself, then for the rest of a fixed quiet time: the tests that count
+     * calls also have to see that nothing more is fetched.
+     */
+    private suspend fun focusAndSettle(viewModel: HomeViewModel, item: MetaPreview) = coroutineScope {
+        val quiet = launch {
+            delay(maxOf(HomeViewModel.EXTERNAL_META_PREFETCH_FOCUS_DEBOUNCE_MS, DetailsPrefetchRest.AFTER_SETTLE_MS) + 400)
+        }
         viewModel.onItemFocusPipeline(item)
-        // A settled focus rests long enough for the details pre-fetch, plus the fetch itself.
-        delay(maxOf(HomeViewModel.EXTERNAL_META_PREFETCH_FOCUS_DEBOUNCE_MS, DetailsPrefetchRest.AFTER_SETTLE_MS) + 400)
+        awaitSettled(viewModel)
+        quiet.join()
+    }
+
+    /** The focus job ends after both sources are recorded and the details pre-fetch has asked. */
+    private suspend fun awaitSettled(viewModel: HomeViewModel) {
+        val job = checkNotNull(viewModel.tmdbEnrichFocusJob) { "the focus should have started a job" }
+        val settled = withTimeoutOrNull(10_000) { job.join() } != null
+        assertTrue("the focus should settle within the limit", settled)
     }
 
     /**

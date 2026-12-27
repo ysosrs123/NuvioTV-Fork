@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.domain.model.ScoreSource
 import com.nuvio.tv.domain.model.catalogTypeKey
 import com.nuvio.tv.domain.model.catalogRowLegacyKey
 import com.nuvio.tv.domain.model.Addon
@@ -155,7 +156,8 @@ internal fun HomeViewModel.replaceCatalogRow(key: String, row: CatalogRow) {
                     newItem.copy(
                         mdbListRatings = prev.mdbListRatings,
                         mdbListRatingOrder = prev.mdbListRatingOrder,
-                        imdbRating = prev.mdbListRatings.imdb?.toFloat() ?: newItem.imdbRating
+                        imdbRating = prev.mdbListRatings.imdb?.toFloat() ?: newItem.imdbRating,
+                        scoreSource = if (prev.mdbListRatings.imdb != null) ScoreSource.IMDB else newItem.scoreSource
                     )
                 } else newItem
             }

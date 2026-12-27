@@ -13,6 +13,7 @@ import com.nuvio.tv.core.sync.homeLegacyDisabledCatalogKey
 import com.nuvio.tv.core.sync.isDeviceOnlyCatalogKey
 import com.nuvio.tv.core.sync.withLocalDeviceOnlyDisabled
 import com.nuvio.tv.core.sync.withLocalServerKeys
+import com.nuvio.tv.core.sync.withRowsNotShown
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.qr.QrCodeGenerator
 import com.nuvio.tv.core.server.AddonConfigServer
@@ -866,8 +867,11 @@ class AddonManagerViewModel @Inject constructor(
             .distinct()
             .toList()
             .withLocalServerKeys(homeCatalogOrderKeys)
+            .withRowsNotShown(homeCatalogOrderKeys, allValidOrderKeys)
+        val rowsNotShown = validCatalogOrder.toSet() - allValidOrderKeys
         val validDisabledCatalogs = withLocalDeviceOnlyDisabled(
-            pending.proposedDisabledCatalogKeys.filter { it in availableDisableKeys },
+            pending.proposedDisabledCatalogKeys.filter { it in availableDisableKeys } +
+                disabledHomeCatalogKeys.filter { it in rowsNotShown },
             disabledHomeCatalogKeys
         )
 

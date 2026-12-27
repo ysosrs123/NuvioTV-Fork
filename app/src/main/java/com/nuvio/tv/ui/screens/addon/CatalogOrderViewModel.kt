@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.core.sync.HomeCatalogSettingsSyncService
 import com.nuvio.tv.core.sync.homeCatalogKey
 import com.nuvio.tv.core.sync.homeLegacyDisabledCatalogKey
+import com.nuvio.tv.core.sync.withRowsNotShown
 import com.nuvio.tv.data.local.CollectionsDataStore
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.data.mediaserver.ServerCatalog
@@ -57,6 +58,8 @@ class CatalogOrderViewModel @Inject constructor(
     private var persistGeneration: Int = 0
     private val persistMutex = Mutex()
 
+    private var savedOnDisk: List<String> = emptyList()
+
     init {
         observeCatalogs()
     }
@@ -98,7 +101,8 @@ class CatalogOrderViewModel @Inject constructor(
         )
         persistedItemsCache = confirmedItems
         val generation = ++persistGeneration
-        pendingSavedOrderKeys = draft
+        val savedOrder = draft.withRowsNotShown(savedOnDisk, confirmedItems.mapTo(HashSet()) { it.key })
+        pendingSavedOrderKeys = savedOrder
         pendingSavedOrderKeysAt = SystemClock.elapsedRealtime()
         val sessionBaseline = moveBaselineItems
         draftOrderKeys = null
@@ -115,7 +119,7 @@ class CatalogOrderViewModel @Inject constructor(
                         if (generation != persistGeneration) {
                             return@withLock
                         }
-                        layoutPreferenceDataStore.setHomeCatalogOrderKeys(draft)
+                        layoutPreferenceDataStore.setHomeCatalogOrderKeys(savedOrder)
                         wrote = true
                     }
                     if (wrote && generation == persistGeneration) {
@@ -141,7 +145,7 @@ class CatalogOrderViewModel @Inject constructor(
 
         viewModelScope.launch {
             delay(PENDING_SAVED_ORDER_TIMEOUT_MS + 500)
-            if (pendingSavedOrderKeys == draft && generation == persistGeneration) {
+            if (pendingSavedOrderKeys == savedOrder && generation == persistGeneration) {
                 pendingSavedOrderKeys = null
             }
         }
@@ -410,6 +414,7 @@ class CatalogOrderViewModel @Inject constructor(
                 )
                 Triple(items, followAddons, diskOrderKeys)
             }.collectLatest { (orderedItems, followAddons, diskOrderKeys) ->
+                savedOnDisk = diskOrderKeys
                 var pendingKeys = pendingSavedOrderKeys
                 if (pendingKeys != null && diskOrderKeys != pendingKeys &&
                     SystemClock.elapsedRealtime() - pendingSavedOrderKeysAt >

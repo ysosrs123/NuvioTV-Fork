@@ -149,6 +149,7 @@ private fun MetaPreview.toMdbMeta(): Meta = Meta(
     description = description,
     releaseInfo = releaseInfo,
     imdbRating = imdbRating,
+    scoreSource = scoreSource,
     genres = genres,
     runtime = runtime,
     director = director,

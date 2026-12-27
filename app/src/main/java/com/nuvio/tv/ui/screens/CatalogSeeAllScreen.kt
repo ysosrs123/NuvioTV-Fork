@@ -126,7 +126,8 @@ fun CatalogSeeAllScreen(
     // Persist the focused catalog item by stable id (not grid index) so return-from-Details
     // can re-focus the same poster even if the row reloads or the first cell steals focus.
     var focusedItemKey by rememberSaveable(catalogKey) { mutableStateOf<String?>(null) }
-    var shouldRestoreFocus by rememberSaveable(catalogKey) { mutableStateOf(true) }
+    // Not saved: coming back, the first poster must not take focus and the saved key before the restore.
+    var shouldRestoreFocus by remember(catalogKey) { mutableStateOf(true) }
     var restoreRequestFailed by remember(catalogKey) { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
 

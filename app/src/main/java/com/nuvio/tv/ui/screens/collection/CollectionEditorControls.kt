@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.collection
 
+import com.nuvio.tv.ui.components.dialogButtons
 import com.nuvio.tv.ui.v2.components.ArcOwnSurface
 import com.nuvio.tv.ui.v2.components.ArcOwnButton
 import androidx.activity.compose.BackHandler
@@ -289,7 +290,7 @@ internal fun UnsavedChangesDialog(
     ) {
         BackHandler(enabled = !isSaving) { onDismiss() }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.dialogButtons().fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md, Alignment.End)
         ) {
             Button(

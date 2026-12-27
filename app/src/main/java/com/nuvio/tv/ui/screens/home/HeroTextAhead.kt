@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import com.nuvio.tv.ui.theme.NuvioTheme
 
 @Composable
 internal fun heroTitleTextStyle(portraitMode: Boolean): TextStyle =
@@ -30,7 +31,7 @@ internal fun heroTitleTextStyle(portraitMode: Boolean): TextStyle =
 
 @Composable
 internal fun heroDescriptionTextStyle(portraitMode: Boolean): TextStyle =
-    scaledHeroStyle(MaterialTheme.typography.bodyMedium, if (portraitMode) 0.90f else 1f)
+    scaledHeroStyle(NuvioTheme.textStyles.synopsis, if (portraitMode) 0.90f else 1f)
 
 @Composable
 private fun scaledHeroStyle(style: TextStyle, scale: Float): TextStyle =

@@ -203,6 +203,24 @@ class CatalogOrderViewModelTest {
     }
 
     @Test
+    fun `moving a row keeps the saved rows of an add-on that is not there`() = runTest {
+        val addonA = testAddon("addonA", catalogIds = listOf("a1", "a2"))
+        val keyA1 = homeCatalogKey("addonA", "movie", "a1")
+        val keyA2 = homeCatalogKey("addonA", "movie", "a2")
+        val absent = homeCatalogKey("off", "movie", "x")
+        val h = createHarness(addons = listOf(addonA), initialOrderKeys = listOf(keyA1, absent, keyA2))
+        runCurrent()
+
+        h.vm.enterMoveMode(keyA1)
+        assertEquals(1, h.vm.moveDuringDrag(keyA1, 1))
+        h.vm.confirmMove()
+        runCurrent()
+
+        coVerify(exactly = 1) { h.layoutPrefs.setHomeCatalogOrderKeys(listOf(keyA2, keyA1, absent)) }
+        assertEquals(listOf(keyA2, keyA1), h.vm.uiState.value.items.map { it.key })
+    }
+
+    @Test
     fun `confirmMove reverts UI to baseline when disk write throws`() = runTest {
         val addonA = testAddon("addonA", catalogIds = listOf("a1", "a2"))
         val keyA1 = homeCatalogKey("addonA", "movie", "a1")
