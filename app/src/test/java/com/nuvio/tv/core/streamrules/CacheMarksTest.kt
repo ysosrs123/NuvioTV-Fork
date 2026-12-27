@@ -36,6 +36,23 @@ class CacheMarksTest {
     }
 
     @Test
+    fun `a viewer's own layout with the marks alone is read, and without one nothing is claimed`() {
+        val cached = "▣ AVC ♬ DD · DTS ♯ 5.1\n◈ 14.1 GB · 14.9 Mbps\n⛉ Source A\n✓ ES · SUB (ES · ES forced)"
+        val waiting = "♬ DD · DTS ♯ 5.1\n◈ 35 GB · 37 Mbps ⇄ 2\n⛉ Source B\nES · SUB"
+        for (addon in listOf("AIOStreams", "My streams")) {
+            assertEquals(addon, Readiness.READY, read("1080P ⚡", cached, addon))
+            assertEquals(addon, Readiness.NEEDS_DOWNLOAD, read("1080P ⏳\n(Remux)", waiting, addon))
+            assertEquals(addon, Readiness.UNKNOWN, read("1080P\n(Remux)", waiting, addon))
+        }
+    }
+
+    @Test
+    fun `a number on the next line is no age`() {
+        assertEquals(Readiness.NEEDS_DOWNLOAD, read("1080P ⏳\n35 GB"))
+        assertEquals(Readiness.UNKNOWN, read("1080P ⏳ 5d"))
+    }
+
+    @Test
     fun `an unknown layout is not called ready, a plain file link is`() {
         assertEquals(Readiness.UNKNOWN, read("4K | REMUX | HDR"))
         assertEquals(Readiness.UNKNOWN, read("4K | REMUX | HDR", addon = "My streams"))

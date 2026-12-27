@@ -83,4 +83,40 @@ class StreamChoiceQualityChecksTest {
         val list = StreamChoice.rank(listOf(unknown4k, trusted1080), rules(ViewingStyle.HOME_CINEMA), runtimeMs = twoHours)
         assertTrue(list.shown.first { it.stream == unknown4k }.reasons.any { it.kind == ReasonKind.UNTRUSTED_4K_ENCODE })
     }
+
+    private val receiver = DeviceFacts(passthrough = setOf(AudioFormat.DTS_HD_MA, AudioFormat.TRUEHD, AudioFormat.DTS, AudioFormat.DDP, AudioFormat.DD), checkedAtMs = 1L)
+
+    private fun score(name: String, mbps: Double?, style: ViewingStyle = ViewingStyle.HOME_CINEMA): RankedStream {
+        val stream = stream(name, sizeBytes = mbps?.let { (it * 900_000_000L).toLong() })
+        return StreamChoice.rank(listOf(stream), rules(style).copy(device = receiver), runtimeMs = twoHours).shown.single()
+    }
+
+    @Test
+    fun `a small 4K remux with only streaming sound falls behind a large 4K file with lossless sound`() {
+        assertEquals(64.0, score("Film 2016 2160p REMUX DDP HEVC", 25.9).score, 0.1)
+        assertEquals(70.0, score("Film 2016 2160p DTS-HD MA HEVC", 106.0).score, 0.1)
+        assertEquals(48.0, score("Film 2016 2160p DDP HEVC", 25.9).score, 0.1)
+        assertEquals(78.0, score("Film 2016 1080p REMUX DTS-HD MA AVC", 30.0).score, 0.1)
+        assertTrue(score("Film 2016 2160p REMUX DDP HEVC", 25.9).reasons.any { it.kind == ReasonKind.SMALL_FOR_LABEL })
+    }
+
+    @Test
+    fun `a remux keeps its points when the label can be true`() {
+        fun lost(name: String, mbps: Double) = score(name, null).score - score(name, mbps).score
+        listOf("DD 5.1", "DDP", "AAC").forEach { assertEquals(it, 10.0, lost("Film 2016 2160p REMUX $it HEVC", 30.0), 0.1) }
+        listOf("DTS", "DTS-HD MA", "TrueHD", "FLAC", "TrueHD DD 5.1", "DTS DDP", "Atmos", "")
+            .forEach { assertEquals(it, 0.0, lost("Film 2016 2160p REMUX $it HEVC", 30.0), 0.1) }
+        assertEquals(0.0, lost("Film 2016 2160p REMUX DDP HEVC", 40.1), 0.1)
+        assertEquals(0.0, lost("Film 2016 2160p REMUX DDP HEVC", 60.0), 0.1)
+        assertEquals(0.0, lost("Film 2016 1080p REMUX DD 5.1 AVC", 17.0), 0.1)
+    }
+
+    @Test
+    fun `a doubtful 4K remux is never hidden for it, and only Home cinema doubts it`() {
+        val doubtful = stream("Film 2016 2160p REMUX DDP HEVC", sizeBytes = (25.9 * 900_000_000L).toLong())
+        val many = (1..12).map { stream("Film.2016.2160p.WEB-DL.H.265-Grp$it", sizeBytes = 20 * GB) }
+        assertTrue(StreamChoice.rank(many + doubtful, rules(ViewingStyle.HOME_CINEMA), runtimeMs = twoHours).shown.any { it.stream == doubtful })
+        val name = "Film 2016 2160p REMUX DDP HEVC"
+        assertEquals(score(name, null, ViewingStyle.RECOMMENDED).score, score(name, 25.9, ViewingStyle.RECOMMENDED).score, 0.1)
+    }
 }

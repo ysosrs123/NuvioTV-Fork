@@ -379,6 +379,18 @@ object StreamChoice {
 
         fun farTooSmall(mbps: Double, floor: Double): Boolean = mbps < floor * FAR_TOO_SMALL
 
+        private const val DOUBTFUL_REMUX_PENALTY = 10.0
+        private const val DOUBTFUL_REMUX_MBPS = 40.0
+        private val STREAMING_SOUND = setOf(AudioFormat.DD, AudioFormat.DDP, AudioFormat.AAC)
+
+        /** A 4K disc nearly always brings lossless or DTS sound: a small "remux" that names neither is probably not one. */
+        fun doubtfulRemuxPenalty(mbps: Double, traits: StreamTraits, style: ViewingStyle): Double {
+            val doubtful = style == ViewingStyle.HOME_CINEMA && traits.source == SourceType.REMUX &&
+                (traits.resolution ?: 0) >= 2160 && mbps < DOUBTFUL_REMUX_MBPS &&
+                traits.audio.isNotEmpty() && STREAMING_SOUND.containsAll(traits.audio)
+            return if (doubtful) DOUBTFUL_REMUX_PENALTY else 0.0
+        }
+
         private val RD_BLOCKED = listOf("web-dl", "webrip", "bdrip", "hdrip", "dvdrip", "bluray.x264", "hdtv.x264", "hdtv.xvid", "web.x264", "web.h264")
 
         fun realDebridMayRefuse(stream: Stream, traits: StreamTraits): Boolean {
@@ -526,7 +538,7 @@ object StreamChoice {
         var farTooSmall = false
         traits.bitrateMbps?.let { mbps ->
             val floor = QualityChecks.floorMbps(traits, title.anime)
-            val penalty = QualityChecks.smallPenalty(mbps, floor)
+            val penalty = QualityChecks.smallPenalty(mbps, floor) + QualityChecks.doubtfulRemuxPenalty(mbps, traits, rules.style)
             score -= penalty
             farTooSmall = QualityChecks.farTooSmall(mbps, floor)
             if (penalty >= QualityChecks.SMALL_WORTH_SAYING) extra += Reason(ReasonKind.SMALL_FOR_LABEL, "%.1f".format(java.util.Locale.ROOT, mbps))
@@ -647,13 +659,16 @@ object StreamChoice {
         Trait.UnknownGroup -> traits.group == null
         is Trait.Word -> PlainWords.matches(trait.text, stream)
         is Trait.Pattern -> Patterns.matches(trait.regex, stream)
-        is Trait.Language -> trait.code in traits.languages
-        Trait.OriginalLanguage -> title.originalLanguage != null && title.originalLanguage in traits.languages
+        is Trait.Language -> trait.code in traits.languages || trait.code in traits.flagLanguages
+        Trait.OriginalLanguage -> title.originalLanguage != null &&
+            (title.originalLanguage in traits.languages || title.originalLanguage in traits.flagLanguages)
         Trait.ReadyToPlay -> traits.readiness == Readiness.READY
     }
 
     private fun styleVerdict(traits: StreamTraits, stream: Stream, choices: Map<Trait, Choice>, title: TitleFacts): Reason? {
         val audioNever = choices.filter { it.key is Trait.Audio && it.value == Choice.NEVER }.keys.map { (it as Trait.Audio).format }.toSet()
+        // A flag is too weak to hide a source.
+        val asNamed = if (traits.flagLanguages.isEmpty()) traits else traits.copy(flagLanguages = emptySet())
         for ((trait, choice) in choices) {
             when (choice) {
                 Choice.NEVER -> {
@@ -662,7 +677,7 @@ object StreamChoice {
                         if (traits.audio.isNotEmpty() && traits.audio.all { it in audioNever || it == AudioFormat.ATMOS && traits.audio.size > 1 }) {
                             return Reason(ReasonKind.NEVER_CHOICE, trait.format.name)
                         }
-                    } else if (matches(trait, traits, stream, title)) return Reason(ReasonKind.NEVER_CHOICE, label(trait))
+                    } else if (matches(trait, asNamed, stream, title)) return Reason(ReasonKind.NEVER_CHOICE, label(trait))
                 }
                 Choice.MUST -> if (trait == Trait.OriginalLanguage && title.originalLanguage == null) Unit
                     else if (trait == Trait.ReadyToPlay && mayStartNow(stream, traits)) Unit

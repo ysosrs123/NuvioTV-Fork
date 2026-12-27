@@ -27,6 +27,14 @@ import org.junit.Test
 
 class DirectDebridStreamFilterTest {
     @Test
+    fun `the end of a format is no release group`() {
+        for (name in listOf("Film.2023.WEB-DL.2160p.SDR.mkv", "Film.2023.DTS-HD.AV1.mkv", "Film 1080p-59.94fps.mkv", "Film 10-bit x265.mkv", "Film multi-audio.mkv"))
+            assertEquals(name, "", DirectDebridStreamFilter.releaseGroupFromText(name))
+        assertEquals("The.PunisheR", DirectDebridStreamFilter.releaseGroupFromText("Film.2023.1080p.x264-The.PunisheR.mkv"))
+        assertEquals("HDT", DirectDebridStreamFilter.releaseGroupFromText("Film.2023.1080p.x264-HDT.mkv"))
+    }
+
+    @Test
     fun `keeps only cached supported debrid streams and labels source as instant`() {
         val cachedTorbox = stream(
             name = "Direct 1080p",

@@ -51,6 +51,9 @@ interface StreamRulesSource {
     /** An answer that [nowFor] asked for came in, so a list on screen can be ranked again. */
     val bestArrived: Flow<Unit> get() = emptyFlow()
 
+    /** Add-ons the viewer set to decide for themselves, also under Custom, where the choice doesn't change the order. */
+    val decidingAddons: Flow<Set<String>> get() = kotlinx.coroutines.flow.flowOf(emptySet())
+
     companion object {
         /** Today's behaviour for code built without the settings (tests, previews). */
         val TODAY: StreamRulesSource = object : StreamRulesSource {
@@ -153,6 +156,9 @@ class StreamRulesRepository @Inject constructor(
 
     override val rules: StateFlow<StreamRules> = compiled.filterNotNull()
         .stateIn(scope, SharingStarted.Eagerly, StreamRules())
+
+    override val decidingAddons: Flow<Set<String>> = choiceStore.settings
+        .map { choice -> choice.aggregators.filterValues { it == AggregatorMode.ADDON_DECIDES }.keys }.distinctUntilChanged()
 
     override suspend fun current(): StreamRules =
         withTimeoutOrNull(FIRST_READ_TIMEOUT_MS) { compiled.filterNotNull().first() } ?: rules.value

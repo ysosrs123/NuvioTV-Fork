@@ -67,8 +67,11 @@ object DirectDebridStreamFilter {
         "10bit", "8bit", "hi10p", "imax", "proper", "repack", "extended", "remastered",
         "unrated", "multi", "dual", "sub", "subs", "dubbed", "hc", "cam", "ts", "tc", "scr",
         "2160p", "1440p", "1080p", "720p", "576p", "480p", "360p", "4k", "2k",
-        "the", "a", "an", "and", "of"
+        "audio", "bit", "the", "a", "an", "and", "of"
     )
+
+    /** What is left of "WEB-DL.2160p.SDR", "DTS-HD.AV1" or "59.94fps" after the last hyphen. */
+    private val NON_GROUP_TAIL_REGEX = Regex("^(?:(?:dl|hd|rip|ma)\\..*|\\d+(?:\\.\\d+)?fps)$")
 
     /** Ladder/exclusion names containing '-' or '.' that last-hyphen splitting would mangle. */
     private val COMPOUND_GROUP_REGEX = Regex(
@@ -528,7 +531,7 @@ object DirectDebridStreamFilter {
             token = CONTAINER_EXTENSION_REGEX.replace(token, "")
             if (token.isEmpty()) continue
             val lower = token.lowercase()
-            if (lower in NON_GROUP_TOKENS) continue
+            if (lower in NON_GROUP_TOKENS || NON_GROUP_TAIL_REGEX.matches(lower)) continue
             if (token.all { it.isDigit() }) continue
             if (CHANNEL_TOKEN_REGEX.matches(token)) continue
             if (token.length == 1 && tail != token) continue

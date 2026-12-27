@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_imax" translatable="false">IMAX</string>
+    <string name="stream_filter_multi_audio">Dual or multi audio</string>
+    <string name="stream_filter_dubbed">Dubbed</string>
+    <string name="stream_filter_group">Release group</string>
+    <string name="stream_filter_group_sub">Found in this list, most files first</string>
+    <string name="stream_filter_group_unnamed">No group named</string>
+    <string name="stream_filter_group_any">Any</string>
+    <string name="stream_filter_word">Find a word</string>
+    <string name="stream_filter_word_none">None</string>
+    <string name="stream_filter_word_set">“%1$s”</string>
+    <string name="stream_filter_word_sub">In the file name or the add-on\'s description</string>
+    <string name="stream_filter_word_hint">For example: dual audio</string>
+    <string name="stream_filter_word_used">Used before</string>
+    <string name="stream_filter_word_found">In %1$d of %2$d sources</string>
+    <string name="stream_filter_word_not_found">Not in any of these sources. Check the spelling, or try a shorter word.</string>
+</resources>

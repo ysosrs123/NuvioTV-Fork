@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_card_remux" translatable="false">Blu-ray remux</string>
+    <string name="source_card_bluray" translatable="false">Blu-ray</string>
+    <string name="source_card_web" translatable="false">Web</string>
+    <string name="source_cards_tidy_title">Tidy source cards</string>
+    <string name="source_cards_tidy_sub">Picture, sound, language and size in the same place on every card</string>
+    <string name="source_cards_auto_sub">Tidy, but AIOStreams and text you set up yourself stay as they are</string>
+    <string name="source_cards_always">Always tidy</string>
+    <string name="source_cards_own">The add-on\'s own text</string>
+    <string name="source_card_sample">Sample</string>
+    <string name="source_card_burnt_in">Burnt-in subtitles</string>
+    <string name="source_card_upscale">AI upscale</string>
+    <string name="source_card_dubbed">Dubbed</string>
+</resources>

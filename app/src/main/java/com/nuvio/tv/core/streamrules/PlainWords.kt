@@ -9,6 +9,12 @@ object PlainWords {
 
     fun normalise(text: String): String = text.lowercase().replace("'", "").replace(SEPARATORS, " ").trim()
 
+    /** What Find a word looks in, ready for [holds]. */
+    fun searchable(stream: Stream): String = normalise(DirectDebridStreamFilter.streamSearchText(stream))
+
+    /** Unlike [matches] also part of a word, for a viewer who is still typing. */
+    fun holds(searchable: String, word: String): Boolean = normalise(word).let { it.isEmpty() || it in searchable }
+
     fun matches(word: String, stream: Stream): Boolean = matches(word, DirectDebridStreamFilter.streamSearchText(stream))
 
     fun matches(word: String, text: String): Boolean {

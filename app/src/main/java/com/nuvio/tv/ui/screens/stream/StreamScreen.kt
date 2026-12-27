@@ -29,6 +29,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,6 +39,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -51,6 +53,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.State
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
@@ -198,9 +201,8 @@ fun StreamScreen(
     var showP2pConsentDialog by remember { mutableStateOf(false) }
     var pendingTorrentPlaybackInfo by remember { mutableStateOf<StreamPlaybackInfo?>(null) }
     val p2pEnabled by viewModel.p2pEnabled.collectAsStateWithLifecycle(initialValue = false)
-    val streamBadgeSettings by viewModel.streamBadgeSettings.collectAsStateWithLifecycle(
-        initialValue = StreamBadgeSettings()
-    )
+    val savedBadgeSettings by viewModel.savedBadgeSettings.collectAsStateWithLifecycle()
+    val streamBadgeSettings = savedBadgeSettings ?: remember { StreamBadgeSettings() }
     val scope = rememberCoroutineScope()
     var streamSelectJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val streamHazeState = remember {
@@ -467,6 +469,7 @@ fun StreamScreen(
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
             viewModel.abandonPendingUsenetPlayback()
+            viewModel.abandonPendingServerPlayback()
         }
     }
 
@@ -531,6 +534,18 @@ fun StreamScreen(
     }
 
     val showOverlay = uiState.showDirectAutoPlayOverlay || uiState.externalPlayerOverlayVisible
+    val highlightedSource = remember { mutableStateOf<HighlightedSource?>(null) }
+    val savedOwnText by viewModel.ownSourceText.collectAsStateWithLifecycle()
+    // Once the viewer has chosen, their choice counts for every source.
+    val own = savedOwnText.takeIf { streamBadgeSettings.tidyCards == null }
+    var settledTidy by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val pageTidy = settledTidy ?: remember(own, uiState.allStreams, uiState.sourceChips) { own?.let { pageHasTidyCards(it, uiState.allStreams, uiState.sourceChips) } }
+    if (settledTidy == null && pageTidy != null) androidx.compose.runtime.SideEffect { settledTidy = pageTidy }
+    // The plain list is for viewers who want the page as it was, add-on text included.
+    val tidyCards = streamBadgeSettings.showsTidyCards && !uiState.listView.plain &&
+        // Until the sources are known: with a layout of the viewer's own they will most likely keep their text.
+        (own == null || pageTidy ?: !own.layout.set)
+    val ownText = remember(own) { { stream: Stream -> own?.keeps(stream) == true } }
 
     Box(
         modifier = Modifier.fillMaxSize()
@@ -585,6 +600,7 @@ fun StreamScreen(
                     runtime = uiState.runtime,
                     genres = uiState.genres,
                     year = uiState.year,
+                    highlighted = highlightedSource.takeIf { tidyCards },
                     modifier = Modifier
                         .weight(0.4f)
                         .fillMaxHeight()
@@ -596,7 +612,8 @@ fun StreamScreen(
                     pluginFooter = pluginSearchSummary?.takeIf { it.total > 0 }?.let { summary ->
                         { PluginSearchSummaryRow(summary = summary, onClick = { showPluginBreakdown = true }) }
                     },
-                    isLoading = uiState.isLoading,
+                    // No card before it is known whose text stays, or it would change in front of the viewer.
+                    isLoading = uiState.isLoading || savedOwnText == null || savedBadgeSettings == null,
                     resumeText = resumeText,
                     error = uiState.error,
                     streams = uiState.filteredStreams,
@@ -611,6 +628,9 @@ fun StreamScreen(
                     selectedAddonFilter = uiState.selectedAddonFilter,
                     showFileSizeBadges = streamBadgeSettings.showFileSizeBadges,
                     showAddonLogo = streamBadgeSettings.showAddonLogo,
+                    tidyCards = tidyCards,
+                    ownText = ownText,
+                    onHighlighted = { highlightedSource.value = it },
                     badgePlacement = streamBadgeSettings.badgePlacement,
                     hasBadgeRules = streamBadgeSettings.rules.hasImport,
                     onAddonFilterSelected = { viewModel.onEvent(StreamScreenEvent.OnAddonFilterSelected(it)) },
@@ -721,10 +741,20 @@ fun StreamScreen(
             )
         }
         if (showFilterDialog) {
+            val wordsUsed by viewModel.wordsUsedBefore.collectAsStateWithLifecycle(emptyList())
             StreamFilterDialog(
                 view = uiState.listView,
-                onCycle = { viewModel.cycleFilter(it) },
-                onClear = { viewModel.clearFilters() },
+                wordsUsed = wordsUsed,
+                actions = remember(viewModel) {
+                    StreamFilterActions(
+                        cycle = viewModel::cycleFilter,
+                        cycleGroup = viewModel::cycleReleaseGroup,
+                        clearGroups = viewModel::clearReleaseGroups,
+                        findWord = viewModel::findWord,
+                        rememberWord = viewModel::rememberWord,
+                        clear = viewModel::clearFilters
+                    )
+                },
                 onDismiss = { showFilterDialog = false }
             )
         }
@@ -862,8 +892,13 @@ private fun LeftContentSection(
     runtime: Int?,
     genres: String?,
     year: String?,
+    /** With tidy source cards: the source whose own text stands under the title. */
+    highlighted: State<HighlightedSource?>? = null,
     modifier: Modifier = Modifier
 ) {
+    val tidy = highlighted != null
+    val side = if (tidy) Alignment.Start else Alignment.CenterHorizontally
+    val textAlign = if (tidy) TextAlign.Start else TextAlign.Center
     val context = LocalContext.current
     var logoLoadFailed by remember(logo) { mutableStateOf(false) }
     val density = LocalDensity.current
@@ -878,14 +913,11 @@ private fun LeftContentSection(
     val infoText = remember(genres, year) {
         listOfNotNull(genres, year).joinToString(" • ")
     }
-    Box(
-        modifier = modifier.padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xl),
-        contentAlignment = Alignment.CenterStart
-    ) {
+    val titleBlock: @Composable () -> Unit = {
         Column(
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth(0.8f)
+            horizontalAlignment = side,
+            modifier = Modifier.fillMaxWidth(if (tidy) 1f else 0.8f)
         ) {
             if (logoModel != null && !logoLoadFailed && !com.nuvio.tv.ui.components.titlesAsText()) {
                 AsyncImage(
@@ -894,18 +926,18 @@ private fun LeftContentSection(
                     onError = { logoLoadFailed = true },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(120.dp),
+                        .height(if (tidy) 96.dp else 120.dp),
                     contentScale = ContentScale.Fit,
-                    alignment = Alignment.Center
+                    alignment = if (tidy) Alignment.BottomStart else Alignment.Center
                 )
             } else {
                 Text(
                     text = title,
                     style = com.nuvio.tv.ui.components.titleStyle(MaterialTheme.typography.displaySmall),
                     color = NuvioTheme.colors.TextPrimary,
-                    maxLines = 3,
+                    maxLines = if (tidy) 2 else 3,
                     overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center
+                    textAlign = textAlign
                 )
             }
 
@@ -917,7 +949,7 @@ private fun LeftContentSection(
                     text = stringResource(R.string.stream_episode_label, season, episode),
                     style = MaterialTheme.typography.titleLarge,
                     color = NuvioTheme.extendedColors.textSecondary,
-                    textAlign = TextAlign.Center
+                    textAlign = textAlign
                 )
                 if (episodeName != null) {
                     Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs))
@@ -928,7 +960,7 @@ private fun LeftContentSection(
                         color = NuvioTheme.colors.TextPrimary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center
+                        textAlign = textAlign
                     )
                 }
                 if (runtime != null) {
@@ -944,7 +976,7 @@ private fun LeftContentSection(
                         text = runtimeText,
                         style = MaterialTheme.typography.bodyMedium,
                         color = NuvioTheme.extendedColors.textSecondary,
-                        textAlign = TextAlign.Center
+                        textAlign = textAlign
                     )
                 }
             } else {
@@ -955,13 +987,32 @@ private fun LeftContentSection(
                         text = infoText,
                         style = MaterialTheme.typography.bodyLarge,
                         color = NuvioTheme.extendedColors.textSecondary,
-                        textAlign = TextAlign.Center
+                        textAlign = textAlign
                     )
                 }
             }
         }
     }
+    if (highlighted == null) {
+        Box(
+            modifier = modifier.padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xl),
+            contentAlignment = Alignment.CenterStart
+        ) { titleBlock() }
+        return
+    }
+    // The title ends at one height and the add-on's text starts there, so no source moves either of them.
+    BoxWithConstraints(modifier = modifier.padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xl)) {
+        val titleHeight = maxHeight * TITLE_PART
+        Column(modifier = Modifier.fillMaxHeight().padding(top = NuvioTheme.spacing.xl, bottom = NuvioTheme.spacing.xxxl)) {
+            Box(modifier = Modifier.heightIn(min = titleHeight - NuvioTheme.spacing.xl).fillMaxWidth(), contentAlignment = Alignment.BottomStart) { titleBlock() }
+            Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) { SourceDetails(highlighted, Modifier.fillMaxSize()) }
+        }
+    }
 }
+
+/** The share of the page's height that holds the logo and the facts of the title, beside tidy source cards. */
+private const val TITLE_PART = 0.42f
 
 private const val FOCUS_WARM_SETTLE_MS = 500L
 
@@ -983,6 +1034,9 @@ private fun RightStreamSection(
     selectedAddonFilter: String?,
     showFileSizeBadges: Boolean,
     showAddonLogo: Boolean,
+    tidyCards: Boolean = false,
+    ownText: (Stream) -> Boolean = { false },
+    onHighlighted: (HighlightedSource?) -> Unit = {},
     badgePlacement: StreamBadgePlacement,
     hasBadgeRules: Boolean = false,
     onAddonFilterSelected: (String?) -> Unit,
@@ -1148,7 +1202,7 @@ private fun RightStreamSection(
             ) {
                 when {
                     isLoading -> {
-                        LoadingState(showAddonLogo = showAddonLogo)
+                        LoadingState(showAddonLogo = showAddonLogo, tidyCards = tidyCards)
                     }
                     error != null -> {
                         ErrorState(
@@ -1158,7 +1212,7 @@ private fun RightStreamSection(
                     }
                     streams.isEmpty() && listView.hiddenByStyle.isEmpty() && listView.hiddenForTv.isEmpty() -> {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            EmptyState()
+                            EmptyState(filtered = listView.filterCount > 0)
                             if (pluginFooter != null) {
                                 Box(modifier = Modifier.widthIn(max = 640.dp).padding(horizontal = NuvioTheme.spacing.lg)) {
                                     pluginFooter()
@@ -1184,6 +1238,9 @@ private fun RightStreamSection(
                             selectedAddonFilter = selectedAddonFilter,
                             showFileSizeBadges = showFileSizeBadges,
                             showAddonLogo = showAddonLogo,
+                            tidyCards = tidyCards,
+                            ownText = ownText,
+                            onHighlighted = onHighlighted,
                             badgePlacement = badgePlacement,
                             hasBadgeRules = hasBadgeRules,
                             onAddonFilterSelected = { onAddonFilterSelectedGuarded(it) },
@@ -1234,8 +1291,8 @@ private fun StreamResumePill(text: String, modifier: Modifier = Modifier) {
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun LoadingState(showAddonLogo: Boolean = true) {
-    StreamsSkeletonList(showAddonLogo = showAddonLogo)
+private fun LoadingState(showAddonLogo: Boolean = true, tidyCards: Boolean = false) {
+    StreamsSkeletonList(showAddonLogo = showAddonLogo, textHeight = if (tidyCards) sourceCardTextHeight() else null)
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -1299,19 +1356,20 @@ private fun ErrorState(
 }
 
 @Composable
-private fun EmptyState() {
+private fun EmptyState(filtered: Boolean = false) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = Modifier.padding(NuvioTheme.spacing.xxl)
     ) {
         Text(
-            text = stringResource(R.string.stream_no_streams),
+            text = stringResource(if (filtered) R.string.stream_filter_nothing else R.string.stream_no_streams),
             style = MaterialTheme.typography.bodyLarge,
             color = NuvioTheme.extendedColors.textSecondary,
             textAlign = TextAlign.Center
         )
 
+        if (filtered) return@Column
         Spacer(modifier = Modifier.height(NuvioTheme.spacing.md))
 
         Text(
@@ -1342,6 +1400,10 @@ private fun StreamsList(
     selectedAddonFilter: String? = null,
     showFileSizeBadges: Boolean = true,
     showAddonLogo: Boolean = true,
+    tidyCards: Boolean = false,
+    /** Sources whose card keeps the text its viewer set up; nothing is repeated beside the list for them. */
+    ownText: (Stream) -> Boolean = { false },
+    onHighlighted: (HighlightedSource?) -> Unit = {},
     badgePlacement: StreamBadgePlacement = StreamBadgePlacement.BOTTOM,
     hasBadgeRules: Boolean = false,
     onAddonFilterSelected: (String?) -> Unit = {},
@@ -1398,6 +1460,29 @@ private fun StreamsList(
     val listRes = LocalContext.current.resources
 
     var focusedStreamKey by remember { mutableStateOf<String?>(null) }
+    val badgeRow = tidyCards && (hasBadgeRules || remember(streams) { streams.any { it.badges.isNotEmpty() } })
+
+    fun highlighted(index: Int): HighlightedSource? = streams.getOrNull(index)?.let {
+        HighlightedSource(it, listView.rows.getOrNull(index), streamKeys[index] in warnedStreamKeys, largeFileKinds[streamKeys[index]])
+    }
+    fun beside(source: HighlightedSource?): HighlightedSource? = source?.takeUnless { ownText(it.stream) }
+    fun best(best: PlayBest): HighlightedSource {
+        val key = best.stream.stableKey(0)
+        return playBestSource(best, highlighted(streamKeys.indexOf(key)))
+    }
+    if (tidyCards) {
+        // The same source again after a new ranking or a badge: its row may have more to say now.
+        LaunchedEffect(streams, listView, warnedStreamKeys, largeFileKinds, ownText) {
+            val key = focusedStreamKey
+            when {
+                rowFocus.row == PLAY_BEST_ROW && playBest != null -> onHighlighted(best(playBest))
+                key != null && (listHasFocus || key in streamKeys) -> onHighlighted(beside(highlighted(streamKeys.indexOf(key))))
+                // The highlight is on the buttons above, and the filter took the source shown so far.
+                !listHasFocus && !shouldRestoreFocusedStream -> onHighlighted(playBest?.let(::best))
+            }
+        }
+        DisposableEffect(Unit) { onDispose { onHighlighted(null) } }
+    }
     val prevStreamKeysRef = remember { mutableStateOf(streamKeys) }
 
     LaunchedEffect(streamKeys) {
@@ -1536,7 +1621,7 @@ private fun StreamsList(
                     else -> false
                 }
             },
-        verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
+        verticalArrangement = Arrangement.spacedBy(if (tidyCards) NuvioTheme.spacing.xs else NuvioTheme.spacing.md),
         contentPadding = PaddingValues(start = NuvioTheme.spacing.sm, end = NuvioTheme.spacing.sm, top = NuvioTheme.spacing.sm, bottom = NuvioTheme.spacing.xxl)
     ) {
         itemsIndexed(streams, key = { index, _ ->
@@ -1548,11 +1633,15 @@ private fun StreamsList(
                     PlayBestRow(
                         best = playBest,
                         showSize = showFileSizeBadges,
+                        nameAddon = tidyCards,
                         onClick = { onStreamSelected(playBest.stream) },
                         focusRequester = playBestFocus,
                         onFocusChanged = {
                             rowFocus.onFocus(PLAY_BEST_ROW, it)
-                            if (it) focusedStreamKey = null
+                            if (it) {
+                                focusedStreamKey = null
+                                if (tidyCards) onHighlighted(best(playBest))
+                            }
                         },
                         onUpKey = {
                             rowFocus.row = null
@@ -1579,6 +1668,9 @@ private fun StreamsList(
                     showAddonLogo = showAddonLogo,
                     badgePlacement = badgePlacement,
                     reserveBadgeSpace = hasBadgeRules && stream.badges.isEmpty(),
+                    tidy = tidyCards && !ownText(stream),
+                    badgeRow = badgeRow,
+                    speedInHeading = info?.tier == com.nuvio.tv.core.streamrules.Tier.MAY_BUFFER && info.section == null && listView.ranked && !listView.flat,
                     formatCheckWarning = streamKeys[index] in warnedStreamKeys,
                     largeFile = largeFileKinds[streamKeys[index]],
                     onClick = { onStreamSelected(stream) },
@@ -1590,6 +1682,7 @@ private fun StreamsList(
                     onFocusChanged = { focused ->
                         if (focused) {
                             focusedStreamKey = streamKeys.getOrNull(index)
+                            if (tidyCards) onHighlighted(beside(highlighted(index)))
                         }
                         streamKeys.getOrNull(index)?.let { rowFocus.onFocus(it, focused) }
                     },
@@ -1617,6 +1710,16 @@ private fun StreamsList(
                         modifier = Modifier.padding(top = NuvioTheme.spacing.md)
                     )
                 }
+            }
+        }
+        if (streams.isEmpty() && listView.filterCount > 0) {
+            item(key = "filter_nothing") {
+                Text(
+                    text = stringResource(R.string.stream_filter_nothing),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = NuvioTheme.extendedColors.textSecondary,
+                    modifier = Modifier.padding(vertical = NuvioTheme.spacing.sm)
+                )
             }
         }
         val folds = listOf(
@@ -1649,7 +1752,16 @@ private fun StreamsList(
                             showFileSizeBadges = showFileSizeBadges,
                             showAddonLogo = showAddonLogo,
                             badgePlacement = badgePlacement,
-                            onClick = { onStreamSelected(stream) }
+                            tidy = tidyCards && !ownText(stream),
+                            badgeRow = badgeRow,
+                            onClick = { onStreamSelected(stream) },
+                            onFocusChanged = { focused ->
+                                if (focused && tidyCards) {
+                                    focusedStreamKey = null
+                                    rowFocus.row = null
+                                    onHighlighted(beside(HighlightedSource(stream, hiddenRows.getOrNull(i))))
+                                }
+                            }
                         )
                     }
                 }
@@ -1675,6 +1787,10 @@ private fun StreamCard(
     reserveBadgeSpace: Boolean = false,
     formatCheckWarning: Boolean = false,
     largeFile: LargeFileKind? = null,
+    tidy: Boolean = false,
+    /** Tidy cards: every card of the list keeps the room of a badge row once one of them has badges. */
+    badgeRow: Boolean = false,
+    speedInHeading: Boolean = false,
     onClick: () -> Unit,
     onFocusSettled: () -> Unit = {},
     focusRequester: FocusRequester? = null,
@@ -1747,7 +1863,21 @@ private fun StreamCard(
                 } else false
             } else Modifier)
     ) {
-        Row(
+        if (tidy) SourceCardBody(
+            stream = stream,
+            info = info,
+            focused = isFocused,
+            partyLabel = partyLabel,
+            showSize = showFileSizeBadges,
+            showAddon = showAddonLogo,
+            addonLogo = addonLogoModel,
+            badgePlacement = badgePlacement,
+            badgeRow = badgeRow,
+            animateBadges = shouldAnimateBadges,
+            formatWarning = formatCheckWarning,
+            largeFile = largeFile,
+            speedInHeading = speedInHeading
+        ) else Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(NuvioTheme.spacing.lg),
@@ -1801,13 +1931,7 @@ private fun StreamCard(
                     )
                 }
 
-                if (formatCheckWarning) {
-                    Text(
-                        text = stringResource(R.string.format_check_stream_warning),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = NuvioTheme.colors.TextPrimary
-                    )
-                }
+                if (formatCheckWarning) WarningLine(stringResource(R.string.format_check_stream_warning))
 
                 if (largeFile != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
@@ -1888,7 +2012,9 @@ private fun StreamCard(
                             textDirection = stream.addonName.contentTextDirection()
                         ),
                         color = NuvioTheme.extendedColors.textTertiary,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 96.dp)
                     )
                 }
             }

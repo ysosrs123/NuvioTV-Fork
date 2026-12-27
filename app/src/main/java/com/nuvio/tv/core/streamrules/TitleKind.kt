@@ -39,5 +39,8 @@ object TitleKind {
         return minutes?.takeIf { it > 0 }
     }
 
+    /** The length to go by once [video] plays: its own, else the one so far, which is from the same show. */
+    fun minutesFor(video: Video?, soFar: Int?): Int? = video?.runtime?.takeIf { it > 0 } ?: soFar
+
     fun lengthMs(minutes: Int?): Long? = minutes?.takeIf { it > 0 }?.let { it * 60_000L }
 }

@@ -12,7 +12,9 @@ import com.nuvio.tv.core.streamrules.Readiness
 import com.nuvio.tv.core.streamrules.Reason
 import com.nuvio.tv.core.streamrules.ReasonKind
 import com.nuvio.tv.core.streamrules.SourceType
+import com.nuvio.tv.core.streamrules.PlainWords
 import com.nuvio.tv.core.streamrules.StreamChoice
+import com.nuvio.tv.core.streamrules.StreamFlag
 import com.nuvio.tv.core.streamrules.StreamRules
 import com.nuvio.tv.core.streamrules.StreamTraits
 import com.nuvio.tv.core.streamrules.Tier
@@ -21,10 +23,11 @@ import com.nuvio.tv.domain.model.Stream
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
-enum class FilterGroup { QUICK, PICTURE, SOURCE, SOUND, VIDEO }
+enum class FilterGroup { QUICK, LANGUAGE, PICTURE, SOURCE, SOUND, VIDEO }
 
 enum class FilterKey(val group: FilterGroup) {
-    READY(FilterGroup.QUICK),
+    READY(FilterGroup.QUICK), IMAX(FilterGroup.QUICK),
+    MULTI_AUDIO(FilterGroup.LANGUAGE), DUBBED(FilterGroup.LANGUAGE),
     DV_ONLY(FilterGroup.PICTURE), DV_HDR10(FilterGroup.PICTURE), HDR10_PLUS(FilterGroup.PICTURE),
     HDR10(FilterGroup.PICTURE), SDR(FilterGroup.PICTURE),
     REMUX(FilterGroup.SOURCE), BLURAY(FilterGroup.SOURCE), WEB_DL(FilterGroup.SOURCE),
@@ -40,6 +43,34 @@ enum class FilterState { SHOW, ONLY, HIDE;
 
 data class FilterRow(val key: FilterKey, val count: Int, val state: FilterState, val hiddenForTv: Boolean)
 
+/** A release group in this list; [name] null for the streams that name none. */
+data class ReleaseGroupRow(val name: String?, val count: Int, val state: FilterState) {
+    val key: String get() = NameFilter.groupKey(name)
+}
+
+/** The part of this visit's filter that goes by names: release groups, and a word anywhere in the text. */
+data class NameFilter(val groups: Map<String, FilterState> = emptyMap(), val word: String = "") {
+    val hasWord: Boolean get() = PlainWords.normalise(word).isNotEmpty()
+    val count: Int get() = groups.size + if (hasWord) 1 else 0
+
+    fun cycle(key: String): NameFilter {
+        val next = (groups[key] ?: FilterState.SHOW).next()
+        return copy(groups = if (next == FilterState.SHOW) groups - key else groups + (key to next))
+    }
+
+    fun keepsGroup(name: String?): Boolean {
+        val state = groups[groupKey(name)]
+        return state != FilterState.HIDE && (state == FilterState.ONLY || groups.values.none { it == FilterState.ONLY })
+    }
+
+    companion object {
+        fun groupKey(name: String?): String = name?.trim().orEmpty().lowercase()
+    }
+}
+
+/** How many streams hold the word, whatever else is filtered, and what the first few are called. */
+data class WordHits(val count: Int, val examples: List<String>)
+
 data class StreamRowInfo(
     val tier: Tier,
     val reasons: List<Reason>,
@@ -47,7 +78,9 @@ data class StreamRowInfo(
     val traits: StreamTraits? = null,
     val item: RankedStream? = null,
     /** The add-on whose own heading this row sits under, when that add-on sorts for itself beside others. */
-    val section: String? = null
+    val section: String? = null,
+    /** What its card shows; null keeps the add-on's own text. */
+    val card: SourceCard? = null
 ) {
     val warnsOfSpeed: Boolean get() = tier != Tier.HIDDEN_BY_STYLE && tier != Tier.HIDDEN_FOR_TV &&
         (tier == Tier.MAY_BUFFER || reasons.any { it.kind == ReasonKind.MAY_BUFFER })
@@ -86,9 +119,12 @@ data class StreamListView(
     val parts: List<ListPart> = emptyList(),
     val style: com.nuvio.tv.core.streamrules.ViewingStyle = com.nuvio.tv.core.streamrules.ViewingStyle.CUSTOM,
     /** Extra controls on the streams page is off: links only, plus the hidden streams. */
-    val plain: Boolean = false
+    val plain: Boolean = false,
+    val names: NameFilter = NameFilter(),
+    val groupRows: List<ReleaseGroupRow> = emptyList(),
+    val wordHits: WordHits? = null
 ) {
-    val filterCount: Int get() = filters.count { it.value != FilterState.SHOW }
+    val filterCount: Int get() = filters.count { it.value != FilterState.SHOW } + names.count
 
     /** One heading for the whole list: groups are for Best match, and never cut up an add-on that sorts for itself. */
     val flat: Boolean get() = addonOrder || sort != ListSort.BEST_MATCH || ownOrder
@@ -140,6 +176,9 @@ internal object StreamFilters {
 
     fun matches(key: FilterKey, traits: StreamTraits): Boolean = when (key) {
         FilterKey.READY -> traits.readiness == Readiness.READY
+        FilterKey.IMAX -> StreamFlag.IMAX in traits.flags
+        FilterKey.MULTI_AUDIO -> StreamFlag.MULTI in traits.flags || traits.severalAudio
+        FilterKey.DUBBED -> StreamFlag.DUBBED in traits.flags
         FilterKey.DV_ONLY -> HdrFormat.DV_ONLY in traits.hdr
         FilterKey.DV_HDR10 -> HdrFormat.DV_HDR10 in traits.hdr
         FilterKey.HDR10_PLUS -> HdrFormat.HDR10_PLUS in traits.hdr
@@ -193,7 +232,8 @@ internal object StreamFilters {
         for (group in FilterGroup.entries) {
             if (group == FilterGroup.SOUND) continue
             val only = filters.filter { it.key.group == group && it.value == FilterState.ONLY }.keys
-            if (only.isNotEmpty() && only.none { matches(it, traits) }) return false
+            // Ready to play and IMAX have nothing to do with each other, so both must fit.
+            if (only.isNotEmpty() && !(if (group == FilterGroup.QUICK) only.all { matches(it, traits) } else only.any { matches(it, traits) })) return false
             if (filters.any { it.key.group == group && it.value == FilterState.HIDE && matches(it.key, traits) }) return false
         }
         return soundAllowed(traits, filters)
@@ -210,6 +250,16 @@ internal object StreamFilters {
                 else -> null
             }
         }
+
+    /** The groups in the list, most streams first; one the viewer set stays, also where this view has none of it. */
+    fun groupRows(visible: List<StreamTraits>, names: NameFilter): List<ReleaseGroupRow> {
+        val found = visible.groupBy { NameFilter.groupKey(it.group) }
+        val rows = found.map { (key, list) ->
+            val name = list.mapNotNull { it.group?.trim()?.takeIf(String::isNotEmpty) }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+            ReleaseGroupRow(name, list.size, names.groups[key] ?: FilterState.SHOW)
+        } + names.groups.filterKeys { it !in found }.map { (key, state) -> ReleaseGroupRow(key.ifEmpty { null }, 0, state) }
+        return rows.sortedWith(compareBy<ReleaseGroupRow> { it.name == null }.thenByDescending { it.count }.thenBy { it.key })
+    }
 }
 
 /**
@@ -228,8 +278,12 @@ internal class StreamRanking(
     private val shownByKey = HashMap<String, RankedStream>(ranked.shown.size * 2)
     private val hiddenByKey = HashMap<String, RankedStream>(ranked.hidden.size * 2)
     private val foldedKeys = HashSet<String>()
+    private val cards = java.util.IdentityHashMap<StreamTraits, SourceCard?>()
+    /** Made the first time a word is looked for. */
+    private val texts = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     init {
+        (ranked.shown + ranked.hidden + hiddenAlone?.shown.orEmpty()).forEach { cards[it.traits] = SourceCard.of(it.stream, it.traits) }
         ranked.shown.forEachIndexed { index, item ->
             val key = keyOf(item.stream)
             position.putIfAbsent(key, index)
@@ -246,6 +300,14 @@ internal class StreamRanking(
 
     fun shown(stream: Stream): RankedStream? = shownByKey[keyOf(stream)]
 
+    fun card(item: RankedStream): SourceCard? = cards[item.traits]
+
+    private fun textOf(stream: Stream): String = texts.getOrPut(keyOf(stream)) { PlainWords.searchable(stream) }
+
+    /** The word can stand in the text of any copy a row stands for. */
+    private fun holds(row: Pair<Stream, StreamRowInfo>, word: String): Boolean =
+        PlainWords.holds(textOf(row.first), word) || row.second.item?.alsoOn.orEmpty().any { PlainWords.holds(textOf(it), word) }
+
     data class Cut(val streams: List<Stream>, val view: StreamListView)
 
     /**
@@ -259,7 +321,8 @@ internal class StreamRanking(
         addonOrderFallback: (List<Stream>) -> List<Stream>,
         expanded: Set<Tier> = emptySet(),
         capPairs: Boolean = false,
-        grouped: Boolean = false
+        grouped: Boolean = false,
+        names: NameFilter = NameFilter()
     ): Cut {
         val known = ArrayList<Pair<Stream, RankedStream>>(chosen.size)
         val late = ArrayList<Stream>()
@@ -299,8 +362,13 @@ internal class StreamRanking(
         }
         val total = ordered.size
         val visibleTraits = ordered.mapNotNull { it.second.traits }
-        val filtered = if (filters.values.any { it != FilterState.SHOW }) {
-            ordered.filter { (_, info) -> info.traits == null || StreamFilters.keeps(info.traits, filters) }
+        val withWord = if (names.hasWord) ordered.filterTo(java.util.Collections.newSetFromMap(java.util.IdentityHashMap())) { holds(it, names.word) } else null
+        val filtered = if (names.count > 0 || filters.values.any { it != FilterState.SHOW }) {
+            ordered.filter { row ->
+                val traits = row.second.traits
+                (withWord == null || row in withWord) &&
+                    (traits == null || StreamFilters.keeps(traits, filters) && names.keepsGroup(traits.group))
+            }
         } else ordered
         val best = playBest(filtered.map { it.first }, chosen)
         val deciding = if (rules.isCustom) emptySet() else
@@ -339,7 +407,12 @@ internal class StreamRanking(
             hiddenByStyleRows = styleHidden.map { info(it.second) },
             hiddenForTv = tvHidden.map { it.first },
             hiddenForTvRows = tvHidden.map { info(it.second) },
-            playBest = best
+            playBest = best,
+            names = names,
+            groupRows = StreamFilters.groupRows(visibleTraits, names),
+            wordHits = withWord?.let { hits ->
+                WordHits(hits.size, ordered.asSequence().filter { it in hits }.take(3).map { nameOf(it.first) }.toList())
+            }
         )
         return Cut(shown.map { it.first }, view)
     }
@@ -365,7 +438,7 @@ internal class StreamRanking(
     }
 
     /** The plain list drops why the top one won, never its speed warning. */
-    private fun info(item: RankedStream) = StreamRowInfo(item.tier, if (rules.plainList && item.tier == Tier.BEST) item.reasons.filter { it.kind == ReasonKind.MAY_BUFFER } else item.reasons, item.alsoOn.size, item.traits, item)
+    private fun info(item: RankedStream) = StreamRowInfo(item.tier, if (rules.plainList && item.tier == Tier.BEST) item.reasons.filter { it.kind == ReasonKind.MAY_BUFFER } else item.reasons, item.alsoOn.size, item.traits, item, card = card(item))
 
     private fun playBest(view: List<Stream>, chosen: List<Stream>): PlayBest? {
         // Under the viewer's own rules it would only be the first link again.
@@ -390,6 +463,11 @@ internal class StreamRanking(
         val slow = pick.reasons.filter { it.kind == ReasonKind.MAY_BUFFER && !rules.stayWithinSpeed && addon == null }
         return PlayBest(pick.stream, slow + pick.reasons.filter { it.kind != ReasonKind.MAY_BUFFER }, addon)
     }
+
+    /** What the viewer knows a stream by: its file name, else the first line of its text. */
+    private fun nameOf(stream: Stream): String = sequenceOf(
+        stream.behaviorHints?.filename, stream.clientResolve?.filename, stream.clientResolve?.torrentName, stream.description, stream.title, stream.name
+    ).mapNotNull { text -> text?.lineSequence()?.firstOrNull { it.isNotBlank() }?.trim() }.firstOrNull().orEmpty()
 
     companion object {
         fun rank(

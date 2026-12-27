@@ -14,7 +14,7 @@ object CacheMarks {
     private val WAITS_IN_BRACKETS = Regex("""\[[^\]\n]*(?:⬇|⏳|\bdownload\b)[^\]\n]*]""")
     private val WAITS_IN_WORDS = Regex("""\buncached\b|\bnot cached\b""")
     /** Not "⏳]", which AIOStreams prints for a web link too, nor an age such as "⏳ 5d". */
-    private val HOURGLASS = Regex("""⏳(?!\uFE0F?(?:]|\s*\d))""")
+    private val HOURGLASS = Regex("""⏳(?!\uFE0F?(?:]|[^\S\r\n]*\d))""")
     private const val ARROW = '⬇'
     private const val WAITS_TICKET = "\uD83C\uDF9F"
     private val SERVICE_ALONE = Regex("""\((?:$SERVICES)\)""")

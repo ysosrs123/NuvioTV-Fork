@@ -57,6 +57,7 @@ class StreamBadgeSettingsDataStore @Inject constructor(
     private val streamBadgePlacementKey = stringPreferencesKey("stream_badge_placement")
     private val showInPlayerKey = booleanPreferencesKey("show_badges_in_player")
     private val playerBadgeSourceKey = stringPreferencesKey("player_badge_source")
+    private val tidyCardsKey = booleanPreferencesKey("tidy_source_cards")
     private val legacyDebridStreamBadgeRulesKey = stringPreferencesKey("debrid_stream_badge_rules")
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -72,7 +73,8 @@ class StreamBadgeSettingsDataStore @Inject constructor(
             showAddonLogo = prefs[showAddonLogoKey] ?: true,
             badgePlacement = prefs[streamBadgePlacementKey].toStreamBadgePlacement(),
             showInPlayer = prefs[showInPlayerKey] ?: true,
-            playerBadgeSource = prefs[playerBadgeSourceKey].orEmpty()
+            playerBadgeSource = prefs[playerBadgeSourceKey].orEmpty(),
+            tidyCards = prefs[tidyCardsKey]
         )
     }.shareIn(scope, SharingStarted.Eagerly, replay = 1)
 
@@ -93,6 +95,10 @@ class StreamBadgeSettingsDataStore @Inject constructor(
 
     suspend fun setShowAddonLogo(enabled: Boolean) {
         store().edit { it[showAddonLogoKey] = enabled }
+    }
+
+    suspend fun setTidyCards(choice: Boolean?) {
+        store().edit { if (choice == null) it.remove(tidyCardsKey) else it[tidyCardsKey] = choice }
     }
 
     suspend fun setStreamBadgePlacement(placement: StreamBadgePlacement) {
@@ -120,6 +126,7 @@ class StreamBadgeSettingsDataStore @Inject constructor(
             it[streamBadgePlacementKey] = settings.badgePlacement.name
             it[showInPlayerKey] = settings.showInPlayer
             it[playerBadgeSourceKey] = settings.playerBadgeSource
+            settings.tidyCards?.let { chosen -> it[tidyCardsKey] = chosen }
         }
     }
 

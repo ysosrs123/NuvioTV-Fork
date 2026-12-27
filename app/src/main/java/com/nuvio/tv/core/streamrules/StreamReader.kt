@@ -6,6 +6,7 @@ import com.nuvio.tv.core.usenet.BuiltInUsenetService
 import com.nuvio.tv.domain.model.DebridStreamAudioChannel
 import com.nuvio.tv.domain.model.DebridStreamAudioTag
 import com.nuvio.tv.domain.model.DebridStreamEncode
+import com.nuvio.tv.domain.model.DebridStreamLanguage
 import com.nuvio.tv.domain.model.DebridStreamPreferences
 import com.nuvio.tv.domain.model.DebridStreamQuality
 import com.nuvio.tv.domain.model.DebridStreamResolution
@@ -30,9 +31,12 @@ object StreamReader {
 
     internal fun clearCache() = synchronized(cache) { cache.clear() }
 
+    private val NO_LANGUAGE = setOf(DebridStreamLanguage.MULTI.code, DebridStreamLanguage.UNKNOWN.code)
+
     private fun compute(stream: Stream): StreamTraits {
         val facts = DirectDebridStreamFilter.factsFor(stream, neutral)
         val text = DirectDebridStreamFilter.streamSearchText(stream)
+        val languages = facts.languages.map { it.code }.toSet() + MoreLanguages.read(stream)
         return StreamTraits(
             resolution = facts.resolution.takeIf { it != DebridStreamResolution.UNKNOWN }?.value,
             source = sourceOf(facts.quality, text),
@@ -43,14 +47,16 @@ object StreamReader {
             highFrameRate = HIGH_FPS.containsMatchIn(text),
             audio = audioOf(facts.audioTags, text),
             channels = channelsOf(facts.audioChannels, stream, text),
-            languages = facts.languages.map { it.code }.toSet() + MoreLanguages.read(stream),
+            languages = languages,
             group = facts.releaseGroup.takeIf { it.isNotBlank() },
             sizeBytes = facts.size,
             bitrateMbps = null,
             flags = flagsOf(facts.visualTags, text),
             readiness = readinessOf(stream),
             origin = originOf(stream),
-            legacy = facts
+            legacy = facts,
+            flagLanguages = if (languages.all { it in NO_LANGUAGE }) FlagLanguages.read(stream) else emptySet(),
+            severalAudio = SeveralAudio.read(stream)
         )
     }
 
@@ -169,7 +175,7 @@ object StreamReader {
         if (EXTENDED.containsMatchIn(text)) out += StreamFlag.EXTENDED
         if (REPACK.containsMatchIn(text)) out += StreamFlag.REPACK
         if (DUBBED.containsMatchIn(text)) out += StreamFlag.DUBBED
-        if (MULTI.containsMatchIn(text)) out += StreamFlag.MULTI
+        if (MULTI.containsMatchIn(text) || DUAL.containsMatchIn(text)) out += StreamFlag.MULTI
         return out
     }
 
@@ -228,5 +234,10 @@ object StreamReader {
     private val EXTENDED = token("extended|director'?s[ ._-]?cut|dc|uncut|unrated")
     private val REPACK = token("repack|proper|rerip")
     private val DUBBED = token("dubbed|dub")
-    private val MULTI = token("multi|dual[ ._-]?audio")
+    private val MULTI = token("multi(?![ ._-]*subs?)|dual[ ._-]?audio")
+    /** "DUAL" without "audio", only beside a year, a source or a format: it is a word in titles as well. */
+    private val DUAL = Regex(
+        "(?:(?:19|20)\\d\\d|web-?dl|web-?rip|bluray|blu-ray|remux|hevc|[hx][ ._]?26[45]|10bit|aac|e?ac-?3|ddp?|dts|[257][ ._][01])[ ._)\\]\\[(-]+dual(?![a-z0-9])(?![ ._(-]*(?:19|20)\\d\\d)" +
+            "|(?<![a-z0-9])dual[ ._)\\]\\[(-]+(?:aac|e?ac-?3|ddp?|dts|truehd|flac|opus|[257][ ._][01]|[hx][ ._]?26[45]|hevc|web-?dl|bluray|remux|10bit)"
+    )
 }

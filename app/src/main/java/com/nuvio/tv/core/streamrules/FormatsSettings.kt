@@ -76,6 +76,9 @@ object Aggregators {
         return MARKERS.any { it in lower }
     }
 
+    /** AIOStreams lets its viewers lay out the text of every source; Arc can't tell their layout from one it came with. */
+    fun isAioStreams(vararg names: String): Boolean = names.any { "aiostreams" in it.lowercase().replace(" ", "") }
+
     /** By manifest id or name as well, so a renamed copy is still known. */
     fun recognises(manifestId: String, manifestName: String, displayName: String): Boolean =
         sortsItself(manifestId) || sortsItself(manifestName) || sortsItself(displayName)

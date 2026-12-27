@@ -20,6 +20,25 @@ class TitleKindTest {
     }
 
     @Test
+    fun `an episode picked by hand brings its own length, one without a length keeps the show's`() {
+        fun ep(minutes: Int?) = Video(id = "x", title = "", released = null, thumbnail = null, season = 1, episode = 1, overview = null, runtime = minutes)
+        assertEquals(22, TitleKind.minutesFor(ep(22), 60))
+        assertEquals(60, TitleKind.minutesFor(ep(null), 60))
+        assertEquals(60, TitleKind.minutesFor(ep(0), 60))
+        assertEquals(60, TitleKind.minutesFor(null, 60))
+        assertNull(TitleKind.minutesFor(ep(null), null))
+    }
+
+    @Test
+    fun `every place that changes the episode in the player follows its length`() {
+        val player = listOf(java.io.File("src/main/java"), java.io.File("app/src/main/java")).first { it.isDirectory }
+            .resolve("com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt").readLines()
+        val changes = player.indices.filter { player[it].trimStart().startsWith("currentEpisode = targetVideo") }
+        assertEquals(2, changes.size)
+        changes.forEach { assertEquals("followEpisodeLength(targetVideo)", player[it + 1].trim()) }
+    }
+
+    @Test
     fun `a season with an episode still to come is airing`() {
         val now = Instant.parse("2026-12-20T00:00:00Z")
         fun ep(season: Int, released: String?) = Video(id = "x:$season", title = "", released = released, thumbnail = null, season = season, episode = 1, overview = null)
