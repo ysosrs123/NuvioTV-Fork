@@ -31,6 +31,14 @@ object ArcDeadProcessLog {
             """ F/|FORTIFY|CHECK failed|Runtime aborting|libc\s*:"""
     )
 
+    /** The drawing code names the graphics driver's error in lines of its own just before it stops the process. */
+    private val GL_ERROR = Regex("""\bGL error:""")
+    private const val GL_ERRORS_KEPT = 10
+    private val GL_ERROR_LINES = listOf("OpenGLRenderer:E", "*:S")
+
+    private val DUMPED_THREAD = Regex("""^\S+ \S+ (F/[^(]*\(\s*\d+\)): .*"[^"]*" prio=\d+ tid=\d+ """)
+    private val ABORTING_THREAD = Regex("""^\S+ \S+ (F/[^(]*\(\s*\d+\)): .*Aborting thread:""")
+
     private var dir: File? = null
     private val captured = java.util.concurrent.CountDownLatch(1)
 
@@ -73,7 +81,8 @@ object ArcDeadProcessLog {
         exits.forEach { exit ->
             val file = File(target, fileName(exit.timestamp, exit.pid))
             if (file.exists()) return@forEach
-            val lines = (crashOf(readLog("crash"), exit.pid) + readLog("main", exit.pid)).sortedBy { it.take(TIME_LENGTH) }
+            val lines = (crashOf(readLog("crash"), exit.pid) + readLog("main", exit.pid) +
+                readLog("main", exit.pid, GL_ERROR_LINES)).distinct().sortedBy { it.take(TIME_LENGTH) }
             val kept = pick(lines.map { it.redactLinksForLog() })
             if (kept.isNotEmpty()) file.writeText((listOf(HEADER) + kept).joinToString("\n"))
             else file.writeText("$HEADER\nno log lines of the crashed run were left")
@@ -96,10 +105,15 @@ object ArcDeadProcessLog {
     private val WRITER = Regex("""^\S+ \S+ [A-Z]/.*?\(\s*(\d+)\): ?""")
     private val HANDLER = Regex("""^\S+ \S+ F/DEBUG\s*\(\s*(\d+)\):""")
 
-    private fun readLog(buffer: String, pid: Int? = null): List<String> {
+    /** With [only] the whole buffer is searched for those tags; a thread dump alone can fill the last [READ_LINES]. */
+    private fun readLog(buffer: String, pid: Int? = null, only: List<String> = emptyList()): List<String> {
         val lines = ArrayList<String>()
         val process = runCatching {
-            ProcessBuilder(listOf("logcat", "-d", "-b", buffer, "-v", "time", "-t", READ_LINES.toString()) + listOfNotNull(pid?.let { "--pid=$it" }))
+            ProcessBuilder(
+                listOf("logcat", "-d", "-b", buffer, "-v", "time") +
+                    (if (only.isEmpty()) listOf("-t", READ_LINES.toString()) else emptyList()) +
+                    listOfNotNull(pid?.let { "--pid=$it" }) + only
+            )
                 .redirectErrorStream(true)
                 .start()
         }.getOrNull() ?: return emptyList()
@@ -113,14 +127,32 @@ object ArcDeadProcessLog {
         return synchronized(lines) { lines.filter { it.isNotBlank() && !it.startsWith("---------") && !it.startsWith("logcat:") } }
     }
 
-    /** The crash lines first, then the last screens, then the last lines of the run, each text once, within [MAX_BYTES]. */
-    internal fun pick(lines: List<String>, tail: Int = TAIL_LINES, maxBytes: Int = MAX_BYTES): List<String> {
+    /**
+     * Android dumps every thread when it stops a process, usually the one that stopped it first, and that one again at
+     * the end with its error. Only the first and that last part are kept.
+     */
+    internal fun firstDumpedThread(lines: List<String>): List<String> {
+        val threads = HashMap<String, Int>()
+        return lines.filter { line ->
+            ABORTING_THREAD.find(line)?.let { threads[it.groupValues[1]] = 0 }
+            DUMPED_THREAD.find(line)?.let { threads.merge(it.groupValues[1], 1, Int::plus) }
+            threads.none { (writer, seen) -> seen > 1 && line.startsWith(writer, TIME_LENGTH + 1) }
+        }
+    }
+
+    /**
+     * The graphics driver's errors first, then the crash lines, the last screens and the last lines of the run, each
+     * text once, within [MAX_BYTES].
+     */
+    internal fun pick(all: List<String>, tail: Int = TAIL_LINES, maxBytes: Int = MAX_BYTES): List<String> {
+        val lines = firstDumpedThread(all)
+        val glErrors = lines.filter { GL_ERROR.containsMatchIn(it) }.distinctBy { it.drop(TIME_LENGTH) }.takeLast(GL_ERRORS_KEPT)
         val important = lines.filter { IMPORTANT.containsMatchIn(it) }
         val trail = lines.filter { ArcBreadcrumbs.LOG_TAG in it }.takeLast(TRAIL_LINES)
         val last = lines.asReversed().distinctBy { it.drop(TIME_LENGTH) }.take(tail).asReversed().filter { it !in important }
         val out = ArrayList<String>()
         var bytes = 0
-        for (line in (important + trail + last).distinct()) {
+        for (line in (glErrors + important + trail + last).distinct()) {
             val size = line.length + 1
             if (bytes + size > maxBytes) break
             out += line

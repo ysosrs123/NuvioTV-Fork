@@ -52,6 +52,25 @@ class ExitFindingTest {
         assertEquals("box_low_memory", found!!.key)
     }
 
+    @Test
+    fun aDetailReadEarlierInAFilmStillCountsButNotOutsideOne() {
+        fun find(readAgoS: Int, playing: Boolean) = ExitRules.lowMemoryArcNormal(
+            exit(UnexpectedExitKind.LowMemory),
+            snapshot(smallerArc.map {
+                when {
+                    it.startsWith("Memory detail") -> "$it (read $readAgoS s ago)"
+                    it.startsWith("Playing:") -> "Playing: ${if (playing) "yes" else "no"}"
+                    else -> it
+                }
+            }),
+            boxTotalMb = 1919L
+        )
+        assertEquals(280L, find(540, playing = true)?.arcMb)
+        assertEquals(280L, find(600, playing = true)?.arcMb)
+        assertNull(find(601, playing = true))
+        assertNull(find(540, playing = false))
+    }
+
     /** Swapped memory counts, by the same measure as the idle rule: 379 + 43 MB is over 350 MB, so Arc was not small. */
     @Test
     fun pausedFilmOnA2GbBoxCountsSwapAndIsNotCalledNormal() {

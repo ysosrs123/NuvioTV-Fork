@@ -65,11 +65,13 @@ object ArcHeartbeat {
     @Volatile private var playing: () -> Boolean = { false }
     @Volatile private var writeSoon: (() -> Unit)? = null
     @Volatile private var lastPressureWriteMs = 0L
+    @Volatile private var lastWarningMs = 0L
     @Volatile private var fullWritten = false
     @Volatile private var freshReadings = false
     private var detailLine: String? = null
     private var detailAtMs = 0L
     private var detailNativeMb = 0L
+    private val openFiles = OpenFilesReading(OpenFilesGuard::lines)
     @Volatile private var earlyWrites = 0
     @Volatile private var seenInFront = false
     private val INTRO_STEPS = setOf("intro_surface", "intro_started", "intro_fallback", "intro_finished")
@@ -273,6 +275,7 @@ object ArcHeartbeat {
 
     private fun noteTrim(level: Int) {
         val isPlaying = runCatching(playing).getOrDefault(false)
+        lastWarningMs = SystemClock.elapsedRealtime()
         val line = trimEntry(SimpleDateFormat("HH:mm:ss", Locale.US).format(Date()), level, isPlaying, MemoryPressure.inFront)
         synchronized(trims) {
             if (trims.size == TRIMS_KEPT) trims.removeFirst()
@@ -387,6 +390,7 @@ object ArcHeartbeat {
         val nowMs = SystemClock.elapsedRealtime()
         val fresh = freshReadings
         freshReadings = false
+        val isPlaying = runCatching(playing).getOrDefault(false)
         val space = if (android.os.Process.is64Bit()) null else runCatching { AddressSpaceSample.read(nowMs, fresh) }.getOrNull()
         val lines = buildList {
             add("time=${System.currentTimeMillis()}")
@@ -408,16 +412,21 @@ object ArcHeartbeat {
                 (swap?.let { ", swap free ${it.swapFreeMb} of ${it.swapTotalMb} MB" } ?: ""))
             meminfoLine(meminfo)?.let(::add)
             add("Thermal status: $thermal")
-            if (HeartbeatCadence.due(detailLine?.let { detailAtMs }, detailNativeMb, nativeMb, nowMs, fresh, DETAIL_MOVE_MB)) {
-                readDetail(nowMs, nativeMb)
+            val detailReadMs = detailLine?.let { detailAtMs }
+            val detailDue = if (isPlaying) {
+                HeartbeatCadence.dueWhilePlaying(
+                    detailReadMs, detailNativeMb, nativeMb, nowMs, fresh, DETAIL_MOVE_MB, warned = lastWarningMs > detailAtMs
+                )
+            } else {
+                HeartbeatCadence.due(detailReadMs, detailNativeMb, nativeMb, nowMs, fresh, DETAIL_MOVE_MB)
             }
+            if (detailDue) readDetail(nowMs, nativeMb)
             detailLine?.let { add(HeartbeatCadence.withAge(it, nowMs - detailAtMs)) }
             graphicsTrendLine(graphicsTrend.toList())?.let(::add)
             AddressSpaceSample.mapsLine(space, nowMs)?.let(::add)
             AddressSpaceSample.kindsLine(space, nowMs)?.let(::add)
             runCatching { NativeMemoryItems.line(context, names) }.getOrNull()?.let(::add)
-            val isPlaying = runCatching(playing).getOrDefault(false)
-            addAll(OpenFilesGuard.lines(playing = isPlaying))
+            addAll(openFiles.lines(isPlaying, nowMs, nativeMb, fresh, DETAIL_MOVE_MB, lastWarningMs))
             com.nuvio.tv.core.image.PictureMemoryRelease.lastReleaseLine(nowMs)?.let(::add)
             add("Playing: ${if (isPlaying) "yes" else "no"}")
             if (isPlaying) addAll(runCatching { PlaybackMemoryFacts.lines() }.getOrDefault(emptyList()))

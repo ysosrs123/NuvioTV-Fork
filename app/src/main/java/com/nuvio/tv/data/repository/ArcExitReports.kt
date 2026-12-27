@@ -151,11 +151,17 @@ internal object ExitRules {
     const val IDLE_ARC_MAX_MB = 350L
     const val IDLE_HEAP_MAX_PERCENT = 60
     private val JAVA_HEAP = Regex("""Java heap: (\d+) of (\d+) MB""")
-    private val AGED_LINE = Regex("""\(read \d+ s ago\)$""")
+    private val AGED_LINE = Regex("""\(read (\d+) s ago\)$""")
 
-    /** A detail line the snapshot reused from an earlier minute says too little about the moment of the exit. */
-    private fun currentDetail(lines: List<String>): String? =
-        lines.firstOrNull { it.startsWith("Memory detail:") }?.takeUnless { AGED_LINE.containsMatchIn(it) }
+    /**
+     * A detail line the snapshot reused from an earlier minute says too little about the moment of the exit, except
+     * while a film plays: there one is read that seldom, and again when memory moves or Android warns.
+     */
+    private fun currentDetail(lines: List<String>): String? {
+        val detail = lines.firstOrNull { it.startsWith("Memory detail:") } ?: return null
+        val ageS = AGED_LINE.find(detail)?.let { it.groupValues[1].toLongOrNull() ?: return null } ?: return detail
+        return detail.takeIf { "Playing: yes" in lines && ageS * 1000 <= HeartbeatCadence.MAX_AGE_PLAYING_MS }
+    }
 
     private val ARC_TOTAL = Regex("""\btotal (\d+) MB, swapped (\d+) MB""")
 

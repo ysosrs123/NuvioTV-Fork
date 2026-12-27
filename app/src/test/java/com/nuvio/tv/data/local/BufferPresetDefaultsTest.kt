@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.emptyPreferences
+import com.nuvio.tv.core.player.NativeMemorySupport
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.ui.screens.player.NuvioExoPlayerPerformanceHelper
 import io.mockk.every
@@ -33,17 +34,6 @@ class BufferPresetDefaultsTest {
             mutex.withLock { transform(data.value).also { data.value = it } }
     }
 
-    // The unit-test android.jar reports API 0, so native memory could never be switched on.
-    private fun setSdkInt(value: Int) {
-        val field = android.os.Build.VERSION::class.java.getField("SDK_INT")
-        val unsafeClass = Class.forName("sun.misc.Unsafe")
-        val unsafe = unsafeClass.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
-        val base = unsafeClass.getMethod("staticFieldBase", java.lang.reflect.Field::class.java).invoke(unsafe, field)
-        val offset = unsafeClass.getMethod("staticFieldOffset", java.lang.reflect.Field::class.java).invoke(unsafe, field) as Long
-        unsafeClass.getMethod("putInt", Any::class.java, Long::class.javaPrimitiveType, Int::class.javaPrimitiveType)
-            .invoke(unsafe, base, offset, value)
-    }
-
     private fun setBoxRam(bytes: Long) {
         NuvioExoPlayerPerformanceHelper::class.java.getDeclaredField("cachedDevicePhysicalRamBytes")
             .apply { isAccessible = true }.setLong(NuvioExoPlayerPerformanceHelper, bytes)
@@ -51,12 +41,12 @@ class BufferPresetDefaultsTest {
 
     @After
     fun restore() {
-        setSdkInt(0)
+        NativeMemorySupport.sdkInt = android.os.Build.VERSION.SDK_INT
         NuvioExoPlayerPerformanceHelper.clearCache()
     }
 
     private fun withStore(ramBytes: Long, block: suspend (PlayerSettingsDataStore) -> Unit) = runBlocking {
-        setSdkInt(30)
+        NativeMemorySupport.sdkInt = 30
         setBoxRam(ramBytes)
         val memory = MemoryStore()
         val manager = mockk<ProfileManager>()

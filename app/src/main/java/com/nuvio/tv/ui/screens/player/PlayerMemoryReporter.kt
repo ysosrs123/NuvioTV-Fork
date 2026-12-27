@@ -21,7 +21,8 @@ import java.util.concurrent.Executors
 object PlayerMemoryReporter {
 
     private const val TAG = "PlayerMemory"
-    private const val SAMPLE_INTERVAL_MS = 60_000L
+    private const val SECOND_SAMPLE_AFTER_MS = 60_000L
+    private const val SAMPLE_INTERVAL_MS = 10 * 60_000L
     private const val FINAL_DELAY_MS = 3_000L
     internal const val THREAD_NAME = "player-memory"
 
@@ -74,15 +75,18 @@ object PlayerMemoryReporter {
         peakRssMb = 0
         val appContext = context.applicationContext
         samplerJob = scope.launch {
+            var taken = 0
             while (isActive) {
                 val aheadMs = withContext(Dispatchers.Main) {
                     runCatching { bufferedAheadProvider?.invoke() }.getOrNull() ?: -1L
                 }
                 Log.i(TAG, "MEM_SAMPLE: aheadMs=$aheadMs ${snapshot(appContext)}")
-                delay(SAMPLE_INTERVAL_MS)
+                delay(sampleDelayMs(++taken))
             }
         }
     }
+
+    internal fun sampleDelayMs(taken: Int): Long = if (taken <= 1) SECOND_SAMPLE_AFTER_MS else SAMPLE_INTERVAL_MS
 
     // Held against idle shows whether growth outgrew the native arena pool, which the
     // allocator's own recycling would otherwise hide.

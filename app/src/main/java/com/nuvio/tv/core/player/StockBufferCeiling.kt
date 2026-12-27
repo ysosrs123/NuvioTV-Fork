@@ -22,6 +22,8 @@ class StockBufferCeiling(
     /** What the box can give the buffer now, given everything the allocator holds; negative for no limit. */
     private val boxCap: (footprintBytes: Long) -> Long = { -1L },
     private val clock: () -> Long = SystemClock::elapsedRealtime,
+    /** The size this film starts with on a box short of memory ([startSize]); negative for no limit. */
+    @Volatile var startCapBytes: Long = -1L,
 ) {
     @Volatile private var readAtMs = Long.MIN_VALUE
     @Volatile private var boxReadAtMs = Long.MIN_VALUE
@@ -52,11 +54,13 @@ class StockBufferCeiling(
     fun reached(heldBytes: Long, footprintBytes: Long, lowAhead: Boolean): Boolean {
         refresh(footprintBytes)
         val stop = heldBytes >= reserveBytes ||
-            (!lowAhead && (heldBytes >= shareBytes || (boxBytes >= 0L && heldBytes >= boxBytes)))
+            (!lowAhead && (heldBytes >= shareBytes || (boxBytes >= 0L && heldBytes >= boxBytes) ||
+                (startCapBytes >= 0L && heldBytes >= startCapBytes)))
         if (stop && !told) {
             told = true
             Log.i(TAG, "BUFFER_GATE: stock ceiling heldMb=${heldBytes / MB} shareMb=${shareBytes / MB} " +
                 "reserveMb=${reserveBytes / MB} boxMb=${if (boxBytes < 0L) "none" else (boxBytes / MB).toString()} " +
+                "startMb=${if (startCapBytes < 0L) "none" else (startCapBytes / MB).toString()} " +
                 "lowAhead=$lowAhead")
         }
         return stop
@@ -110,6 +114,50 @@ class StockBufferCeiling(
             if (totalRamBytes !in 1 until BufferSizing.PIECE_CAP_RAM_BYTES || free == null) return -1L
             val sized = BufferSizing.sizedBudgetMb(stockTargetMb, free, 0, heldByBufferMb, fourKInAppMemory, floorMb)
             return if (sized >= stockTargetMb) -1L else sized * MB
+        }
+
+        /** What a film's stock buffer starts with and why; [sizedMb] equals [stockMb] when nothing changes. */
+        data class StartSize(val stockMb: Int, val sizedMb: Int, val why: String) {
+            val capBytes: Long get() = if (sizedMb >= stockMb) -1L else sizedMb * MB
+        }
+
+        /** Boxes from [BufferSizing.PIECE_CAP_RAM_BYTES] up to [BufferSizing.SWAP_SIZING_RAM_BYTES]. */
+        fun sizesStart(totalRamBytes: Long): Boolean =
+            totalRamBytes >= BufferSizing.PIECE_CAP_RAM_BYTES && BufferSizing.swapSizesStart(totalRamBytes)
+
+        /**
+         * The stock buffer's size at a film's start on a box of [sizesStart]. It is smaller only with swap used up and
+         * too little memory for the full buffer, the decoder and [engineMb] (what the Usenet engine may still take)
+         * above the low-memory line, and then by no more than what is missing.
+         */
+        fun startSize(
+            totalRamBytes: Long,
+            free: BufferSizing.FreeMemory?,
+            engineMb: Int,
+            heldByBufferMb: Int,
+            fourKInAppMemory: Boolean,
+            bitrateBps: Long,
+            stockMb: Int = STOCK_TARGET_MB,
+        ): StartSize {
+            if (!sizesStart(totalRamBytes)) return StartSize(stockMb, stockMb, "other_box")
+            if (free == null) return StartSize(stockMb, stockMb, "memory_unknown")
+            if (!BufferSizing.swapUsedUp(free)) return StartSize(stockMb, stockMb, "swap_left")
+            // The wider margin for a used-up swap is where the memory keeper cuts; it does not cut stock buffers.
+            val sized = BufferSizing.sizedBudgetMb(
+                stockMb, free.copy(swapFreeMb = -1L), engineMb, heldByBufferMb, fourKInAppMemory, startFloorMb(bitrateBps),
+            )
+            return StartSize(stockMb, sized, if (sized < stockMb) "short" else "room")
+        }
+
+        const val START_FLOOR_SECONDS = 8L
+        /** [START_FLOOR_SECONDS] at 100 Mbit/s. */
+        const val START_FLOOR_MAX_MB = 96
+
+        /** The least a film starts with: [START_FLOOR_SECONDS] of it, at 80 Mbit/s while its bitrate is not known. */
+        fun startFloorMb(bitrateBps: Long): Int {
+            val rate = if (bitrateBps > 0L) bitrateBps / 8L else BufferSizing.DEFAULT_BACK_BUFFER_BYTES_PER_SECOND
+            return ((rate * START_FLOOR_SECONDS + MB - 1) / MB)
+                .coerceIn(BufferSizing.MIN_SIZED_BUFFER_MB.toLong(), START_FLOOR_MAX_MB.toLong()).toInt()
         }
 
         /** Media3's own target for a film with one video and one audio track, rounded up. */

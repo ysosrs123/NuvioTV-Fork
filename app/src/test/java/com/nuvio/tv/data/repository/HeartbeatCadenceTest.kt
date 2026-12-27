@@ -32,6 +32,47 @@ class HeartbeatCadenceTest {
         assertTrue(HeartbeatCadence.due(start, 500, 500, start + 1_000, force = true, moveMb = 32))
     }
 
+    private fun duePlaying(ageMs: Long, mark: Long = 500, force: Boolean = false, warned: Boolean = false) =
+        HeartbeatCadence.dueWhilePlaying(start, 500, mark, start + ageMs, force, moveMb = 48, warned = warned)
+
+    @Test
+    fun `a quiet film gets a reading every ten minutes`() {
+        assertFalse(duePlaying(HeartbeatCadence.MAX_AGE_MS))
+        assertFalse(duePlaying(HeartbeatCadence.MAX_AGE_PLAYING_MS - 1))
+        assertTrue(duePlaying(HeartbeatCadence.MAX_AGE_PLAYING_MS))
+        assertTrue(HeartbeatCadence.dueWhilePlaying(null, 0, 500, start, force = false, moveMb = 48, warned = false))
+    }
+
+    @Test
+    fun `during a film a big move or a warning brings the next reading forward, a strong warning at once`() {
+        assertFalse(duePlaying(HeartbeatCadence.MAX_AGE_MS - 1, mark = 600))
+        assertTrue(duePlaying(HeartbeatCadence.MAX_AGE_MS, mark = 548))
+        assertTrue(duePlaying(HeartbeatCadence.MAX_AGE_MS, mark = 452))
+        assertFalse(duePlaying(HeartbeatCadence.MAX_AGE_MS - 1, warned = true))
+        assertTrue(duePlaying(HeartbeatCadence.MAX_AGE_MS, warned = true))
+        assertTrue(duePlaying(1_000, force = true))
+    }
+
+    @Test
+    fun `during a film the open files are walked once and written again with their age`() {
+        val walks = mutableListOf<Boolean>()
+        val files = OpenFilesReading { playing -> walks += playing; listOf("Picture buffers: ${walks.size}") }
+        fun at(minute: Int, playing: Boolean, force: Boolean = false, warnedAt: Int = 0) =
+            files.lines(playing, start + minute * 60_000L, 500, force, 48, start + warnedAt * 60_000L).single()
+
+        assertEquals("Picture buffers: 1", at(0, playing = false))
+        assertEquals("Picture buffers: 2", at(1, playing = false))
+        assertEquals("Picture buffers: 3", at(2, playing = true))
+        assertEquals("Picture buffers: 3", at(3, playing = true))
+        assertEquals("Picture buffers: 3 (read 540 s ago)", at(11, playing = true))
+        assertEquals("Picture buffers: 4", at(12, playing = true))
+        assertEquals("Picture buffers: 5", at(13, playing = true, force = true))
+        assertEquals("Picture buffers: 5 (read 120 s ago)", at(15, playing = true, warnedAt = 14))
+        assertEquals("Picture buffers: 6", at(16, playing = true, warnedAt = 14))
+        assertEquals("Picture buffers: 7", at(17, playing = false))
+        assertEquals(listOf(false, false, true, true, true, true, false), walks)
+    }
+
     @Test
     fun `an old reading shows its age and a recent one does not`() {
         assertEquals("Address maps: 9", HeartbeatCadence.withAge("Address maps: 9", 60_000))

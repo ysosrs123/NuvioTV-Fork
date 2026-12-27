@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import com.nuvio.tv.core.report.ReportBusy
+import com.nuvio.tv.core.report.StackReadGuard
 import java.io.File
 
 /**
@@ -153,6 +154,7 @@ object ArcMainWatchdog {
             main.postAtFrontOfQueue(answer)
             var startedWallMs = 0L
             var log: List<String> = emptyList()
+            var frames: List<String> = emptyList()
             var others: List<String> = emptyList()
             var othersAtMs = 0L
             while (true) {
@@ -167,9 +169,10 @@ object ArcMainWatchdog {
                 }
                 val mainThread = Looper.getMainLooper().thread
                 val state = mainThread.state
-                val stack = mainThread.stackTrace.take(MAX_FRAMES)
-                val frames = stack.map { "at $it" }
-                if (othersAtMs == 0L || stuckMs - othersAtMs >= OTHERS_EVERY_MS) {
+                val mayRead = StackReadGuard.mayRead()
+                val stack = if (mayRead) mainThread.stackTrace.take(MAX_FRAMES) else emptyList()
+                if (mayRead) frames = stack.map { "at $it" } else if (frames.isEmpty()) frames = listOf("stack ${StackReadGuard.SKIPPED}")
+                if (mayRead && (othersAtMs == 0L || stuckMs - othersAtMs >= OTHERS_EVERY_MS)) {
                     others = runCatching { otherThreads(mainThread) }.getOrDefault(emptyList())
                     othersAtMs = stuckMs
                 }
