@@ -40,8 +40,10 @@ class PluginDataStore @Inject constructor(
         private const val MAX_PLUGIN_PROVIDER_PLAYS = 40
     }
 
-    private fun effectiveProfileId(): Int {
-        PluginSyncProfile.current()?.let { return it }
+    private fun effectiveProfileId(): Int = PluginSyncProfile.current() ?: activeListOwnerId()
+
+    /** The profile that owns the plugin list the viewer sees now: profile 1 while the active profile borrows it. */
+    internal fun activeListOwnerId(): Int {
         val active = profileManager.activeProfile
         return effectivePluginProfileId(
             usesPrimaryPlugins = active?.usesPrimaryPlugins == true,

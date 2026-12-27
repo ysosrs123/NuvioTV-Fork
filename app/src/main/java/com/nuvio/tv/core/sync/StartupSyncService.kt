@@ -8,6 +8,7 @@ import com.nuvio.tv.core.logging.forLog
 import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.core.plugin.PluginManager
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.recommendations.TvRecommendationManager
 import com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache
 import com.nuvio.tv.data.local.StartupSyncPreferences
 import com.nuvio.tv.data.local.effectivePluginProfileId
@@ -51,6 +52,7 @@ private const val FOREGROUND_ACTIVITY_PULL_DELAY_MS = 2_500L
 private const val FOREGROUND_ACTIVITY_PULL_MIN_INTERVAL_MS = 2 * 60_000L
 private const val FOREGROUND_PANEL_PULL_MIN_INTERVAL_MS = 15 * 60_000L
 private const val PERIODIC_SURFACE_PULL_INTERVAL_MS = 15 * 60_000L
+private const val PLAYER_IDLE_PULL_MS = 15 * 60_000L
 private const val PROFILE_LIST_RETRY_MS = 5_000L
 private const val PLUGIN_STARTUP_REFRESH_DELAY_MS = 60_000L
 
@@ -431,8 +433,12 @@ class StartupSyncService @Inject constructor(
 
         activityPullJob = scope.launch {
             if (delayMs > 0L) delay(delayMs)
-            // A pull due in the first minute of playback waits for it to settle in.
-            PlayerSessionTracker.settled.first { it }
+            // One pull waits through a film, however many come due, and runs when the player closes or stays paused.
+            PlayerSessionTracker.awaitClosedOrIdle(
+                playing = TvRecommendationManager.isPlaybackActive,
+                idleMs = PLAYER_IDLE_PULL_MS,
+                restMs = FOREGROUND_ACTIVITY_PULL_DELAY_MS
+            )
             val currentState = authManager.authState.value as? AuthState.FullAccount ?: return@launch
             if (pullKey(currentState.userId) != key || startupPullJob?.isActive == true) return@launch
             val profileId = profileManager.activeProfileId.value
@@ -906,7 +912,7 @@ class StartupSyncService @Inject constructor(
         if (!pluginStartupRefreshStarted.compareAndSet(false, true)) return
         scope.launch {
             delay(PLUGIN_STARTUP_REFRESH_DELAY_MS)
-            PlayerSessionTracker.settled.first { it }
+            PlayerSessionTracker.awaitClosed()
             pluginManager.get().refreshAllRepositories()
         }
     }

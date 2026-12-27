@@ -12,6 +12,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Whose PIN a sign-out needs, and a profile with a limit that is the reason. */
 data class SignOutPin(val owner: UserProfile, val limitedName: String)
@@ -48,14 +49,21 @@ class SignOutPinGate @Inject constructor(
         if (limited.isEmpty()) return null
         val profiles = profileManager.profiles.first { list -> list.any { it.isPrimary } }
         val owner = profiles.first { it.isPrimary }
+        if (!ownerHasPin(owner.id)) return null
+        return SignOutPin(owner, profiles.firstOrNull { it.id in limited }?.name.orEmpty())
+    }
+
+    /** The account is asked when this box doesn't know. True without an answer; without a sign-in there is no PIN to ask for. */
+    suspend fun ownerHasPin(ownerId: Int): Boolean {
         val known = try {
-            locks.pinEnabled.first()[owner.id]
+            locks.pinEnabled.first()[ownerId]
         } catch (_: IOException) {
             null
         }
-        val hasPin = known ?: profileSync.pullProfileLockStates().getOrNull()?.let { it[owner.id] ?: false }
-        if (hasPin == false) return null
-        return SignOutPin(owner, profiles.firstOrNull { it.id in limited }?.name.orEmpty())
+        if (known != null) return known
+        if (!mayAsk) return false
+        val states = withTimeoutOrNull(ASK_ACCOUNT_MS) { profileSync.pullProfileLockStates().getOrNull() } ?: return true
+        return states[ownerId] ?: false
     }
 
     suspend fun verify(owner: UserProfile, pin: String): Result<SupabaseProfilePinVerifyResult> =
@@ -63,5 +71,6 @@ class SignOutPinGate @Inject constructor(
 
     private companion object {
         const val PRIMARY = 1
+        const val ASK_ACCOUNT_MS = 8_000L
     }
 }

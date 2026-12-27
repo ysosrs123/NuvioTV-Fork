@@ -52,7 +52,8 @@ class ProfileGonePickTest {
             },
             mockk<RatingLimitGate>(relaxed = true) { every { limits } returns MutableStateFlow(emptyMap()) },
             mockk(relaxed = true), mockk(relaxed = true),
-            mockk<com.nuvio.tv.core.profile.ProfilePinMarks>(relaxed = true) { coEvery { refresh() } returns true }
+            mockk<com.nuvio.tv.core.profile.ProfilePinMarks>(relaxed = true) { coEvery { refresh() } returns true },
+                mockk(relaxed = true)
         )
     }
 

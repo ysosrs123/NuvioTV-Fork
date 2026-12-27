@@ -3,6 +3,7 @@ package com.nuvio.tv.core.sync
 import com.nuvio.tv.core.auth.AuthManager
 import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.recommendations.TvRecommendationManager
 import com.nuvio.tv.core.util.AppUiStarted
 import com.nuvio.tv.data.repository.LibraryRepositoryImpl
 import com.nuvio.tv.domain.model.AuthState
@@ -60,23 +61,33 @@ class StartupSyncProfileListTest {
         every { AppUiStarted.started } returns MutableStateFlow(false)
         PlayerSessionTracker.timerScope = CoroutineScope(dispatcher)
         PlayerSessionTracker.closeHandOff = { it.run() }
+        TvRecommendationManager.isPlaybackActive.value = false
     }
 
     @After
     fun tearDown() {
         sessions.forEach { it.close() }
+        TvRecommendationManager.isPlaybackActive.value = false
         PlayerSessionTracker.timerScope = timerScope
         PlayerSessionTracker.closeHandOff = closeHandOff
         unmockkObject(AppUiStarted)
         unmockkStatic(Dispatchers::class)
     }
 
-    private fun play() = PlayerSessionTracker.open().also { sessions += it; it.firstFrame() }
+    private fun play() = PlayerSessionTracker.open().also {
+        sessions += it
+        it.firstFrame()
+        TvRecommendationManager.isPlaybackActive.value = true
+    }
 
-    private fun service(): StartupSyncService {
+    private fun service(
+        account: AuthState = AuthState.FullAccount("user-a", "a@example.com"),
+        plugins: com.nuvio.tv.core.plugin.PluginManager = mockk(relaxed = true)
+    ): StartupSyncService {
         val auth = mockk<AuthManager>(relaxed = true)
-        every { auth.authState } returns MutableStateFlow(AuthState.FullAccount("user-a", "a@example.com"))
+        every { auth.authState } returns MutableStateFlow(account)
         val profileManager = mockk<ProfileManager>(relaxed = true)
+        every { profileManager.activeProfileReady } returns MutableStateFlow(true)
         every { profileManager.activeProfileId } returns active
         every { profileManager.isProfileDeleted(any()) } answers { firstArg<Int>() in deleted }
         val profiles = mockk<ProfileSyncService>()
@@ -116,7 +127,7 @@ class StartupSyncProfileListTest {
         coEvery { watchProgress.shouldUseSupabaseWatchProgressSync(any()) } returns false
         return StartupSyncService(
             auth, mockk(relaxed = true), addons, mockk(relaxed = true), homeRows, watchProgress, library,
-            mockk(relaxed = true), settings, mockk(relaxed = true), profiles, mockk(relaxed = true),
+            mockk(relaxed = true), settings, mockk(relaxed = true), profiles, dagger.Lazy { plugins },
             mockk(relaxed = true), mockk(relaxed = true), libraryRepository, mockk(relaxed = true), profileManager,
             mockk(relaxed = true), mockk(relaxed = true), pinMarks
         )
@@ -172,14 +183,85 @@ class StartupSyncProfileListTest {
         advanceTimeBy(2 * 60_000L)
         sync.startPeriodicSurfacePulls()
         advanceTimeBy(60 * 60_000L)
+        sync.stopPeriodicSurfacePulls()
         assertEquals(5, active.value)
         assertEquals(0, listReads)
-        assertTrue("the rest still syncs during a film", librariesOf.isNotEmpty())
-        sync.stopPeriodicSurfacePulls()
+        assertTrue("nothing is pulled during a film", librariesOf.isEmpty())
         film.close()
         advanceUntilIdle()
         assertEquals(1, active.value)
         assertEquals(1, listReads)
+    }
+
+    @Test
+    fun `the account is pulled once when a long film ends, and every fifteen minutes from then on`() = runTest(dispatcher) {
+        val sync = service()
+        sync.startPeriodicSurfacePulls()
+        val film = play()
+        advanceTimeBy(3 * 60 * 60_000L)
+        val during = librariesOf.size
+        film.close()
+        sync.requestNavigationSync()
+        advanceTimeBy(60_000L)
+        val after = librariesOf.size
+        advanceTimeBy(15 * 60_000L)
+        sync.stopPeriodicSurfacePulls()
+        assertEquals(listOf(0, 1, 2), listOf(during, after, librariesOf.size))
+    }
+
+    @Test
+    fun `a film left paused lets the account through, and a removed profile still closes after it`() = runTest(dispatcher) {
+        goneOnAccount = true
+        val sync = service()
+        val film = play()
+        sync.startPeriodicSurfacePulls()
+        advanceTimeBy(60 * 60_000L)
+        TvRecommendationManager.isPlaybackActive.value = false
+        advanceTimeBy(14 * 60_000L)
+        val shortPause = librariesOf.size
+        advanceTimeBy(2 * 60_000L)
+        val longPause = librariesOf.size
+        advanceTimeBy(8 * 60 * 60_000L)
+        sync.stopPeriodicSurfacePulls()
+        assertEquals(listOf(0, 1), listOf(shortPause, longPause))
+        assertTrue("the account keeps coming through a night", librariesOf.size >= 16)
+        assertEquals(5, active.value)
+        film.close()
+        advanceUntilIdle()
+        assertEquals(1, active.value)
+    }
+
+    @Test
+    fun `a pause that ends in time starts the wait again`() = runTest(dispatcher) {
+        val sync = service()
+        val film = play()
+        sync.requestForegroundSync()
+        repeat(4) {
+            TvRecommendationManager.isPlaybackActive.value = false
+            advanceTimeBy(14 * 60_000L)
+            TvRecommendationManager.isPlaybackActive.value = true
+            advanceTimeBy(5 * 60_000L)
+        }
+        assertEquals(emptyList<Int>(), librariesOf)
+        film.close()
+        advanceUntilIdle()
+        assertEquals(listOf(5), librariesOf)
+    }
+
+    @Test
+    fun `the plug-in repositories are refreshed once, after the film`() = runTest(dispatcher) {
+        every { AppUiStarted.started } returns MutableStateFlow(true)
+        var refreshes = 0
+        val plugins = mockk<com.nuvio.tv.core.plugin.PluginManager>(relaxed = true) {
+            coEvery { refreshAllRepositories() } coAnswers { refreshes++; Unit }
+        }
+        val film = play()
+        service(AuthState.SignedOut, plugins)
+        advanceTimeBy(3 * 60 * 60_000L)
+        assertEquals(0, refreshes)
+        film.close()
+        advanceTimeBy(60 * 60_000L)
+        assertEquals(1, refreshes)
     }
 
     @Test

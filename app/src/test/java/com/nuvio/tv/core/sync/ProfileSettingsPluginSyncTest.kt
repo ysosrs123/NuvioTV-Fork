@@ -418,7 +418,8 @@ class ProfileSettingsPluginSyncTest {
             mockk(relaxed = true), mockk<ProfileSettingsSyncStateStore>(relaxed = true) {
                 every { accountRead(any(), any()) } returns true
                 every { pending(any()) } returns null
-            }
+            },
+            mockk(relaxed = true)
         )
         services += service
         val plugins = PluginDataStore(mockk(relaxed = true), Moshi.Builder().build(), factory, profileManager)

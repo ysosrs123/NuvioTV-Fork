@@ -232,7 +232,8 @@ class ProfileSettingsSyncService @Inject constructor(
     private val tmdbSettingsDataStore: TmdbSettingsDataStore,
     private val metaRepository: MetaRepository,
     private val cwEnrichmentCache: ContinueWatchingEnrichmentCache,
-    private val syncStateStore: ProfileSettingsSyncStateStore
+    private val syncStateStore: ProfileSettingsSyncStateStore,
+    private val watchedItemsPreferences: com.nuvio.tv.data.local.WatchedItemsPreferences
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val syncMutex = Mutex()
@@ -242,6 +243,10 @@ class ProfileSettingsSyncService @Inject constructor(
 
     @Volatile
     private var skipNextPushSignature: String? = null
+
+    /** The profile and its settings as the last download left them. */
+    @Volatile
+    private var signatureAfterImport: Pair<Int, String>? = null
     private var foregroundPullJob: Job? = null
     private var lastForegroundPullAtMs: Long = 0L
     private var pushRetryJob: Job? = null
@@ -549,6 +554,12 @@ class ProfileSettingsSyncService @Inject constructor(
         withJwtRefreshRetry {
             postgrest.rpc("sync_push_profile_settings_blob", params)
         }
+        // The account holds this now, so a change after it is compared with this and no longer with the download.
+        if (signatureAfterImport?.first == profileId) {
+            val sent = buildSettingsSignature(resolvedSettingsJson.getValue("features").jsonObject)
+            if (skipNextPushSignature != null) skipNextPushSignature = sent
+            signatureAfterImport = profileId to sent
+        }
         markAccountRead(profileId, userId)
     }
 
@@ -574,12 +585,19 @@ class ProfileSettingsSyncService @Inject constructor(
             return
         }
         val localSignatureBefore = buildSettingsSignature(profileId)
+        signatureAfterImport = null
         skipNextPushSignature = signature
         importSettingsBlob(profileId, featuresJson)
-        if (buildSettingsSignature(profileId) == localSignatureBefore) {
+        val localSignatureAfter = buildSettingsSignature(profileId)
+        signatureAfterImport = profileId to localSignatureAfter
+        if (localSignatureAfter == localSignatureBefore) {
             skipNextPushSignature = null
         }
     }
+
+    /** The viewer changed something while what the download wrote is still being noticed. */
+    private suspend fun changedSinceImport(profileId: Int): Boolean =
+        signatureAfterImport?.let { (imported, signature) -> imported == profileId && buildSettingsSignature(profileId) != signature } ?: false
 
     private fun currentUserIdOrNull(): String? = authManager.currentUserId?.takeIf { it.isNotEmpty() }
 
@@ -693,6 +711,12 @@ class ProfileSettingsSyncService @Inject constructor(
         }
     }
 
+    /** Nuvio Sync was chosen on another box: what this one hid for a tracker shows again, as it does when chosen here. */
+    private suspend fun restoreMarksForNuvioSync(profileId: Int) {
+        val source = profileDataStoreFactory.get(profileId, "trakt_settings").data.first()[stringPreferencesKey("watch_progress_source")]
+        if (source == com.nuvio.tv.data.local.WatchProgressSource.NUVIO_SYNC.name) watchedItemsPreferences.restoreSetAside(profileId)
+    }
+
     private suspend fun importSettingsBlob(profileId: Int, featuresJson: JsonObject) {
         applyingRemoteBlob = true
         try {
@@ -770,6 +794,7 @@ class ProfileSettingsSyncService @Inject constructor(
                     }
                 }
             }
+            restoreMarksForNuvioSync(profileId)
         } finally {
             applyingRemoteBlob = false
         }
@@ -797,7 +822,7 @@ class ProfileSettingsSyncService @Inject constructor(
                         .onEach { (profileId, _) ->
                             if (
                                 !applyingRemoteBlob &&
-                                skipNextPushSignature == null &&
+                                (skipNextPushSignature == null || changedSinceImport(profileId)) &&
                                 damagedFiles(profileId).isEmpty()
                             ) {
                                 markLocalEdit(profileId)
@@ -815,9 +840,21 @@ class ProfileSettingsSyncService @Inject constructor(
                         pullCurrentProfileFromRemote()
                         return@collect
                     }
+                    // Asked before the settings are looked at, so a change after this keeps its note.
+                    val noted = syncStateStore.currentSequence(profileId)
                     val expectedRemoteEcho = skipNextPushSignature
+                    val asDownloaded = signatureAfterImport == profileId to signature
                     skipNextPushSignature = null
-                    if (signature == expectedRemoteEcho) return@collect
+                    signatureAfterImport = null
+                    if (signature == expectedRemoteEcho || asDownloaded) {
+                        // What was noted since was taken back again, or the download went over it.
+                        if (buildSettingsSignature(profileId) == signature) syncStateStore.clearPending(profileId, noted)
+                        if (signature == expectedRemoteEcho || expectedRemoteEcho == null) return@collect
+                        // The box kept something the account's copy lacks. That is no change of the viewer's: noted as
+                        // one, a failed upload would send this box's older copy over newer ones at the next start.
+                        if (authManager.isAuthenticated) pushProfileSettingsToRemote(profileId)
+                        return@collect
+                    }
                     markLocalEdit(profileId)
                     if (!authManager.isAuthenticated) return@collect
                     // A change debounced across a profile switch still belongs to the profile it was made on.

@@ -28,6 +28,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
@@ -813,14 +814,24 @@ class PluginManager @Inject constructor(
      * Refresh a repository - re-download manifest and scrapers
      */
     suspend fun refreshRepository(repoId: String): Result<Unit> =
-        reconcileMutex.withLock { refreshRepositoryLocked(repoId) }
+        withContext(PluginSyncProfile(dataStore.activeListOwnerId())) {
+            reconcileMutex.withLock { refreshRepositoryLocked(repoId) }
+        }
 
     /**
      * Refresh every installed repository once per process, like addon manifests are
      * refreshed on startup. Runs sequentially because scraper writes replace the
      * whole list and concurrent repository downloads would drop each other's rows.
+     *
+     * All of it stays with one profile: a list is read before the downloads and saved after them, so a
+     * profile switch in between would put one profile's list into the other's.
      */
     suspend fun refreshAllRepositories() {
+        val profileId = dataStore.activeListOwnerId()
+        withContext(PluginSyncProfile(profileId)) { refreshRepositoriesOf(profileId) }
+    }
+
+    private suspend fun refreshRepositoriesOf(profileId: Int) {
         reconcileMutex.withLock { pruneOrphanedScrapersLocked() }
         val now = System.currentTimeMillis()
         val activeScrapers = scrapers.first()
@@ -835,7 +846,9 @@ class PluginManager @Inject constructor(
                 )
             }
         Log.d(TAG, "Startup plugin refresh: ${repos.size} repositories")
-        repos.forEach { repo ->
+        for (repo in repos) {
+            // The viewer has moved on to another list; the rest is due again at the next start.
+            if (dataStore.activeListOwnerId() != profileId) return
             // Lock per repository so a long sweep does not block add/remove/toggle for minutes.
             // Providers a repository added since the last refresh arrive off, as from a synced repository.
             reconcileMutex.withLock { refreshRepositoryLocked(repo.id, newProvidersOff = true) }
@@ -924,32 +937,33 @@ class PluginManager @Inject constructor(
      * Toggle scraper enabled state
      */
     suspend fun toggleScraper(scraperId: String, enabled: Boolean) =
-        reconcileMutex.withLock {
-            val scraperList = dataStore.scrapers.first()
-            val updatedScrapers = scraperList.map { scraper ->
-                if (scraper.id == scraperId) scraper.copy(enabled = enabled) else scraper
-            }
-            dataStore.saveScrapers(updatedScrapers)
+        changeScrapers { scraper ->
+            if (scraper.id == scraperId) scraper.copy(enabled = enabled) else scraper
         }
 
-    suspend fun setProvidersForRepo(repoId: String, enabledIds: Set<String>) {
-        val updatedScrapers = dataStore.scrapers.first().map { scraper ->
+    suspend fun setProvidersForRepo(repoId: String, enabledIds: Set<String>) =
+        changeScrapers { scraper ->
             if (scraper.repositoryId == repoId) scraper.copy(enabled = scraper.id in enabledIds) else scraper
         }
-        dataStore.saveScrapers(updatedScrapers)
-    }
 
     /**
      * Toggle all scrapers belonging to a repository
      */
     suspend fun toggleAllScrapersForRepo(repoId: String, enabled: Boolean) =
-        reconcileMutex.withLock {
-            val scraperList = dataStore.scrapers.first()
-            val updatedScrapers = scraperList.map { scraper ->
-                if (scraper.repositoryId == repoId) scraper.copy(enabled = enabled) else scraper
-            }
-            dataStore.saveScrapers(updatedScrapers)
+        changeScrapers { scraper ->
+            if (scraper.repositoryId == repoId) scraper.copy(enabled = enabled) else scraper
         }
+
+    /**
+     * A viewer's choice waits for a refresh that is downloading, or that refresh would save over it. It belongs to
+     * the profile it was made in and goes through even when the page closes meanwhile.
+     */
+    private suspend fun changeScrapers(change: (ScraperInfo) -> ScraperInfo) {
+        val profileId = dataStore.writableProfileId() ?: return
+        withContext(NonCancellable + PluginSyncProfile(profileId)) {
+            reconcileMutex.withLock { dataStore.saveScrapers(dataStore.scrapers.first().map(change)) }
+        }
+    }
 
     /**
      * Toggle plugins globally enabled

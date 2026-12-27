@@ -145,7 +145,8 @@ class ProfileSettingsSubtitleLanguageSyncTest {
             mockk(relaxed = true), mockk<ProfileSettingsSyncStateStore>(relaxed = true) {
                 every { accountRead(any(), any()) } returns true
                 every { pending(any()) } returns null
-            }
+            },
+            mockk(relaxed = true)
         )
         val player = PlayerSettingsDataStore(factory, profileManager, mockk(relaxed = true))
         scopes += privateScope(service, ProfileSettingsSyncService::class.java, "scope")

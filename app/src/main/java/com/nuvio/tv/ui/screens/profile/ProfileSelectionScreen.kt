@@ -22,6 +22,7 @@ import com.nuvio.tv.ui.util.contentTextDirection
 import com.nuvio.tv.ui.theme.NuvioMotion
 
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.components.nuvioGlass
 import com.nuvio.tv.ui.v2.components.GlassRole
@@ -276,6 +277,7 @@ fun ProfileSelectionScreen(
     val hasProfileBackgroundAccess by viewModel.hasProfileBackgroundAccess.collectAsState()
     val isCreating by viewModel.isCreating.collectAsState()
     val isSaving by viewModel.isSaving.collectAsState()
+    val askingAccount by viewModel.askingAccount.collectAsState()
     val isCopyingSettings by viewModel.isCopyingSettings.collectAsState()
     val profilePinEnabled by viewModel.profilePinEnabled.collectAsState()
     val isPinOperationInProgress by viewModel.isPinOperationInProgress.collectAsState()
@@ -489,16 +491,18 @@ fun ProfileSelectionScreen(
                     },
                     onAddProfileClick = {
                         val owner = profiles.firstOrNull { it.isPrimary }
-                        if (owner != null && ratingLimits.isNotEmpty() && profilePinEnabled[owner.id] == true) {
-                            pendingAddProfile = true
-                            pinOverlayError = null
-                            pinOverlayState = ProfilePinOverlayState.Ask(
-                                profile = owner,
-                                heading = context.getString(R.string.rating_limit_add_heading, owner.name),
-                                support = context.getString(R.string.rating_limit_add_support)
-                            )
-                        } else {
-                            showCreateProfile = true
+                        viewModel.addingNeedsPin(owner?.id) { needsPin ->
+                            if (owner != null && needsPin) {
+                                pendingAddProfile = true
+                                pinOverlayError = null
+                                pinOverlayState = ProfilePinOverlayState.Ask(
+                                    profile = owner,
+                                    heading = context.getString(R.string.rating_limit_add_heading, owner.name),
+                                    support = context.getString(R.string.rating_limit_add_support)
+                                )
+                            } else {
+                                showCreateProfile = true
+                            }
                         }
                     },
                     onManage = {
@@ -751,35 +755,36 @@ fun ProfileSelectionScreen(
                 ratingLimitOwner = profiles.firstOrNull { it.isPrimary }?.name?.takeIf { !profile.isPrimary },
                 onSaveProfile = { updated, limit ->
                     val owner = profiles.firstOrNull { it.isPrimary }
-                    when {
-                        limit == ratingLimits[profile.id] || owner == null -> {
-                            viewModel.updateProfile(updated)
-                            profileToEdit = null
-                        }
-                        profilePinEnabled[owner.id] != true && limit == null -> {
-                            viewModel.setRatingLimit(profile.id, null)
-                            viewModel.updateProfile(updated)
-                            profileToEdit = null
-                            profileActionMessage = context.getString(
-                                R.string.rating_limit_saved, profile.name, context.getString(R.string.rating_limit_none)
-                            )
-                        }
-                        profilePinEnabled[owner.id] != true -> {
-                            profileActionMessage = context.getString(R.string.rating_limit_needs_pin, owner.name)
-                        }
-                        else -> {
-                            pendingRatingLimit = Triple(profile, updated, limit)
-                            profileToEdit = null
-                            pinOverlayError = null
-                            pinOverlayState = ProfilePinOverlayState.Ask(
-                                profile = owner,
-                                heading = context.getString(R.string.rating_limit_change_heading, owner.name),
-                                support = context.getString(
-                                    R.string.rating_limit_change_support,
-                                    profile.name,
-                                    limit?.label ?: context.getString(R.string.rating_limit_none)
+                    if (limit == ratingLimits[profile.id] || owner == null) {
+                        viewModel.updateProfile(updated)
+                        profileToEdit = null
+                    } else viewModel.ownerHasPin(owner.id) { hasPin ->
+                        when {
+                            // Left meanwhile.
+                            profileToEdit?.id != profile.id -> Unit
+                            hasPin -> {
+                                pendingRatingLimit = Triple(profile, updated, limit)
+                                profileToEdit = null
+                                pinOverlayError = null
+                                pinOverlayState = ProfilePinOverlayState.Ask(
+                                    profile = owner,
+                                    heading = context.getString(R.string.rating_limit_change_heading, owner.name),
+                                    support = context.getString(
+                                        R.string.rating_limit_change_support,
+                                        profile.name,
+                                        limit?.label ?: context.getString(R.string.rating_limit_none)
+                                    )
                                 )
-                            )
+                            }
+                            limit == null -> {
+                                viewModel.setRatingLimit(profile.id, null)
+                                viewModel.updateProfile(updated)
+                                profileToEdit = null
+                                profileActionMessage = context.getString(
+                                    R.string.rating_limit_saved, profile.name, context.getString(R.string.rating_limit_none)
+                                )
+                            }
+                            else -> profileActionMessage = context.getString(R.string.rating_limit_needs_pin, owner.name)
                         }
                     }
                 }
@@ -794,15 +799,16 @@ fun ProfileSelectionScreen(
         }
 
         AnimatedVisibility(
-            visible = profileActionMessage != null,
+            visible = profileActionMessage != null || askingAccount,
             enter = fadeIn(tween(NuvioMotion.tokens.durations.fast)),
             exit = fadeOut(tween(NuvioMotion.tokens.durations.fast)),
             modifier = Modifier.align(Alignment.BottomCenter)
         ) {
-            profileActionMessage?.let { message ->
+            (profileActionMessage ?: if (askingAccount) stringResource(R.string.backup_pin_checking) else null)?.let { message ->
                 com.nuvio.tv.ui.components.NuvioNoticePill(
                     text = message,
                     maxLines = 2,
+                    solid = true,
                     modifier = Modifier.padding(bottom = 34.dp)
                 )
             }
@@ -1309,7 +1315,7 @@ private fun ProfileSelectionMainContent(
         Text(
             text = screenHint,
             color = NuvioTheme.colors.TextTertiary.copy(alpha = 0.9f),
-            fontSize = 14.sp,
+            fontSize = smallText(14.sp),
             fontWeight = FontWeight.Medium
         )
     }
@@ -1591,7 +1597,7 @@ private fun ProfileCard(
                     Text(
                         text = "\u2605",
                         color = Color.White,
-                        fontSize = if (compact) 12.sp else 14.sp,
+                        fontSize = smallText(if (compact) 12.sp else 14.sp),
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
@@ -1609,7 +1615,7 @@ private fun ProfileCard(
         PaintedText(
             text = profile.name,
             style = MaterialTheme.typography.labelLarge.copy(
-                fontSize = if (compact) 15.sp else 17.sp,
+                fontSize = smallText(if (compact) 15.sp else 17.sp),
                 fontWeight = nameWeight,
                 textAlign = TextAlign.Center,
                 textDirection = profile.name.contentTextDirection()
@@ -1629,7 +1635,7 @@ private fun ProfileCard(
                 Text(
                     text = stringResource(R.string.profile_selection_primary_badge),
                     color = NuvioTheme.colors.Warning,
-                    fontSize = 11.sp,
+                    fontSize = smallText(11.sp),
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.8.sp
                 )
@@ -1751,7 +1757,7 @@ private fun AddProfileCard(
         PaintedText(
             text = stringResource(R.string.profile_add_new),
             style = androidx.tv.material3.LocalTextStyle.current.copy(
-                fontSize = if (compact) 15.sp else 17.sp,
+                fontSize = smallText(if (compact) 15.sp else 17.sp),
                 fontWeight = if (isFocused) FontWeight.SemiBold else FontWeight.Medium,
                 textAlign = TextAlign.Center
             ),
@@ -1959,7 +1965,7 @@ internal fun CreateProfileOverlay(
                         text = stringResource(R.string.profile_choose_avatar),
                         modifier = Modifier.fillMaxWidth(),
                         color = NuvioTheme.colors.TextSecondary,
-                        fontSize = 13.sp,
+                        fontSize = smallText(13.sp),
                         fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center
                     )
@@ -1968,7 +1974,7 @@ internal fun CreateProfileOverlay(
                         text = stringResource(R.string.profile_custom_avatar_web_panel_note),
                         modifier = Modifier.fillMaxWidth(),
                         color = NuvioTheme.colors.TextTertiary,
-                        fontSize = 12.sp,
+                        fontSize = smallText(12.sp),
                         fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center
                     )
@@ -2015,7 +2021,7 @@ internal fun CreateProfileOverlay(
                             Text(
                                 text = stringResource(R.string.profile_choose_avatar),
                                 color = NuvioTheme.colors.TextTertiary,
-                                fontSize = 15.sp
+                                fontSize = smallText(15.sp)
                             )
                         }
                     }
@@ -2282,7 +2288,7 @@ internal fun EditProfileOverlay(
                         Text(
                             text = stringResource(R.string.profile_local_avatar_note),
                             color = NuvioTheme.colors.TextTertiary,
-                            fontSize = 12.sp,
+                            fontSize = smallText(12.sp),
                             textAlign = TextAlign.Center
                         )
                     }
@@ -2337,7 +2343,7 @@ internal fun EditProfileOverlay(
                                 text = stringResource(R.string.profile_choose_avatar),
                                 modifier = Modifier.fillMaxWidth(),
                                 color = NuvioTheme.colors.TextTertiary,
-                                fontSize = 13.sp,
+                                fontSize = smallText(13.sp),
                                 fontWeight = FontWeight.Medium,
                                 textAlign = TextAlign.Center
                             )
@@ -2346,7 +2352,7 @@ internal fun EditProfileOverlay(
                                 text = stringResource(R.string.profile_custom_avatar_web_panel_note),
                                 modifier = Modifier.fillMaxWidth(),
                                 color = NuvioTheme.colors.TextTertiary,
-                                fontSize = 12.sp,
+                                fontSize = smallText(12.sp),
                                 fontWeight = FontWeight.Medium,
                                 textAlign = TextAlign.Center
                             )
@@ -2397,7 +2403,7 @@ internal fun EditProfileOverlay(
                                     Text(
                                         text = stringResource(R.string.profile_choose_avatar),
                                         color = NuvioTheme.colors.TextTertiary,
-                                        fontSize = 15.sp
+                                        fontSize = smallText(15.sp)
                                     )
                                 }
                             }
@@ -2408,7 +2414,7 @@ internal fun EditProfileOverlay(
                                 text = stringResource(R.string.profile_choose_background),
                                 modifier = Modifier.fillMaxWidth(),
                                 color = NuvioTheme.colors.TextSecondary,
-                                fontSize = 13.sp,
+                                fontSize = smallText(13.sp),
                                 fontWeight = FontWeight.Medium,
                                 textAlign = TextAlign.Center
                             )
@@ -2417,7 +2423,7 @@ internal fun EditProfileOverlay(
                                 text = stringResource(R.string.profile_background_member_note),
                                 modifier = Modifier.fillMaxWidth(),
                                 color = NuvioTheme.colors.TextTertiary,
-                                fontSize = 12.sp,
+                                fontSize = smallText(12.sp),
                                 fontWeight = FontWeight.Medium,
                                 textAlign = TextAlign.Center
                             )
@@ -2730,7 +2736,7 @@ internal fun ProfilePinOverlay(
                     text = stringResource(R.string.profile_pin_overlay_forgot_hint),
                     modifier = Modifier.widthIn(max = ProfileSelectionSpacing.PinSupportMaxWidth),
                     color = NuvioTheme.colors.TextTertiary,
-                    fontSize = 14.sp,
+                    fontSize = smallText(14.sp),
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center,
                     lineHeight = 20.sp
@@ -2742,7 +2748,7 @@ internal fun ProfilePinOverlay(
             Text(
                 text = stringResource(R.string.profile_pin_overlay_back_hint),
                 color = NuvioTheme.colors.TextTertiary,
-                fontSize = 14.sp,
+                fontSize = smallText(14.sp),
                 fontWeight = FontWeight.Medium
             )
 
@@ -3020,7 +3026,7 @@ private fun OverlayButton(
     }
     val textColor = when {
         !enabled -> NuvioTheme.colors.TextSecondary
-        accentText && focused -> com.nuvio.tv.ui.v2.components.arcControlFocusContent(NuvioTheme.colors.Secondary)
+        accentText && focused -> com.nuvio.tv.ui.v2.components.arcControlFocusContent(NuvioTheme.colors.TextPrimary)
         accentText -> NuvioTheme.colors.Secondary
         isPrimary && focused -> NuvioTheme.colors.OnSecondaryVariant
         isPrimary -> NuvioTheme.colors.OnSecondary
@@ -3064,7 +3070,7 @@ private fun OverlayButton(
         Text(
             text = text,
             color = textColor,
-            fontSize = 15.sp,
+            fontSize = smallText(15.sp),
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
