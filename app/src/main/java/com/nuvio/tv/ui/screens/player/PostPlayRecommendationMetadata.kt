@@ -48,6 +48,7 @@ internal fun resolvePostPlayRecommendation(
         else meta?.description ?: candidate.description,
         releaseInfo = meta?.releaseInfo ?: candidate.releaseInfo,
         rating = meta?.imdbRating ?: candidate.imdbRating,
+        scoreSource = if (meta?.imdbRating != null) meta.scoreSource else candidate.scoreSource,
         genres = if (useBasicInfo && !enrichment?.genres.isNullOrEmpty()) {
             enrichment.genres
         } else {

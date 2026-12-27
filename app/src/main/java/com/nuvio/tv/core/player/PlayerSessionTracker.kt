@@ -2,6 +2,7 @@ package com.nuvio.tv.core.player
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
@@ -9,8 +10,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
@@ -30,11 +34,32 @@ object PlayerSessionTracker {
     /** A stream that never shows a frame does not hold [settled] back for longer than this. */
     const val NO_FRAME_SETTLE_MS = 120_000L
 
+    /** How long the screen behind a closed player gets to itself before held work starts. */
+    const val CLOSED_REST_MS = 5_000L
+
     private val openSessions = MutableStateFlow(0)
 
     val isSessionOpen: Flow<Boolean> = openSessions.map { it > 0 }.distinctUntilChanged()
 
     val isOpenNow: Boolean get() = openSessions.value > 0
+
+    /** Returns at once with no player open; otherwise when it has closed and stayed closed for [restMs]. */
+    suspend fun awaitClosed(restMs: Long = CLOSED_REST_MS) {
+        while (isOpenNow) {
+            isSessionOpen.first { open -> !open }
+            delay(restMs)
+        }
+    }
+
+    /** Like [awaitClosed], but goes on with the player open once nothing has been [playing] for [idleMs] on end. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    suspend fun awaitClosedOrIdle(playing: Flow<Boolean>, idleMs: Long, restMs: Long = CLOSED_REST_MS) {
+        if (!isOpenNow) return
+        combine(isSessionOpen, playing) { open, plays -> if (!open) restMs else if (plays) null else idleMs }
+            .distinctUntilChanged()
+            .mapLatest { waitMs -> waitMs?.let { delay(it) } != null }
+            .first { it }
+    }
 
     private val settledState = MutableStateFlow(true)
 

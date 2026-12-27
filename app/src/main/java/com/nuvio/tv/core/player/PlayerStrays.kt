@@ -1,6 +1,7 @@
 package com.nuvio.tv.core.player
 
 import android.util.Log
+import com.nuvio.tv.core.report.StackReadGuard
 import kotlinx.coroutines.delay
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -77,6 +78,8 @@ object PlayerStrays {
 
     /** One line for the crash snapshot when more players are alive than there should be, else null. */
     fun line(): String? = runCatching {
+        // Stopping every thread for its stack is only worth it when there is something to show.
+        if (count(threadNames(), PLAYBACK_THREAD) <= ALLOWED_BESIDE_MAIN + 1 || !StackReadGuard.mayRead()) return@runCatching null
         val threads = Thread.getAllStackTraces()
         val playback = threads.filterKeys { it.name.startsWith(PLAYBACK_THREAD) }
         if (playback.size <= ALLOWED_BESIDE_MAIN + 1) return@runCatching null

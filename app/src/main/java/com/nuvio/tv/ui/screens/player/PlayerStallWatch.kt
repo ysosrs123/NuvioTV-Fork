@@ -10,6 +10,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.nuvio.tv.core.report.PlaybackRecorder
 import com.nuvio.tv.core.report.RecorderEvent
+import com.nuvio.tv.core.report.StackReadGuard
 import com.nuvio.tv.core.report.StallProbe
 import com.nuvio.tv.core.report.StallStackLine
 import java.lang.ref.WeakReference
@@ -120,6 +121,10 @@ internal object PlayerStallWatch {
         checkMain(now, current.key, gc)
         val stall = probe.tick(now, gc, current.ask) ?: return
         val shownState = state
+        if (!StackReadGuard.mayRead()) {
+            write(current.label, stall, "$shownState stack=${StackReadGuard.SKIPPED}", null, 0)
+            return
+        }
         write(current.label, stall, shownState, runCatching(current.stackOf).getOrNull(), StallStackLine.PLAYBACK_FRAMES)
         current.others?.let { label ->
             threadsLabelled(label).take(2).forEach {
@@ -131,6 +136,10 @@ internal object PlayerStallWatch {
     private fun checkMain(now: Long, key: Any, gc: Long) {
         mainProbe.follow(key)
         val stall = mainProbe.tick(now, gc) { mainHandler.post(it) } ?: return
+        if (!StackReadGuard.mayRead()) {
+            write("main", stall, "$state stack=${StackReadGuard.SKIPPED}", null, 0)
+            return
+        }
         write("main", stall, state, runCatching { Looper.getMainLooper().thread.stackTrace }.getOrNull(), StallStackLine.PLAYBACK_FRAMES)
     }
 

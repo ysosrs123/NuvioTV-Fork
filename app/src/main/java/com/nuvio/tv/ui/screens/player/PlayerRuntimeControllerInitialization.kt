@@ -526,6 +526,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             afrModeAppliedPreStart = false
             afrSeededRateRaw = 0f
             afrSeededInterlaced = false
+            afrAudioQuiesced = false
             // Never carry a preview position into a new player /
             // stream - a leaked value would commit the *new* episode to the old
             // preview position on the next gesture.
@@ -1126,7 +1127,9 @@ internal fun PlayerRuntimeController.initializePlayer(
                 // Stock load control with a 1.5 s back buffer; the read-ahead reserve is idle unless thumbnails ask.
                 com.nuvio.tv.core.player.ReservableLoadControl.stock(
                     backBufferMs = 1_500,
-                    heapCeiling = stockBufferCeiling(context, heldBufferMb, fourKInAppMemory, sizedFloorMb),
+                    heapCeiling = stockBufferCeiling(context, heldBufferMb, fourKInAppMemory, sizedFloorMb, fileBitrateAtBuild) {
+                        com.nuvio.tv.core.usenet.UsenetSidecar.engineMemoryFor(url)?.mb ?: 0
+                    },
                 )
                     .also { builtBudgetControl = it }
             }
@@ -1879,6 +1882,9 @@ internal fun PlayerRuntimeController.initializePlayer(
                 // per-stream state onto them.
                 previousTrackSelectorForReuse!!.setParameters(trackSelector!!.parameters)
                 trackSelector = previousTrackSelectorForReuse
+                (loadControl as? com.nuvio.tv.core.player.ReservableLoadControl)?.let { next ->
+                    (previousLoadControlForReuse as? com.nuvio.tv.core.player.ReservableLoadControl)?.takeStartSize(next)
+                }
                 _loadControl = previousLoadControlForReuse
                 currentBitrateAwareLoadControl = previousBitrateAwareLoadControlForReuse
                 previousBitrateAwareLoadControlForReuse?.let { liveLoadControl ->
@@ -4223,6 +4229,9 @@ private class SubtitleOffsetRenderersFactory(
                 deniedTranscodeMimes.isNotEmpty()
             ),
             dolbyHoldSilence = holdFill && com.nuvio.tv.ui.screens.player.iec.dolbyHoldSilenceEnabled(
+                am9SystemProperty("debug.nuvio.iec.dolby_hold")
+            ),
+            dolbyHoldAtmosSilence = holdFill && com.nuvio.tv.ui.screens.player.iec.dolbyHoldAtmosSilenceEnabled(
                 am9SystemProperty("debug.nuvio.iec.dolby_hold")
             ),
             prerollMs = com.nuvio.tv.ui.screens.player.iec.iecPrerollMs(am9SystemProperty("debug.nuvio.iec.preroll")),

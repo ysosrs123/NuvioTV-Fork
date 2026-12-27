@@ -136,4 +136,29 @@ class PlayerMediaSourceProbeTest {
             HlsParameterSetInitDataSource.videoFiles.remove(address)
         }
     }
+
+    private fun answers(fileLength: Long?, path: String = "/film") = runBlocking {
+        PlayerMediaSourceFactory.linkAnswers(server.url(path).toString(), mapOf("X-Key" to "a"), fileLength, client)
+    }
+
+    private fun piece(total: Long) = MockResponse().setResponseCode(206).setHeader("Content-Range", "bytes 0-1/$total").setBody("ab")
+
+    @Test
+    fun aLinkAnswersWhenItSendsTheSameFileAlsoThroughARedirect() {
+        server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", "/cdn/new"))
+        server.enqueue(piece(500))
+        assertTrue(answers(fileLength = 500))
+        assertEquals("bytes=0-1", server.takeRequest().getHeader("Range"))
+        assertEquals("/cdn/new", server.takeRequest().path)
+        server.enqueue(piece(500))
+        assertTrue(answers(fileLength = null))
+    }
+
+    @Test
+    fun aRefusalOrAnotherFileIsNoAnswer() {
+        server.enqueue(MockResponse().setResponseCode(400).setBody("refused"))
+        assertFalse(answers(fileLength = 500))
+        server.enqueue(piece(900))
+        assertFalse(answers(fileLength = 500))
+    }
 }

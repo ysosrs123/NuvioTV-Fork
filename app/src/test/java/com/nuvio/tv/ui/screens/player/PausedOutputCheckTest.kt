@@ -72,7 +72,7 @@ class PausedOutputCheckTest {
                 PausedOutputCheck.readOffScreenThread(pool.asCoroutineDispatcher()) { Thread.currentThread() }
             }
             assertNotEquals(caller, reader)
-            assertEquals("audio-read", reader.name)
+            assertEquals("audio-read", reader.name.substringBefore(" @"))
         } finally {
             pool.shutdownNow()
         }

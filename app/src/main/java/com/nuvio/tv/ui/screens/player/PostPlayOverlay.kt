@@ -7,6 +7,7 @@ import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.theme.NuvioMotion
 
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -54,10 +56,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -67,6 +71,7 @@ import androidx.tv.material3.Border
 import com.nuvio.tv.ui.light.Card
 import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.Icon
+import androidx.tv.material3.LocalTextStyle
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -199,7 +204,7 @@ private fun AutoPlayBody(
                 text = nextEpisode.mixName?.let { stringResource(R.string.scout_mixes_next_in, it) }
                     ?: stringResource(R.string.next_episode_label),
                 color = Color.White.copy(alpha = 0.8f),
-                fontSize = 11.sp,
+                fontSize = smallText(11.sp),
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -208,7 +213,7 @@ private fun AutoPlayBody(
             Text(
                 text = nextEpisodeDisplayLabel(nextEpisode),
                 color = Color.White,
-                fontSize = 14.sp,
+                fontSize = smallText(14.sp),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 fontWeight = FontWeight.SemiBold,
@@ -224,13 +229,18 @@ private fun AutoPlayBody(
                         stringResource(R.string.next_episode_playing_in_finding, line.seconds)
                     PostPlayMode.AutoPlayStatusLine.GettingReady -> stringResource(R.string.next_episode_getting_ready)
                     is PostPlayMode.AutoPlayStatusLine.PlayingVia ->
-                        stringResource(R.string.next_episode_playing_via, line.sourceName, line.seconds)
+                        null
                     PostPlayMode.AutoPlayStatusLine.None -> null
                 }
             }
             if (statusText != null) {
                 Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
                 NextEpisodeStatusLine(text = statusText)
+            }
+            val via = mode.statusLine as? PostPlayMode.AutoPlayStatusLine.PlayingVia
+            if (via != null && nextEpisode.mixName == null && (isPlayable || nextEpisode.unairedMessage.isNullOrBlank())) {
+                Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
+                PlayingViaLine(via)
             }
         }
 
@@ -258,7 +268,7 @@ private fun AutoPlayBody(
                     stringResource(R.string.next_episode_unaired)
                 },
                 color = if (isPlayable) Color.White else Color.White.copy(alpha = 0.72f),
-                fontSize = 12.sp,
+                fontSize = smallText(12.sp),
                 modifier = Modifier.padding(start = 3.dp),
             )
         }
@@ -296,14 +306,14 @@ private fun StillWatchingBody(
             Text(
                 text = stringResource(R.string.still_watching_title),
                 color = Color.White.copy(alpha = 0.8f),
-                fontSize = 11.sp,
+                fontSize = smallText(11.sp),
                 fontWeight = FontWeight.Medium,
             )
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
             Text(
                 text = nextEpisodeDisplayLabel(nextEpisode),
                 color = Color.White,
-                fontSize = 14.sp,
+                fontSize = smallText(14.sp),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 fontWeight = FontWeight.SemiBold,
@@ -403,7 +413,7 @@ private fun PostPlayPillButton(
             Text(
                 text = label,
                 color = if (focused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(textColor) else textColor,
-                fontSize = 12.sp,
+                fontSize = smallText(12.sp),
                 modifier = Modifier.padding(start = 3.dp),
             )
         }
@@ -450,12 +460,39 @@ private fun NextEpisodeThumbnail(
     }
 }
 
+/** A long name is shortened, never the seconds after it. Where the words leave the name no room, it is left out. */
+@Composable
+private fun PlayingViaLine(line: PostPlayMode.AutoPlayStatusLine.PlayingVia) {
+    val style = LocalTextStyle.current.copy(fontSize = smallText(11.sp))
+    val measurer = rememberTextMeasurer()
+    val longest = stringResource(R.string.next_episode_playing_via, "", NextEpisodeCountdown.SECONDS)
+    BoxWithConstraints {
+        val leftForName = with(LocalDensity.current) { NAME_LEAST_WIDTH.roundToPx() }
+        val nameFits = remember(longest, style, constraints.maxWidth) {
+            measurer.measure(longest, style, maxLines = 1).size.width + leftForName <= constraints.maxWidth
+        }
+        if (nameFits) {
+            val sentence = stringResource(R.string.next_episode_playing_via, NextEpisodeCountdown.NAME, line.seconds)
+            val (before, after) = remember(sentence) { NextEpisodeCountdown.aroundName(sentence) }
+            Row {
+                if (before.isNotEmpty()) NextEpisodeStatusLine(text = before, modifier = Modifier.alignByBaseline())
+                NextEpisodeStatusLine(text = line.sourceName, modifier = Modifier.weight(1f, fill = false).alignByBaseline())
+                if (after.isNotEmpty()) NextEpisodeStatusLine(text = after, modifier = Modifier.alignByBaseline())
+            }
+        } else {
+            NextEpisodeStatusLine(text = pluralStringResource(R.plurals.scout_mixes_starts_in, line.seconds, line.seconds))
+        }
+    }
+}
+
+private val NAME_LEAST_WIDTH = 40.dp
+
 @Composable
 private fun NextEpisodeStatusLine(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         color = Color.White.copy(alpha = 0.78f),
-        fontSize = 11.sp,
+        fontSize = smallText(11.sp),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,

@@ -2,7 +2,6 @@
 
 package com.nuvio.tv.ui.screens.player
 
-import com.nuvio.tv.ui.v2.components.PlayerPanelContent
 import com.nuvio.tv.ui.v2.components.arcInset
 import com.nuvio.tv.data.local.SubtitleOutlineSize
 import com.nuvio.tv.data.local.next
@@ -14,7 +13,6 @@ import com.nuvio.tv.ui.components.PanelActionRow
 import com.nuvio.tv.ui.components.PlayerPanelRow
 import com.nuvio.tv.ui.v2.components.playerPanelGrey
 import com.nuvio.tv.ui.v2.player.v2PlayerPanel
-import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import android.util.Log
@@ -381,13 +379,13 @@ internal fun SubtitleSelectionOverlay(
     ) {
         Column(
             modifier = Modifier
-                .width(if (LocalV2Appearance.current != null) 400.dp else 320.dp)
+                .width(PICKER_PANEL_WIDTH)
                 .align(Alignment.BottomEnd)
                 .heightIn(max = 620.dp)
                 .v2PlayerPanel()
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
-            PlayerPanelContent {
+            PickerPanelContent {
             PanelEyebrow(
                 text = stringResource(if (syncPageOpen) R.string.subtitle_sync_panel_title else R.string.subtitle_dialog_title)
             )

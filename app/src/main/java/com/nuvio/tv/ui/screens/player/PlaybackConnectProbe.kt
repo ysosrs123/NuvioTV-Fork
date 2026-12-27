@@ -1,16 +1,36 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.core.network.ArcProxy
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.URI
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.Executor
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
+
+/** A socket of its own would look the server up and reach it past the stream proxy. A host that can't be read counts as behind it. */
+internal fun PlaybackEndpoint.goesThroughProxy(): Boolean {
+    if (!ArcProxy.settings.value.active) return false
+    val address = "$scheme://${if (':' in host && !host.startsWith("[")) "[$host]" else host}:$port/"
+    return runCatching { URI(address).host }.getOrNull() == null || ArcProxy.routes(address)
+}
+
+/** The "Server latency" row: null when there is no reading to show. */
+internal fun serverLatencyText(
+    reading: PlaybackConnectSample?,
+    transfer: PlaybackTransferSnapshot,
+    throughProxy: (PlaybackEndpoint) -> Boolean = PlaybackEndpoint::goesThroughProxy
+): String? = when {
+    transfer.coverage.available && transfer.endpoint?.let(throughProxy) == true -> "Not measured"
+    reading != null && reading.matches(transfer) -> "${reading.elapsedMs} ms"
+    else -> null
+}
 
 /** One diagnostic worker across player lifetimes. DNS may outlive cancellation, but cannot accumulate. */
 internal class PlaybackConnectProbe(
@@ -19,7 +39,8 @@ internal class PlaybackConnectProbe(
     private val executor: Executor = worker,
     private val resolve: (String) -> InetAddress = InetAddress::getByName,
     private val socketFactory: () -> Socket = ::Socket,
-    private val timeoutMs: Long = 2_000L
+    private val timeoutMs: Long = 2_000L,
+    private val throughProxy: (PlaybackEndpoint) -> Boolean = PlaybackEndpoint::goesThroughProxy
 ) {
     init { require(timeoutMs in 1..Int.MAX_VALUE.toLong()) }
     private val busy = AtomicBoolean(false)
@@ -27,6 +48,7 @@ internal class PlaybackConnectProbe(
     suspend fun sample(): PlaybackConnectSample? {
         val before = snapshot()
         val endpoint = before.endpoint ?: return null
+        if (throughProxy(endpoint)) return null
         if (!before.coverage.available || !busy.compareAndSet(false, true)) return null
         val submitted = AtomicBoolean(false)
         val released = AtomicBoolean(false)
@@ -34,7 +56,8 @@ internal class PlaybackConnectProbe(
         val started = clockMs()
         fun current(): Boolean {
             val now = snapshot()
-            return now.coverage.available && now.sessionId == before.sessionId && now.endpoint == endpoint
+            return now.coverage.available && now.sessionId == before.sessionId && now.endpoint == endpoint &&
+                !throughProxy(endpoint)
         }
         try {
             return withTimeoutOrNull(timeoutMs) {

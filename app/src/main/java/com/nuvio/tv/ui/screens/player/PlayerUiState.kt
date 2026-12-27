@@ -320,7 +320,9 @@ data class PlayerUiState(
     val isLive: Boolean = false,
     val playerNotice: String? = null,
     val aiSubtitles: AiSubtitleUi = AiSubtitleUi(),
-    val speechSubtitles: SpeechSubtitlesUi = SpeechSubtitlesUi()
+    val speechSubtitles: SpeechSubtitlesUi = SpeechSubtitlesUi(),
+    /** The pending seek waits for OK while the film may play on, so its thumbnail shows meanwhile. */
+    val seekWaitsForOk: Boolean = false
 ) {
     /** Subtitle style to render with, after applying the HDR override for the current video. */
     val effectiveSubtitleStyle: SubtitleStyleSettings

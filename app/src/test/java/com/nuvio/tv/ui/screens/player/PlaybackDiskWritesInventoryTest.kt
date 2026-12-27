@@ -271,6 +271,7 @@ class PlaybackDiskWritesInventoryTest {
             "core/player/ImportedSubtitleFonts.kt: writeBytes in write",
             "core/player/MatroskaAfrProbe.kt: RandomAccessFile rw in appendStubClusterForHeadProbe",
             "core/player/MatroskaAfrProbe.kt: RandomAccessFile rw in truncateToSafePrefix",
+            "core/player/SubtitleFileCache.kt: copyTo file in shareSubtitleFile",
             "core/player/SubtitleFileCache.kt: writeText in downloadToCache",
             "core/player/amlfel/AmlDvOutput.kt: writeText in apply",
             "core/player/thumbnail/ConnectionLedger.kt: edit() in forget",

@@ -110,9 +110,20 @@ internal fun PlayerRuntimeController.releaseMediaSession() {
 internal fun PlayerRuntimeController.installExoMediaSession(player: ExoPlayer) {
     releaseMediaSession()
     if (player.canAdvertiseSession()) {
-        currentMediaSession = MediaSession.Builder(context, SafeMediaSessionPlayer(player, onSessionPlayPause) { exitState.pending }).build()
+        currentMediaSession = MediaSession.Builder(context, SafeMediaSessionPlayer(player, ::onExoSessionPlayPause) { exitState.pending })
+            .setBitmapLoader(SessionArtworkLoader.forSession(context))
+            .build()
         updateMediaSessionMetadata()
     }
+}
+
+/**
+ * A pause or play from outside counts like the viewer's own, or the next rebuffer or seek would start a film that was
+ * paused from outside. Libmpv's session goes through [PlayerEvent.OnSetPlaybackPaused], which sees to it there.
+ */
+internal fun PlayerRuntimeController.onExoSessionPlayPause(playing: Boolean) {
+    onSessionPlayPause(playing)
+    if (!exitState.pending) userPausedManually = !playing
 }
 
 /** Creates the foreground-only MediaSession used by Bluetooth and other Android media controls. */
@@ -140,7 +151,9 @@ internal fun PlayerRuntimeController.installMpvMediaSession() {
             }
         )
         mpvMediaSessionPlayer = sessionPlayer
-        currentMediaSession = MediaSession.Builder(context, sessionPlayer).build()
+        currentMediaSession = MediaSession.Builder(context, sessionPlayer)
+            .setBitmapLoader(SessionArtworkLoader.forSession(context))
+            .build()
         updateMediaSessionMetadata()
     }.onFailure { error ->
         releaseMediaSession()

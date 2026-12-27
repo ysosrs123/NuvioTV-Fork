@@ -79,7 +79,7 @@ internal fun PlayerRuntimeController.recordExoSample(player: ExoPlayer, position
             },
             pictureHolds = if (nativeFel) AmlFelPresentationStats.holds else RECORDER_UNKNOWN,
             clockCorrections = if (nativeFel) AmlFelPresentationStats.clockCorrections else RECORDER_UNKNOWN,
-            pictureOffsetMs = if (nativeFel) felPictureOffsetMs() else RECORDER_UNKNOWN
+            pictureOffsetMs = if (nativeFel) felPictureOffsetMs() else writtenOffset(PlaybackRecorder.syncGapMs())
         ),
         framesTimed = counters != null
     )
@@ -95,14 +95,14 @@ private fun PlayerRuntimeController.noteScreenTick() {
     android.view.Choreographer.getInstance().postFrameCallback { timeNs -> PlaybackRecorder.onScreenTick(timeNs, refreshHz) }
 }
 
+private fun felPictureOffsetMs(): Int =
+    writtenOffset(AmlFelPresentationStats.pictureOffsetMs.takeUnless { it == AmlFelPresentationStats.NO_OFFSET })
+
 /** The recorder keeps -1 for "not measured", so a real -1 ms is written as 0. */
-private fun felPictureOffsetMs(): Int {
-    val offset = AmlFelPresentationStats.pictureOffsetMs
-    return when (offset) {
-        AmlFelPresentationStats.NO_OFFSET -> RECORDER_UNKNOWN
-        RECORDER_UNKNOWN -> 0
-        else -> offset
-    }
+private fun writtenOffset(offsetMs: Int?): Int = when (offsetMs) {
+    null -> RECORDER_UNKNOWN
+    RECORDER_UNKNOWN -> 0
+    else -> offsetMs
 }
 
 @OptIn(UnstableApi::class)

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.domain.model.ScoreSource
 import androidx.compose.runtime.Immutable
 import com.nuvio.tv.core.util.isEpisodeFlaggedUnavailable
 import com.nuvio.tv.domain.model.ContentType
@@ -32,7 +33,9 @@ data class PostPlayRecommendation(
     val mdbListRatings: MDBListRatings? = null,
     val showStandardRatings: Boolean = true,
     val trailerVideoUrl: String? = null,
-    val trailerAudioUrl: String? = null
+    val trailerAudioUrl: String? = null,
+    /** Whose score [rating] is. */
+    val scoreSource: ScoreSource = ScoreSource.IMDB
 ) {
     val hasTrailer: Boolean
         get() = !trailerVideoUrl.isNullOrBlank()

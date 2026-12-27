@@ -256,6 +256,11 @@ class ReservableLoadControl(
     override fun yieldLoading(on: Boolean) = reserveCore.yieldLoading(on)
     override val yieldHolding: Boolean get() = reserveCore.yieldHolding
 
+    /** A player kept for the next film takes the start size worked out for that film. */
+    fun takeStartSize(next: ReservableLoadControl) {
+        heapCeiling?.startCapBytes = next.heapCeiling?.startCapBytes ?: -1L
+    }
+
     private fun atHeapCeiling(parameters: LoadControl.Parameters): Boolean = heapCeiling?.reached(
         bufferAllocator.totalBytesAllocated.toLong(), bufferAllocator.memoryFootprint.toLong(),
         lowAhead = parameters.bufferedDurationUs < minAheadUs) == true

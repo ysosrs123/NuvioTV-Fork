@@ -5,6 +5,7 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.domain.model.ScoreSource
 import androidx.compose.ui.layout.layout
 import androidx.compose.runtime.State
 import androidx.compose.ui.unit.Constraints
@@ -93,7 +94,6 @@ import coil3.request.crossfade
 import com.nuvio.tv.R
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.domain.model.ContentType
-import com.nuvio.tv.ui.components.ImdbRatingSourceLabel
 import com.nuvio.tv.ui.components.MDBListRatingsRow
 import com.nuvio.tv.ui.components.PlayManualOverrideDialog
 import com.nuvio.tv.ui.components.SynopsisDescription
@@ -605,10 +605,11 @@ private fun PostPlayRecommendationSummary(
                 label = "postPlayRecommendationDetails"
             ) { displayedRecommendation ->
                 val metadata = displayedRecommendation.metadataLine(context)
-                val imdbRating = displayedRecommendation.rating
-                    ?.takeIf { displayedRecommendation.showStandardRatings && it > 0f }
                 val tmdbRating = displayedRecommendation.tmdbRating
                     ?.takeIf { displayedRecommendation.showStandardRatings && it > 0f }
+                val imdbRating = displayedRecommendation.rating
+                    ?.takeIf { displayedRecommendation.showStandardRatings && it > 0f }
+                    ?.takeUnless { displayedRecommendation.scoreSource == ScoreSource.TMDB && tmdbRating != null }
 
                 Column {
                     if (metadata.isNotBlank() || imdbRating != null || tmdbRating != null) {
@@ -637,6 +638,7 @@ private fun PostPlayRecommendationSummary(
                             if (imdbRating != null || tmdbRating != null) {
                                 StandardRatingsRow(
                                     imdbRating = imdbRating,
+                                    source = displayedRecommendation.scoreSource,
                                     tmdbRating = tmdbRating
                                 )
                             }
@@ -676,6 +678,7 @@ private fun PostPlayRecommendationSummary(
 @Composable
 private fun StandardRatingsRow(
     imdbRating: Float?,
+    source: ScoreSource,
     tmdbRating: Float?
 ) {
     Row(
@@ -683,13 +686,14 @@ private fun StandardRatingsRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         imdbRating?.let { rating ->
-            ImdbRatingSourceLabel(
+            com.nuvio.tv.ui.components.ScoreSourceLabel(
+                source = source,
                 logoModifier = Modifier.size(30.dp),
                 textStyle = MaterialTheme.typography.labelLarge,
                 textColor = NuvioTheme.extendedColors.textSecondary
             )
             Text(
-                text = String.format(Locale.US, "%.1f", rating),
+                text = com.nuvio.tv.domain.model.scoreText(rating, source),
                 style = MaterialTheme.typography.labelLarge,
                 color = NuvioTheme.extendedColors.textSecondary
             )

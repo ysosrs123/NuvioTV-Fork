@@ -78,6 +78,7 @@ internal fun playerControlLabel(action: PlayerControlAction, playing: Boolean = 
     PlayerControlAction.SPEED -> R.string.cd_playback_speed
     PlayerControlAction.ASPECT -> R.string.cd_aspect_ratio
     PlayerControlAction.EXTERNAL -> R.string.cd_open_external_player
+    PlayerControlAction.WATCH_ELSEWHERE -> R.string.film_share_title
     PlayerControlAction.ENGINE -> R.string.cd_switch_player_engine
     PlayerControlAction.REPORT -> R.string.player_report_issue
     PlayerControlAction.WATCH_PARTY -> R.string.party_title
@@ -98,6 +99,7 @@ internal fun playerControlIcon(action: PlayerControlAction, playing: Boolean): I
     PlayerControlAction.SPEED -> Icons.Default.Speed
     PlayerControlAction.ASPECT -> Icons.Default.AspectRatio
     PlayerControlAction.EXTERNAL -> Icons.AutoMirrored.Filled.OpenInNew
+    PlayerControlAction.WATCH_ELSEWHERE -> Icons.Default.Devices
     PlayerControlAction.ENGINE -> Icons.Default.SwapHoriz
     PlayerControlAction.REPORT -> Icons.Default.BugReport
     PlayerControlAction.WATCH_PARTY -> Icons.Default.Groups
@@ -129,6 +131,7 @@ private fun actionCallback(action: PlayerControlAction, actions: V2PlayerActions
     PlayerControlAction.SPEED -> actions.speed
     PlayerControlAction.ASPECT -> actions.aspect
     PlayerControlAction.EXTERNAL -> actions.external
+    PlayerControlAction.WATCH_ELSEWHERE -> actions.watchElsewhere
     PlayerControlAction.ENGINE -> actions.engine
     PlayerControlAction.REPORT -> actions.report
     PlayerControlAction.WATCH_PARTY -> actions.party

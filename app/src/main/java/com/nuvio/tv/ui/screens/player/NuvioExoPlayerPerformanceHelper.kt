@@ -32,7 +32,7 @@ object NuvioExoPlayerPerformanceHelper {
     @Volatile
     var enabled: Boolean = false
         set(value) {
-            val supported = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
+            val supported = com.nuvio.tv.core.player.NativeMemorySupport.available
             val newValue = value && supported
             field = newValue
             applyEngineConfig(newValue)

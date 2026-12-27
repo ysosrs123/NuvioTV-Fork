@@ -95,4 +95,16 @@ class PlayerSubtitleExtractorTest {
         assertSame(audio, wrappedOutput.track(2, C.TRACK_TYPE_AUDIO))
         result.release()
     }
+
+    @Test
+    fun `the smaller index limit of a 1 GB box reaches the reader that draws styled subtitles`() {
+        fun limitFor(original: DvMatroskaExtractor): Int {
+            val result = ExtractorsFactory { arrayOf(original) }.withAssMkvSupportCompat(parser, handler).createExtractors().single()
+            return (result as NuvioAssMatroskaExtractor).maxWholeCuesBytes
+        }
+
+        val smallBox = DvMatroskaExtractor(parser, 0).apply { setMaxWholeCuesBytes(DvMatroskaExtractor.MAX_WHOLE_CUES_BYTES_ONE_GB_BOX) }
+        assertEquals(DvMatroskaExtractor.MAX_WHOLE_CUES_BYTES_ONE_GB_BOX, limitFor(smallBox))
+        assertEquals(DvMatroskaExtractor.MAX_WHOLE_CUES_BYTES, limitFor(DvMatroskaExtractor(parser, 0)))
+    }
 }

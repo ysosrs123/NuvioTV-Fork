@@ -3,6 +3,7 @@
 package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import com.nuvio.tv.ui.theme.accentBrush
 
 import androidx.compose.foundation.background
@@ -100,18 +101,18 @@ fun ParentalGuideOverlay(
                 ) {
                     Text(
                         text = warning.label,
-                        fontSize = 11.sp,
+                        fontSize = smallText(11.sp),
                         color = Color.White.copy(alpha = 0.85f),
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
                         text = " · ",
-                        fontSize = 11.sp,
+                        fontSize = smallText(11.sp),
                         color = Color.White.copy(alpha = 0.4f),
                     )
                     Text(
                         text = warning.severity,
-                        fontSize = 11.sp,
+                        fontSize = smallText(11.sp),
                         color = Color.White.copy(alpha = 0.5f),
                     )
                 }

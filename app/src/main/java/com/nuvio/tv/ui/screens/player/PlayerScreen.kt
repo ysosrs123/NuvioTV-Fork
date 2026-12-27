@@ -5,6 +5,7 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.dialogButtons
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -41,6 +42,7 @@ import kotlinx.coroutines.delay
 
 import com.nuvio.tv.ui.components.NuvioNoticePill
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import com.nuvio.tv.ui.theme.accentBrush
 
 import android.os.SystemClock
@@ -297,7 +299,10 @@ fun PlayerScreen(
         viewModel.playbackTimeline.map { PlaybackTimelineState(duration = it.duration, isLive = it.isLive) }.distinctUntilChanged()
     }.collectAsState(initial = PlaybackTimelineState())
     val customAvailable = playerControlAvailability(uiState, controlsTimeline, nativeVideoSelected,
-        viewModel.exoPlayer?.isTunnelingEnabled == true)
+        viewModel.exoPlayer?.isTunnelingEnabled == true,
+        canWatchElsewhere = remember(uiState.currentStreamUrl, uiState.showLoadingOverlay, controlsTimeline, partyState.isActive, partyState.role) {
+            viewModel.controller.canWatchElsewhere()
+        })
     val customHasTimeline = !controlsTimeline.isLive && controlsTimeline.duration > 0L
     com.nuvio.tv.ui.v2.components.PauseFrostEffect(
         paused = !uiState.isPlaying && !uiState.isBuffering && !uiState.isExoBufferingWithPlayIntent &&
@@ -2102,7 +2107,8 @@ fun PlayerScreen(
                     .zIndex(2.7f)
             )
 
-            SeekThumbnailOverlayHost(uiState = uiState, viewModel = viewModel, modifier = Modifier.zIndex(2.65f))
+            SeekThumbnailOverlayHost(uiState = uiState, viewModel = viewModel,
+                barShown = playerControlsVisible || seekOverlayVisible, modifier = Modifier.zIndex(2.65f))
             if (!prepareVisible) {
                 SeekThumbnailProgressHint(
                     uiState = uiState,
@@ -2210,8 +2216,9 @@ fun PlayerScreen(
             // Error state
             if (uiState.error != null) {
                 val errorCard = uiState.errorCard.matching(uiState.error)
+                val errorText = uiState.error!!
                 ErrorOverlay(
-                    message = uiState.error!!,
+                    message = if (errorCard != null) errorText else remember(errorText, context) { plainPlayerError(context, errorText) },
                     title = errorCard?.title,
                     facts = errorCard?.facts,
                     onOtherSources = if (errorCard != null && !uiState.isLive) {
@@ -2402,6 +2409,8 @@ fun PlayerScreen(
                     onKeep = { viewModel.onEvent(PlayerEvent.OnQmsHintKeep) }
                 )
             }
+
+            WatchElsewhereHost(viewModel.controller)
 
             DisplayModeOverlay(
                 info = uiState.displayModeInfo,
@@ -3859,6 +3868,7 @@ private fun PlayerControlsOverlay(
                 aspect = onToggleAspectRatio, engine = requestEngineSwitch, report = onReportPlaybackIssue,
                 more = onToggleMoreActions, external = onOpenInExternalPlayer, info = onShowStreamInfo,
                 stats = onTogglePlaybackStats, interaction = onResetHideTimer, hide = onHideControls,
+                watchElsewhere = { viewModel.controller.openWatchElsewhere() },
                 party = { viewModel.onEvent(PlayerEvent.OnShowPartyPanel) }), reportCodeVisible,
             onTitleBlockChanged = onTitleBlockChanged)
         return
@@ -4325,7 +4335,7 @@ private fun EngineSwitchConfirmDialog(
         title = stringResource(R.string.player_engine_switch_title, targetEngine),
         subtitle = stringResource(R.string.player_engine_switch_message)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
+        Row(modifier = Modifier.dialogButtons(), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
             DialogButton(
                 text = stringResource(R.string.action_switch),
                 onClick = onConfirm,
@@ -4934,7 +4944,7 @@ private fun PlayerClockOverlay(
         Text(
             text = timeFormatter.format(Date(nowMs)),
             style = MaterialTheme.typography.bodyMedium.copy(
-                fontSize = PLAYER_CLOCK_FONT_SIZE,
+                fontSize = smallText(PLAYER_CLOCK_FONT_SIZE),
                 fontWeight = FontWeight.SemiBold,
                 shadow = clockShadow
             ),
@@ -4943,7 +4953,7 @@ private fun PlayerClockOverlay(
         Text(
             text = stringResource(R.string.player_ends_at, endTimeText),
             style = MaterialTheme.typography.bodyMedium.copy(
-                fontSize = PLAYER_ENDS_AT_FONT_SIZE,
+                fontSize = smallText(PLAYER_ENDS_AT_FONT_SIZE),
                 fontWeight = FontWeight.Medium,
                 shadow = clockShadow
             ),
@@ -5411,13 +5421,13 @@ private fun ErrorOverlay(
     val onSwitchMpvAction = onSwitchToMpv.takeIf { showSwitchToMpvAction }
     val buttons = buildList {
         if (onPlayWithoutAudio != null) {
-            add(ErrorOverlayButton("noaudio", stringResource(R.string.player_play_without_audio), onPlayWithoutAudio, primary = true))
+            add(ErrorOverlayButton("noaudio", stringResource(R.string.player_play_without_audio), onPlayWithoutAudio))
         }
         if (onOtherSources != null) {
-            add(ErrorOverlayButton("sources", stringResource(R.string.player_error_other_sources), onOtherSources, primary = onPlayWithoutAudio == null))
+            add(ErrorOverlayButton("sources", stringResource(R.string.player_error_other_sources), onOtherSources))
         }
         if (onSwitchMpvAction != null) {
-            add(ErrorOverlayButton("mpv", stringResource(R.string.player_switch_to_mpv), onSwitchMpvAction, primary = onPlayWithoutAudio == null && onOtherSources == null))
+            add(ErrorOverlayButton("mpv", stringResource(R.string.player_switch_to_mpv), onSwitchMpvAction))
         }
         if (showReportAction) {
             add(
@@ -5430,19 +5440,11 @@ private fun ErrorOverlay(
                         else -> stringResource(R.string.player_report_issue)
                     },
                     onClick = onReport,
-                    primary = false,
                     enabled = !reportStatus.isReportBusyOrDone
                 )
             )
         }
-        add(
-            ErrorOverlayButton(
-                "back",
-                stringResource(R.string.player_go_back),
-                onBack,
-                primary = onPlayWithoutAudio == null && onOtherSources == null && onSwitchMpvAction == null
-            )
-        )
+        add(ErrorOverlayButton("back", stringResource(R.string.player_go_back), onBack))
     }
     val buttonKeys = buttons.joinToString { it.key }
     val requesters = remember(buttonKeys) { buttons.map { FocusRequester() } }
@@ -5552,7 +5554,8 @@ private fun ErrorOverlay(
                     PlayerOverlayButton(
                         text = button.text,
                         onClick = button.onClick,
-                        primary = button.primary,
+                        // A filled button beside the highlighted one would look chosen too.
+                        primary = false,
                         enabled = button.enabled,
                         modifier = Modifier
                             .focusRequester(requesters[index])
@@ -5576,7 +5579,6 @@ private data class ErrorOverlayButton(
     val key: String,
     val text: String,
     val onClick: () -> Unit,
-    val primary: Boolean,
     val enabled: Boolean = true
 )
 

@@ -279,9 +279,13 @@ class PlayerRuntimeController(
      *
      * A var, not a val: this controller survives a binge transition, so the value
      * must follow the episode rather than stay pinned to the runtime carried in
-     * the original nav args. Updated in playNextEpisode from Video.runtime.
+     * the original nav args. Every change of episode calls [followEpisodeLength].
      */
     internal var expectedRuntimeMinutes: Int? = navigationArgs.runtimeMinutes
+
+    internal fun followEpisodeLength(video: Video?) {
+        expectedRuntimeMinutes = com.nuvio.tv.core.streamrules.TitleKind.minutesFor(video, expectedRuntimeMinutes)
+    }
 
     /** The length streams are ranked with: [video]'s own when it has one, else what is known of the title playing. */
     internal fun rankingRuntimeMs(video: Video? = null): Long? =
@@ -295,6 +299,10 @@ class PlayerRuntimeController(
     internal var placeholderProbeDone: Boolean = false
     internal var placeholderRejectedForCurrentStream: Boolean = false
     internal var placeholderDurationRejectSinceMs: Long = 0L
+    internal var chosenShortFileNotedUrl: String? = null
+
+    /** The stream whose [currentVideoSize] was measured on the file itself because the add-on listed none. */
+    internal var sizeMeasuredUrl: String? = null
     internal var currentFilename: String? = navigationArgs.filename
         ?: streamFilenameFromUrl(initialStreamUrl)
     internal var currentAddonName: String? = navigationArgs.addonName
@@ -353,6 +361,7 @@ class PlayerRuntimeController(
 
     /** Last URL refetched after a playback error, so a link is refreshed at most once. */
     internal var linkRefreshAttemptedUrl: String? = null
+    internal var linkRefreshAttemptedAtMs: Long = 0L
 
     /** URL picked by auto source selection; only this source falls back to the next match on failure. */
     internal var autoSelectedSourceUrl: String? = currentStreamUrl.takeIf {
@@ -390,6 +399,7 @@ class PlayerRuntimeController(
     }
 
     internal fun stopAndRelease(timing: com.nuvio.tv.core.player.PlayerTeardownTiming, capture: PlayerExitCapture) {
+        leaveWatchElsewhere()
         com.nuvio.tv.core.image.PictureMemoryRelease.cancelDuringFilm()
         sourcePrefetchJob?.cancel()
         sourcePrefetchJob = null
@@ -743,6 +753,7 @@ class PlayerRuntimeController(
     internal var lastPlaybackIssueError: PlaybackIssueErrorInput? = null
     internal val playbackIssueReportRequestVersion = AtomicLong(0L)
     internal var reportPanelResumeOnClose = false
+    internal val watchElsewhere = WatchElsewhereState()
     internal var frameListenerPlayer: Any? = null
     internal val playbackAnalyticsDiagnostics = PlayerPlaybackAnalyticsDiagnostics()
     internal val skippedFrameTally = PlaybackSkippedFrameTally()
@@ -1078,6 +1089,8 @@ class PlayerRuntimeController(
     // reported rate against this and corrects on mismatch. Reset per stream.
     internal var afrSeededRateRaw: Float = 0f
     internal var afrSeededInterlaced: Boolean = false
+    // Sound is off for a display mode switch; the player keeps that across a source change.
+    internal var afrAudioQuiesced: Boolean = false
     // Hard cap on total automatic recoveries per stream URL, across
     // all fallback ladders, so a persistently failing pipeline (e.g. wedged
     // hardware decoder) surfaces an error in bounded time instead of silently
@@ -1203,6 +1216,7 @@ class PlayerRuntimeController(
     internal var noticeReaskJob: kotlinx.coroutines.Job? = null
     /** Media server versions already asked again after a 404/410 since this play started. */
     internal val serverDeadAnswerRetried = mutableSetOf<String>()
+    internal var serverReopenTriedUrl: String? = null
     internal var hasRetriedAfterMimeOverrideClear: Boolean = false
     internal var isMapDv7ToHevcActiveForCurrentPlayback: Boolean = false
     internal var isManualDv81Mode2ActiveForCurrentPlayback: Boolean = false
@@ -1399,6 +1413,7 @@ class PlayerRuntimeController(
     }
 
     fun onCleared() {
+        leaveWatchElsewhere()
         saveAiTranslationOnExit()
         releaseSpeechSubtitles()
         StartSteps.cancel(launchStartedAtElapsedMs)

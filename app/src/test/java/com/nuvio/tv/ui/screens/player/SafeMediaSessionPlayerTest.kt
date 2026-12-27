@@ -50,6 +50,19 @@ class SafeMediaSessionPlayerTest {
         verify { player.playWhenReady = false }
     }
 
+    @Test
+    fun `a pause from outside is noted before the player reports it`() {
+        val order = ArrayList<String>()
+        every { player.pause() } answers { order += "paused" }
+        every { player.playWhenReady = false } answers { order += "paused" }
+        val session = SafeMediaSessionPlayer(player, { order += "heard $it" }) { false }
+
+        session.pause()
+        session.setPlayWhenReady(false)
+
+        assertEquals(listOf("heard false", "paused", "heard false", "paused"), order)
+    }
+
     private class Heard : Player.Listener {
         val events = ArrayList<String>()
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { events += "playWhenReady=$playWhenReady" }

@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -53,24 +54,24 @@ fun TorrentOverlay(
                 Text(
                     text = "P2P",
                     color = NuvioTheme.colors.Success,
-                    fontSize = 11.sp,
+                    fontSize = smallText(11.sp),
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = "↓ ${formatSpeed(downloadSpeed)}",
                     color = Color.White,
-                    fontSize = 11.sp
+                    fontSize = smallText(11.sp)
                 )
                 Text(
                     text = "↑ ${formatSpeed(uploadSpeed)}",
                     color = Color.White.copy(alpha = 0.7f),
-                    fontSize = 11.sp
+                    fontSize = smallText(11.sp)
                 )
             }
             Text(
                 text = stringResource(R.string.player_torrent_stats, peers, seeds, (totalProgress * 100).toInt()),
                 color = Color.White.copy(alpha = 0.6f),
-                fontSize = 10.sp
+                fontSize = smallText(10.sp)
             )
         }
     }

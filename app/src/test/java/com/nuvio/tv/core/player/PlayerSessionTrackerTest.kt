@@ -2,7 +2,11 @@ package com.nuvio.tv.core.player
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -59,6 +63,114 @@ class PlayerSessionTrackerTest {
 
         next.close()
         assertFalse(PlayerSessionTracker.isSessionOpen.first())
+    }
+
+    @Test
+    fun `held work goes on a rest after the player closed, not between two episodes`() = runTest {
+        PlayerSessionTracker.timerScope = backgroundScope
+        var ran = 0
+        val first = PlayerSessionTracker.open()
+        backgroundScope.launch { PlayerSessionTracker.awaitClosed(); ran++ }
+        advance(3 * 60 * 60_000L)
+        first.close()
+        advance(PlayerSessionTracker.CLOSED_REST_MS - 1)
+        val next = PlayerSessionTracker.open()
+        advance(60 * 60_000L)
+        assertEquals(0, ran)
+        next.close()
+        advance(PlayerSessionTracker.CLOSED_REST_MS)
+        assertEquals(1, ran)
+        backgroundScope.launch { PlayerSessionTracker.awaitClosed(); ran++ }
+        runCurrent()
+        assertEquals(2, ran)
+    }
+
+    @Test
+    fun `work that may also run in a long pause waits for the pause or the end, whichever comes first`() = runTest {
+        PlayerSessionTracker.timerScope = backgroundScope
+        val playing = MutableStateFlow(true)
+        var ran = 0
+        fun wait() = backgroundScope.launch { PlayerSessionTracker.awaitClosedOrIdle(playing, 60_000); ran++ }
+        wait()
+        runCurrent()
+        assertEquals("no player", 1, ran)
+        val film = PlayerSessionTracker.open()
+        wait()
+        advance(3 * 60 * 60_000L)
+        assertEquals("a film that plays", 1, ran)
+        playing.value = false
+        advance(59_999)
+        assertEquals(1, ran)
+        advance(1)
+        assertEquals("a long pause", 2, ran)
+        playing.value = true
+        wait()
+        advance(60_000)
+        film.close()
+        advance(PlayerSessionTracker.CLOSED_REST_MS - 1)
+        val next = PlayerSessionTracker.open()
+        advance(60 * 60_000L)
+        assertEquals("the next episode", 2, ran)
+        next.close()
+        advance(PlayerSessionTracker.CLOSED_REST_MS)
+        assertEquals("the end", 3, ran)
+    }
+
+    @Test
+    fun `work that comes due many times during a film runs once after it`() = runTest {
+        PlayerSessionTracker.timerScope = backgroundScope
+        var ran = 0
+        val held = AfterPlayer(backgroundScope) { ran++; error("no network") }
+        assertFalse(held.holds())
+        val film = PlayerSessionTracker.open()
+        repeat(20) { assertTrue(held.holds()); advance(60_000) }
+        film.close()
+        advance(PlayerSessionTracker.CLOSED_REST_MS)
+        assertEquals(1, ran)
+        val next = PlayerSessionTracker.open()
+        assertTrue(held.holds())
+        next.close()
+        advance(PlayerSessionTracker.CLOSED_REST_MS)
+        assertEquals(2, ran)
+    }
+
+    @Test
+    fun `held jobs run one after the other, and one that fails or is cancelled lets the next go`() = runTest {
+        PlayerSessionTracker.timerScope = backgroundScope
+        val log = mutableListOf<String>()
+        val failing = AfterPlayer(backgroundScope) { log += "a"; delay(60_000); log += "a failed"; error("no network") }
+        val stoppedScope = CoroutineScope(backgroundScope.coroutineContext + Job())
+        val stopped = AfterPlayer(stoppedScope) { log += "b"; delay(60_000); log += "b done" }
+        val last = AfterPlayer(backgroundScope) { log += "c" }
+        val film = PlayerSessionTracker.open()
+        listOf(failing, stopped, last).forEach { it.holds() }
+        film.close()
+        advance(PlayerSessionTracker.CLOSED_REST_MS)
+        assertEquals(listOf("a"), log)
+        advance(60_000)
+        assertEquals(listOf("a", "a failed", "b"), log)
+        stoppedScope.cancel()
+        runCurrent()
+        assertEquals(listOf("a", "a failed", "b", "c"), log)
+    }
+
+    @Test
+    fun `a held job whose turn comes when the next film is open waits for that one too`() = runTest {
+        PlayerSessionTracker.timerScope = backgroundScope
+        val log = mutableListOf<String>()
+        val first = AfterPlayer(backgroundScope) { log += "a"; delay(60_000) }
+        val second = AfterPlayer(backgroundScope) { log += "b" }
+        val film = PlayerSessionTracker.open()
+        first.holds()
+        second.holds()
+        film.close()
+        advance(PlayerSessionTracker.CLOSED_REST_MS)
+        val next = PlayerSessionTracker.open()
+        advance(60 * 60_000L)
+        assertEquals(listOf("a"), log)
+        next.close()
+        advance(PlayerSessionTracker.CLOSED_REST_MS)
+        assertEquals(listOf("a", "b"), log)
     }
 
     @Test

@@ -107,7 +107,7 @@ class PlayerControlDeckGeometryTest {
     @Test fun `repeated moves and visibility switches never alter the action identity set`() {
         var l=PlayerControlLayout.default()
         repeat(120) { i ->
-            val a=PlayerControlAction.entries[i%16]
+            val a=PlayerControlAction.entries[i%all.size]
             l=l.withGroup(a,PlayerControlGroup.entries[i%3]).withVisibility(a,i%2==0).move(a,1)
             val runtime=plan(l);val preview=plan(l,ghost=true)
             assertEquals(all,preview.cells.map { it.action }.toSet());assertEquals(runtime.cells,preview.cells.filterNot { it.hidden })

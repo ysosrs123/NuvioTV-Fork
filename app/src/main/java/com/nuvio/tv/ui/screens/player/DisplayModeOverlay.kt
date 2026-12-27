@@ -3,6 +3,7 @@
 package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import com.nuvio.tv.ui.util.keepLtr
 
 import androidx.compose.foundation.background
@@ -91,7 +92,7 @@ fun DisplayModeOverlay(
         if (statusMessage != null) {
             Text(
                 text = statusMessage,
-                fontSize = 11.sp,
+                fontSize = smallText(11.sp),
                 color = NuvioTheme.colors.Secondary,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.End,
@@ -116,19 +117,19 @@ fun DisplayModeOverlay(
                     ) {
                         Text(
                             text = item.first,
-                            fontSize = 11.sp,
+                            fontSize = smallText(11.sp),
                             color = Color.White.copy(alpha = 0.85f),
                             fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.End
                         )
                         Text(
                             text = " - ",
-                            fontSize = 11.sp,
+                            fontSize = smallText(11.sp),
                             color = Color.White.copy(alpha = 0.4f),
                         )
                         Text(
                             text = item.second.keepLtr(),
-                            fontSize = 11.sp,
+                            fontSize = smallText(11.sp),
                             color = Color.White.copy(alpha = 0.6f),
                             textAlign = TextAlign.End
                         )

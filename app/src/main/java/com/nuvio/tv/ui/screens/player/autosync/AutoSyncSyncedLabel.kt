@@ -38,6 +38,7 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -207,14 +208,14 @@ internal fun AutoSyncStatusIndicator(state: AutoSyncState, modifier: Modifier = 
         Column {
             Text(
                 text = stringResource(R.string.autosync_status_title),
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 12.sp),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = smallText(9.sp), lineHeight = smallText(9.sp) * (4f / 3f)),
                 color = NuvioTheme.colors.TextTertiary,
             )
             Text(
                 text = stringResource(look.label),
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 11.sp,
-                    lineHeight = 14.sp,
+                    fontSize = smallText(11.sp),
+                    lineHeight = smallText(11.sp) * (14f / 11f),
                     fontWeight = FontWeight.SemiBold,
                 ),
                 color = look.color,

@@ -523,6 +523,9 @@ internal fun ColumnScope.ReadyToSendStep(
                     "${Build.MODEL} · Android ${Build.VERSION.RELEASE} · Arc ${BuildConfig.VERSION_NAME}"
                 )
             }
+            item(key = "settings") {
+                ReportFact(stringResource(R.string.report_item_settings), stringResource(R.string.report_item_settings_hint))
+            }
             if (playbackRowTitle != null) {
                 item(key = "player") {
                     ReportFact(playbackRowTitle, playbackRowHint)

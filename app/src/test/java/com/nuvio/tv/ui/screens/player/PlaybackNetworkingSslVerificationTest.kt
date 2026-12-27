@@ -86,9 +86,9 @@ class PlaybackNetworkingSslVerificationTest {
             override fun withWriteTimeout(timeout: Int, unit: java.util.concurrent.TimeUnit): Interceptor.Chain = this
         }
 
-        // Find the SSL fallback interceptor in primaryClient (skip the UA fallback interceptor).
+        // Find the SSL fallback interceptor in primaryClient (skip the UA fallback and media server link interceptors).
         val fallbackInterceptor = primaryClient.interceptors
-            .firstOrNull { it !is PlayerPlaybackNetworking.UserAgentFallbackInterceptor }
+            .firstOrNull { it !is PlayerPlaybackNetworking.UserAgentFallbackInterceptor && it !is ServerLinkInterceptor }
         assertNotNull("Primary client must contain the SSLException fallback interceptor", fallbackInterceptor)
 
         var caughtThrowable: Throwable? = null

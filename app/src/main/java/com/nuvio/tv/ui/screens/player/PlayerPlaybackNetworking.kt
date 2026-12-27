@@ -108,12 +108,14 @@ internal object PlayerPlaybackNetworking {
      * Includes an automatic fallback to [trustAllPlaybackHttpClient] if an [SSLException]
      * occurs on self-signed local media servers.
      */
-    private val playbackSslFallbackInterceptor = okhttp3.Interceptor { chain ->
+    private val playbackSslFallbackInterceptor = sslFallbackInterceptor { trustAllPlaybackHttpClient }
+
+    private fun sslFallbackInterceptor(fallback: () -> OkHttpClient) = okhttp3.Interceptor { chain ->
         try {
             chain.proceed(chain.request())
         } catch (e: SSLException) {
             if (ServerTrust.isServerHost(chain.request().url.host)) throw e
-            trustAllPlaybackHttpClient.newCall(chain.request()).execute()
+            fallback().newCall(chain.request()).execute()
         }
     }
 
@@ -143,6 +145,7 @@ internal object PlayerPlaybackNetworking {
             .followRedirects(true)
             .followSslRedirects(true)
             .retryOnConnectionFailure(true)
+            .addInterceptor(ServerLinkInterceptor())
             .addInterceptor(userAgentFallbackInterceptor)
             .addInterceptor(playbackSslFallbackInterceptor)
             .build()
@@ -153,6 +156,46 @@ internal object PlayerPlaybackNetworking {
                     NuvioExoPlayerPerformanceHelper.sharedConnectionPool.evictAll()
                 }
             }
+    }
+
+    /** Counts a shared film's requests for the pace, but keeps its refusals out of the player's log and error cards. */
+    private val sharedFilmRequests = PlaybackRefusalLog(
+        busyHosts = com.nuvio.tv.core.player.BusyHosts(note = {}), sink = {}, recorder = {})
+
+    /** The kernel sizes its buffers: up to four of these run beside the player on a small box. */
+    private fun OkHttpClient.Builder.outsidePlayerLog(): OkHttpClient.Builder = apply {
+        eventListener(okhttp3.EventListener.NONE)
+        socketFactory(com.nuvio.tv.core.network.NoDelaySocketFactory)
+        interceptors().add(0, sharedFilmCalls)
+        networkInterceptors().replaceAll { if (it === playbackRefusalLog) sharedFilmRequests else it }
+    }
+
+    /** The fallbacks start a request of their own inside the first; ending the transfer has to reach that one too. */
+    private val sharedFilmCalls = Interceptor { chain ->
+        chain.request().tag(com.nuvio.tv.core.share.ShareCalls::class.java)?.add(chain.call())
+        chain.proceed(chain.request())
+    }
+
+    internal val sharedFilmSslFallback = sslFallbackInterceptor {
+        trustAllPlaybackHttpClient.newBuilder().outsidePlayerLog().build()
+    }
+
+    /** For a film handed on to another device: the player's way out, outside the player's own connection log. */
+    internal fun sharedFilmClientFor(url: String, headers: Map<String, String>): OkHttpClient {
+        val sent = headers.filterKeys { !it.equals("Range", ignoreCase = true) }
+        val http1 = createHttpClient(
+            sent, useLongReadTimeout = PlayerMediaSourceFactory.isLoopbackUrl(url), slowStart = SlowStartServer.matches(url)
+        ).newBuilder().outsidePlayerLog().apply {
+            interceptors().replaceAll { if (it === playbackSslFallbackInterceptor) sharedFilmSslFallback else it }
+            interceptors().add(0, Interceptor { chain ->
+                val request = chain.request()
+                chain.proceed(
+                    if (request.header("User-Agent") != null) request
+                    else request.newBuilder().header("User-Agent", PlayerMediaSourceFactory.DEFAULT_USER_AGENT).build()
+                )
+            })
+        }.build()
+        return if (sent.isEmpty()) withHttp2On426Fallback(http1) else withHttp2On403Fallback(http1)
     }
 
     /** Diagnostic owners never borrow playback's dispatcher, pool or event listener. */

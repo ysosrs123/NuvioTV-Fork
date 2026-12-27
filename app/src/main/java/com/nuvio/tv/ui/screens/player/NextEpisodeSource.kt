@@ -18,6 +18,21 @@ internal data class NextEpisodeSource(val addonName: String?, val service: Strin
         addonName == null || data.any { it.addonName == addonName }
 
     companion object {
+        const val SAME_SERVER = "same_server"
+        const val SAME_SOURCE = "same_source"
+
+        /**
+         * Why [pick], the best of a kept list, is taken at once instead of waiting for the sources only Play may ask
+         * (a built-in Usenet search takes seconds); null when they may still win. Either it is on the media server
+         * that is playing, or it comes from the playing source and the settings follow that one.
+         */
+        fun takenAtOnce(pick: Stream, current: NextEpisodeSource, playingServer: String?, settings: PlayerSettings): String? {
+            val server = pick.serverTarget?.item?.connectionId
+            if (server != null) return SAME_SERVER.takeIf { server == playingServer }
+            val follows = settings.streamAutoPlayPreferBingeGroupForNextEpisode || sameSourceOnly(settings)
+            return SAME_SOURCE.takeIf { follows && playingServer == null && current.isKnown && current.matches(pick) }
+        }
+
         fun of(addonName: String?, streamName: String?, streamDescription: String?) = NextEpisodeSource(
             addonName = addonName?.takeIf { it.isNotBlank() },
             service = debridStoreOf(streamName ?: addonName, streamDescription)

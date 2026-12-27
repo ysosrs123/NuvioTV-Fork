@@ -290,6 +290,7 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
     // Stamp this attempt with the current stream's generation; the
     // finally block stands down if a per-stream reset happened meanwhile.
     val startGeneration = afrTrackGeneration
+    val startPlayer = _exoPlayer
     // Set true only if we actually disable audio for the switch, so
     // the finally re-enables exactly what was disabled and can never latch a
     // muted state on an unrelated exit path.
@@ -301,6 +302,8 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
         try {
             withTimeoutOrNull(trackAfrDeadlineMs(userDelayMs)) {
                 val playerSettings = playerSettingsDataStore.playerSettings.first()
+                // The viewer changed the source or left meanwhile: neither the TV nor the sound is this film's any more.
+                if (afrTrackGeneration != startGeneration || _exoPlayer !== startPlayer) return@withTimeoutOrNull
                 val snapped = FrameRateUtils.snapToStandardRate(rawFps)
                 val prefer23976TrackBias = FrameRateUtils.prefers23976(rawFps)
                 val targetFrameRate = FrameRateUtils.refineFrameRateForDisplay(
@@ -357,15 +360,17 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                 // existing state machine) and under tunneling (the tunnel
                 // clock is the audio track).
                 if (needsSwitch && !isAudioDisabledForCurrentPlayback && !playerSettings.effectiveTunnelingEnabled) {
-                    withContext(Dispatchers.Main) {
+                    audioQuiesced = withContext(Dispatchers.Main) {
+                        if (afrTrackGeneration != startGeneration) return@withContext false
                         _exoPlayer?.let { p ->
                             p.trackSelectionParameters = p.trackSelectionParameters
                                 .buildUpon()
                                 .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
                                 .build()
                         }
+                        afrAudioQuiesced = true
+                        true
                     }
-                    audioQuiesced = true
                     switchStartElapsedMs = android.os.SystemClock.elapsedRealtime()
                 }
 
@@ -430,14 +435,7 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                 // Symmetric re-enable. Only touch audio if we disabled
                 // it above; runs on every exit path (success, deadline, reset).
                 if (audioQuiesced) {
-                    withContext(Dispatchers.Main) {
-                        _exoPlayer?.let { p ->
-                            p.trackSelectionParameters = p.trackSelectionParameters
-                                .buildUpon()
-                                .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
-                                .build()
-                        }
-                    }
+                    withContext(Dispatchers.Main) { returnSoundAfterSwitch() }
                 }
                 resumePlaybackAfterTrackAfrIfHeld()
             }

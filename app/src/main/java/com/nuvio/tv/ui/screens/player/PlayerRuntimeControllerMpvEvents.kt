@@ -313,7 +313,9 @@ internal fun PlayerRuntimeController.handleMpvPlaybackError(
 
         if (isMpvDeadLinkHttpStatus(httpCode) &&
             isMpvHttpErrorFresh(mpvLastHttpErrorAtMs, SystemClock.elapsedRealtime()) &&
-            advanceToNextLiveSource(detailedError)
+            (tryNewServerSession(savedPosition) {
+                if (!advanceToNextLiveSource(detailedError)) surfaceSourceFailoverError(detailedError)
+            } || advanceToNextLiveSource(detailedError))
         ) {
             return
         }

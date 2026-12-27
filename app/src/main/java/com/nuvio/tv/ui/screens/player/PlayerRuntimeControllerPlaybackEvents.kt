@@ -41,6 +41,8 @@ import com.nuvio.tv.data.repository.PlaybackIssuePlaybackSettingsInput
 import com.nuvio.tv.data.repository.PlaybackIssueReportInput
 import com.nuvio.tv.data.repository.PlaybackReportFacts
 import com.nuvio.tv.data.repository.SkipInterval
+import com.nuvio.tv.data.repository.reportFirstSubtitleLanguage
+import com.nuvio.tv.data.repository.reportSubtitleLanguage
 import com.nuvio.tv.domain.model.WatchProgress
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -550,6 +552,16 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                     if (playerDuration > lastKnownDuration) {
                         lastKnownDuration = playerDuration
                     }
+                    if (resumeStartToCheck > 0L && playerDuration > 0L && view.isPositionFromRequestedMedia()) {
+                        val start = resumeStartToCheck
+                        resumeStartToCheck = 0L
+                        if (PlayerStartPosition.pastTheEnd(start, playerDuration)) {
+                            Log.w(PlayerRuntimeController.TAG, "Start ${start}ms is past the end (${playerDuration}ms), starting from the beginning")
+                            endDetectionArmed = false
+                            mpvEofSeenClear = false
+                            view.seekToMs(0L)
+                        }
+                    }
                     val displayPosition = pendingPreviewSeekPosition ?: pos
                     val playingForWatchClock = playingNow && !cacheBuffering
                     val cacheAheadMs = (view.demuxerCacheDurationSec() * 1000.0).toLong()
@@ -652,7 +664,7 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                         val nowMs = android.os.SystemClock.elapsedRealtime()
                         if (placeholderDurationRejectSinceMs == 0L) {
                             placeholderDurationRejectSinceMs = nowMs
-                        } else if (placeholderDurationHeld(placeholderDurationRejectSinceMs, nowMs)) {
+                        } else if (placeholderDurationHeld(placeholderDurationRejectSinceMs, nowMs) && !playsChosenShortFile()) {
                             rejectPlaceholderStream(placeholderDurationVerdict)
                         }
                     } else {
@@ -1194,9 +1206,9 @@ private fun PlayerRuntimeController.buildPlaybackIssuePlaybackSettingsInput(): P
         rememberAudioDelayPerDevice = settings.rememberAudioDelayPerDevice,
         preferredAudioLanguage = settings.preferredAudioLanguage,
         secondaryPreferredAudioLanguage = settings.secondaryPreferredAudioLanguage,
-        preferredSubtitleLanguage = settings.subtitleStyle.preferredLanguage,
-        secondaryPreferredSubtitleLanguage = settings.subtitleStyle.secondaryPreferredLanguage,
-        tertiaryPreferredSubtitleLanguage = settings.subtitleStyle.tertiaryPreferredLanguage,
+        preferredSubtitleLanguage = reportFirstSubtitleLanguage(settings.subtitleStyle),
+        secondaryPreferredSubtitleLanguage = reportSubtitleLanguage(settings.subtitleStyle.secondaryPreferredLanguage),
+        tertiaryPreferredSubtitleLanguage = reportSubtitleLanguage(settings.subtitleStyle.tertiaryPreferredLanguage),
         useForcedSubtitles = settings.subtitleStyle.useForcedSubtitles,
         preferSdhSubtitles = settings.subtitleStyle.preferSdhSubtitles,
         stripSdhEffective = settings.subtitleStyle.effectiveStripSdh,
@@ -2414,7 +2426,9 @@ fun PlayerRuntimeController.onEvent(
         is PlayerEvent.AiSubtitles -> onAiSubtitleEvent(event)
         is PlayerEvent.SpeechSubtitles -> onSpeechSubtitleEvent(event)
         PlayerEvent.OnPlayPause, is PlayerEvent.OnSetPlaybackPaused -> {
-            if (finishSeekSettle(seek = true, reason = "ok")) return
+            // OK and Play confirm a jump still being collected; the Pause key makes the jump and then pauses.
+            val pauseKey = (event as? PlayerEvent.OnSetPlaybackPaused)?.paused == true
+            if (finishSeekSettle(seek = true, reason = if (pauseKey) "pause" else "ok") && !pauseKey) return
             // A play/pause press during a held scrub is the user's own choice from here on.
             scrubHoldPaused = false
             dropPausedThumbnail()
@@ -2556,7 +2570,13 @@ fun PlayerRuntimeController.onEvent(
                 gridStep = SeekThumbnails::gridStep
             )
             pendingPreviewSeekPosition = target
-            _uiState.update { it.copy(pendingPreviewSeekPosition = target, previewThumbPositionMs = target) }
+            _uiState.update {
+                it.copy(
+                    pendingPreviewSeekPosition = target,
+                    previewThumbPositionMs = target,
+                    seekWaitsForOk = SeekSettle.showsWhilePlaying(seekingMode, seekSettle.open)
+                )
+            }
             // Paused or held, the tapped spot is decoded first.
             if (userPausedManually || seekSettle.open) SeekThumbnails.notePriority(target)
             schedulePendingPreviewSeekExpiry()
@@ -3445,10 +3465,21 @@ private fun PlayerRuntimeController.seekSettleApplies(): Boolean = SeekSettle.ap
 private fun PlayerRuntimeController.startSeekSettle() {
     pendingPreviewSeekExpiryJob?.cancel()
     val playing = hasActivePlayIntent() || (scrubHoldPaused && !userPausedManually)
-    if (SeekSettle.holdsDuringWait(seekingMode)) holdPlaybackForScrub(always = true) else releaseScrubHold()
+    seekSettle.waitForThumbnails(needed = playing && pendingPreviewSeekPosition?.let(SeekThumbnails::needsPauseAt) == true)
+    if (SeekSettle.holdsDuringWait(seekingMode, seekSettle.holdsForThumbnails)) {
+        holdPlaybackForScrub(always = true)
+    } else {
+        releaseScrubHold()
+    }
     // A glide publishes a few times a second; the bar and the thumbnail take its last position.
     pendingPreviewSeekPosition?.let { target ->
-        _uiState.update { it.copy(pendingPreviewSeekPosition = target, previewThumbPositionMs = target) }
+        _uiState.update {
+            it.copy(
+                pendingPreviewSeekPosition = target,
+                previewThumbPositionMs = target,
+                seekWaitsForOk = SeekSettle.showsWhilePlaying(seekingMode, seekSettle.open)
+            )
+        }
         updatePlaybackTimeline(
             currentPosition = previewDisplayPosition() ?: target,
             playbackPosition = currentPlaybackPositionMs() ?: _playbackTimeline.value.playbackPosition

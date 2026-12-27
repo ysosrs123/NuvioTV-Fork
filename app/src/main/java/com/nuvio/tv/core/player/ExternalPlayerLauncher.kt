@@ -84,7 +84,7 @@ object ExternalPlayerLauncher {
                     putExtra("subtitle_name", subtitleNames)
 
                     // VLC (single subtitle — use first one)
-                    putExtra("subtitles_location", subtitleUris.first())
+                    subtitles.first().sharedPath?.let { putExtra("subtitles_location", it) }
 
                     // Vimu Player
                     putExtra("forcedsrt", subtitles.first().url)

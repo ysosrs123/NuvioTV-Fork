@@ -778,8 +778,8 @@ class PlayerViewModel @Inject constructor(
         PlaybackLanes.requestsText(hud.lanes?.takeIf { it.auto }?.let { AutoSpeedup.hud() })?.let {
             rows += StatsRow("Requests", it, StatsDot.NONE)
         }
-        lastPingMs?.takeIf { it.matches(hud.transfer) }?.let { ping ->
-            rows += StatsRow("Server latency", "${ping.elapsedMs} ms", StatsDot.NONE)
+        serverLatencyText(lastPingMs, hud.transfer)?.let {
+            rows += StatsRow("Server latency", it, StatsDot.NONE)
         }
 
         // Last media request duration (dotless: legitimate values vary

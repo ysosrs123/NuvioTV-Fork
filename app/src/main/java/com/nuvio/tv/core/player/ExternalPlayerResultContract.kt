@@ -12,7 +12,9 @@ import androidx.activity.result.contract.ActivityResultContract
 data class SubtitleInput(
     val url: String,
     val name: String,
-    val lang: String
+    val lang: String,
+    /** Plain file path of a copy other apps can read; VLC takes only a path, not an address. */
+    val sharedPath: String? = null
 )
 
 /**
@@ -127,7 +129,7 @@ class ExternalPlayerResultContract : ActivityResultContract<ExternalPlayerInput,
                 putExtra("subtitle_name", subtitleNames)
 
                 // VLC (single subtitle — use first one)
-                putExtra("subtitles_location", subtitleUris.first())
+                subs.first().sharedPath?.let { putExtra("subtitles_location", it) }
 
                 // Vimu Player
                 putExtra("forcedsrt", subs.first().url)

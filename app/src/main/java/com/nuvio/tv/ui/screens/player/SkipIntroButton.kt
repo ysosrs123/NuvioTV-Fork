@@ -4,6 +4,7 @@ package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
@@ -227,7 +228,7 @@ fun SkipIntroButton(
                     Text(
                         text = getSkipLabel(lastType, targetsPostCredits),
                         color = if (isFocused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(Color(0xFF16161A)) else Color.White,
-                        fontSize = 14.sp,
+                        fontSize = smallText(14.sp),
                         modifier = Modifier.padding(start = NuvioTheme.spacing.sm)
                     )
                 }

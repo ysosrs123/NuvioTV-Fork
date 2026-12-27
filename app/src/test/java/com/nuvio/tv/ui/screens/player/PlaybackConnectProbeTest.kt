@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.core.network.ArcProxy
+import com.nuvio.tv.core.network.ProxyKind
+import com.nuvio.tv.core.network.ProxySettings
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
 import org.junit.Assert.*
@@ -37,9 +40,10 @@ class PlaybackConnectProbeTest {
         var resolveAction: () -> Unit = {}
         var connectAction: (SocketAddress, Int) -> Unit = { _, _ -> now += 15 }
         val socket = FakeSocket { address, timeout -> connectAction(address, timeout) }
+        var proxied = false
         val probe = PlaybackConnectProbe({ state.copy(sampledAtMs = now) }, { now }, queue,
             { resolutions++; resolveAction(); InetAddress.getByAddress(byteArrayOf(127,0,0,1)) },
-            { sockets++; socket })
+            { sockets++; socket }, throughProxy = { proxied })
     }
 
     @Test fun `sample includes resolver time and uses the serving port with remaining budget`() = runTest {
@@ -55,6 +59,63 @@ class PlaybackConnectProbeTest {
         assertEquals(95L, result.await()!!.elapsedMs)
         assertEquals(h.endpoint, result.await()!!.endpoint)
         assertEquals(1, h.socket.closes)
+    }
+
+    @Test fun `an address behind the stream proxy gets no name look-up and no socket`() = runTest {
+        val h = Harness()
+        h.proxied = true
+        assertNull(h.probe.sample())
+        assertTrue(h.queue.work.isEmpty())
+        assertEquals(0, h.resolutions)
+        assertEquals(0, h.sockets)
+
+        h.proxied = false
+        val direct = async { h.probe.sample() }; runCurrent(); h.queue.run()
+        assertEquals(15L, direct.await()!!.elapsedMs)
+    }
+
+    @Test fun `a proxy switched on meanwhile stops the look-up and the socket`() = runTest {
+        val h = Harness()
+        val waiting = async { h.probe.sample() }; runCurrent()
+        h.proxied = true
+        h.queue.run()
+        assertNull(waiting.await())
+        assertEquals(0, h.resolutions)
+
+        h.proxied = false
+        h.resolveAction = { h.proxied = true }
+        val resolving = async { h.probe.sample() }; runCurrent(); h.queue.run()
+        assertNull(resolving.await())
+        assertEquals(0, h.sockets)
+    }
+
+    @Test fun `the panel says not measured behind the proxy, never an old reading`() {
+        val h = Harness()
+        val reading = PlaybackConnectSample(h.state.sessionId, h.endpoint, 42, h.now)
+        assertEquals("42 ms", serverLatencyText(reading, h.state) { false })
+        assertNull(serverLatencyText(null, h.state) { false })
+        assertEquals("Not measured", serverLatencyText(reading, h.state) { true })
+        assertEquals("Not measured", serverLatencyText(null, h.state) { true })
+        assertNull(serverLatencyText(null, h.state.copy(endpoint = null)) { true })
+    }
+
+    @Test fun `the stream proxy's own rule decides, so a server at home is still measured`() {
+        val outside = PlaybackEndpoint("https", "media.example.test", 443)
+        val home = PlaybackEndpoint("http", "192.168.1.20", 8096)
+        try {
+            ArcProxy.set(ProxySettings(true, ProxyKind.HTTP, "127.0.0.1", 8080), newPassword = "")
+            assertTrue(outside.goesThroughProxy())
+            assertFalse(home.goesThroughProxy())
+            assertTrue(outside.copy(host = "2001:db8::7").goesThroughProxy())
+            assertTrue(outside.copy(host = "[2001:db8::7]").goesThroughProxy())
+            assertFalse(home.copy(host = "fd00::20").goesThroughProxy())
+            assertTrue("a host nobody can read", outside.copy(host = "not_a_host").goesThroughProxy())
+            ArcProxy.setEnabled(false)
+            assertFalse(outside.goesThroughProxy())
+            assertFalse(outside.copy(host = "2001:db8::7").goesThroughProxy())
+        } finally {
+            ArcProxy.set(ProxySettings(), newPassword = "")
+        }
     }
 
     @Test fun `absent or unsupported endpoint starts no work`() = runTest {

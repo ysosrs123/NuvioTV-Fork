@@ -192,6 +192,7 @@ internal fun ExtractorsFactory.withAssMkvSupportCompat(
         ).also {
             it.setCuesOutOfReach(extractor.cuesOutOfReach)
             it.setSkippedDataListener(extractor.skippedDataListener)
+            it.setMaxWholeCuesBytes(extractor.maxWholeCuesBytes)
         }
         is StockMatroskaExtractor -> NuvioAssMatroskaExtractor(subtitleParserFactory, assHandler)
         else -> extractor

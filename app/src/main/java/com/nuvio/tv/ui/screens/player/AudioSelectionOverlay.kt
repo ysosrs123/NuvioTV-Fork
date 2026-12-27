@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import com.nuvio.tv.ui.v2.components.PlayerPanelContent
 import com.nuvio.tv.ui.v2.components.playerPanelGrey
 import com.nuvio.tv.ui.v2.player.v2PlayerPanel
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
@@ -205,13 +204,13 @@ internal fun AudioSelectionOverlay(
 
         Column(
             modifier = Modifier
-                .width(if (LocalV2Appearance.current != null) 400.dp else 320.dp)
+                .width(PICKER_PANEL_WIDTH)
                 .align(Alignment.BottomEnd)
                 .heightIn(max = 620.dp)
                 .v2PlayerPanel()
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
-            PlayerPanelContent {
+            PickerPanelContent {
             PanelEyebrow(text = stringResource(R.string.audio_dialog_title))
 
             PanelActionRow(

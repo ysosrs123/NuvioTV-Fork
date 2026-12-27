@@ -64,6 +64,7 @@ data class V2PlayerActions(
     val more: () -> Unit, val external: () -> Unit, val info: () -> Unit,
     val stats: () -> Unit, val interaction: () -> Unit, val hide: () -> Unit,
     val party: () -> Unit = {},
+    val watchElsewhere: () -> Unit = {},
     val chapters: () -> Unit = {},
     val discTitles: () -> Unit = {},
     val subtitlesHold: (() -> Unit)? = null

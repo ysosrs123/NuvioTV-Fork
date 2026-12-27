@@ -189,6 +189,8 @@ internal class DecodeOrderPtsVideoRenderer(
         if (com.nuvio.tv.core.report.PlaybackRecorder.recordingNow) {
             listenForShownFrames()
             noteWantedFrame(presentationTimeUs, positionUs, elapsedRealtimeUs)
+        } else if (shownFramesFrom !== this.codec && com.nuvio.tv.core.report.PlaybackRecorder.wantsShownFrames()) {
+            listenForShownFrames()
         }
         val wasConsumed = super.processOutputBuffer(
             positionUs,
@@ -233,7 +235,7 @@ internal class DecodeOrderPtsVideoRenderer(
     private var shownFramesFrom: MediaCodecAdapter? = null
 
     /**
-     * Only while the viewer records a problem, once per codec; without a recording nothing is asked of the decoder.
+     * While the viewer records a problem, or once picture and sound are first compared; once per codec, for its lifetime.
      * Tunnelled playback has Media3's own listener on the codec, which must stay.
      */
     private fun listenForShownFrames() {
@@ -246,6 +248,10 @@ internal class DecodeOrderPtsVideoRenderer(
                 { _, presentationTimeUs, nanoTime ->
                     // The codec's own time; the frame listener gets it without the stream offset.
                     com.nuvio.tv.core.report.PlaybackRecorder.onFrameShown(presentationTimeUs - outputStreamOffsetUs, nanoTime)
+                    // Repaired times differ from the ones the codec reports.
+                    if (timestamps == null) {
+                        com.nuvio.tv.core.report.PlaybackRecorder.onFrameShownBesideSound(presentationTimeUs, nanoTime)
+                    }
                 },
                 android.os.Handler(looper)
             )

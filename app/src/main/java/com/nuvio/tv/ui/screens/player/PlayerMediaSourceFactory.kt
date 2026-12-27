@@ -1683,6 +1683,27 @@ internal class PlayerMediaSourceFactory(
             NetworkProbe(null)
         }
 
+        /** Whether [url] sends the file: any good answer, of [fileLength] in all when both that and the answer's are known. */
+        suspend fun linkAnswers(
+            url: String,
+            headers: Map<String, String>,
+            fileLength: Long?,
+            client: OkHttpClient = PlayerPlaybackNetworking.playbackHttpClient
+        ): Boolean = withContext(Dispatchers.IO) {
+            val sanitizedHeaders = sanitizeHeaders(headers)
+            val quickClient = client.withHeadersKeptOnRedirect(sanitizedHeaders).newBuilder()
+                .callTimeout(LINK_CHECK_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .build()
+            runCatching {
+                quickClient.newCall(probeRequest(url, sanitizedHeaders, range = "bytes=0-1")).execute().use { response ->
+                    val length = RefusalWatch.answerLengthOf(
+                        response.code, response.header("Content-Range"), response.header("Content-Length")
+                    )
+                    response.isSuccessful && (length == null || fileLength == null || length == fileLength)
+                }
+            }.getOrDefault(false)
+        }
+
         private fun probeRequest(url: String, headers: Map<String, String>, range: String?): Request {
             val requestBuilder = Request.Builder().url(url)
             range?.let { requestBuilder.header("Range", it) }
@@ -1724,6 +1745,7 @@ internal class PlayerMediaSourceFactory(
         }
 
         private const val BLURAY_PROBE_TIMEOUT_SECONDS = 6L
+        private const val LINK_CHECK_TIMEOUT_SECONDS = 6L
         private const val MANIFEST_SNIFF_BYTES = 512
 
         private fun inferMimeTypeFromResponseHeaders(headers: Map<String, String>?): String? {
@@ -1959,6 +1981,7 @@ private class PlayerLoadErrorHandlingPolicy : DefaultLoadErrorHandlingPolicy(6) 
     // the loader thread and getMinimumLoadableRetryCount on the playback thread. 0L = idle.
     private val rateLimitLastHitMs = java.util.concurrent.atomic.AtomicLong(0L)
     private val rateLimitStreakStartMs = java.util.concurrent.atomic.AtomicLong(0L)
+    private val refusedLink = RefusedLinkRetry()
 
     private companion object {
         // No 429/503 for this long -> the streak is considered ended and resets.
@@ -2013,6 +2036,22 @@ private class PlayerLoadErrorHandlingPolicy : DefaultLoadErrorHandlingPolicy(6) 
         }
         if (httpException != null) {
             val code = httpException.responseCode
+            val refusals = PlaybackConnectionEvents.refusals
+            if (RefusedLinkRetry.applies(
+                    code = code,
+                    evidence = refusals.evidence(android.os.SystemClock.elapsedRealtime()),
+                    firstPictureShown = com.nuvio.tv.core.player.PlayerSessionTracker.firstFrameShown,
+                    wholeFile = loadErrorInfo.mediaLoadData.dataType == androidx.media3.common.C.DATA_TYPE_MEDIA &&
+                        loadErrorInfo.mediaLoadData.trackType == androidx.media3.common.C.TRACK_TYPE_UNKNOWN,
+                    ownOrGrowing = refusals.growingSource ||
+                        PlayerMediaSourceFactory.isLoopbackUrl(loadErrorInfo.loadEventInfo.uri.toString())
+                )
+            ) {
+                val waitMs = refusedLink.nextWaitMs(loadErrorInfo.errorCount, android.os.SystemClock.elapsedRealtime())
+                    ?: return androidx.media3.common.C.TIME_UNSET
+                Log.i("NuvioLoadErrPolicy", "Link refused with $code while the film plays; asked again in $waitMs ms")
+                return waitMs
+            }
             if (isPermanentHttpStatus(code) || RefusalWatch.loaderStopsOn416(
                     code,
                     loadErrorInfo.loadEventInfo.uri.toString(),
@@ -2082,6 +2121,8 @@ private class PlayerLoadErrorHandlingPolicy : DefaultLoadErrorHandlingPolicy(6) 
     }
 
     override fun getMinimumLoadableRetryCount(dataType: Int): Int {
+        // Once the loaded part has run out, the refusal comes through and the source is asked for the file again.
+        if (refusedLink.waiting(android.os.SystemClock.elapsedRealtime())) return 1
         val last = rateLimitLastHitMs.get()
         if (last != 0L) {
             val now = android.os.SystemClock.elapsedRealtime()

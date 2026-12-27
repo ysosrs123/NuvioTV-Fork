@@ -82,6 +82,7 @@ private fun PlayerRuntimeController.startMpvOnAttachedView(view: NuvioMpvSurface
                 if (saved.duration > 0L) saved.resolveResumePosition(saved.duration) else saved.position
             }
         )
+        resumeStartToCheck = mpvLastRequestedStartPositionMs
         mpvLastRequestedStartUrl = currentStreamUrl
         mpvLastRequestedStartPercent = null
         view.setMedia(currentStreamUrl, effectiveHeaders)
@@ -236,6 +237,7 @@ private fun PlayerRuntimeController.startMpvPlayback(
             ?.takeIf { initialResumePosition <= 0L && it.isPercentOnlyResume() }
             ?.progressPercent
         mpvLastRequestedStartPositionMs = initialResumePosition.coerceAtLeast(0L)
+        resumeStartToCheck = mpvLastRequestedStartPositionMs
         mpvLastRequestedStartUrl = url
         mpvLastRequestedStartPercent = initialResumePercent
         val pacing = MpvAfrPacing.decideForStart(

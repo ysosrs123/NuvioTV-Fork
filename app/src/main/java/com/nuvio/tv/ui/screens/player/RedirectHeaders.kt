@@ -26,11 +26,12 @@ internal object RedirectHeaders {
             val origin = request.tag(Origin::class.java)?.url ?: request.url
             val sendAuth = authorizationAllowed(origin, request.url)
             val fallbackUserAgent = PlayerPlaybackNetworking.isFallbackUserAgentRequest(request)
+            val replaced = request.tag(ServerLinkInterceptor.Headers::class.java)
             val next = request.newBuilder()
             for ((key, value) in headers) {
                 if (isCredential(key) && !sendAuth) continue
                 if (fallbackUserAgent && key.equals("User-Agent", ignoreCase = true)) continue
-                next.header(key, value)
+                next.header(key, replaced?.get(key) ?: value)
             }
             if (!sendAuth) CREDENTIAL_HEADERS.forEach(next::removeHeader)
             chain.proceed(next.build())
