@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Watch on another device</string>
+    <string name="film_share_notification">Your film can be watched on another device</string>
+    <string name="film_share_from">%1$s · from %2$s</string>
+    <string name="film_share_scan">Scan the code, or type this address on any device:</string>
+    <string name="film_share_apps">Opens in VLC or Infuse. On a TV: VLC, New stream.</string>
+    <string name="film_share_limits">Home network only. Ends 15 minutes after the last use.</string>
+    <string name="film_share_code">Code that opens the film on another device</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">%d device is watching</item>
+        <item quantity="other">%d devices are watching</item>
+    </plurals>
+    <string name="film_share_large">This file is large for Wi-Fi: %1$s. It may stop to load on the other device.</string>
+    <string name="film_share_stay_open">This film must stay open on the TV.</string>
+    <string name="film_share_refused">The service refused a second connection. Close the film on the TV and try again.</string>
+    <string name="film_share_keep">Keep sharing</string>
+    <string name="film_share_stop">Stop sharing</string>
+    <string name="film_share_unavailable_title">Can\'t share right now</string>
+    <string name="film_share_unavailable">Arc found no home network or no free connection on this box. Check its cable or Wi-Fi and try again.</string>
+    <string name="film_share_over">Sharing has ended</string>
+    <string name="film_share_over_text">Open Watch on another device again for a new code.</string>
+
+    <string name="film_share_page_at">On the TV at %1$s</string>
+    <string name="film_share_page_at_start">On the TV at the beginning</string>
+    <string name="film_share_page_continue_vlc">Continue in VLC</string>
+    <string name="film_share_page_continue_infuse">Continue in Infuse</string>
+    <string name="film_share_page_open_vlc">Open in VLC</string>
+    <string name="film_share_page_open_infuse">Open in Infuse</string>
+    <string name="film_share_page_beginning">From the beginning in VLC</string>
+    <string name="film_share_page_other">Open in another player</string>
+    <string name="film_share_page_copy">Copy link</string>
+    <string name="film_share_page_copied">Copied</string>
+    <string name="film_share_page_app_store">VLC is free in the App Store.</string>
+    <string name="film_share_page_play_store">VLC is free in the Play Store.</string>
+    <string name="film_share_page_wifi">Works while this device is on the same home network as the TV.</string>
+    <string name="film_share_page_apple">iPhone and iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Computer</string>
+    <string name="film_share_page_ended">This link has ended</string>
+    <string name="film_share_page_ended_text">On the TV, open More and choose Watch on another device to get a new code.</string>
+    <string name="film_share_page_wrong">This address isn\'t right</string>
+    <string name="film_share_page_wrong_text">Check the address on the TV and type it again.</string>
+    <string name="film_share_page_blocked">Too many wrong tries. Scan the code on the TV instead.</string>
+</resources>
