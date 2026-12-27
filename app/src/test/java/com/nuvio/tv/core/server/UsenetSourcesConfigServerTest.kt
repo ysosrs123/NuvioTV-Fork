@@ -56,19 +56,27 @@ class UsenetSourcesConfigServerTest {
 
     @After fun stop() = server.stop()
 
-    private fun call(path: String, body: String? = null, token: String? = server.token): Pair<Int, String> {
-        val request = Request.Builder().url("http://127.0.0.1:${server.listeningPort}$path").apply {
-            if (token != null) header(UsenetSourcesConfigServer.TOKEN_HEADER, token)
+    private val address get() = "http://127.0.0.1:${server.listeningPort}"
+
+    /** What a phone gets that opened the link of the QR code. */
+    private val pass: String by lazy {
+        http.newCall(Request.Builder().url(server.qrLink(address)).build()).execute().use { it.header("Set-Cookie")!!.substringBefore(';') }
+    }
+
+    private fun call(path: String, body: String? = null, cookie: String? = pass): Pair<Int, String> {
+        val request = Request.Builder().url("$address$path").apply {
+            if (cookie != null) header("Cookie", cookie)
             if (body != null) post(body.toRequestBody("application/json".toMediaType()))
         }.build()
         return http.newCall(request).execute().use { it.code to it.body!!.string() }
     }
 
-    @Test fun `api needs the token from the QR code and never returns saved secrets`() {
-        assertEquals(200, call("/", token = null).first)
-        assertEquals(403, call("/api/sources", token = null).first)
-        assertEquals(403, call("/api/sources", token = "0".repeat(32)).first)
-        assertEquals(403, call("/api/providers", """{"name":"X","host":"x.example"}""", token = null).first)
+    @Test fun `the page and api need the QR code or the code beside it, and never returns saved secrets`() {
+        assertEquals(403, call("/", cookie = null).first)
+        assertEquals(200, call("/?code=${server.code}", cookie = null).first)
+        assertEquals(403, call("/api/sources", cookie = null).first)
+        assertEquals(403, call("/api/sources", cookie = pass.substringBefore('=') + "=" + "0".repeat(32)).first)
+        assertEquals(403, call("/api/providers", """{"name":"X","host":"x.example"}""", cookie = null).first)
         assertEquals(listOf(provider), setup.configuration.providers)
 
         val (code, body) = call("/api/sources")
@@ -142,7 +150,7 @@ class UsenetSourcesConfigServerTest {
 
         assertEquals(initial.addonNameFormat, loadedSources().addonNameFormat)
         assertEquals("", loadedSources().customAddonName)
-        assertEquals(403, call(path, """{"addonNameFormat":"Unauthorized"}""", token = null).first)
+        assertEquals(403, call(path, """{"addonNameFormat":"Unauthorized"}""", cookie = null).first)
         assertEquals(400, call(path, """{"addonNameFormat":42}""").first)
         assertEquals(initial, setup.configuration)
         assertTrue(setup.saved.isEmpty())
@@ -266,9 +274,9 @@ class UsenetSourcesConfigServerTest {
         assertEquals(200, call("/api/indexers", """{"id":"i1","name":"Renamed","apiUrl":"https://indexer.example/api"}""").first)
         assertEquals(keyed.copy(name = "Renamed"), setup.configuration.indexers.single())
     }
-    @Test fun `ranking endpoints require the token and return no provider credentials`() {
-        assertEquals(403, call("/api/ranking", token = null).first)
-        assertEquals(403, call("/api/ranking/preview", "{}", token = null).first)
+    @Test fun `ranking endpoints need the same and return no provider credentials`() {
+        assertEquals(403, call("/api/ranking", cookie = null).first)
+        assertEquals(403, call("/api/ranking/preview", "{}", cookie = null).first)
         val (code, body) = call("/api/ranking")
         assertEquals(200, code)
         assertFalse(body.contains("provider-secret"))

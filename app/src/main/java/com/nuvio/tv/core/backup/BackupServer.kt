@@ -1,12 +1,11 @@
 package com.nuvio.tv.core.backup
 
 import android.content.Context
-import fi.iki.elonen.NanoHTTPD
-import java.security.SecureRandom
+import com.nuvio.tv.core.server.PhonePageServer
 
 /**
  * The phone page for backups, open only while its QR code is on the TV. [saving] shows the backups to
- * download; otherwise the page takes a backup file to restore. Every request needs the key in the QR address.
+ * download; otherwise the page takes a backup file to restore.
  */
 class BackupServer(
     private val context: Context,
@@ -14,16 +13,13 @@ class BackupServer(
     private val saving: Boolean,
     private val logoProvider: () -> ByteArray?,
     port: Int
-) : NanoHTTPD(port) {
-    val key: String = ByteArray(4).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
-
-    override fun serve(session: IHTTPSession): Response {
+) : PhonePageServer(port, context) {
+    override fun answer(session: IHTTPSession): Response {
         val uri = session.uri
-        if (uri == "/logo.png") return logo()
-        if (session.parms["k"] != key) return newFixedLengthResponse(Response.Status.FORBIDDEN, MIME_PLAINTEXT, "Forbidden")
         return when {
+            uri == "/logo.png" -> logo()
             session.method == Method.GET && uri == "/" ->
-                newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", BackupWebPage.html(context, saving, key, backups()))
+                newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", BackupWebPage.html(context, saving, backups()))
             session.method == Method.GET && uri.startsWith("/backup/") && saving -> download(uri.removePrefix("/backup/"))
             session.method == Method.POST && uri == "/restore" && !saving -> receive(session)
             else -> newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "Not found")

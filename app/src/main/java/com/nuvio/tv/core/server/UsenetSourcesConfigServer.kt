@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.server
 
+import android.content.Context
 import com.nuvio.tv.R
 import com.nuvio.tv.core.streams.StreamRankingPreset
 import com.nuvio.tv.core.streams.StreamRankingPresets
@@ -17,10 +18,7 @@ import com.nuvio.tv.core.usenet.messageRes
 import com.nuvio.tv.core.usenet.MAX_USENET_ADDON_NAME_LENGTH
 import com.nuvio.tv.core.usenet.normalizeUsenetAddonNameFormat
 import com.nuvio.tv.core.usenet.replaceOrAdd
-import fi.iki.elonen.NanoHTTPD
 import java.io.ByteArrayInputStream
-import java.security.MessageDigest
-import java.security.SecureRandom
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -36,22 +34,20 @@ interface UsenetPhoneSetup {
 }
 
 /**
- * Lets a phone on the same network add or edit built-in Usenet sources. Every request needs the
- * random token from the QR code, so only someone who can see the TV screen gets in. Passwords and
- * API keys are never sent back to the phone; leaving one blank keeps the saved value.
+ * Lets a phone on the same network add or edit built-in Usenet sources. Passwords and API keys are
+ * never sent back to the phone; leaving one blank keeps the saved value.
  */
 class UsenetSourcesConfigServer(
     private val setup: UsenetPhoneSetup,
     private val page: () -> String,
     private val text: (Int) -> String,
     private val logo: () -> ByteArray? = { null },
-    port: Int = 8100
-) : NanoHTTPD(port) {
-    val token: String = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    port: Int = 8100,
+    context: Context? = null
+) : PhonePageServer(port, context) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    override fun serve(session: IHTTPSession): Response {
-        // The page and logo hold no data; the page reads the token from the QR code's link.
+    override fun answer(session: IHTTPSession): Response {
         if (session.method == Method.GET && session.uri == "/") {
             return newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", page())
         }
@@ -59,10 +55,6 @@ class UsenetSourcesConfigServer(
         // Read the whole body before any answer: an unread body would corrupt the next request on this connection.
         val body = read(session) ?: return newFixedLengthResponse(Response.Status.BAD_REQUEST, MIME_PLAINTEXT, "Request too large")
             .apply { closeConnection(true) }
-        val given = session.headers[TOKEN_HEADER]
-        if (given == null || !MessageDigest.isEqual(given.toByteArray(), token.toByteArray())) {
-            return error(Response.Status.FORBIDDEN, R.string.usenet_phone_link_expired)
-        }
         return when {
             session.method == Method.GET && session.uri == "/api/sources" -> serveSources()
             session.method == Method.GET && session.uri == "/api/ranking" -> serveRanking()
@@ -232,7 +224,6 @@ class UsenetSourcesConfigServer(
     @Serializable private data class Failure(val error: String)
 
     companion object {
-        const val TOKEN_HEADER = "x-setup-token"
         const val ADD_PARAM = "a"
         const val ADD_PROVIDER = "provider"
         const val ADD_INDEXER = "indexer"
@@ -247,11 +238,12 @@ class UsenetSourcesConfigServer(
             text: (Int) -> String,
             logo: () -> ByteArray? = { null },
             startPort: Int = 8100,
-            maxAttempts: Int = 10
+            maxAttempts: Int = 10,
+            context: Context? = null
         ): UsenetSourcesConfigServer? {
             for (port in startPort until startPort + maxAttempts) {
                 try {
-                    return UsenetSourcesConfigServer(setup, page, text, logo, port).apply { start(SOCKET_READ_TIMEOUT, false) }
+                    return UsenetSourcesConfigServer(setup, page, text, logo, port, context).apply { start(SOCKET_READ_TIMEOUT, false) }
                 } catch (_: Exception) {
                     // Port in use, try the next one.
                 }

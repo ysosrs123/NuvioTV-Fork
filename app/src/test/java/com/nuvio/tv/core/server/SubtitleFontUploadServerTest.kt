@@ -4,25 +4,11 @@ import java.io.ByteArrayInputStream
 import java.io.InputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SubtitleFontUploadServerTest {
-
-    @Test
-    fun `upload key is long, random and checked exactly`() {
-        val key = SubtitleFontUploadServer.newKey()
-        assertEquals(32, key.length)
-        assertNotEquals(key, SubtitleFontUploadServer.newKey())
-        assertTrue(SubtitleFontUploadServer.isKeyValid(key, key))
-        assertFalse(SubtitleFontUploadServer.isKeyValid(key, null))
-        assertFalse(SubtitleFontUploadServer.isKeyValid(key, ""))
-        assertFalse(SubtitleFontUploadServer.isKeyValid(key, key.dropLast(1)))
-        assertFalse(SubtitleFontUploadServer.isKeyValid("", ""))
-    }
 
     @Test
     fun `body is read whole when it matches the declared length`() {

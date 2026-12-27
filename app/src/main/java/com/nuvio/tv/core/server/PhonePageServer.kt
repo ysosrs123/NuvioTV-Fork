@@ -30,7 +30,7 @@ abstract class PhonePageServer(port: Int, private val pageContext: Context?) : N
 
     final override fun serve(session: IHTTPSession): Response {
         if (same(cookieOf(session), cookie)) {
-            lastUse.value = System.nanoTime()
+            if (countsAsUse(session)) used()
             if (session.uri == PING_PATH) return newFixedLengthResponse(Response.Status.OK, MIME_PLAINTEXT, "ok")
             return answer(session)
         }
@@ -38,7 +38,7 @@ abstract class PhonePageServer(port: Int, private val pageContext: Context?) : N
         if (!opens) return newFixedLengthResponse(Response.Status.FORBIDDEN, MIME_PLAINTEXT, "Not allowed").closing()
         val typed = session.parameters[CODE_PARAM]?.firstOrNull()
         if (same(session.parameters[KEY_PARAM]?.firstOrNull(), key) || isCode(typed)) {
-            lastUse.value = System.nanoTime()
+            used()
             return answer(session).apply {
                 addHeader("Set-Cookie", "${cookieName()}=$cookie; Path=/; HttpOnly; SameSite=Strict")
                 addHeader("Cache-Control", "no-store")
@@ -46,6 +46,14 @@ abstract class PhonePageServer(port: Int, private val pageContext: Context?) : N
             }
         }
         return newFixedLengthResponse(Response.Status.FORBIDDEN, "text/html; charset=utf-8", codePage(wrong = !typed.isNullOrBlank())).closing()
+    }
+
+    /** False for what a page asks for by itself, over and over, while nobody touches the phone. */
+    protected open fun countsAsUse(session: IHTTPSession): Boolean = true
+
+    private fun used() {
+        lastUse.value = System.nanoTime()
+        phones.value = lastUse.value
     }
 
     /** Only reached by a phone that has shown the key or the code. */
@@ -131,6 +139,11 @@ $entry
 
         /** Moves each time a phone that was let in asks for something. Only one page is open at a time. */
         internal val activity: StateFlow<Long> = lastUse.asStateFlow()
+
+        private val phones = MutableStateFlow(0L)
+
+        /** Like [activity], but opening a page on the TV doesn't move it. */
+        internal val phoneUse: StateFlow<Long> = phones.asStateFlow()
 
         internal fun idleLeftMs(now: Long = System.nanoTime()): Long = IDLE_LIMIT_MS - (now - lastUse.value) / 1_000_000
 

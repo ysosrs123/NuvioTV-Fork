@@ -11,6 +11,28 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.nuvio.tv.core.server.PhonePageServer
 import com.nuvio.tv.ui.screens.ambient.LocalAmbientIdleController
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+
+/**
+ * For a phone page that stands beside something else on the TV and goes with that screen: after each use the phone counts
+ * as using the TV for as long as [PhonePageWatch] would keep a page open.
+ */
+@Composable
+internal fun PhoneUseKeepsScreenOn() {
+    val view = LocalView.current
+    val ambient = LocalAmbientIdleController.current
+    LaunchedEffect(view, ambient) {
+        val before = PhonePageServer.phoneUse.value
+        PhonePageServer.phoneUse.collectLatest {
+            if (it == before) return@collectLatest
+            ambient?.onInteraction()
+            view.keepScreenOn = true
+            delay(PhonePageServer.IDLE_LIMIT_MS)
+            view.keepScreenOn = false
+        }
+    }
+    DisposableEffect(view) { onDispose { view.keepScreenOn = false } }
+}
 
 /**
  * Closes a phone page when Arc leaves the screen or no phone has used it for a while. Until then typing on the phone

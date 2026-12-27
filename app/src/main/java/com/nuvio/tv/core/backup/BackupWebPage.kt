@@ -3,13 +3,14 @@ package com.nuvio.tv.core.backup
 import android.content.Context
 import android.content.res.Configuration
 import android.text.format.DateFormat
+import com.nuvio.tv.core.server.PhonePageScript
 import com.nuvio.tv.R
 import java.util.Date
 import java.util.Locale
 
 object BackupWebPage {
 
-    fun html(baseContext: Context, saving: Boolean, key: String, backups: List<SavedBackup>): String {
+    fun html(baseContext: Context, saving: Boolean, backups: List<SavedBackup>): String {
         val tag = baseContext.getSharedPreferences("app_locale", Context.MODE_PRIVATE).getString("locale_tag", null)
         val context = if (!tag.isNullOrEmpty()) {
             val config = Configuration(baseContext.resources.configuration)
@@ -24,7 +25,7 @@ object BackupWebPage {
             val date = Date(backup.modifiedMs)
             """<li class="item"><div><div class="name">${escape(dateFormat.format(date))}, ${escape(timeFormat.format(date))}</div>
 <div class="sub">${escape(backup.displayName)}</div></div>
-<a class="btn" href="/backup/${escape(backup.id)}?k=$key" download>${s(R.string.backup_web_download)}</a></li>"""
+<a class="btn" href="/backup/${escape(backup.id)}" download>${s(R.string.backup_web_download)}</a></li>"""
         }
         val body = if (saving) {
             """<div class="section-label">${s(R.string.backup_web_save_heading)}</div>
@@ -88,7 +89,7 @@ ${if (saving) "" else """<script>
     status.className = 'note';
     try {
       const text = await f.text();
-      const res = await fetch('/restore?k=$key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: text });
+      const res = await fetch('/restore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: text });
       if (res.ok) { status.textContent = ${jsString(context.getString(R.string.backup_web_sent))}; }
       else { status.className = 'note bad'; status.textContent = res.status === 400 ? ${jsString(context.getString(R.string.backup_web_not_backup))} : ${jsString(context.getString(R.string.backup_web_failed))}; choose.disabled = false; }
     } catch (e) {
@@ -97,6 +98,7 @@ ${if (saving) "" else """<script>
     file.value = '';
   });
 </script>"""}
+${PhonePageScript.html(context)}
 </body>
 </html>"""
     }

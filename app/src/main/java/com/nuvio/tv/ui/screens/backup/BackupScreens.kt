@@ -38,8 +38,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -69,6 +67,7 @@ import com.nuvio.tv.ui.screens.settings.SettingsDialogActionRow
 import com.nuvio.tv.ui.screens.settings.SettingsGroupCard
 import com.nuvio.tv.ui.screens.settings.SettingsToggleRow
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import java.util.Date
 
 /** Puts focus back on the row that opened a dialog, the QR panel or the PIN screen once it closes. */
@@ -92,8 +91,6 @@ internal fun ReturnFocusWhenClosed(state: BackupUiState, opener: FocusRequester?
 @Composable
 internal fun BackupPhoneOverlay(state: BackupUiState, viewModel: BackupViewModel, modifier: Modifier = Modifier) {
     val phone = state.dialog as? BackupDialog.Phone ?: return
-    // The page closes when Arc leaves the screen, not only when the code is closed.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.dismissDialog() }
     QrCodeOverlay(
         qrBitmap = phone.qr,
         serverUrl = phone.url,
@@ -101,6 +98,7 @@ internal fun BackupPhoneOverlay(state: BackupUiState, viewModel: BackupViewModel
             if (phone.saving) R.string.backup_phone_save_instruction else R.string.backup_phone_restore_instruction
         ),
         onClose = viewModel::dismissDialog,
+        code = phone.code,
         modifier = modifier
     )
 }
@@ -589,7 +587,7 @@ private fun BackupPinOverlay(
                         Text(
                             text = backHint,
                             color = NuvioTheme.colors.TextTertiary,
-                            fontSize = 14.sp,
+                            fontSize = smallText(14.sp),
                             fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Center
                         )

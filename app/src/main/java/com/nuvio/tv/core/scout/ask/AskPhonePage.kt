@@ -2,6 +2,7 @@ package com.nuvio.tv.core.scout.ask
 
 import android.content.Context
 import android.content.res.Configuration
+import com.nuvio.tv.core.server.PhonePageScript
 import com.nuvio.tv.R
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -14,7 +15,7 @@ private const val OPENROUTER_FILM = "US$0.01 to US$0.03"
 
 internal object AskPhonePage {
 
-    fun html(rawContext: Context, token: String, startOnKey: Boolean): String {
+    fun html(rawContext: Context, startOnKey: Boolean): String {
         val tag = rawContext.getSharedPreferences("app_locale", Context.MODE_PRIVATE).getString("locale_tag", null)
         val context = if (!tag.isNullOrEmpty()) {
             val config = Configuration(rawContext.resources.configuration)
@@ -39,7 +40,6 @@ internal object AskPhonePage {
             }
         }
         val data = buildJsonObject {
-            put("token", token)
             put("startOnKey", startOnKey)
             put("texts", texts)
             put("providers", kotlinx.serialization.json.JsonArray(providers))
@@ -74,7 +74,7 @@ button{width:100%;margin-top:14px;padding:14px;border-radius:100px;border:0;back
 .header-logo{height:40px;width:auto}
 </style>
 </head>
-<body><div class="card"><div class="header"><img src="/logo.png?t=${escapeHtml(token)}" alt="${s(R.string.app_name)}" class="header-logo"></div><div id="root">
+<body><div class="card"><div class="header"><img src="/logo.png" alt="${s(R.string.app_name)}" class="header-logo"></div><div id="root">
 <section id="ask">
 <h1>${s(R.string.scout_web_question_title)}</h1>
 <textarea id="question" maxlength="$ASK_MAX_QUESTION" placeholder="${s(R.string.scout_web_question_placeholder)}"></textarea>
@@ -95,7 +95,7 @@ button{width:100%;margin-top:14px;padding:14px;border-radius:100px;border:0;back
 </div></div>
 <script>
 const D=$data;const T=D.texts;const ${'$'}=i=>document.getElementById(i);
-const H={'x-ask-token':D.token,'Content-Type':'application/json'};
+const H={'Content-Type':'application/json'};
 let chosen=false;
 D.providers.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;${'$'}('provider').appendChild(o)});
 if(D.startOnKey){${'$'}('root').insertBefore(${'$'}('key'),${'$'}('ask'))}
@@ -115,6 +115,7 @@ try{const r=await fetch('/api/question',{method:'POST',headers:H,body:JSON.strin
 if(r.ok){${'$'}('question').value='';msg('askMsg',T.sent,'good')}else msg('askMsg',T.invalid,'bad')}catch(e){msg('askMsg',T.lost,'bad')}});
 poll().then(show);setInterval(poll,2000);
 </script>
+${PhonePageScript.html(context)}
 </body></html>
 """.trimIndent()
     }

@@ -235,14 +235,9 @@ ${UsenetRankingWebPage.panel(context)}
   <div class="status" id="status"></div>
 </div>
 <script>
-// Keep the token out of the address bar, history and any shared screenshot; the tab still survives a reload.
-let token = new URLSearchParams(location.search).get('t');
 const addOnOpen = new URLSearchParams(location.search).get('${UsenetSourcesConfigServer.ADD_PARAM}');
-try {
-  if (token) sessionStorage.setItem('t', token); else token = sessionStorage.getItem('t');
-  history.replaceState(null, '', '/');
-} catch (e) {}
-token = token || '';
+// Keep the key out of the address bar, history and any shared screenshot; the cookie survives a reload.
+try { history.replaceState(null, '', '/'); } catch (e) {}
 const $ = id => document.getElementById(id);
 const statusBox = $('status');
 const formatInput = $('addonNameFormat');
@@ -264,7 +259,7 @@ function escapeHtml(value) {
 async function api(path, body) {
   const res = await fetch(path, {
     method: body ? 'POST' : 'GET',
-    headers: Object.assign({ '${UsenetSourcesConfigServer.TOKEN_HEADER}': token }, body ? { 'Content-Type': 'application/json; charset=utf-8' } : {}),
+    headers: body ? { 'Content-Type': 'application/json; charset=utf-8' } : {},
     body: body ? JSON.stringify(body) : undefined
   });
   const data = await res.json().catch(() => ({}));
@@ -441,6 +436,7 @@ load().then(() => {
   if (addOnOpen === '${UsenetSourcesConfigServer.OPEN_RANKING}') document.querySelector('.tab[data-tab="ranking"]').click();
 }).catch(e => setStatus(e.message, true));
 </script>
+${PhonePageScript.html(context)}
 ${WebPageDirection.AUTO_DIRECTION_SCRIPT}
 </body>
 </html>

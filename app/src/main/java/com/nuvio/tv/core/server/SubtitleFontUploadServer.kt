@@ -3,31 +3,23 @@ package com.nuvio.tv.core.server
 import android.content.Context
 import android.util.Log
 import com.nuvio.tv.core.player.ImportedSubtitleFonts
-import fi.iki.elonen.NanoHTTPD
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
-import java.security.MessageDigest
-import java.security.SecureRandom
 import java.util.concurrent.atomic.AtomicBoolean
 
 class SubtitleFontUploadServer(
     private val context: Context,
     private val onFontUploaded: (fileName: String, bytes: ByteArray) -> Boolean,
     private val logoProvider: () -> ByteArray?,
-    port: Int,
-    val key: String = newKey()
-) : NanoHTTPD(port) {
+    port: Int
+) : PhonePageServer(port, context) {
 
     private val uploading = AtomicBoolean(false)
 
-    @Volatile
-    var lastActivityAt: Long = System.currentTimeMillis()
-        private set
-
-    override fun serve(session: IHTTPSession): Response = try {
+    override fun answer(session: IHTTPSession): Response = try {
         route(session)
     } catch (t: Throwable) {
         Log.w(TAG, "Font upload request failed: ${t.javaClass.simpleName}")
@@ -36,12 +28,8 @@ class SubtitleFontUploadServer(
 
     private fun route(session: IHTTPSession): Response = when {
         session.method == Method.GET && session.uri == "/logo.png" -> serveLogo()
-        !isKeyValid(key, session.parameters["k"]?.firstOrNull() ?: session.headers["x-upload-key"]) ->
-            newFixedLengthResponse(Response.Status.UNAUTHORIZED, MIME_PLAINTEXT, "Not allowed")
-        session.method == Method.GET && session.uri == "/" -> {
-            lastActivityAt = System.currentTimeMillis()
+        session.method == Method.GET && session.uri == "/" ->
             newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", SubtitleFontWebPage.html(context))
-        }
         session.method == Method.POST && session.uri == "/api/font" -> handleUpload(session)
         else -> newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "Not found")
     }
@@ -64,7 +52,6 @@ class SubtitleFontUploadServer(
             return jsonResponse(Response.Status.SERVICE_UNAVAILABLE, """{"error":"busy"}""")
         }
         try {
-            lastActivityAt = System.currentTimeMillis()
             val bytes = readBounded(session.inputStream, length, ImportedSubtitleFonts.MAX_BYTES)
             if (bytes == null || !onFontUploaded(fileName, bytes)) {
                 return jsonResponse(Response.Status.BAD_REQUEST, """{"error":"invalid"}""")
@@ -81,20 +68,6 @@ class SubtitleFontUploadServer(
     companion object {
         private const val TAG = "SubtitleFontUpload"
         private const val READ_CHUNK = 64 * 1024
-
-        fun newKey(): String {
-            val bytes = ByteArray(16)
-            SecureRandom().nextBytes(bytes)
-            return bytes.joinToString("") { "%02x".format(it) }
-        }
-
-        fun isKeyValid(expected: String, given: String?): Boolean {
-            if (given == null || expected.isEmpty()) return false
-            return MessageDigest.isEqual(
-                expected.toByteArray(StandardCharsets.UTF_8),
-                given.toByteArray(StandardCharsets.UTF_8)
-            )
-        }
 
         /**
          * Reads exactly [declaredLength] bytes, growing the buffer only as data arrives, so a request that claims a
