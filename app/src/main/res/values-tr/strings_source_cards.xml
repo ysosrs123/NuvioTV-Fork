@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Düzenli kaynak kartları</string>
+    <string name="source_cards_tidy_sub">Görüntü, ses, dil ve boyut her kartta aynı yerde</string>
+    <string name="source_cards_auto_sub">Düzenli, ancak AIOStreams ve kendi ayarladığınız metin olduğu gibi kalır</string>
+    <string name="source_cards_always">Her zaman düzenli</string>
+    <string name="source_cards_own">Eklentinin kendi metni</string>
+    <string name="source_card_sample">Örnek</string>
+    <string name="source_card_burnt_in">Gömülü altyazı</string>
+    <string name="source_card_upscale">Yapay zekâ ile büyütülmüş</string>
+    <string name="source_card_dubbed">Dublajlı</string>
+</resources>

@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">黒</string>
     <string name="ai_subs_bg_half">半透明の黒</string>
     <string name="ai_subs_no_english">翻訳元の英語字幕がありません</string>
-    <string name="ai_subs_needs_key">先にAIキーを追加してください：設定、再生、AIキー</string>
+    <string name="ai_subs_needs_key">先にAIキーを追加してください：設定、AIキー</string>
     <string name="ai_subs_second_failed">その字幕を読み込めませんでした</string>
     <string name="ai_subs_stop_bad_key">AI翻訳を停止しました：サービスがキーを拒否しました</string>
     <string name="ai_subs_stop_allowance">AI翻訳を停止しました：キーの無料枠またはクレジットを使い切りました</string>
     <string name="ai_subs_stop_openrouter_credit">AI翻訳を一時停止しました：OpenRouterのクレジットが残りわずかです。openrouter.aiでクレジットを追加してから、翻訳を再度オンにしてください。</string>
-    <string name="ai_subs_stop_daily_limit">AI翻訳を一時停止しました：このプロフィールは1日の上限%1$sに達しました。設定、再生、AIの1日の上限で変更できます。</string>
+    <string name="ai_subs_stop_daily_limit">AI翻訳を一時停止しました：このプロフィールは1日の上限%1$sに達しました。設定、AIの1日の上限で変更できます。</string>
     <string name="ai_subs_auto_notice">AI（%2$s）で%1$sに翻訳中</string>
     <string name="ai_subs_stop_models">AI翻訳を停止しました：サービスがモデルを拒否しました</string>
     <string name="ai_subs_stop_rejected">AI翻訳を停止しました：サービスがリクエストを拒否しました</string>

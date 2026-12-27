@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Kartu sumber yang rapi</string>
+    <string name="source_cards_tidy_sub">Gambar, suara, bahasa, dan ukuran di tempat yang sama pada setiap kartu</string>
+    <string name="source_cards_auto_sub">Rapi, tetapi AIOStreams dan teks yang Anda atur sendiri tetap seperti semula</string>
+    <string name="source_cards_always">Selalu rapi</string>
+    <string name="source_cards_own">Teks asli addon</string>
+    <string name="source_card_sample">Cuplikan</string>
+    <string name="source_card_burnt_in">Subtitle menyatu dengan gambar</string>
+    <string name="source_card_upscale">Upscale AI</string>
+    <string name="source_card_dubbed">Sulih suara</string>
+</resources>

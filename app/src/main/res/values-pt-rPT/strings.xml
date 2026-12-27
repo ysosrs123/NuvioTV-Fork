@@ -4631,9 +4631,9 @@
     <string name="proxy_failed_unreachable">O Arc não conseguiu contactar o proxy. Verifica o endereço, a porta e o tipo.</string>
     <string name="proxy_failed_rejected">O proxy recusou o nome de utilizador ou a palavra-passe.</string>
     <string name="player_error_card_proxy_unreachable_title">O Arc não conseguiu contactar o teu proxy</string>
-    <string name="player_error_card_proxy_unreachable">Os streams passam pelo teu proxy (%1$s), mas não é possível contactá-lo, por isso nada foi enviado por fora dele. Verifica o proxy ou desativa o Proxy de streams em Definições, Avançadas.</string>
+    <string name="player_error_card_proxy_unreachable">Os streams passam pelo teu proxy (%1$s), mas não é possível contactá-lo, por isso nada foi enviado por fora dele. Verifica o proxy ou desativa o Proxy de streams em Definições.</string>
     <string name="player_error_card_proxy_rejected_title">O teu proxy recusou o Arc</string>
-    <string name="player_error_card_proxy_rejected">O teu proxy (%1$s) recusou o nome de utilizador ou a palavra-passe. Verifica-os em Definições, Avançadas, Proxy de streams.</string>
+    <string name="player_error_card_proxy_rejected">O teu proxy (%1$s) recusou o nome de utilizador ou a palavra-passe. Verifica-os em Definições, Proxy de streams.</string>
     <string name="player_error_card_proxy_mpv_title">O MPV não consegue usar um proxy SOCKS5</string>
     <string name="player_error_card_proxy_mpv">O Proxy de streams está definido como SOCKS5, que o leitor MPV não consegue usar, por isso esta fonte não foi aberta. Reproduz com o ExoPlayer ou usa um proxy HTTP.</string>
 </resources>

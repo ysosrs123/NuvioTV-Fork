@@ -1406,9 +1406,9 @@
     <string name="proxy_failed_unreachable">Arc није успео да досегне прокси. Проверите адресу, порт и тип.</string>
     <string name="proxy_failed_rejected">Прокси је одбио корисничко име или лозинку.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc не може да досегне ваш прокси</string>
-    <string name="player_error_card_proxy_unreachable">Стримови иду кроз ваш прокси (%1$s) и он није доступан, па ништа није послато мимо њега. Проверите прокси или искључите Прокси за стримове у Подешавања, Напредно.</string>
+    <string name="player_error_card_proxy_unreachable">Стримови иду кроз ваш прокси (%1$s) и он није доступан, па ништа није послато мимо њега. Проверите прокси или искључите Прокси за стримове у Подешавањима.</string>
     <string name="player_error_card_proxy_rejected_title">Ваш прокси је одбио Arc</string>
-    <string name="player_error_card_proxy_rejected">Ваш прокси (%1$s) је одбио корисничко име или лозинку. Проверите их у Подешавања, Напредно, Прокси за стримове.</string>
+    <string name="player_error_card_proxy_rejected">Ваш прокси (%1$s) је одбио корисничко име или лозинку. Проверите их у Подешавања, Прокси за стримове.</string>
     <string name="player_error_card_proxy_mpv_title">MPV не може да користи SOCKS5 прокси</string>
     <string name="player_error_card_proxy_mpv">Прокси за стримове је подешен на SOCKS5, који MPV плејер не подржава, па овај извор није отворен. Пустите га помоћу ExoPlayer-а или користите HTTP прокси.</string>
 </resources>

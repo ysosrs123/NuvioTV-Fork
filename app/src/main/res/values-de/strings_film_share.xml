@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Auf anderem Gerät ansehen</string>
+    <string name="film_share_notification">Ihr Film kann auf einem anderen Gerät angesehen werden</string>
+    <string name="film_share_from">%1$s · ab %2$s</string>
+    <string name="film_share_scan">Scannen Sie den Code oder geben Sie diese Adresse auf einem beliebigen Gerät ein:</string>
+    <string name="film_share_apps">Öffnet sich in VLC oder Infuse. Am Fernseher: VLC, Neuer Stream.</string>
+    <string name="film_share_limits">Nur im Heimnetzwerk. Endet 15 Minuten nach der letzten Nutzung.</string>
+    <string name="film_share_code">Code, der den Film auf einem anderen Gerät öffnet</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">%d Gerät schaut zu</item>
+        <item quantity="other">%d Geräte schauen zu</item>
+    </plurals>
+    <string name="film_share_large">Diese Datei ist groß für Wi-Fi: %1$s. Auf dem anderen Gerät kann die Wiedergabe zum Nachladen anhalten.</string>
+    <string name="film_share_stay_open">Dieser Film muss am Fernseher geöffnet bleiben.</string>
+    <string name="film_share_refused">Der Dienst hat eine zweite Verbindung abgelehnt. Schließen Sie den Film am Fernseher und versuchen Sie es erneut.</string>
+    <string name="film_share_keep">Teilen fortsetzen</string>
+    <string name="film_share_stop">Teilen beenden</string>
+    <string name="film_share_unavailable_title">Teilen derzeit nicht möglich</string>
+    <string name="film_share_unavailable">Arc hat auf dieser Box kein Heimnetzwerk oder keine freie Verbindung gefunden. Prüfen Sie Kabel oder Wi-Fi und versuchen Sie es erneut.</string>
+    <string name="film_share_over">Das Teilen wurde beendet</string>
+    <string name="film_share_over_text">Öffnen Sie erneut „Auf anderem Gerät ansehen“, um einen neuen Code zu erhalten.</string>
+    <string name="film_share_page_at">Am Fernseher bei %1$s</string>
+    <string name="film_share_page_at_start">Am Fernseher ganz am Anfang</string>
+    <string name="film_share_page_continue_vlc">In VLC fortsetzen</string>
+    <string name="film_share_page_continue_infuse">In Infuse fortsetzen</string>
+    <string name="film_share_page_open_vlc">In VLC öffnen</string>
+    <string name="film_share_page_open_infuse">In Infuse öffnen</string>
+    <string name="film_share_page_beginning">Von Anfang an in VLC</string>
+    <string name="film_share_page_other">In anderem Player öffnen</string>
+    <string name="film_share_page_copy">Link kopieren</string>
+    <string name="film_share_page_copied">Kopiert</string>
+    <string name="film_share_page_app_store">VLC ist im App Store kostenlos.</string>
+    <string name="film_share_page_play_store">VLC ist im Play Store kostenlos.</string>
+    <string name="film_share_page_wifi">Funktioniert, solange dieses Gerät im selben Heimnetzwerk wie der Fernseher ist.</string>
+    <string name="film_share_page_apple">iPhone und iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Computer</string>
+    <string name="film_share_page_ended">Dieser Link ist abgelaufen</string>
+    <string name="film_share_page_ended_text">Öffnen Sie am Fernseher „Mehr“ und wählen Sie „Auf anderem Gerät ansehen“, um einen neuen Code zu erhalten.</string>
+    <string name="film_share_page_wrong">Diese Adresse stimmt nicht</string>
+    <string name="film_share_page_wrong_text">Prüfen Sie die Adresse am Fernseher und geben Sie sie erneut ein.</string>
+    <string name="film_share_page_blocked">Zu viele Fehlversuche. Scannen Sie stattdessen den Code am Fernseher.</string>
+</resources>

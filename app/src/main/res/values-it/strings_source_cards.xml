@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Schede delle fonti ordinate</string>
+    <string name="source_cards_tidy_sub">Immagine, audio, lingua e dimensione nello stesso punto su ogni scheda</string>
+    <string name="source_cards_auto_sub">Ordinate, ma AIOStreams e il testo impostato da te restano come sono</string>
+    <string name="source_cards_always">Sempre ordinate</string>
+    <string name="source_cards_own">Il testo dell\'addon</string>
+    <string name="source_card_sample">Campione</string>
+    <string name="source_card_burnt_in">Sottotitoli impressi</string>
+    <string name="source_card_upscale">Upscaling IA</string>
+    <string name="source_card_dubbed">Doppiato</string>
+</resources>

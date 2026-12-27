@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Tytułów z serwera multimediów nie można dodać do tej biblioteki. Włącz dla serwera opcję Używaj metadanych dodatków, aby je tu zapisywać.</string>
     <string name="library_source_servers">Serwery</string>
     <string name="library_servers_empty_title">Nie wybrano bibliotek</string>
-    <string name="library_servers_empty_message">Biblioteki do wyświetlania wybierz w Ustawieniach, w sekcji Treści i odkrywanie, potem Serwery multimediów.</string>
+    <string name="library_servers_empty_message">Biblioteki do wyświetlania wybierz w Ustawieniach, Serwery multimediów.</string>
     <string name="library_server_load_failed">Nie udało się wczytać: %1$s</string>
     <string name="servers_add_silo_description">Zaloguj się kodem na telefonie lub hasłem Silo.</string>
     <string name="silo_setup_title">Dodaj Silo</string>

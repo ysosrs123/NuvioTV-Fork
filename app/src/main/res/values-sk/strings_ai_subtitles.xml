@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Čierne</string>
     <string name="ai_subs_bg_half">Polopriesvitné čierne</string>
     <string name="ai_subs_no_english">Chýbajú anglické titulky na preloženie</string>
-    <string name="ai_subs_needs_key">Najprv pridajte kľúč AI: Nastavenia, Prehrávanie, Kľúče AI</string>
+    <string name="ai_subs_needs_key">Najprv pridajte kľúč AI: Nastavenia, Kľúče AI</string>
     <string name="ai_subs_second_failed">Tieto titulky sa nepodarilo načítať</string>
     <string name="ai_subs_stop_bad_key">Preklad AI zastavený: služba odmietla kľúč</string>
     <string name="ai_subs_stop_allowance">Preklad AI zastavený: bezplatný limit alebo kredit kľúča je vyčerpaný</string>
     <string name="ai_subs_stop_openrouter_credit">Preklad AI pozastavený: kredit na OpenRouter dochádza. Pridajte kredit na openrouter.ai a preklad znova zapnite.</string>
-    <string name="ai_subs_stop_daily_limit">Preklad AI pozastavený: tento profil dosiahol denný limit %1$s. Zmeníte ho v Nastavenia, Prehrávanie, Denný limit AI.</string>
+    <string name="ai_subs_stop_daily_limit">Preklad AI pozastavený: tento profil dosiahol denný limit %1$s. Zmeníte ho v Nastavenia, Denný limit AI.</string>
     <string name="ai_subs_auto_notice">Preklad do jazyka: %1$s pomocou AI (%2$s)</string>
     <string name="ai_subs_stop_models">Preklad AI zastavený: služba odmietla modely</string>
     <string name="ai_subs_stop_rejected">Preklad AI zastavený: služba odmietla požiadavku</string>

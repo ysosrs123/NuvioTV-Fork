@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Шта TMDB попуњава</string>
+    <string name="settings_fold_tmdb_sub">Графика, глумци, трејлери и текстови</string>
+    <string name="settings_fold_everything">Све</string>
+    <string name="settings_fold_idle">Када га нико не користи</string>
+    <string name="settings_fold_idle_sub">Затамни екран или прикажи графику, да ништа не остане урезано</string>
+    <string name="settings_fold_fine_tune">Фино подешавање овог изгледа</string>
+    <string name="settings_fold_fine_tune_sub">Боја стакла, замагљеност и прстен</string>
+</resources>

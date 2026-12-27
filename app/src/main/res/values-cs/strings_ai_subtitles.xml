@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Černé</string>
     <string name="ai_subs_bg_half">Poloprůhledné černé</string>
     <string name="ai_subs_no_english">Chybí anglické titulky k přeložení</string>
-    <string name="ai_subs_needs_key">Nejdřív přidejte klíč AI: Nastavení, Přehrávání, Klíče AI</string>
+    <string name="ai_subs_needs_key">Nejdřív přidejte klíč AI: Nastavení, Klíče AI</string>
     <string name="ai_subs_second_failed">Tyto titulky se nepodařilo načíst</string>
     <string name="ai_subs_stop_bad_key">Překlad AI zastaven: služba odmítla klíč</string>
     <string name="ai_subs_stop_allowance">Překlad AI zastaven: bezplatný limit nebo kredit klíče je vyčerpán</string>
     <string name="ai_subs_stop_openrouter_credit">Překlad AI pozastaven: kredit na OpenRouter dochází. Přidejte kredit na openrouter.ai a překlad znovu zapněte.</string>
-    <string name="ai_subs_stop_daily_limit">Překlad AI pozastaven: tento profil dosáhl denního limitu %1$s. Změníte ho v Nastavení, Přehrávání, Denní limit AI.</string>
+    <string name="ai_subs_stop_daily_limit">Překlad AI pozastaven: tento profil dosáhl denního limitu %1$s. Změníte ho v Nastavení, Denní limit AI.</string>
     <string name="ai_subs_auto_notice">Překlad do jazyka: %1$s pomocí AI (%2$s)</string>
     <string name="ai_subs_stop_models">Překlad AI zastaven: služba odmítla modely</string>
     <string name="ai_subs_stop_rejected">Překlad AI zastaven: služba odmítla požadavek</string>

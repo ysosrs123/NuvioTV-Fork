@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Προβολή σε άλλη συσκευή</string>
+    <string name="film_share_notification">Η ταινία σας μπορεί να προβληθεί σε άλλη συσκευή</string>
+    <string name="film_share_from">%1$s · από %2$s</string>
+    <string name="film_share_scan">Σαρώστε τον κωδικό ή πληκτρολογήστε αυτή τη διεύθυνση σε οποιαδήποτε συσκευή:</string>
+    <string name="film_share_apps">Ανοίγει στο VLC ή στο Infuse. Σε τηλεόραση: VLC, Νέα ροή.</string>
+    <string name="film_share_limits">Μόνο στο οικιακό δίκτυο. Λήγει 15 λεπτά μετά την τελευταία χρήση.</string>
+    <string name="film_share_code">Κωδικός που ανοίγει την ταινία σε άλλη συσκευή</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">%d συσκευή παρακολουθεί</item>
+        <item quantity="other">%d συσκευές παρακολουθούν</item>
+    </plurals>
+    <string name="film_share_large">Μεγάλο αρχείο για Wi-Fi: %1$s. Στην άλλη συσκευή μπορεί να σταματά για φόρτωση.</string>
+    <string name="film_share_stay_open">Η ταινία πρέπει να μείνει ανοιχτή στην τηλεόραση.</string>
+    <string name="film_share_refused">Η υπηρεσία απέρριψε δεύτερη σύνδεση. Κλείστε την ταινία στην τηλεόραση και δοκιμάστε ξανά.</string>
+    <string name="film_share_keep">Συνέχιση κοινής χρήσης</string>
+    <string name="film_share_stop">Διακοπή κοινής χρήσης</string>
+    <string name="film_share_unavailable_title">Η κοινή χρήση δεν είναι δυνατή τώρα</string>
+    <string name="film_share_unavailable">Το Arc δεν βρήκε οικιακό δίκτυο ή ελεύθερη σύνδεση σε αυτή τη συσκευή. Ελέγξτε το καλώδιο ή το Wi-Fi και δοκιμάστε ξανά.</string>
+    <string name="film_share_over">Η κοινή χρήση έληξε</string>
+    <string name="film_share_over_text">Ανοίξτε ξανά το Προβολή σε άλλη συσκευή για νέο κωδικό.</string>
+    <string name="film_share_page_at">Στην τηλεόραση βρίσκεται στο %1$s</string>
+    <string name="film_share_page_at_start">Στην τηλεόραση βρίσκεται στην αρχή</string>
+    <string name="film_share_page_continue_vlc">Συνέχεια στο VLC</string>
+    <string name="film_share_page_continue_infuse">Συνέχεια στο Infuse</string>
+    <string name="film_share_page_open_vlc">Άνοιγμα στο VLC</string>
+    <string name="film_share_page_open_infuse">Άνοιγμα στο Infuse</string>
+    <string name="film_share_page_beginning">Από την αρχή στο VLC</string>
+    <string name="film_share_page_other">Άνοιγμα σε άλλο πρόγραμμα αναπαραγωγής</string>
+    <string name="film_share_page_copy">Αντιγραφή συνδέσμου</string>
+    <string name="film_share_page_copied">Αντιγράφηκε</string>
+    <string name="film_share_page_app_store">Το VLC είναι δωρεάν στο App Store.</string>
+    <string name="film_share_page_play_store">Το VLC είναι δωρεάν στο Play Store.</string>
+    <string name="film_share_page_wifi">Λειτουργεί όσο η συσκευή είναι στο ίδιο οικιακό δίκτυο με την τηλεόραση.</string>
+    <string name="film_share_page_apple">iPhone και iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Υπολογιστής</string>
+    <string name="film_share_page_ended">Αυτός ο σύνδεσμος έληξε</string>
+    <string name="film_share_page_ended_text">Στην τηλεόραση, ανοίξτε το Περισσότερα και επιλέξτε Προβολή σε άλλη συσκευή για νέο κωδικό.</string>
+    <string name="film_share_page_wrong">Η διεύθυνση δεν είναι σωστή</string>
+    <string name="film_share_page_wrong_text">Ελέγξτε τη διεύθυνση στην τηλεόραση και πληκτρολογήστε την ξανά.</string>
+    <string name="film_share_page_blocked">Πάρα πολλές λανθασμένες προσπάθειες. Σαρώστε καλύτερα τον κωδικό στην τηλεόραση.</string>
+</resources>

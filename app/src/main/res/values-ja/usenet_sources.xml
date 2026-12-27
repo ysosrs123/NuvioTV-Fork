@@ -123,7 +123,6 @@
     <string name="usenet_phone_none">まだありません。</string>
     <string name="usenet_phone_keep_secret">保存済み。変更しない場合は空欄のままにしてください。</string>
     <string name="usenet_phone_saved">テレビに保存しました。</string>
-    <string name="usenet_phone_link_expired">このリンクは無効になりました。テレビのQRコードをもう一度スキャンしてください。</string>
     <string name="usenet_phone_secret_needed">パスワードまたはAPIキーをもう一度入力してください。保存済みのものは、保存したときのサーバーにしか使われません。</string>
     <string name="usenet_phone_unavailable">テレビで保存できませんでした。同じプロフィールでUsenet設定を開いたまま、もう一度お試しください。</string>
     <string name="usenet_sources_save_error">Usenetのソースを読み込み・保存できませんでした。デバイスのストレージを確認して、もう一度お試しください。</string>

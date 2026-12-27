@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">אי אפשר להוסיף לספרייה הזו כותרים משרת המדיה. כדי לשמור אותם כאן יש להפעיל עבור השרת את \"שימוש במטא-דאטה של תוספים\".</string>
     <string name="library_source_servers">שרתים</string>
     <string name="library_servers_empty_title">לא נבחרו ספריות</string>
-    <string name="library_servers_empty_message">בוחרים אילו ספריות להציג בהגדרות, תחת תוכן וגילוי, ואז שרתי מדיה.</string>
+    <string name="library_servers_empty_message">בוחרים אילו ספריות להציג בהגדרות, שרתי מדיה.</string>
     <string name="library_server_load_failed">טעינת %1$s נכשלה</string>
     <string name="servers_add_silo_description">התחברות עם קוד בטלפון או עם סיסמת Silo.</string>
     <string name="silo_setup_title">הוספת Silo</string>

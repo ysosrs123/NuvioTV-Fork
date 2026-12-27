@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Uporządkowane karty źródeł</string>
+    <string name="source_cards_tidy_sub">Obraz, dźwięk, język i rozmiar w tym samym miejscu na każdej karcie</string>
+    <string name="source_cards_auto_sub">Uporządkowane, ale AIOStreams i tekst ustawiony przez Ciebie pozostają bez zmian</string>
+    <string name="source_cards_always">Zawsze uporządkowane</string>
+    <string name="source_cards_own">Własny tekst dodatku</string>
+    <string name="source_card_sample">Próbka</string>
+    <string name="source_card_burnt_in">Napisy wtopione w obraz</string>
+    <string name="source_card_upscale">Skalowanie AI</string>
+    <string name="source_card_dubbed">Dubbing</string>
+</resources>

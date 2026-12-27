@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Titels van je mediaserver kunnen niet aan deze bibliotheek worden toegevoegd. Zet Add-onmetadata gebruiken aan voor de server om ze hier op te slaan.</string>
     <string name="library_source_servers">Servers</string>
     <string name="library_servers_empty_title">Geen bibliotheken geselecteerd</string>
-    <string name="library_servers_empty_message">Kies welke bibliotheken worden getoond in Instellingen, onder Inhoud &amp; ontdekken, dan Mediaservers.</string>
+    <string name="library_servers_empty_message">Kies welke bibliotheken worden getoond in Instellingen, Mediaservers.</string>
     <string name="library_server_load_failed">Kon %1$s niet laden</string>
     <string name="servers_add_silo_description">Meld je aan met een code op je telefoon of met je Silo-wachtwoord.</string>
     <string name="silo_setup_title">Silo toevoegen</string>

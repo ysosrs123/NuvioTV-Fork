@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Hesap ve profiller</string>
+    <string name="settings_menu_account_sub">Hesabınız, kimin izlediği ve yedeğiniz</string>
+    <string name="settings_menu_look">Görünüm</string>
+    <string name="settings_menu_look_sub">Stil, renkler, yazı boyutu, dil ve Atmosfer</string>
+    <string name="settings_menu_home">Ana Sayfa ve sayfalar</string>
+    <string name="settings_menu_home_sub">Satırlar, posterler, İzlemeye Devam Et, fragmanlar ve spoiler’lar</string>
+    <string name="settings_menu_sources">Kaynaklar</string>
+    <string name="settings_menu_sources_sub">Arc nerede arar ve neyi seçer</string>
+    <string name="settings_menu_playback_sub">Oynatıcı, sıradaki bölüm, atlama ve arabelleğe alma</string>
+    <string name="settings_menu_sound">Ses</string>
+    <string name="settings_menu_sound_sub">Diller, gece modu ve hoparlörleriniz</string>
+    <string name="settings_menu_subtitles">Altyazılar</string>
+    <string name="settings_menu_subtitles_sub">Hangileri, görünümü, zamanlaması ve çevirisi</string>
+    <string name="settings_menu_picture">Görüntü</string>
+    <string name="settings_menu_picture_sub">Kare hızı, Dolby Vision ve HDR</string>
+    <string name="settings_menu_tracking">Takip ve puanlar</string>
+    <string name="settings_menu_tracking_sub">Takip servisleri, puanlar ve içerik bilgileri</string>
+    <string name="settings_menu_help">Yardım ve sistem</string>
+    <string name="settings_menu_help_sub">Sorun bildirme, cihaz kontrolü, güncellemeler ve depolama</string>
+    <string name="settings_group_where">Arc nerede arasın</string>
+    <string name="settings_group_picks">Arc neyi seçsin</string>
+    <string name="settings_group_wrong">Bir sorun mu var?</string>
+    <string name="settings_check_box_sub">İnternet, kaynaklar, biçimler ve önerilen ayarlar</string>
+    <string name="settings_moved_title">Ayarlar menüsü değişti</string>
+    <string name="settings_moved_body">Her şey hâlâ burada, daha az yerde toplandı. Ayarlar’daki arama eski adları da bulur.</string>
+    <string name="settings_source_cards">Kaynak kartları</string>
+</resources>

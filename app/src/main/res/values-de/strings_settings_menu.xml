@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Konto &amp; Profile</string>
+    <string name="settings_menu_account_sub">Ihr Konto, wer schaut, und Ihre Sicherung</string>
+    <string name="settings_menu_look">Darstellung</string>
+    <string name="settings_menu_look_sub">Stil, Farben, Textgröße, Sprache und Atmosphere</string>
+    <string name="settings_menu_home">Startseite &amp; Seiten</string>
+    <string name="settings_menu_home_sub">Zeilen, Poster, Continue Watching, Trailer und Spoiler</string>
+    <string name="settings_menu_sources">Quellen</string>
+    <string name="settings_menu_sources_sub">Wo Arc sucht und was es auswählt</string>
+    <string name="settings_menu_playback_sub">Der Player, die nächste Folge, Überspringen und Pufferung</string>
+    <string name="settings_menu_sound">Ton</string>
+    <string name="settings_menu_sound_sub">Sprachen, Nachtmodus und Ihre Lautsprecher</string>
+    <string name="settings_menu_subtitles">Untertitel</string>
+    <string name="settings_menu_subtitles_sub">Welche, wie sie aussehen, Timing und Übersetzung</string>
+    <string name="settings_menu_picture">Bild</string>
+    <string name="settings_menu_picture_sub">Bildrate, Dolby Vision und HDR</string>
+    <string name="settings_menu_tracking">Tracking &amp; Bewertungen</string>
+    <string name="settings_menu_tracking_sub">Tracker, Wertungen und Angaben zu Titeln</string>
+    <string name="settings_menu_help">Hilfe &amp; System</string>
+    <string name="settings_menu_help_sub">Problem melden, Box prüfen, Updates und Speicher</string>
+    <string name="settings_group_where">Wo Arc sucht</string>
+    <string name="settings_group_picks">Was Arc auswählt</string>
+    <string name="settings_group_wrong">Stimmt etwas nicht?</string>
+    <string name="settings_check_box_sub">Internet, Quellen, Formate und empfohlene Einstellungen</string>
+    <string name="settings_moved_title">Das Einstellungsmenü ist neu</string>
+    <string name="settings_moved_body">Alles ist noch da, an weniger Stellen. Die Suche in den Einstellungen findet auch die alten Namen.</string>
+    <string name="settings_source_cards">Quellenkarten</string>
+</resources>

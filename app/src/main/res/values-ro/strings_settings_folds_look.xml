@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Ce completează TMDB</string>
+    <string name="settings_fold_tmdb_sub">Grafică, distribuție, trailere și texte</string>
+    <string name="settings_fold_everything">Totul</string>
+    <string name="settings_fold_idle">Când nu îl folosește nimeni</string>
+    <string name="settings_fold_idle_sub">Estompează ecranul sau afișează imagini, ca nimic să nu rămână imprimat</string>
+    <string name="settings_fold_fine_tune">Reglează fin acest aspect</string>
+    <string name="settings_fold_fine_tune_sub">Culoarea sticlei, mătuirea și inelul</string>
+</resources>

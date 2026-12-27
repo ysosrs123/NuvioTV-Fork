@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">दूसरे डिवाइस पर देखें</string>
+    <string name="film_share_notification">आपकी फ़िल्म दूसरे डिवाइस पर देखी जा सकती है</string>
+    <string name="film_share_from">%1$s · %2$s से</string>
+    <string name="film_share_scan">कोड स्कैन करें, या किसी भी डिवाइस पर यह पता टाइप करें:</string>
+    <string name="film_share_apps">VLC या Infuse में खुलता है। टीवी पर: VLC, नई स्ट्रीम।</string>
+    <string name="film_share_limits">सिर्फ़ होम नेटवर्क पर। आख़िरी इस्तेमाल के 15 मिनट बाद बंद हो जाता है।</string>
+    <string name="film_share_code">दूसरे डिवाइस पर फ़िल्म खोलने वाला कोड</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">%d डिवाइस पर देखा जा रहा है</item>
+        <item quantity="other">%d डिवाइस पर देखा जा रहा है</item>
+    </plurals>
+    <string name="film_share_large">यह फ़ाइल Wi-Fi के लिए बड़ी है: %1$s। दूसरे डिवाइस पर यह लोड होने के लिए रुक सकती है।</string>
+    <string name="film_share_stay_open">यह फ़िल्म टीवी पर खुली रहनी चाहिए।</string>
+    <string name="film_share_refused">सेवा ने दूसरा कनेक्शन अस्वीकार कर दिया। टीवी पर फ़िल्म बंद करें और फिर कोशिश करें।</string>
+    <string name="film_share_keep">शेयरिंग जारी रखें</string>
+    <string name="film_share_stop">शेयरिंग बंद करें</string>
+    <string name="film_share_unavailable_title">अभी शेयर नहीं हो सकता</string>
+    <string name="film_share_unavailable">Arc को इस बॉक्स पर कोई होम नेटवर्क या खाली कनेक्शन नहीं मिला। इसका केबल या Wi-Fi जाँचें और फिर कोशिश करें।</string>
+    <string name="film_share_over">शेयरिंग बंद हो गई है</string>
+    <string name="film_share_over_text">नया कोड पाने के लिए “दूसरे डिवाइस पर देखें” फिर से खोलें।</string>
+    <string name="film_share_page_at">टीवी पर: %1$s</string>
+    <string name="film_share_page_at_start">टीवी पर: शुरुआत में</string>
+    <string name="film_share_page_continue_vlc">VLC में जारी रखें</string>
+    <string name="film_share_page_continue_infuse">Infuse में जारी रखें</string>
+    <string name="film_share_page_open_vlc">VLC में खोलें</string>
+    <string name="film_share_page_open_infuse">Infuse में खोलें</string>
+    <string name="film_share_page_beginning">VLC में शुरू से</string>
+    <string name="film_share_page_other">दूसरे प्लेयर में खोलें</string>
+    <string name="film_share_page_copy">लिंक कॉपी करें</string>
+    <string name="film_share_page_copied">कॉपी हो गया</string>
+    <string name="film_share_page_app_store">VLC App Store में मुफ़्त है।</string>
+    <string name="film_share_page_play_store">VLC Play Store में मुफ़्त है।</string>
+    <string name="film_share_page_wifi">जब तक यह डिवाइस और टीवी एक ही होम नेटवर्क पर हैं, यह काम करता है।</string>
+    <string name="film_share_page_apple">iPhone और iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">कंप्यूटर</string>
+    <string name="film_share_page_ended">यह लिंक बंद हो चुका है</string>
+    <string name="film_share_page_ended_text">नया कोड पाने के लिए टीवी पर “अधिक” खोलें और “दूसरे डिवाइस पर देखें” चुनें।</string>
+    <string name="film_share_page_wrong">यह पता सही नहीं है</string>
+    <string name="film_share_page_wrong_text">टीवी पर पता जाँचें और इसे फिर से टाइप करें।</string>
+    <string name="film_share_page_blocked">बहुत ज़्यादा गलत कोशिशें। इसके बजाय टीवी पर दिख रहा कोड स्कैन करें।</string>
+</resources>

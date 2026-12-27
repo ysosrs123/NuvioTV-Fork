@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Overzichtelijke bronkaarten</string>
+    <string name="source_cards_tidy_sub">Beeld, geluid, taal en grootte op elke kaart op dezelfde plek</string>
+    <string name="source_cards_auto_sub">Overzichtelijk, maar AIOStreams en tekst die je zelf hebt ingesteld blijven zoals ze zijn</string>
+    <string name="source_cards_always">Altijd overzichtelijk</string>
+    <string name="source_cards_own">De eigen tekst van de add-on</string>
+    <string name="source_card_sample">Fragment</string>
+    <string name="source_card_burnt_in">Ingebrande ondertitels</string>
+    <string name="source_card_upscale">AI-opgeschaald</string>
+    <string name="source_card_dubbed">Nagesynchroniseerd</string>
+</resources>

@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Negru</string>
     <string name="ai_subs_bg_half">Negru translucid</string>
     <string name="ai_subs_no_english">Nu există subtitrare în engleză din care să se traducă</string>
-    <string name="ai_subs_needs_key">Adaugă mai întâi o cheie IA: Setări, Redare, Chei IA</string>
+    <string name="ai_subs_needs_key">Adaugă mai întâi o cheie IA: Setări, Chei IA</string>
     <string name="ai_subs_second_failed">Subtitrarea nu a putut fi încărcată</string>
     <string name="ai_subs_stop_bad_key">Traducere cu IA oprită: serviciul a refuzat cheia</string>
     <string name="ai_subs_stop_allowance">Traducere cu IA oprită: cota gratuită sau creditul cheii s-a epuizat</string>
     <string name="ai_subs_stop_openrouter_credit">Traducere cu IA în pauză: creditul OpenRouter este scăzut. Adaugă credit pe openrouter.ai, apoi pornește din nou traducerea.</string>
-    <string name="ai_subs_stop_daily_limit">Traducere cu IA în pauză: acest profil a atins limita zilnică de %1$s. Schimb-o în Setări, Redare, Limită zilnică IA.</string>
+    <string name="ai_subs_stop_daily_limit">Traducere cu IA în pauză: acest profil a atins limita zilnică de %1$s. Schimb-o în Setări, Limită zilnică IA.</string>
     <string name="ai_subs_auto_notice">Se traduce în %1$s cu IA (%2$s)</string>
     <string name="ai_subs_stop_models">Traducere cu IA oprită: serviciul a refuzat modelele</string>
     <string name="ai_subs_stop_rejected">Traducere cu IA oprită: serviciul a refuzat cererea</string>

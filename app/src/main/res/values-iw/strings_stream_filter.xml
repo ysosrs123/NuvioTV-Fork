@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">שתי שפות שמע או יותר</string>
+    <string name="stream_filter_dubbed">מדובב</string>
+    <string name="stream_filter_group">קבוצת שחרור</string>
+    <string name="stream_filter_group_sub">הקבוצות שברשימה, מהנפוצה ביותר</string>
+    <string name="stream_filter_group_unnamed">לא צוינה קבוצה</string>
+    <string name="stream_filter_group_any">הכול</string>
+    <string name="stream_filter_word">חיפוש מילה</string>
+    <string name="stream_filter_word_none">ללא</string>
+    <string name="stream_filter_word_set">\"%1$s\"</string>
+    <string name="stream_filter_word_sub">בשם הקובץ או בתיאור התוסף</string>
+    <string name="stream_filter_word_hint">לדוגמה: dual audio</string>
+    <string name="stream_filter_word_used">נעשה בהן שימוש</string>
+    <string name="stream_filter_word_found">ב-%1$d מתוך %2$d מקורות</string>
+    <string name="stream_filter_word_not_found">לא נמצאה באף אחד מהמקורות. כדאי לבדוק את האיות או לנסות מילה קצרה יותר.</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Налог и профили</string>
+    <string name="settings_menu_account_sub">Ваш налог, ко гледа и ваша резервна копија</string>
+    <string name="settings_menu_look">Изглед</string>
+    <string name="settings_menu_look_sub">Стил, боје, величина текста, језик и Atmosphere</string>
+    <string name="settings_menu_home">Почетна и странице</string>
+    <string name="settings_menu_home_sub">Редови, постери, Настави гледање, трејлери и спојлери</string>
+    <string name="settings_menu_sources">Извори</string>
+    <string name="settings_menu_sources_sub">Где Arc тражи и шта бира</string>
+    <string name="settings_menu_playback_sub">Плејер, следећа епизода, прескакање и баферовање</string>
+    <string name="settings_menu_sound">Звук</string>
+    <string name="settings_menu_sound_sub">Језици, ноћни режим и ваши звучници</string>
+    <string name="settings_menu_subtitles">Титлови</string>
+    <string name="settings_menu_subtitles_sub">Који, како изгледају, усклађеност и превод</string>
+    <string name="settings_menu_picture">Слика</string>
+    <string name="settings_menu_picture_sub">Број сличица, Dolby Vision и HDR</string>
+    <string name="settings_menu_tracking">Праћење и оцене</string>
+    <string name="settings_menu_tracking_sub">Услуге праћења, резултати и детаљи о насловима</string>
+    <string name="settings_menu_help">Помоћ и систем</string>
+    <string name="settings_menu_help_sub">Пријава проблема, провера уређаја, ажурирања и меморија</string>
+    <string name="settings_group_where">Где Arc тражи</string>
+    <string name="settings_group_picks">Шта Arc бира</string>
+    <string name="settings_group_wrong">Нешто није у реду?</string>
+    <string name="settings_check_box_sub">Интернет, извори, формати и препоручена подешавања</string>
+    <string name="settings_moved_title">Мени подешавања је промењен</string>
+    <string name="settings_moved_body">Све је и даље овде, на мање места. Претрага у Подешавањима проналази и старе називе.</string>
+    <string name="settings_source_cards">Картице извора</string>
+</resources>

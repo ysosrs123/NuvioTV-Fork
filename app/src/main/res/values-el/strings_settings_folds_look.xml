@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Τι συμπληρώνει το TMDB</string>
+    <string name="settings_fold_tmdb_sub">Εικόνες, ηθοποιοί, τρέιλερ και κείμενα</string>
+    <string name="settings_fold_everything">Όλα</string>
+    <string name="settings_fold_idle">Όταν δεν το χρησιμοποιεί κανείς</string>
+    <string name="settings_fold_idle_sub">Χαμήλωμα της οθόνης ή προβολή εικόνων, για να μην αποτυπωθεί τίποτα</string>
+    <string name="settings_fold_fine_tune">Λεπτή ρύθμιση αυτής της εμφάνισης</string>
+    <string name="settings_fold_fine_tune_sub">Χρώμα γυαλιού, πάγωμα και ο δακτύλιος</string>
+</resources>

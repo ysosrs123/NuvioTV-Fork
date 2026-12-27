@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Sort</string>
     <string name="ai_subs_bg_half">Halvsort</string>
     <string name="ai_subs_no_english">Ingen engelsk undertekst at oversætte fra</string>
-    <string name="ai_subs_needs_key">Tilføj først en AI-nøgle: Indstillinger, Afspilning, AI-nøgler</string>
+    <string name="ai_subs_needs_key">Tilføj først en AI-nøgle: Indstillinger, AI-nøgler</string>
     <string name="ai_subs_second_failed">Underteksten kunne ikke indlæses</string>
     <string name="ai_subs_stop_bad_key">AI-oversættelse stoppet: tjenesten afviste nøglen</string>
     <string name="ai_subs_stop_allowance">AI-oversættelse stoppet: nøglens gratis kvote eller kredit er brugt op</string>
     <string name="ai_subs_stop_openrouter_credit">AI-oversættelse sat på pause: OpenRouter-kreditten er lav. Læg kredit ind på openrouter.ai, og slå oversættelsen til igen.</string>
-    <string name="ai_subs_stop_daily_limit">AI-oversættelse sat på pause: denne profil har nået sin daglige grænse på %1$s. Ændr den i Indstillinger, Afspilning, Daglig AI-grænse.</string>
+    <string name="ai_subs_stop_daily_limit">AI-oversættelse sat på pause: denne profil har nået sin daglige grænse på %1$s. Ændr den i Indstillinger, Daglig AI-grænse.</string>
     <string name="ai_subs_auto_notice">Oversætter til %1$s med AI (%2$s)</string>
     <string name="ai_subs_stop_models">AI-oversættelse stoppet: tjenesten afviste modellerne</string>
     <string name="ai_subs_stop_rejected">AI-oversættelse stoppet: tjenesten afviste anmodningen</string>

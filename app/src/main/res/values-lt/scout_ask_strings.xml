@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Nepavyko perskaityti atsakymo. Bandykite dar kartą.</string>
     <string name="scout_question_error_nothing">Tinkamų pavadinimų negauta. Pabandykite paklausti kitaip.</string>
     <string name="scout_question_error_rejected">Paslauga atmetė užklausą. Patikrinkite nustatymus telefono puslapyje.</string>
-    <string name="scout_question_error_daily_limit">Šis profilis pasiekė DI dienos limitą. Scout DI vėl veiks rytoj, arba pakeiskite limitą: Nustatymai, Atkūrimas, DI dienos limitas.</string>
+    <string name="scout_question_error_daily_limit">Šis profilis pasiekė DI dienos limitą. Scout DI vėl veiks rytoj, arba pakeiskite limitą: Nustatymai, DI dienos limitas.</string>
     <string name="scout_web_title">Scout: klausimai ir DI raktas</string>
     <string name="scout_web_question_title">Klausti</string>
     <string name="scout_web_question_placeholder">Ką norėtumėte žiūrėti?</string>

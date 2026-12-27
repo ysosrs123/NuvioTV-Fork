@@ -2534,9 +2534,9 @@
     <string name="proxy_failed_unreachable">Arc fikk ikke kontakt med proxyen. Sjekk adressen, porten og typen.</string>
     <string name="proxy_failed_rejected">Proxyen avviste brukernavnet eller passordet.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc fikk ikke kontakt med proxyen din</string>
-    <string name="player_error_card_proxy_unreachable">Strømmer går gjennom proxyen din (%1$s), men den kan ikke nås, så ingenting ble sendt utenom. Sjekk proxyen, eller slå av Strømmeproxy under Innstillinger, Avansert.</string>
+    <string name="player_error_card_proxy_unreachable">Strømmer går gjennom proxyen din (%1$s), men den kan ikke nås, så ingenting ble sendt utenom. Sjekk proxyen, eller slå av Strømmeproxy under Innstillinger.</string>
     <string name="player_error_card_proxy_rejected_title">Proxyen din avviste Arc</string>
-    <string name="player_error_card_proxy_rejected">Proxyen din (%1$s) avviste brukernavnet eller passordet. Sjekk dem under Innstillinger, Avansert, Strømmeproxy.</string>
+    <string name="player_error_card_proxy_rejected">Proxyen din (%1$s) avviste brukernavnet eller passordet. Sjekk dem under Innstillinger, Strømmeproxy.</string>
     <string name="player_error_card_proxy_mpv_title">MPV kan ikke bruke en SOCKS5-proxy</string>
     <string name="player_error_card_proxy_mpv">Strømmeproxy er satt til SOCKS5, som MPV-spilleren ikke kan bruke, så denne kilden ble ikke åpnet. Spill den av med ExoPlayer, eller bruk en HTTP-proxy.</string>
 </resources>

@@ -3711,9 +3711,9 @@
     <string name="proxy_failed_unreachable">Arc konnte den Proxy nicht erreichen. Prüfen Sie Adresse, Port und Typ.</string>
     <string name="proxy_failed_rejected">Der Proxy hat Benutzername oder Passwort abgelehnt.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc konnte Ihren Proxy nicht erreichen</string>
-    <string name="player_error_card_proxy_unreachable">Streams laufen über Ihren Proxy (%1$s), der nicht erreichbar ist, daher wurde nichts an ihm vorbei gesendet. Prüfen Sie den Proxy oder schalten Sie Stream-Proxy unter Optionen, Erweitert aus.</string>
+    <string name="player_error_card_proxy_unreachable">Streams laufen über Ihren Proxy (%1$s), der nicht erreichbar ist, daher wurde nichts an ihm vorbei gesendet. Prüfen Sie den Proxy oder schalten Sie Stream-Proxy unter Optionen aus.</string>
     <string name="player_error_card_proxy_rejected_title">Ihr Proxy hat Arc abgelehnt</string>
-    <string name="player_error_card_proxy_rejected">Ihr Proxy (%1$s) hat Benutzername oder Passwort abgelehnt. Prüfen Sie sie unter Optionen, Erweitert, Stream-Proxy.</string>
+    <string name="player_error_card_proxy_rejected">Ihr Proxy (%1$s) hat Benutzername oder Passwort abgelehnt. Prüfen Sie sie unter Optionen, Stream-Proxy.</string>
     <string name="player_error_card_proxy_mpv_title">MPV kann keinen SOCKS5-Proxy verwenden</string>
     <string name="player_error_card_proxy_mpv">Stream-Proxy ist auf SOCKS5 eingestellt, was der MPV-Player nicht verwenden kann, daher wurde diese Quelle nicht geöffnet. Spielen Sie sie mit ExoPlayer ab oder verwenden Sie einen HTTP-Proxy.</string>
 </resources>

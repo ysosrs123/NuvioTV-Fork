@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">بطاقات مصادر مرتبة</string>
+    <string name="source_cards_tidy_sub">الصورة والصوت واللغة والحجم في المكان نفسه على كل بطاقة</string>
+    <string name="source_cards_auto_sub">مرتبة، لكن AIOStreams والنص الذي أعددته بنفسك يبقيان كما هما</string>
+    <string name="source_cards_always">مرتبة دائمًا</string>
+    <string name="source_cards_own">نص الإضافة نفسها</string>
+    <string name="source_card_sample">عينة</string>
+    <string name="source_card_burnt_in">ترجمة مدمجة</string>
+    <string name="source_card_upscale">رفع دقة بالذكاء الاصطناعي</string>
+    <string name="source_card_dubbed">مدبلج</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Dva ili više jezika zvuka</string>
+    <string name="stream_filter_dubbed">Sinhronizovano</string>
+    <string name="stream_filter_group">Grupa izdanja</string>
+    <string name="stream_filter_group_sub">Pronađene na ovoj listi, prvo one sa najviše datoteka</string>
+    <string name="stream_filter_group_unnamed">Grupa nije navedena</string>
+    <string name="stream_filter_group_any">Sve</string>
+    <string name="stream_filter_word">Pronađi reč</string>
+    <string name="stream_filter_word_none">Nijedna</string>
+    <string name="stream_filter_word_set">„%1$s“</string>
+    <string name="stream_filter_word_sub">U nazivu datoteke ili opisu dodatka</string>
+    <string name="stream_filter_word_hint">Na primer: dual audio</string>
+    <string name="stream_filter_word_used">Ranije korišćeno</string>
+    <string name="stream_filter_word_found">U %1$d od %2$d strimova</string>
+    <string name="stream_filter_word_not_found">Nema je ni u jednom od ovih strimova. Proverite pravopis ili probajte kraću reč.</string>
+</resources>

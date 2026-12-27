@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_playback_ended_by_admin">Администратор сервера је прекинуо репродукцију.</string>
+</resources>

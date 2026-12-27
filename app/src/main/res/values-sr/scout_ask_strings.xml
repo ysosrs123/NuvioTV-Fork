@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Одговор није могао да се прочита. Покушајте поново.</string>
     <string name="scout_question_error_nothing">Нису враћени одговарајући наслови. Покушајте да питате другачије.</string>
     <string name="scout_question_error_rejected">Услуга је одбила захтев. Проверите подешавања на страници на телефону.</string>
-    <string name="scout_question_error_daily_limit">Овај профил је достигао дневно AI ограничење. Scout AI поново ради сутра, или промените ограничење у: Подешавања, Репродукција, Дневно AI ограничење.</string>
+    <string name="scout_question_error_daily_limit">Овај профил је достигао дневно AI ограничење. Scout AI поново ради сутра, или промените ограничење у: Подешавања, Дневно AI ограничење.</string>
     <string name="scout_web_title">Scout: питања и AI кључ</string>
     <string name="scout_web_question_title">Питај</string>
     <string name="scout_web_question_placeholder">Шта вам се гледа?</string>

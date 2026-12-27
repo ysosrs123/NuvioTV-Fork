@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Konto og profiler</string>
+    <string name="settings_menu_account_sub">Kontoen din, hvem som ser, og sikkerhetskopien</string>
+    <string name="settings_menu_look">Utseende</string>
+    <string name="settings_menu_look_sub">Stil, farger, tekststørrelse, språk og Atmosphere</string>
+    <string name="settings_menu_home">Hjem og sider</string>
+    <string name="settings_menu_home_sub">Rader, plakater, Fortsett å se, trailere og spoilere</string>
+    <string name="settings_menu_sources">Kilder</string>
+    <string name="settings_menu_sources_sub">Hvor Arc leter, og hva den velger</string>
+    <string name="settings_menu_playback_sub">Spilleren, neste episode, hopping og bufring</string>
+    <string name="settings_menu_sound">Lyd</string>
+    <string name="settings_menu_sound_sub">Språk, nattmodus og høyttalerne dine</string>
+    <string name="settings_menu_subtitles">Undertekster</string>
+    <string name="settings_menu_subtitles_sub">Hvilke, hvordan de ser ut, tidspunkt og oversettelse</string>
+    <string name="settings_menu_picture">Bilde</string>
+    <string name="settings_menu_picture_sub">Bildefrekvens, Dolby Vision og HDR</string>
+    <string name="settings_menu_tracking">Sporing og vurderinger</string>
+    <string name="settings_menu_tracking_sub">Sporingstjenester, poengsummer og tittelinfo</string>
+    <string name="settings_menu_help">Hjelp og system</string>
+    <string name="settings_menu_help_sub">Rapporter et problem, sjekk boksen, oppdateringer og lagring</string>
+    <string name="settings_group_where">Hvor Arc leter</string>
+    <string name="settings_group_picks">Hva Arc velger</string>
+    <string name="settings_group_wrong">Er noe galt?</string>
+    <string name="settings_check_box_sub">Internett, kilder, formater og anbefalte innstillinger</string>
+    <string name="settings_moved_title">Innstillingsmenyen er endret</string>
+    <string name="settings_moved_body">Alt er her fortsatt, på færre steder. Søk i innstillinger finner også de gamle navnene.</string>
+    <string name="settings_source_cards">Kildekort</string>
+</resources>

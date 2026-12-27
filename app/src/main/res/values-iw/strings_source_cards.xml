@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">כרטיסי מקורות מסודרים</string>
+    <string name="source_cards_tidy_sub">תמונה, צליל, שפה וגודל באותו מקום בכל כרטיס</string>
+    <string name="source_cards_auto_sub">מסודרים, אבל AIOStreams וטקסט שהגדרתם בעצמכם נשארים כמו שהם</string>
+    <string name="source_cards_always">תמיד מסודרים</string>
+    <string name="source_cards_own">הטקסט של התוסף עצמו</string>
+    <string name="source_card_sample">דוגמית</string>
+    <string name="source_card_burnt_in">כתוביות צרובות</string>
+    <string name="source_card_upscale">שדרוג רזולוציה ב-AI</string>
+    <string name="source_card_dubbed">מדובב</string>
+</resources>

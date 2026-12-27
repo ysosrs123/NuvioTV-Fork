@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">Ngoài rạp từ %1$s</string>
+    <string name="title_release_home_since">Xem tại nhà từ %1$s</string>
+    <string name="title_release_home_from">Xem tại nhà từ %1$s</string>
+    <string name="title_release_home_unknown">Chưa có ngày xem tại nhà</string>
+</resources>

@@ -160,7 +160,6 @@
     <string name="usenet_phone_none">Nog geen.</string>
     <string name="usenet_phone_keep_secret">Opgeslagen. Laat leeg om te behouden.</string>
     <string name="usenet_phone_saved">Opgeslagen op de tv.</string>
-    <string name="usenet_phone_link_expired">Deze link is niet meer geldig. Scan de QR-code op de tv opnieuw.</string>
     <string name="usenet_phone_secret_needed">Voer het wachtwoord of de API-sleutel opnieuw in: een opgeslagen waarde wordt alleen gebruikt voor de server waarvoor die is opgeslagen.</string>
     <string name="usenet_phone_unavailable">De tv kon dit niet opslaan. Houd de Usenet-instellingen open, op hetzelfde profiel, en probeer het opnieuw.</string>
     <string name="usenet_sources_save_error">Usenet-bronnen konden niet worden geladen of opgeslagen. Controleer de opslag van het apparaat en probeer het opnieuw.</string>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">दो या ज़्यादा ऑडियो भाषाएँ</string>
+    <string name="stream_filter_dubbed">डब किया हुआ</string>
+    <string name="stream_filter_group">रिलीज़ ग्रुप</string>
+    <string name="stream_filter_group_sub">इस सूची में मिले, सबसे ज़्यादा फ़ाइलों वाले पहले</string>
+    <string name="stream_filter_group_unnamed">ग्रुप का नाम नहीं</string>
+    <string name="stream_filter_group_any">कोई भी</string>
+    <string name="stream_filter_word">शब्द खोजें</string>
+    <string name="stream_filter_word_none">कोई नहीं</string>
+    <string name="stream_filter_word_set">“%1$s”</string>
+    <string name="stream_filter_word_sub">फ़ाइल के नाम या ऐडऑन के विवरण में</string>
+    <string name="stream_filter_word_hint">उदाहरण: dual audio</string>
+    <string name="stream_filter_word_used">पहले इस्तेमाल किए गए</string>
+    <string name="stream_filter_word_found">%2$d में से %1$d स्ट्रीम में</string>
+    <string name="stream_filter_word_not_found">इनमें से किसी स्ट्रीम में नहीं है। वर्तनी जाँचें या छोटा शब्द आज़माएँ।</string>
+</resources>

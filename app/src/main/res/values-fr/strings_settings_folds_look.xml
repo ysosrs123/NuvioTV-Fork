@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Ce que TMDB complète</string>
+    <string name="settings_fold_tmdb_sub">Visuels, distribution, bandes-annonces et textes</string>
+    <string name="settings_fold_everything">Tout</string>
+    <string name="settings_fold_idle">Quand personne ne s’en sert</string>
+    <string name="settings_fold_idle_sub">Assombrir l’écran ou afficher des visuels, pour éviter de marquer la dalle</string>
+    <string name="settings_fold_fine_tune">Affiner cette apparence</string>
+    <string name="settings_fold_fine_tune_sub">Couleur du verre, givre et anneau</string>
+</resources>

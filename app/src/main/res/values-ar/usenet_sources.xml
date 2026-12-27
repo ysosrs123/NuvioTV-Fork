@@ -168,7 +168,6 @@
     <string name="usenet_phone_none">لا شيء بعد.</string>
     <string name="usenet_phone_keep_secret">محفوظ. اتركه فارغًا للإبقاء عليه.</string>
     <string name="usenet_phone_saved">تم الحفظ على التلفاز.</string>
-    <string name="usenet_phone_link_expired">لم يعد هذا الرابط صالحًا. امسح رمز QR على التلفاز مجددًا.</string>
     <string name="usenet_phone_secret_needed">أدخل كلمة المرور أو مفتاح API مجددًا: المحفوظ يُستخدم فقط للخادم الذي حُفظ له.</string>
     <string name="usenet_phone_unavailable">تعذّر على التلفاز حفظ هذا. أبقِ إعدادات Usenet مفتوحة عليه، على الملف الشخصي نفسه، وأعد المحاولة.</string>
     <string name="usenet_sources_save_error">تعذّر تحميل مصادر Usenet أو حفظها. تحقق من مساحة تخزين الجهاز وأعد المحاولة.</string>

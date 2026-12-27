@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">No se pudo leer la respuesta. Inténtalo de nuevo.</string>
     <string name="scout_question_error_nothing">No llegaron títulos que coincidan. Prueba a preguntar de otra forma.</string>
     <string name="scout_question_error_rejected">El servicio rechazó la petición. Revisa los ajustes en la página del móvil.</string>
-    <string name="scout_question_error_daily_limit">Este perfil alcanzó su límite diario de IA. La IA de Scout vuelve mañana, o cambia el límite en Ajustes, Reproducción, Límite diario de IA.</string>
+    <string name="scout_question_error_daily_limit">Este perfil alcanzó su límite diario de IA. La IA de Scout vuelve mañana, o cambia el límite en Ajustes, Límite diario de IA.</string>
     <string name="scout_web_title">Scout: preguntas y clave de IA</string>
     <string name="scout_web_question_title">Preguntar</string>
     <string name="scout_web_question_placeholder">¿Qué te apetece ver?</string>

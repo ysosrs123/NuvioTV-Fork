@@ -4662,9 +4662,9 @@
     <string name="proxy_failed_unreachable">Az Arc nem érte el a proxyt. Ellenőrizze a címet, a portot és a típust.</string>
     <string name="proxy_failed_rejected">A proxy elutasította a felhasználónevet vagy a jelszót.</string>
     <string name="player_error_card_proxy_unreachable_title">Az Arc nem érte el a proxyt</string>
-    <string name="player_error_card_proxy_unreachable">A streamek a proxyn (%1$s) mennek át, amely nem érhető el, ezért semmi sem lett elküldve megkerülve azt. Ellenőrizze a proxyt, vagy kapcsolja ki a Streamproxyt itt: Beállítások, Haladó.</string>
+    <string name="player_error_card_proxy_unreachable">A streamek a proxyn (%1$s) mennek át, amely nem érhető el, ezért semmi sem lett elküldve megkerülve azt. Ellenőrizze a proxyt, vagy kapcsolja ki a Streamproxyt itt: Beállítások.</string>
     <string name="player_error_card_proxy_rejected_title">A proxy elutasította az Arcot</string>
-    <string name="player_error_card_proxy_rejected">A proxy (%1$s) elutasította a felhasználónevet vagy a jelszót. Ellenőrizze őket itt: Beállítások, Haladó, Streamproxy.</string>
+    <string name="player_error_card_proxy_rejected">A proxy (%1$s) elutasította a felhasználónevet vagy a jelszót. Ellenőrizze őket itt: Beállítások, Streamproxy.</string>
     <string name="player_error_card_proxy_mpv_title">Az MPV nem használhat SOCKS5 proxyt</string>
     <string name="player_error_card_proxy_mpv">A Streamproxy SOCKS5-re van állítva, amelyet az MPV lejátszó nem tud használni, ezért ez a forrás nem nyílt meg. Játssza le ExoPlayerrel, vagy használjon HTTP-proxyt.</string>
 </resources>

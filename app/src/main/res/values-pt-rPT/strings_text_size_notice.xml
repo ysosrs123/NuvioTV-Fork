@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">O texto no Arc está agora maior</string>
+    <string name="text_size_notice_message">Os nomes, as descrições e os botões leem-se melhor. Já tinhas aumentado o Arc, por isso agora tudo pode parecer demasiado grande. Podes alterar isto a qualquer momento nas definições, em %1$s.</string>
+    <string name="text_size_notice_keep">Manter o meu tamanho</string>
+    <string name="text_size_notice_normal">Usar o tamanho normal</string>
+</resources>

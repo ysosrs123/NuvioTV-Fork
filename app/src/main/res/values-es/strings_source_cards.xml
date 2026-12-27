@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Tarjetas de fuentes ordenadas</string>
+    <string name="source_cards_tidy_sub">Imagen, sonido, idioma y tamaño en el mismo sitio en cada tarjeta</string>
+    <string name="source_cards_auto_sub">Ordenadas, pero AIOStreams y el texto que hayas configurado tú se quedan como están</string>
+    <string name="source_cards_always">Siempre ordenadas</string>
+    <string name="source_cards_own">El texto propio del complemento</string>
+    <string name="source_card_sample">Muestra</string>
+    <string name="source_card_burnt_in">Subtítulos incrustados</string>
+    <string name="source_card_upscale">Escalado con IA</string>
+    <string name="source_card_dubbed">Doblada</string>
+</resources>

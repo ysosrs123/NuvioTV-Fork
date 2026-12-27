@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">已看完的電影和已全部看完的節目不會出現在首頁各列、橫幅、收藏和 Scout 中。繼續觀看不受影響。</string>
+</resources>

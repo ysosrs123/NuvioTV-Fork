@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Deux langues audio ou plus</string>
+    <string name="stream_filter_dubbed">Doublé</string>
+    <string name="stream_filter_group">Groupe de release</string>
+    <string name="stream_filter_group_sub">Trouvés dans cette liste, les plus fréquents en premier</string>
+    <string name="stream_filter_group_unnamed">Aucun groupe indiqué</string>
+    <string name="stream_filter_group_any">Tous</string>
+    <string name="stream_filter_word">Chercher un mot</string>
+    <string name="stream_filter_word_none">Aucun</string>
+    <string name="stream_filter_word_set">« %1$s »</string>
+    <string name="stream_filter_word_sub">Dans le nom du fichier ou la description de l\'addon</string>
+    <string name="stream_filter_word_hint">Par exemple : dual audio</string>
+    <string name="stream_filter_word_used">Déjà utilisés</string>
+    <string name="stream_filter_word_found">Dans %1$d flux sur %2$d</string>
+    <string name="stream_filter_word_not_found">Dans aucun de ces flux. Vérifiez l\'orthographe ou essayez un mot plus court.</string>
+</resources>

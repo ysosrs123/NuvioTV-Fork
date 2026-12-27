@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">מה TMDB משלים</string>
+    <string name="settings_fold_tmdb_sub">עיצוב, שחקנים, טריילרים וטקסטים</string>
+    <string name="settings_fold_everything">הכול</string>
+    <string name="settings_fold_idle">כשאף אחד לא משתמש</string>
+    <string name="settings_fold_idle_sub">עמעום המסך או הצגת תמונות, כדי ששום דבר לא ייצרב</string>
+    <string name="settings_fold_fine_tune">כוונון עדין של המראה הזה</string>
+    <string name="settings_fold_fine_tune_sub">צבע הזכוכית, חלביות והטבעת</string>
+</resources>

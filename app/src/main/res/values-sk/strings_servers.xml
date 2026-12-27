@@ -74,7 +74,7 @@
     <string name="library_server_title_unsupported">Tituly z vášho mediálneho servera nemožno pridať do tejto knižnice. Ak ich chcete sem uložiť, zapnite pre server možnosť Použiť metadáta doplnkov.</string>
     <string name="library_source_servers">Servery</string>
     <string name="library_servers_empty_title">Nie sú vybrané žiadne knižnice</string>
-    <string name="library_servers_empty_message">Vyberte knižnice, ktoré sa majú zobrazovať, v ponuke Nastavenia v časti Objavovanie obsahu a potom Mediálne servery.</string>
+    <string name="library_servers_empty_message">Vyberte knižnice, ktoré sa majú zobrazovať, v ponuke Nastavenia, Mediálne servery.</string>
     <string name="library_server_load_failed">Nepodarilo sa načítať %1$s</string>
     <string name="servers_quick_connect">Prihlásiť sa kódom</string>
     <string name="servers_quick_connect_use_password">Použiť radšej heslo</string>

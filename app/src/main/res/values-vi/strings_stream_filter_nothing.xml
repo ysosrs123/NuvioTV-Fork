@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_nothing">Không có nguồn nào khớp với bộ lọc này</string>
+</resources>

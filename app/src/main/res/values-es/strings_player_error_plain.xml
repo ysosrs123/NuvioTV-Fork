@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_plain">Arc no ha podido reproducir esta fuente. Prueba con otra fuente.</string>
+</resources>

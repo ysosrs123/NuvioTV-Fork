@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Тайтлы с медиасервера нельзя добавить в эту библиотеку. Включите для сервера «Использовать метаданные аддонов», чтобы сохранять их здесь.</string>
     <string name="library_source_servers">Серверы</string>
     <string name="library_servers_empty_title">Библиотеки не выбраны</string>
-    <string name="library_servers_empty_message">Выберите библиотеки для показа в настройках: «Контент и поиск», затем «Медиасерверы».</string>
+    <string name="library_servers_empty_message">Выберите библиотеки для показа в настройках: «Медиасерверы».</string>
     <string name="library_server_load_failed">Не удалось загрузить: %1$s</string>
     <string name="servers_add_silo_description">Войдите по коду на телефоне или по паролю Silo.</string>
     <string name="silo_setup_title">Добавить Silo</string>

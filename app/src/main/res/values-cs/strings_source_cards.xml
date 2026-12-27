@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Přehledné karty zdrojů</string>
+    <string name="source_cards_tidy_sub">Obraz, zvuk, jazyk a velikost na stejném místě na každé kartě</string>
+    <string name="source_cards_auto_sub">Přehledné, ale AIOStreams a text, který jste si nastavili sami, zůstanou beze změny</string>
+    <string name="source_cards_always">Vždy přehledné</string>
+    <string name="source_cards_own">Vlastní text doplňku</string>
+    <string name="source_card_sample">Ukázka</string>
+    <string name="source_card_burnt_in">Titulky v obrazu</string>
+    <string name="source_card_upscale">Zvětšeno pomocí AI</string>
+    <string name="source_card_dubbed">Dabováno</string>
+</resources>

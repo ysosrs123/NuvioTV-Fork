@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">חשבון ופרופילים</string>
+    <string name="settings_menu_account_sub">החשבון שלך, מי צופה והגיבוי שלך</string>
+    <string name="settings_menu_look">מראה</string>
+    <string name="settings_menu_look_sub">סגנון, צבעים, גודל טקסט, שפה ואווירה</string>
+    <string name="settings_menu_home">מסך הבית ודפים</string>
+    <string name="settings_menu_home_sub">שורות, פוסטרים, המשך צפייה, טריילרים וספוילרים</string>
+    <string name="settings_menu_sources">מקורות</string>
+    <string name="settings_menu_sources_sub">איפה Arc מחפש ומה הוא בוחר</string>
+    <string name="settings_menu_playback_sub">הנגן, הפרק הבא, דילוגים ואגירת נתונים</string>
+    <string name="settings_menu_sound">קול</string>
+    <string name="settings_menu_sound_sub">שפות, מצב לילה והרמקולים שלך</string>
+    <string name="settings_menu_subtitles">כתוביות</string>
+    <string name="settings_menu_subtitles_sub">אילו, איך הן נראות, תזמון ותרגום</string>
+    <string name="settings_menu_picture">תמונה</string>
+    <string name="settings_menu_picture_sub">קצב פריימים, Dolby Vision ו-HDR</string>
+    <string name="settings_menu_tracking">מעקב ודירוגים</string>
+    <string name="settings_menu_tracking_sub">שירותי מעקב, ציונים ופרטי תוכן</string>
+    <string name="settings_menu_help">עזרה ומערכת</string>
+    <string name="settings_menu_help_sub">דיווח על בעיה, בדיקת המכשיר, עדכונים ואחסון</string>
+    <string name="settings_group_where">איפה Arc מחפש</string>
+    <string name="settings_group_picks">מה Arc בוחר</string>
+    <string name="settings_group_wrong">משהו לא בסדר?</string>
+    <string name="settings_check_box_sub">אינטרנט, מקורות, פורמטים והגדרות מומלצות</string>
+    <string name="settings_moved_title">תפריט ההגדרות השתנה</string>
+    <string name="settings_moved_body">הכול עדיין כאן, בפחות מקומות. החיפוש בהגדרות מוצא גם את השמות הישנים.</string>
+    <string name="settings_source_cards">כרטיסי מקורות</string>
+</resources>

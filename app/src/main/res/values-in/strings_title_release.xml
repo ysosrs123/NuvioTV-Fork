@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">Di bioskop %1$s</string>
+    <string name="title_release_home_since">Di rumah sejak %1$s</string>
+    <string name="title_release_home_from">Di rumah mulai %1$s</string>
+    <string name="title_release_home_unknown">Belum ada tanggal untuk ditonton di rumah</string>
+</resources>

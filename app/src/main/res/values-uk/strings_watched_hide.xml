@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">Переглянуті фільми та повністю переглянуті серіали не показуються в рядах головного екрана, у банері, у колекціях і в Scout. На «Продовжити перегляд» це не впливає.</string>
+</resources>

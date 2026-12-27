@@ -4861,9 +4861,9 @@
     <string name="proxy_failed_unreachable">تعذّر على Arc الوصول إلى الوكيل. تحقق من العنوان والمنفذ والنوع.</string>
     <string name="proxy_failed_rejected">رفض الوكيل اسم المستخدم أو كلمة المرور.</string>
     <string name="player_error_card_proxy_unreachable_title">تعذّر على Arc الوصول إلى الوكيل الخاص بك</string>
-    <string name="player_error_card_proxy_unreachable">تمرّ المصادر عبر الوكيل الخاص بك (%1$s) وتعذّر الوصول إليه، لذلك لم يُرسل شيء بدونه. تحقق من الوكيل، أو أوقف وكيل البث في الإعدادات، متقدم.</string>
+    <string name="player_error_card_proxy_unreachable">تمرّ المصادر عبر الوكيل الخاص بك (%1$s) وتعذّر الوصول إليه، لذلك لم يُرسل شيء بدونه. تحقق من الوكيل، أو أوقف وكيل البث في الإعدادات.</string>
     <string name="player_error_card_proxy_rejected_title">رفض الوكيل الخاص بك Arc</string>
-    <string name="player_error_card_proxy_rejected">رفض الوكيل الخاص بك (%1$s) اسم المستخدم أو كلمة المرور. تحقق منهما في الإعدادات، متقدم، وكيل البث.</string>
+    <string name="player_error_card_proxy_rejected">رفض الوكيل الخاص بك (%1$s) اسم المستخدم أو كلمة المرور. تحقق منهما في الإعدادات، وكيل البث.</string>
     <string name="player_error_card_proxy_mpv_title">لا يستطيع MPV استخدام وكيل SOCKS5</string>
     <string name="player_error_card_proxy_mpv">وكيل البث مضبوط على SOCKS5 الذي لا يستطيع مشغّل MPV استخدامه، لذلك لم يُفتح هذا المصدر. شغّله بواسطة ExoPlayer أو استخدم وكيل HTTP.</string>
     <string name="library_added_to_status">تمت الإضافة إلى %1$s</string>

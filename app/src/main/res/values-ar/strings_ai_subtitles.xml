@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">أسود</string>
     <string name="ai_subs_bg_half">أسود شبه شفاف</string>
     <string name="ai_subs_no_english">لا توجد ترجمة إنجليزية للترجمة منها</string>
-    <string name="ai_subs_needs_key">أضف مفتاح الذكاء الاصطناعي أولاً: الإعدادات، التشغيل، مفاتيح الذكاء الاصطناعي</string>
+    <string name="ai_subs_needs_key">أضف مفتاح الذكاء الاصطناعي أولاً: الإعدادات، مفاتيح الذكاء الاصطناعي</string>
     <string name="ai_subs_second_failed">تعذر تحميل تلك الترجمة</string>
     <string name="ai_subs_stop_bad_key">توقفت الترجمة بالذكاء الاصطناعي: رفضت الخدمة المفتاح</string>
     <string name="ai_subs_stop_allowance">توقفت الترجمة بالذكاء الاصطناعي: نفدت الحصة المجانية أو الرصيد للمفتاح</string>
     <string name="ai_subs_stop_openrouter_credit">توقفت الترجمة بالذكاء الاصطناعي مؤقتًا: رصيد OpenRouter منخفض. أضف رصيدًا على openrouter.ai ثم شغّل الترجمة مرة أخرى.</string>
-    <string name="ai_subs_stop_daily_limit">توقفت الترجمة بالذكاء الاصطناعي مؤقتًا: بلغ هذا الملف الشخصي حده اليومي وهو %1$s. غيّره من الإعدادات، التشغيل، الحد اليومي للذكاء الاصطناعي.</string>
+    <string name="ai_subs_stop_daily_limit">توقفت الترجمة بالذكاء الاصطناعي مؤقتًا: بلغ هذا الملف الشخصي حده اليومي وهو %1$s. غيّره من الإعدادات، الحد اليومي للذكاء الاصطناعي.</string>
     <string name="ai_subs_auto_notice">الترجمة إلى %1$s بالذكاء الاصطناعي (%2$s)</string>
     <string name="ai_subs_stop_models">توقفت الترجمة بالذكاء الاصطناعي: رفضت الخدمة النماذج</string>
     <string name="ai_subs_stop_rejected">توقفت الترجمة بالذكاء الاصطناعي: رفضت الخدمة الطلب</string>

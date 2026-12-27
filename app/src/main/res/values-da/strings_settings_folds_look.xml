@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Det TMDB udfylder</string>
+    <string name="settings_fold_tmdb_sub">Grafik, medvirkende, trailere og tekster</string>
+    <string name="settings_fold_everything">Alt</string>
+    <string name="settings_fold_idle">Når ingen bruger den</string>
+    <string name="settings_fold_idle_sub">Dæmp skærmen eller vis grafik, så intet brænder sig fast</string>
+    <string name="settings_fold_fine_tune">Finjuster dette udseende</string>
+    <string name="settings_fold_fine_tune_sub">Glasfarve, mattering og ringen</string>
+</resources>

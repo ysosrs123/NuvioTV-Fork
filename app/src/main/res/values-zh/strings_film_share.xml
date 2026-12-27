@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">在其他设备上观看</string>
+    <string name="film_share_notification">您的影片可在其他设备上观看</string>
+    <string name="film_share_from">%1$s · 从 %2$s 开始</string>
+    <string name="film_share_scan">扫描 QR 码，或在任意设备上输入此地址：</string>
+    <string name="film_share_apps">在 VLC 或 Infuse 中打开。电视上：VLC，新建串流。</string>
+    <string name="film_share_limits">仅限家庭网络。最后一次使用 15 分钟后结束。</string>
+    <string name="film_share_code">在其他设备上打开影片的 QR 码</string>
+    <plurals name="film_share_watching">
+        <item quantity="other">%d 台设备正在观看</item>
+    </plurals>
+    <string name="film_share_large">此文件对 Wi-Fi 来说较大：%1$s。在另一台设备上可能会停下来缓冲。</string>
+    <string name="film_share_stay_open">此影片必须在电视上保持打开。</string>
+    <string name="film_share_refused">服务拒绝了第二个连接。请在电视上关闭影片后重试。</string>
+    <string name="film_share_keep">继续分享</string>
+    <string name="film_share_stop">停止分享</string>
+    <string name="film_share_unavailable_title">暂时无法分享</string>
+    <string name="film_share_unavailable">Arc 未在此盒子上找到家庭网络或可用连接。请检查网线或 Wi-Fi 后重试。</string>
+    <string name="film_share_over">分享已结束</string>
+    <string name="film_share_over_text">重新打开“在其他设备上观看”即可获取新的 QR 码。</string>
+    <string name="film_share_page_at">电视上播放到 %1$s</string>
+    <string name="film_share_page_at_start">电视上位于开头</string>
+    <string name="film_share_page_continue_vlc">在 VLC 中继续观看</string>
+    <string name="film_share_page_continue_infuse">在 Infuse 中继续观看</string>
+    <string name="film_share_page_open_vlc">在 VLC 中打开</string>
+    <string name="film_share_page_open_infuse">在 Infuse 中打开</string>
+    <string name="film_share_page_beginning">在 VLC 中从头观看</string>
+    <string name="film_share_page_other">在其他播放器中打开</string>
+    <string name="film_share_page_copy">复制链接</string>
+    <string name="film_share_page_copied">已复制</string>
+    <string name="film_share_page_app_store">VLC 可在 App Store 免费下载。</string>
+    <string name="film_share_page_play_store">VLC 可在 Play Store 免费下载。</string>
+    <string name="film_share_page_wifi">本设备与电视处于同一家庭网络时可用。</string>
+    <string name="film_share_page_apple">iPhone 和 iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">电脑</string>
+    <string name="film_share_page_ended">此链接已失效</string>
+    <string name="film_share_page_ended_text">在电视上打开“更多”，选择“在其他设备上观看”即可获取新的 QR 码。</string>
+    <string name="film_share_page_wrong">此地址不正确</string>
+    <string name="film_share_page_wrong_text">请核对电视上的地址后重新输入。</string>
+    <string name="film_share_page_blocked">错误尝试次数过多。请改为扫描电视上的 QR 码。</string>
+</resources>

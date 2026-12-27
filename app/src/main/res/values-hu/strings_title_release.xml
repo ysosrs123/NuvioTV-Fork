@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">Moziban: %1$s</string>
+    <string name="title_release_home_since">Otthon elérhető: %1$s óta</string>
+    <string name="title_release_home_from">Otthon elérhető: %1$s</string>
+    <string name="title_release_home_unknown">Az otthoni megjelenésnek még nincs dátuma</string>
+</resources>

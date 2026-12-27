@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">帳戶與個人資料</string>
+    <string name="settings_menu_account_sub">你的帳戶、觀看者和備份</string>
+    <string name="settings_menu_look">外觀</string>
+    <string name="settings_menu_look_sub">樣式、顏色、文字大小、語言和氛圍</string>
+    <string name="settings_menu_home">首頁與頁面</string>
+    <string name="settings_menu_home_sub">列、海報、繼續觀看、預告片和劇透</string>
+    <string name="settings_menu_sources">來源</string>
+    <string name="settings_menu_sources_sub">Arc 在哪裡尋找，挑選什麼</string>
+    <string name="settings_menu_playback_sub">播放器、下一集、跳過和緩衝</string>
+    <string name="settings_menu_sound">聲音</string>
+    <string name="settings_menu_sound_sub">語言、夜間模式和喇叭</string>
+    <string name="settings_menu_subtitles">字幕</string>
+    <string name="settings_menu_subtitles_sub">選哪種、外觀、時間和翻譯</string>
+    <string name="settings_menu_picture">畫面</string>
+    <string name="settings_menu_picture_sub">幀率、Dolby Vision 和 HDR</string>
+    <string name="settings_menu_tracking">追蹤與評分</string>
+    <string name="settings_menu_tracking_sub">追蹤服務、分數和作品資訊</string>
+    <string name="settings_menu_help">說明與系統</string>
+    <string name="settings_menu_help_sub">回報問題、檢查裝置、更新和儲存空間</string>
+    <string name="settings_group_where">Arc 在哪裡尋找</string>
+    <string name="settings_group_picks">Arc 挑選什麼</string>
+    <string name="settings_group_wrong">遇到問題？</string>
+    <string name="settings_check_box_sub">網路、來源、格式和建議設定</string>
+    <string name="settings_moved_title">設定選單已變更</string>
+    <string name="settings_moved_body">所有內容都還在，只是歸到更少的地方。在設定中搜尋舊名稱也找得到。</string>
+    <string name="settings_source_cards">來源卡片</string>
+</resources>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">المشاهدة على جهاز آخر</string>
+    <string name="film_share_notification">يمكن مشاهدة فيلمك على جهاز آخر</string>
+    <string name="film_share_from">%1$s · من %2$s</string>
+    <string name="film_share_scan">امسح الرمز، أو اكتب هذا العنوان على أي جهاز:</string>
+    <string name="film_share_apps">يُفتح في VLC أو Infuse. على التلفاز: VLC ثم بث جديد.</string>
+    <string name="film_share_limits">الشبكة المنزلية فقط. تنتهي المشاركة بعد 15 دقيقة من آخر استخدام.</string>
+    <string name="film_share_code">رمز يفتح الفيلم على جهاز آخر</string>
+    <plurals name="film_share_watching">
+        <item quantity="zero">لا توجد أجهزة تشاهد</item>
+        <item quantity="one">جهاز واحد يشاهد</item>
+        <item quantity="two">جهازان يشاهدان</item>
+        <item quantity="few">%d أجهزة تشاهد</item>
+        <item quantity="many">%d جهازًا يشاهد</item>
+        <item quantity="other">%d جهاز يشاهد</item>
+    </plurals>
+    <string name="film_share_large">هذا الملف كبير على Wi-Fi: %1$s. قد يتوقف التشغيل للتحميل على الجهاز الآخر.</string>
+    <string name="film_share_stay_open">يجب أن يبقى هذا الفيلم مفتوحًا على التلفاز.</string>
+    <string name="film_share_refused">رفضت الخدمة اتصالًا ثانيًا. أغلق الفيلم على التلفاز وحاول مرة أخرى.</string>
+    <string name="film_share_keep">متابعة المشاركة</string>
+    <string name="film_share_stop">إيقاف المشاركة</string>
+    <string name="film_share_unavailable_title">تتعذر المشاركة الآن</string>
+    <string name="film_share_unavailable">لم يجد Arc شبكة منزلية أو اتصالًا متاحًا على هذا الجهاز. تحقق من الكابل أو Wi-Fi وحاول مرة أخرى.</string>
+    <string name="film_share_over">انتهت المشاركة</string>
+    <string name="film_share_over_text">افتح «المشاهدة على جهاز آخر» مرة أخرى للحصول على رمز جديد.</string>
+    <string name="film_share_page_at">على التلفاز عند %1$s</string>
+    <string name="film_share_page_at_start">على التلفاز عند البداية</string>
+    <string name="film_share_page_continue_vlc">المتابعة في VLC</string>
+    <string name="film_share_page_continue_infuse">المتابعة في Infuse</string>
+    <string name="film_share_page_open_vlc">فتح في VLC</string>
+    <string name="film_share_page_open_infuse">فتح في Infuse</string>
+    <string name="film_share_page_beginning">من البداية في VLC</string>
+    <string name="film_share_page_other">فتح في مشغل آخر</string>
+    <string name="film_share_page_copy">نسخ الرابط</string>
+    <string name="film_share_page_copied">تم النسخ</string>
+    <string name="film_share_page_app_store">VLC مجاني في App Store.</string>
+    <string name="film_share_page_play_store">VLC مجاني في Play Store.</string>
+    <string name="film_share_page_wifi">يعمل ما دام هذا الجهاز على الشبكة المنزلية نفسها مع التلفاز.</string>
+    <string name="film_share_page_apple">iPhone وiPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">الكمبيوتر</string>
+    <string name="film_share_page_ended">انتهت صلاحية هذا الرابط</string>
+    <string name="film_share_page_ended_text">على التلفاز، افتح «المزيد» واختر «المشاهدة على جهاز آخر» للحصول على رمز جديد.</string>
+    <string name="film_share_page_wrong">هذا العنوان غير صحيح</string>
+    <string name="film_share_page_wrong_text">تحقق من العنوان على التلفاز واكتبه مرة أخرى.</string>
+    <string name="film_share_page_blocked">محاولات خاطئة كثيرة. امسح الرمز على التلفاز بدلًا من ذلك.</string>
+</resources>

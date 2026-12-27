@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Dwa lub więcej języków dźwięku</string>
+    <string name="stream_filter_dubbed">Dubbing</string>
+    <string name="stream_filter_group">Grupa wydająca</string>
+    <string name="stream_filter_group_sub">Znalezione na tej liście, najpierw te z największą liczbą plików</string>
+    <string name="stream_filter_group_unnamed">Bez podanej grupy</string>
+    <string name="stream_filter_group_any">Dowolna</string>
+    <string name="stream_filter_word">Znajdź słowo</string>
+    <string name="stream_filter_word_none">Brak</string>
+    <string name="stream_filter_word_set">„%1$s”</string>
+    <string name="stream_filter_word_sub">W nazwie pliku lub opisie dodatku</string>
+    <string name="stream_filter_word_hint">Na przykład: dual audio</string>
+    <string name="stream_filter_word_used">Użyte wcześniej</string>
+    <string name="stream_filter_word_found">W %1$d z %2$d strumieni</string>
+    <string name="stream_filter_word_not_found">Nie ma go w żadnym z tych strumieni. Sprawdź pisownię lub spróbuj krótszego słowa.</string>
+</resources>

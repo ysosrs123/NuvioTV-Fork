@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">A választ nem sikerült beolvasni. Próbáld újra.</string>
     <string name="scout_question_error_nothing">Nem érkezett egyező cím. Próbáld meg másképp megfogalmazni.</string>
     <string name="scout_question_error_rejected">A szolgáltatás elutasította a kérést. Ellenőrizd a beállításokat a telefonos oldalon.</string>
-    <string name="scout_question_error_daily_limit">Ez a profil elérte a napi MI-korlátot. A Scout MI holnap újra működik, vagy módosítsd a korlátot: Beállítások, Lejátszás, MI napi korlát.</string>
+    <string name="scout_question_error_daily_limit">Ez a profil elérte a napi MI-korlátot. A Scout MI holnap újra működik, vagy módosítsd a korlátot: Beállítások, MI napi korlát.</string>
     <string name="scout_web_title">Scout: kérdezés és MI-kulcs</string>
     <string name="scout_web_question_title">Kérdezés</string>
     <string name="scout_web_question_placeholder">Mit néznél meg szívesen?</string>

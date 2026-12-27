@@ -4261,9 +4261,9 @@
     <string name="proxy_failed_unreachable">Arc se nepodařilo připojit k proxy. Zkontrolujte adresu, port a typ.</string>
     <string name="proxy_failed_rejected">Proxy odmítla uživatelské jméno nebo heslo.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc se nepodařilo připojit k vaší proxy</string>
-    <string name="player_error_card_proxy_unreachable">Streamy procházejí přes vaši proxy (%1$s), která není dostupná, a proto nebylo nic odesláno mimo ni. Zkontrolujte proxy, nebo vypněte Proxy pro streamy v Nastavení, Pokročilé.</string>
+    <string name="player_error_card_proxy_unreachable">Streamy procházejí přes vaši proxy (%1$s), která není dostupná, a proto nebylo nic odesláno mimo ni. Zkontrolujte proxy, nebo vypněte Proxy pro streamy v Nastavení.</string>
     <string name="player_error_card_proxy_rejected_title">Vaše proxy odmítla Arc</string>
-    <string name="player_error_card_proxy_rejected">Vaše proxy (%1$s) odmítla uživatelské jméno nebo heslo. Zkontrolujte je v Nastavení, Pokročilé, Proxy pro streamy.</string>
+    <string name="player_error_card_proxy_rejected">Vaše proxy (%1$s) odmítla uživatelské jméno nebo heslo. Zkontrolujte je v Nastavení, Proxy pro streamy.</string>
     <string name="player_error_card_proxy_mpv_title">MPV nemůže používat proxy SOCKS5</string>
     <string name="player_error_card_proxy_mpv">Proxy pro streamy je nastavena na SOCKS5, které přehrávač MPV nepodporuje, proto se tento zdroj neotevřel. Přehrajte ho přes ExoPlayer, nebo použijte proxy HTTP.</string>
 </resources>

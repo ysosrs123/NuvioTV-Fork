@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Az Arc szövege mostantól nagyobb</string>
+    <string name="text_size_notice_message">A nevek, a leírások és a gombok könnyebben olvashatók. Korábban már felnagyítottad az Arcot, ezért most minden túl nagynak tűnhet. Ezt bármikor módosíthatod a beállításokban, itt: %1$s.</string>
+    <string name="text_size_notice_keep">Maradjon az én méretem</string>
+    <string name="text_size_notice_normal">Normál méret használata</string>
+</resources>

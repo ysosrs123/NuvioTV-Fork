@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">O que o TMDB preenche</string>
+    <string name="settings_fold_tmdb_sub">Grafismo, elenco, trailers e textos</string>
+    <string name="settings_fold_everything">Tudo</string>
+    <string name="settings_fold_idle">Quando ninguém está a usar</string>
+    <string name="settings_fold_idle_sub">Escurecer o ecrã ou mostrar imagens, para que nada fique gravado no ecrã</string>
+    <string name="settings_fold_fine_tune">Afinar este aspeto</string>
+    <string name="settings_fold_fine_tune_sub">Cor do vidro, efeito fosco e o anel</string>
+</resources>

@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">媒体服务器中的标题无法添加到此媒体库。请为该服务器开启「使用扩展元数据」，以便保存到这里。</string>
     <string name="library_source_servers">服务器</string>
     <string name="library_servers_empty_title">未选择媒体库</string>
-    <string name="library_servers_empty_message">请在设置的「内容与发现」下进入「媒体服务器」，选择要显示的媒体库。</string>
+    <string name="library_servers_empty_message">请在设置中进入「媒体服务器」，选择要显示的媒体库。</string>
     <string name="library_server_load_failed">无法加载 %1$s</string>
     <string name="servers_add_silo_description">用手机上的代码或 Silo 密码登录。</string>
     <string name="silo_setup_title">添加 Silo</string>

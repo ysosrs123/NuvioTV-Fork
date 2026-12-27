@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Conta e perfis</string>
+    <string name="settings_menu_account_sub">Sua conta, quem está assistindo e seu backup</string>
+    <string name="settings_menu_look">Aparência</string>
+    <string name="settings_menu_look_sub">Estilo, cores, tamanho do texto, idioma e Atmosphere</string>
+    <string name="settings_menu_home">Tela inicial e páginas</string>
+    <string name="settings_menu_home_sub">Linhas, pôsteres, Continuar Assistindo, trailers e spoilers</string>
+    <string name="settings_menu_sources">Fontes</string>
+    <string name="settings_menu_sources_sub">Onde o Arc procura e o que ele escolhe</string>
+    <string name="settings_menu_playback_sub">O player, o próximo episódio, pulos e buffering</string>
+    <string name="settings_menu_sound">Som</string>
+    <string name="settings_menu_sound_sub">Idiomas, modo noturno e suas caixas de som</string>
+    <string name="settings_menu_subtitles">Legendas</string>
+    <string name="settings_menu_subtitles_sub">Quais, a aparência, o tempo e a tradução</string>
+    <string name="settings_menu_picture">Imagem</string>
+    <string name="settings_menu_picture_sub">Taxa de quadros, Dolby Vision e HDR</string>
+    <string name="settings_menu_tracking">Rastreamento e avaliações</string>
+    <string name="settings_menu_tracking_sub">Rastreadores, notas e detalhes dos títulos</string>
+    <string name="settings_menu_help">Ajuda e sistema</string>
+    <string name="settings_menu_help_sub">Relatar um problema, verificar o aparelho, atualizações e armazenamento</string>
+    <string name="settings_group_where">Onde o Arc procura</string>
+    <string name="settings_group_picks">O que o Arc escolhe</string>
+    <string name="settings_group_wrong">Algo errado?</string>
+    <string name="settings_check_box_sub">Internet, fontes, formatos e ajustes recomendados</string>
+    <string name="settings_moved_title">O menu de ajustes mudou</string>
+    <string name="settings_moved_body">Tudo continua aqui, em menos lugares. A busca nos Ajustes também encontra os nomes antigos.</string>
+    <string name="settings_source_cards">Cartões de fontes</string>
+</resources>

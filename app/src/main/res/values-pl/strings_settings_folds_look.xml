@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Co uzupełnia TMDB</string>
+    <string name="settings_fold_tmdb_sub">Grafiki, obsada, zwiastuny i teksty</string>
+    <string name="settings_fold_everything">Wszystko</string>
+    <string name="settings_fold_idle">Gdy nikt nie korzysta</string>
+    <string name="settings_fold_idle_sub">Przyciemnia ekran lub pokazuje grafiki, żeby nic się nie wypaliło</string>
+    <string name="settings_fold_fine_tune">Dopracuj ten wygląd</string>
+    <string name="settings_fold_fine_tune_sub">Kolor szkła, matowość i pierścień</string>
+</resources>

@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Die Antwort konnte nicht gelesen werden. Versuche es erneut.</string>
     <string name="scout_question_error_nothing">Es kamen keine passenden Titel zurück. Formuliere die Frage anders.</string>
     <string name="scout_question_error_rejected">Der Dienst hat die Anfrage abgelehnt. Prüfe die Einstellungen auf der Smartphone-Seite.</string>
-    <string name="scout_question_error_daily_limit">Dieses Profil hat sein KI-Tageslimit erreicht. Scouts KI läuft morgen wieder, oder ändere das Limit unter Einstellungen, Wiedergabe, KI-Tageslimit.</string>
+    <string name="scout_question_error_daily_limit">Dieses Profil hat sein KI-Tageslimit erreicht. Scouts KI läuft morgen wieder, oder ändere das Limit unter Einstellungen, KI-Tageslimit.</string>
     <string name="scout_web_title">Scout: Fragen und KI-Schlüssel</string>
     <string name="scout_web_question_title">Fragen</string>
     <string name="scout_web_question_placeholder">Worauf hast du Lust?</string>

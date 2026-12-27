@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">לא ניתן היה לקרוא את התשובה. נסו שוב.</string>
     <string name="scout_question_error_nothing">לא חזרו כותרים מתאימים. נסו לשאול בדרך אחרת.</string>
     <string name="scout_question_error_rejected">השירות דחה את הבקשה. בדקו את ההגדרות בדף בטלפון.</string>
-    <string name="scout_question_error_daily_limit">הפרופיל הזה הגיע למגבלת ה-AI היומית. ה-AI של Scout יחזור מחר, או שאפשר לשנות את המגבלה בהגדרות, הפעלה, מגבלה יומית ל-AI.</string>
+    <string name="scout_question_error_daily_limit">הפרופיל הזה הגיע למגבלת ה-AI היומית. ה-AI של Scout יחזור מחר, או שאפשר לשנות את המגבלה בהגדרות, מגבלה יומית ל-AI.</string>
     <string name="scout_web_title">Scout: שאלות ומפתח AI</string>
     <string name="scout_web_question_title">שאלו</string>
     <string name="scout_web_question_placeholder">מה בא לכם לראות?</string>

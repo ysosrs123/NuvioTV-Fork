@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Os títulos do teu servidor multimédia não podem ser adicionados a esta biblioteca. Ativa \"Usar metadados de extensões\" para o servidor para os guardar aqui.</string>
     <string name="library_source_servers">Servidores</string>
     <string name="library_servers_empty_title">Nenhuma biblioteca selecionada</string>
-    <string name="library_servers_empty_message">Escolhe quais as bibliotecas a mostrar nas Definições, em Conteúdo e Descoberta, e depois em Servidores multimédia.</string>
+    <string name="library_servers_empty_message">Escolhe quais as bibliotecas a mostrar nas Definições, Servidores multimédia.</string>
     <string name="library_server_load_failed">Não foi possível carregar %1$s</string>
     <string name="servers_add_silo_description">Inicia sessão com um código no telemóvel ou com a tua palavra-passe do Silo.</string>
     <string name="silo_setup_title">Adicionar Silo</string>

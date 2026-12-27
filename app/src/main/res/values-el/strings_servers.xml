@@ -125,7 +125,7 @@
     <string name="library_server_title_unsupported">Οι τίτλοι από τον διακομιστή πολυμέσων σας δεν μπορούν να προστεθούν σε αυτή τη βιβλιοθήκη. Ενεργοποιήστε τη «Χρήση μεταδεδομένων πρόσθετων» για τον διακομιστή, ώστε να αποθηκεύονται εδώ.</string>
     <string name="library_source_servers">Διακομιστές</string>
     <string name="library_servers_empty_title">Δεν έχουν επιλεγεί βιβλιοθήκες</string>
-    <string name="library_servers_empty_message">Επιλέξτε ποιες βιβλιοθήκες θα εμφανίζονται στις Ρυθμίσεις, στην ενότητα Περιεχόμενο &amp; Ανακάλυψη και έπειτα Διακομιστές πολυμέσων.</string>
+    <string name="library_servers_empty_message">Επιλέξτε ποιες βιβλιοθήκες θα εμφανίζονται στις Ρυθμίσεις, Διακομιστές πολυμέσων.</string>
     <string name="library_server_load_failed">Αποτυχία φόρτωσης: %1$s</string>
     <string name="servers_add_silo_description">Συνδεθείτε με κωδικό στο τηλέφωνό σας ή με τον κωδικό πρόσβασης Silo.</string>
     <string name="silo_setup_title">Προσθήκη Silo</string>

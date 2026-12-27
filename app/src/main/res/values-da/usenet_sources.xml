@@ -125,7 +125,6 @@
     <string name="usenet_phone_none">Ingen endnu.</string>
     <string name="usenet_phone_keep_secret">Gemt. Lad stå tomt for at beholde.</string>
     <string name="usenet_phone_saved">Gemt på tv\'et.</string>
-    <string name="usenet_phone_link_expired">Dette link er ikke længere gyldigt. Scan QR-koden på tv\'et igen.</string>
     <string name="usenet_phone_secret_needed">Angiv adgangskoden eller API-nøglen igen: en gemt værdi bruges kun til den server, den blev gemt til.</string>
     <string name="usenet_phone_unavailable">Tv\'et kunne ikke gemme dette. Hold dets Usenet-indstillinger åbne på samme profil, og prøv igen.</string>
     <string name="usenet_sources_save_error">Usenet-kilder kunne ikke indlæses eller gemmes. Tjek enhedens lagerplads, og prøv igen.</string>

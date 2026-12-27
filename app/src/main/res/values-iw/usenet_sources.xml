@@ -127,7 +127,6 @@
     <string name="usenet_phone_none">עדיין אין.</string>
     <string name="usenet_phone_keep_secret">נשמר. יש להשאיר ריק כדי לשמור.</string>
     <string name="usenet_phone_saved">נשמר בטלוויזיה.</string>
-    <string name="usenet_phone_link_expired">הקישור הזה אינו תקף עוד. יש לסרוק שוב את קוד ה-QR בטלוויזיה.</string>
     <string name="usenet_phone_secret_needed">יש להזין שוב את הסיסמה או את מפתח ה-API: ערך שמור משמש רק את השרת שעבורו נשמר.</string>
     <string name="usenet_phone_unavailable">הטלוויזיה לא הצליחה לשמור זאת. יש להשאיר פתוחות את הגדרות ה-Usenet שלה, באותו פרופיל, ולנסות שוב.</string>
     <string name="usenet_sources_save_error">לא ניתן היה לטעון או לשמור מקורות Usenet. יש לבדוק את אחסון המכשיר ולנסות שוב.</string>

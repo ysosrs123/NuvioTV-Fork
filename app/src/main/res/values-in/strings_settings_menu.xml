@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Akun &amp; profil</string>
+    <string name="settings_menu_account_sub">Akun Anda, siapa yang menonton, dan cadangan Anda</string>
+    <string name="settings_menu_look">Tampilan</string>
+    <string name="settings_menu_look_sub">Gaya, warna, ukuran teks, bahasa, dan Suasana</string>
+    <string name="settings_menu_home">Beranda &amp; halaman</string>
+    <string name="settings_menu_home_sub">Baris, poster, Lanjutkan Menonton, trailer, dan spoiler</string>
+    <string name="settings_menu_sources">Sumber</string>
+    <string name="settings_menu_sources_sub">Di mana Arc mencari, dan apa yang dipilih</string>
+    <string name="settings_menu_playback_sub">Pemutar, episode berikutnya, melewati bagian, dan buffering</string>
+    <string name="settings_menu_sound">Suara</string>
+    <string name="settings_menu_sound_sub">Bahasa, mode malam, dan speaker Anda</string>
+    <string name="settings_menu_subtitles">Subtitle</string>
+    <string name="settings_menu_subtitles_sub">Yang mana, tampilannya, waktu, dan terjemahan</string>
+    <string name="settings_menu_picture">Gambar</string>
+    <string name="settings_menu_picture_sub">Frame rate, Dolby Vision, dan HDR</string>
+    <string name="settings_menu_tracking">Pelacakan &amp; rating</string>
+    <string name="settings_menu_tracking_sub">Pelacak, skor, dan detail judul</string>
+    <string name="settings_menu_help">Bantuan &amp; sistem</string>
+    <string name="settings_menu_help_sub">Laporkan masalah, periksa perangkat, pembaruan, dan penyimpanan</string>
+    <string name="settings_group_where">Di mana Arc mencari</string>
+    <string name="settings_group_picks">Yang dipilih Arc</string>
+    <string name="settings_group_wrong">Ada yang salah?</string>
+    <string name="settings_check_box_sub">Internet, sumber, format, dan pengaturan yang disarankan</string>
+    <string name="settings_moved_title">Menu pengaturan telah berubah</string>
+    <string name="settings_moved_body">Semuanya masih ada, di tempat yang lebih sedikit. Pencarian di Pengaturan juga menemukan nama lama.</string>
+    <string name="settings_source_cards">Kartu sumber</string>
+</resources>

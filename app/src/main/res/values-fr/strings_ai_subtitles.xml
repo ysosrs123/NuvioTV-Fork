@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Noir</string>
     <string name="ai_subs_bg_half">Noir semi-transparent</string>
     <string name="ai_subs_no_english">Aucun sous-titre anglais à traduire</string>
-    <string name="ai_subs_needs_key">Ajoutez d\'abord une clé IA : Paramètres, Lecture, Clés IA</string>
+    <string name="ai_subs_needs_key">Ajoutez d\'abord une clé IA : Paramètres, Clés IA</string>
     <string name="ai_subs_second_failed">Impossible de charger ce sous-titre</string>
     <string name="ai_subs_stop_bad_key">Traduction IA arrêtée : le service a refusé la clé</string>
     <string name="ai_subs_stop_allowance">Traduction IA arrêtée : le quota gratuit ou le crédit de la clé est épuisé</string>
     <string name="ai_subs_stop_openrouter_credit">Traduction IA en pause : le crédit OpenRouter est faible. Ajoutez du crédit sur openrouter.ai, puis réactivez la traduction.</string>
-    <string name="ai_subs_stop_daily_limit">Traduction IA en pause : ce profil a atteint sa limite quotidienne de %1$s. Modifiez-la dans Paramètres, Lecture, Limite quotidienne IA.</string>
+    <string name="ai_subs_stop_daily_limit">Traduction IA en pause : ce profil a atteint sa limite quotidienne de %1$s. Modifiez-la dans Paramètres, Limite quotidienne IA.</string>
     <string name="ai_subs_auto_notice">Traduction en %1$s avec l\'IA (%2$s)</string>
     <string name="ai_subs_stop_models">Traduction IA arrêtée : le service a refusé ses modèles</string>
     <string name="ai_subs_stop_rejected">Traduction IA arrêtée : le service a refusé la requête</string>

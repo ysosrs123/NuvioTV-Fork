@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Chữ trong Arc giờ đã lớn hơn</string>
+    <string name="text_size_notice_message">Tên, mô tả và nút dễ đọc hơn. Trước đây bạn đã phóng to Arc, nên giờ mọi thứ có thể trông quá lớn. Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt, ở mục %1$s.</string>
+    <string name="text_size_notice_keep">Giữ kích thước của tôi</string>
+    <string name="text_size_notice_normal">Dùng kích thước bình thường</string>
+</resources>

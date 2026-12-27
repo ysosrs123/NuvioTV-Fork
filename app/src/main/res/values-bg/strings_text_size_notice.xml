@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Текстът в Arc вече е по-голям</string>
+    <string name="text_size_notice_message">Имената, описанията и бутоните се четат по-лесно. Преди това Arc беше уголемен ръчно, затова сега всичко може да изглежда твърде голямо. Можеш да промениш това по всяко време в настройките, в %1$s.</string>
+    <string name="text_size_notice_keep">Запазване на моя размер</string>
+    <string name="text_size_notice_normal">Използване на обичайния размер</string>
+</resources>

@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Đen</string>
     <string name="ai_subs_bg_half">Đen mờ</string>
     <string name="ai_subs_no_english">Không có phụ đề tiếng Anh để dịch</string>
-    <string name="ai_subs_needs_key">Hãy thêm khóa AI trước: Cài đặt, Phát lại, Khóa AI</string>
+    <string name="ai_subs_needs_key">Hãy thêm khóa AI trước: Cài đặt, Khóa AI</string>
     <string name="ai_subs_second_failed">Không tải được phụ đề đó</string>
     <string name="ai_subs_stop_bad_key">Dịch AI đã dừng: dịch vụ từ chối khóa</string>
     <string name="ai_subs_stop_allowance">Dịch AI đã dừng: hạn mức miễn phí hoặc số dư của khóa đã hết</string>
     <string name="ai_subs_stop_openrouter_credit">Dịch AI tạm dừng: tín dụng OpenRouter sắp hết. Nạp thêm tín dụng tại openrouter.ai rồi bật lại tính năng dịch.</string>
-    <string name="ai_subs_stop_daily_limit">Dịch AI tạm dừng: hồ sơ này đã đạt giới hạn hằng ngày là %1$s. Đổi trong Cài đặt, Phát lại, Giới hạn AI hằng ngày.</string>
+    <string name="ai_subs_stop_daily_limit">Dịch AI tạm dừng: hồ sơ này đã đạt giới hạn hằng ngày là %1$s. Đổi trong Cài đặt, Giới hạn AI hằng ngày.</string>
     <string name="ai_subs_auto_notice">Đang dịch sang %1$s bằng AI (%2$s)</string>
     <string name="ai_subs_stop_models">Dịch AI đã dừng: dịch vụ từ chối các mô hình của nó</string>
     <string name="ai_subs_stop_rejected">Dịch AI đã dừng: dịch vụ từ chối yêu cầu</string>

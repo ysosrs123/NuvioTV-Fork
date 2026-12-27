@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Не вдалося прочитати відповідь. Спробуйте ще раз.</string>
     <string name="scout_question_error_nothing">Відповідних назв не знайшлося. Спробуйте запитати інакше.</string>
     <string name="scout_question_error_rejected">Сервіс відхилив запит. Перевірте налаштування на сторінці в телефоні.</string>
-    <string name="scout_question_error_daily_limit">Цей профіль досяг денного ліміту ШІ. ШІ Scout знову запрацює завтра, або змініть ліміт: Налаштування, Відтворення, Денний ліміт ШІ.</string>
+    <string name="scout_question_error_daily_limit">Цей профіль досяг денного ліміту ШІ. ШІ Scout знову запрацює завтра, або змініть ліміт: Налаштування, Денний ліміт ШІ.</string>
     <string name="scout_web_title">Scout: запитання і ключ ШІ</string>
     <string name="scout_web_question_title">Запитати</string>
     <string name="scout_web_question_placeholder">Що хочеться подивитися?</string>

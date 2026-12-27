@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Übersichtliche Quellenkarten</string>
+    <string name="source_cards_tidy_sub">Bild, Ton, Sprache und Größe auf jeder Karte an derselben Stelle</string>
+    <string name="source_cards_auto_sub">Übersichtlich, aber AIOStreams und selbst eingerichteter Text bleiben, wie sie sind</string>
+    <string name="source_cards_always">Immer übersichtlich</string>
+    <string name="source_cards_own">Eigener Text des Add-ons</string>
+    <string name="source_card_sample">Ausschnitt</string>
+    <string name="source_card_burnt_in">Eingebrannte Untertitel</string>
+    <string name="source_card_upscale">KI-hochskaliert</string>
+    <string name="source_card_dubbed">Synchronisiert</string>
+</resources>

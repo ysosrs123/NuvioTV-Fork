@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Wat TMDB invult</string>
+    <string name="settings_fold_tmdb_sub">Afbeeldingen, cast, trailers en teksten</string>
+    <string name="settings_fold_everything">Alles</string>
+    <string name="settings_fold_idle">Als niemand het gebruikt</string>
+    <string name="settings_fold_idle_sub">Dim het scherm of toon afbeeldingen, zodat niets inbrandt</string>
+    <string name="settings_fold_fine_tune">Deze look verfijnen</string>
+    <string name="settings_fold_fine_tune_sub">Glaskleur, matglas en de ring</string>
+</resources>

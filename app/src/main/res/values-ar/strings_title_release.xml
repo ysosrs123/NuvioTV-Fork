@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">في دور السينما %1$s</string>
+    <string name="title_release_home_since">في المنزل منذ %1$s</string>
+    <string name="title_release_home_from">في المنزل من %1$s</string>
+    <string name="title_release_home_unknown">لا يوجد موعد للمشاهدة في المنزل بعد</string>
+</resources>

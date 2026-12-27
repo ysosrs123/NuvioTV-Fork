@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_item_settings">আপনার সেটিংস</string>
+    <string name="report_item_settings_hint">ভাষা, অ্যাডন ও প্রোফাইলের সংখ্যা</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">Film yang sudah ditonton dan serial yang sudah ditonton sampai habis tidak ditampilkan di baris Beranda, banner, koleksi, dan Scout. Lanjutkan Menonton tidak terpengaruh.</string>
+</resources>

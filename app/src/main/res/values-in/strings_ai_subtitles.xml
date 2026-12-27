@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Hitam</string>
     <string name="ai_subs_bg_half">Setengah hitam</string>
     <string name="ai_subs_no_english">Tidak ada subtitle bahasa Inggris untuk diterjemahkan</string>
-    <string name="ai_subs_needs_key">Tambahkan kunci AI dulu: Pengaturan, Pemutaran, Kunci AI</string>
+    <string name="ai_subs_needs_key">Tambahkan kunci AI dulu: Pengaturan, Kunci AI</string>
     <string name="ai_subs_second_failed">Subtitle itu tidak dapat dimuat</string>
     <string name="ai_subs_stop_bad_key">Terjemahan AI berhenti: layanan menolak kunci</string>
     <string name="ai_subs_stop_allowance">Terjemahan AI berhenti: kuota gratis atau kredit kunci sudah habis</string>
     <string name="ai_subs_stop_openrouter_credit">Terjemahan AI dijeda: kredit OpenRouter hampir habis. Tambahkan kredit di openrouter.ai, lalu aktifkan terjemahan lagi.</string>
-    <string name="ai_subs_stop_daily_limit">Terjemahan AI dijeda: profil ini mencapai batas hariannya sebesar %1$s. Ubah di Pengaturan, Pemutaran, Batas harian AI.</string>
+    <string name="ai_subs_stop_daily_limit">Terjemahan AI dijeda: profil ini mencapai batas hariannya sebesar %1$s. Ubah di Pengaturan, Batas harian AI.</string>
     <string name="ai_subs_auto_notice">Menerjemahkan ke %1$s dengan AI (%2$s)</string>
     <string name="ai_subs_stop_models">Terjemahan AI berhenti: layanan menolak modelnya</string>
     <string name="ai_subs_stop_rejected">Terjemahan AI berhenti: layanan menolak permintaan</string>

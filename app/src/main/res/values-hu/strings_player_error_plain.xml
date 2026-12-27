@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_plain">Az Arc nem tudta lejátszani ezt a forrást. Próbálj másik forrást.</string>
+</resources>

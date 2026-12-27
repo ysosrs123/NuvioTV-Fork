@@ -2277,9 +2277,9 @@
     <string name="proxy_failed_unreachable">Arc ப்ராக்ஸியை அடைய முடியவில்லை. முகவரி, போர்ட், வகையைச் சரிபார்க்கவும்.</string>
     <string name="proxy_failed_rejected">ப்ராக்ஸி பயனர்பெயர் அல்லது கடவுச்சொல்லை நிராகரித்தது.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc உங்கள் ப்ராக்ஸியை அடைய முடியவில்லை</string>
-    <string name="player_error_card_proxy_unreachable">ஸ்ட்ரீம்கள் உங்கள் ப்ராக்ஸி (%1$s) வழியாகச் செல்கின்றன, அதை அடைய முடியாததால் எதுவும் அதைத் தவிர்த்து அனுப்பப்படவில்லை. ப்ராக்ஸியைச் சரிபார்க்கவும், அல்லது அமைப்புகள், மேம்பட்டது என்பதில் ஸ்ட்ரீம் ப்ராக்ஸியை அணைக்கவும்.</string>
+    <string name="player_error_card_proxy_unreachable">ஸ்ட்ரீம்கள் உங்கள் ப்ராக்ஸி (%1$s) வழியாகச் செல்கின்றன, அதை அடைய முடியாததால் எதுவும் அதைத் தவிர்த்து அனுப்பப்படவில்லை. ப்ராக்ஸியைச் சரிபார்க்கவும், அல்லது அமைப்புகள் என்பதில் ஸ்ட்ரீம் ப்ராக்ஸியை அணைக்கவும்.</string>
     <string name="player_error_card_proxy_rejected_title">உங்கள் ப்ராக்ஸி Arc ஐ நிராகரித்தது</string>
-    <string name="player_error_card_proxy_rejected">உங்கள் ப்ராக்ஸி (%1$s) பயனர்பெயர் அல்லது கடவுச்சொல்லை நிராகரித்தது. அவற்றை அமைப்புகள், மேம்பட்டது, ஸ்ட்ரீம் ப்ராக்ஸி என்பதில் சரிபார்க்கவும்.</string>
+    <string name="player_error_card_proxy_rejected">உங்கள் ப்ராக்ஸி (%1$s) பயனர்பெயர் அல்லது கடவுச்சொல்லை நிராகரித்தது. அவற்றை அமைப்புகள், ஸ்ட்ரீம் ப்ராக்ஸி என்பதில் சரிபார்க்கவும்.</string>
     <string name="player_error_card_proxy_mpv_title">MPV SOCKS5 ப்ராக்ஸியைப் பயன்படுத்த முடியாது</string>
     <string name="player_error_card_proxy_mpv">ஸ்ட்ரீம் ப்ராக்ஸி SOCKS5 ஆக அமைக்கப்பட்டுள்ளது; MPV பிளேயரால் அதைப் பயன்படுத்த முடியாததால் இந்த மூலம் திறக்கப்படவில்லை. ExoPlayer மூலம் இயக்குங்கள், அல்லது HTTP ப்ராக்ஸியைப் பயன்படுத்துங்கள்.</string>
 </resources>

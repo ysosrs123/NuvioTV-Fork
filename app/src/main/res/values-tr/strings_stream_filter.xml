@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">İki veya daha fazla ses dili</string>
+    <string name="stream_filter_dubbed">Dublajlı</string>
+    <string name="stream_filter_group">Yayın grubu</string>
+    <string name="stream_filter_group_sub">Bu listede bulunanlar, en çok dosyası olan önce</string>
+    <string name="stream_filter_group_unnamed">Grup belirtilmemiş</string>
+    <string name="stream_filter_group_any">Tümü</string>
+    <string name="stream_filter_word">Sözcük bul</string>
+    <string name="stream_filter_word_none">Yok</string>
+    <string name="stream_filter_word_set">“%1$s”</string>
+    <string name="stream_filter_word_sub">Dosya adında veya eklentinin açıklamasında</string>
+    <string name="stream_filter_word_hint">Örneğin: dual audio</string>
+    <string name="stream_filter_word_used">Daha önce kullanılanlar</string>
+    <string name="stream_filter_word_found">%2$d akıştan %1$d tanesinde</string>
+    <string name="stream_filter_word_not_found">Bu akışların hiçbirinde yok. Yazımı kontrol edin veya daha kısa bir sözcük deneyin.</string>
+</resources>

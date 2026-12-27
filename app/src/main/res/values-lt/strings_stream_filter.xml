@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Dvi ar daugiau garso kalbų</string>
+    <string name="stream_filter_dubbed">Dubliuota</string>
+    <string name="stream_filter_group">Leidimo grupė</string>
+    <string name="stream_filter_group_sub">Rastos šiame sąraše, pirmiausia turinčios daugiausia failų</string>
+    <string name="stream_filter_group_unnamed">Grupė nenurodyta</string>
+    <string name="stream_filter_group_any">Visos</string>
+    <string name="stream_filter_word">Rasti žodį</string>
+    <string name="stream_filter_word_none">Nėra</string>
+    <string name="stream_filter_word_set">„%1$s“</string>
+    <string name="stream_filter_word_sub">Failo pavadinime arba priedo apraše</string>
+    <string name="stream_filter_word_hint">Pavyzdžiui: dual audio</string>
+    <string name="stream_filter_word_used">Naudoti anksčiau</string>
+    <string name="stream_filter_word_found">%1$d iš %2$d srautų</string>
+    <string name="stream_filter_word_not_found">Nėra nė viename iš šių srautų. Patikrinkite rašybą arba išbandykite trumpesnį žodį.</string>
+</resources>

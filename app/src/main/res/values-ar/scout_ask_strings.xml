@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">تعذّرت قراءة الإجابة. حاول مجددًا.</string>
     <string name="scout_question_error_nothing">لم تظهر عناوين مطابقة. جرّب صياغة أخرى.</string>
     <string name="scout_question_error_rejected">رفضت الخدمة الطلب. تحقق من الإعدادات في صفحة الهاتف.</string>
-    <string name="scout_question_error_daily_limit">بلغ هذا الملف الشخصي حده اليومي للذكاء الاصطناعي. يعود الذكاء الاصطناعي في Scout غدًا، أو غيّر الحد من الإعدادات، التشغيل، الحد اليومي للذكاء الاصطناعي.</string>
+    <string name="scout_question_error_daily_limit">بلغ هذا الملف الشخصي حده اليومي للذكاء الاصطناعي. يعود الذكاء الاصطناعي في Scout غدًا، أو غيّر الحد من الإعدادات، الحد اليومي للذكاء الاصطناعي.</string>
     <string name="scout_web_title">Scout: اسأل ومفتاح الذكاء الاصطناعي</string>
     <string name="scout_web_question_title">اسأل</string>
     <string name="scout_web_question_placeholder">ماذا تحب أن تشاهد؟</string>

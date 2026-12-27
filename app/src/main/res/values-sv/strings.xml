@@ -4785,9 +4785,9 @@
     <string name="proxy_failed_unreachable">Arc kunde inte nå proxyn. Kontrollera adress, port och typ.</string>
     <string name="proxy_failed_rejected">Proxyn nekade användarnamnet eller lösenordet.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc kunde inte nå din proxy</string>
-    <string name="player_error_card_proxy_unreachable">Strömmar går via din proxy (%1$s) och den kan inte nås, så ingenting skickades förbi den. Kontrollera proxyn eller stäng av Strömproxy i Inställningar, Avancerat.</string>
+    <string name="player_error_card_proxy_unreachable">Strömmar går via din proxy (%1$s) och den kan inte nås, så ingenting skickades förbi den. Kontrollera proxyn eller stäng av Strömproxy i Inställningar.</string>
     <string name="player_error_card_proxy_rejected_title">Din proxy nekade Arc</string>
-    <string name="player_error_card_proxy_rejected">Din proxy (%1$s) nekade användarnamnet eller lösenordet. Kontrollera dem i Inställningar, Avancerat, Strömproxy.</string>
+    <string name="player_error_card_proxy_rejected">Din proxy (%1$s) nekade användarnamnet eller lösenordet. Kontrollera dem i Inställningar, Strömproxy.</string>
     <string name="player_error_card_proxy_mpv_title">MPV kan inte använda en SOCKS5-proxy</string>
     <string name="player_error_card_proxy_mpv">Strömproxy är inställd på SOCKS5, som MPV-spelaren inte kan använda, så den här källan öppnades inte. Spela den med ExoPlayer eller använd en HTTP-proxy.</string>
 </resources>

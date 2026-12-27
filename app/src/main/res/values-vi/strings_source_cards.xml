@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Thẻ nguồn gọn gàng</string>
+    <string name="source_cards_tidy_sub">Hình ảnh, âm thanh, ngôn ngữ và dung lượng ở cùng một chỗ trên mọi thẻ</string>
+    <string name="source_cards_auto_sub">Gọn gàng, nhưng AIOStreams và văn bản bạn tự thiết lập vẫn giữ nguyên</string>
+    <string name="source_cards_always">Luôn gọn gàng</string>
+    <string name="source_cards_own">Văn bản gốc của tiện ích</string>
+    <string name="source_card_sample">Đoạn mẫu</string>
+    <string name="source_card_burnt_in">Phụ đề gắn cứng</string>
+    <string name="source_card_upscale">Nâng cấp bằng AI</string>
+    <string name="source_card_dubbed">Lồng tiếng</string>
+</resources>

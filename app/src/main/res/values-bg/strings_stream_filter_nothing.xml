@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_nothing">Няма източник, който отговаря на този филтър</string>
+</resources>

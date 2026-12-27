@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">別のデバイスで視聴</string>
+    <string name="film_share_notification">この作品は別のデバイスで視聴できます</string>
+    <string name="film_share_from">%1$s · %2$s から</string>
+    <string name="film_share_scan">コードをスキャンするか、任意のデバイスでこのアドレスを入力してください:</string>
+    <string name="film_share_apps">VLCかInfuseで開きます。テレビではVLCの「新しいストリーム」。</string>
+    <string name="film_share_limits">ホームネットワーク内のみ。最後の使用から15分で終了します。</string>
+    <string name="film_share_code">別のデバイスで作品を開くコード</string>
+    <plurals name="film_share_watching">
+        <item quantity="other">%d台のデバイスで視聴中</item>
+    </plurals>
+    <string name="film_share_large">このファイルはWi-Fiには大きめです: %1$s。別のデバイスでは読み込みで止まることがあります。</string>
+    <string name="film_share_stay_open">テレビでこの作品を開いたままにしてください。</string>
+    <string name="film_share_refused">サービスが2つ目の接続を拒否しました。テレビで作品を閉じて、もう一度お試しください。</string>
+    <string name="film_share_keep">共有を続ける</string>
+    <string name="film_share_stop">共有を停止</string>
+    <string name="film_share_unavailable_title">現在は共有できません</string>
+    <string name="film_share_unavailable">このボックスでホームネットワークまたは空き接続が見つかりませんでした。ケーブルかWi-Fiを確認して、もう一度お試しください。</string>
+    <string name="film_share_over">共有が終了しました</string>
+    <string name="film_share_over_text">新しいコードを表示するには「別のデバイスで視聴」をもう一度開いてください。</string>
+    <string name="film_share_page_at">テレビでは %1$s の位置</string>
+    <string name="film_share_page_at_start">テレビでは最初の位置</string>
+    <string name="film_share_page_continue_vlc">VLCで続きを見る</string>
+    <string name="film_share_page_continue_infuse">Infuseで続きを見る</string>
+    <string name="film_share_page_open_vlc">VLCで開く</string>
+    <string name="film_share_page_open_infuse">Infuseで開く</string>
+    <string name="film_share_page_beginning">VLCで最初から見る</string>
+    <string name="film_share_page_other">別のプレーヤーで開く</string>
+    <string name="film_share_page_copy">リンクをコピー</string>
+    <string name="film_share_page_copied">コピーしました</string>
+    <string name="film_share_page_app_store">VLCはApp Storeで無料です。</string>
+    <string name="film_share_page_play_store">VLCはPlay Storeで無料です。</string>
+    <string name="film_share_page_wifi">このデバイスがテレビと同じホームネットワークにある間、利用できます。</string>
+    <string name="film_share_page_apple">iPhoneとiPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">パソコン</string>
+    <string name="film_share_page_ended">このリンクは無効になりました</string>
+    <string name="film_share_page_ended_text">テレビで「その他」を開き、「別のデバイスで視聴」を選ぶと新しいコードが表示されます。</string>
+    <string name="film_share_page_wrong">このアドレスは正しくありません</string>
+    <string name="film_share_page_wrong_text">テレビに表示されたアドレスを確認して、もう一度入力してください。</string>
+    <string name="film_share_page_blocked">誤った入力が多すぎます。代わりにテレビのコードをスキャンしてください。</string>
+</resources>

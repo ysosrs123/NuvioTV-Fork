@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">صوت بلغتين أو أكثر</string>
+    <string name="stream_filter_dubbed">مدبلج</string>
+    <string name="stream_filter_group">مجموعة الإصدار</string>
+    <string name="stream_filter_group_sub">الموجودة في هذه القائمة، الأكثر ملفات أولًا</string>
+    <string name="stream_filter_group_unnamed">بلا اسم مجموعة</string>
+    <string name="stream_filter_group_any">الكل</string>
+    <string name="stream_filter_word">البحث عن كلمة</string>
+    <string name="stream_filter_word_none">لا شيء</string>
+    <string name="stream_filter_word_set">«%1$s»</string>
+    <string name="stream_filter_word_sub">في اسم الملف أو وصف الإضافة</string>
+    <string name="stream_filter_word_hint">مثال: dual audio</string>
+    <string name="stream_filter_word_used">استُخدمت سابقًا</string>
+    <string name="stream_filter_word_found">في %1$d من %2$d مصدرًا</string>
+    <string name="stream_filter_word_not_found">غير موجودة في أي من هذه المصادر. تحقق من الكتابة أو جرّب كلمة أقصر.</string>
+</resources>

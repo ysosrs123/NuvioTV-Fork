@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">Οι ταινίες που έχετε δει και οι σειρές που έχετε δει ολόκληρες δεν εμφανίζονται στις γραμμές της Αρχικής, στο banner, στις συλλογές και στο Scout. Η Συνέχεια παρακολούθησης δεν επηρεάζεται.</string>
+</resources>

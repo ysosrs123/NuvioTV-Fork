@@ -4653,9 +4653,9 @@
     <string name="proxy_failed_unreachable">Arc nu a putut contacta proxy-ul. Verifică adresa, portul și tipul.</string>
     <string name="proxy_failed_rejected">Proxy-ul a respins numele de utilizator sau parola.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc nu a putut contacta proxy-ul tău</string>
-    <string name="player_error_card_proxy_unreachable">Stream-urile trec prin proxy-ul tău (%1$s), dar nu poate fi contactat, așa că nimic nu a fost trimis pe lângă el. Verifică proxy-ul sau dezactivează Proxy pentru stream-uri din Setări, Avansat.</string>
+    <string name="player_error_card_proxy_unreachable">Stream-urile trec prin proxy-ul tău (%1$s), dar nu poate fi contactat, așa că nimic nu a fost trimis pe lângă el. Verifică proxy-ul sau dezactivează Proxy pentru stream-uri din Setări.</string>
     <string name="player_error_card_proxy_rejected_title">Proxy-ul tău a respins Arc</string>
-    <string name="player_error_card_proxy_rejected">Proxy-ul tău (%1$s) a respins numele de utilizator sau parola. Verifică-le în Setări, Avansat, Proxy pentru stream-uri.</string>
+    <string name="player_error_card_proxy_rejected">Proxy-ul tău (%1$s) a respins numele de utilizator sau parola. Verifică-le în Setări, Proxy pentru stream-uri.</string>
     <string name="player_error_card_proxy_mpv_title">MPV nu poate folosi un proxy SOCKS5</string>
     <string name="player_error_card_proxy_mpv">Proxy pentru stream-uri este setat pe SOCKS5, pe care playerul MPV nu îl poate folosi, așa că această sursă nu a fost deschisă. Redă-o cu ExoPlayer sau folosește un proxy HTTP.</string>
 </resources>

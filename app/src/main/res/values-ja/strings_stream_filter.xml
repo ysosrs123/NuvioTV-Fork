@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">2言語以上の音声</string>
+    <string name="stream_filter_dubbed">吹き替え</string>
+    <string name="stream_filter_group">リリースグループ</string>
+    <string name="stream_filter_group_sub">このリスト内のグループ（ファイルの多い順）</string>
+    <string name="stream_filter_group_unnamed">グループ名なし</string>
+    <string name="stream_filter_group_any">すべて</string>
+    <string name="stream_filter_word">言葉を探す</string>
+    <string name="stream_filter_word_none">なし</string>
+    <string name="stream_filter_word_set">「%1$s」</string>
+    <string name="stream_filter_word_sub">ファイル名またはアドオンの説明から</string>
+    <string name="stream_filter_word_hint">例: dual audio</string>
+    <string name="stream_filter_word_used">以前使った言葉</string>
+    <string name="stream_filter_word_found">%2$d件中%1$d件のストリームに一致</string>
+    <string name="stream_filter_word_not_found">どのストリームにもありません。つづりを確認するか、短い言葉でお試しください。</string>
+</resources>

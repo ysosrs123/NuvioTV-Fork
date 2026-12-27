@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Jawabannya tidak dapat dibaca. Coba lagi.</string>
     <string name="scout_question_error_nothing">Tidak ada judul yang cocok. Coba bertanya dengan cara lain.</string>
     <string name="scout_question_error_rejected">Layanan menolak permintaan. Periksa pengaturan di halaman ponsel.</string>
-    <string name="scout_question_error_daily_limit">Profil ini mencapai batas harian AI. AI Scout berjalan lagi besok, atau ubah batasnya di Pengaturan, Pemutaran, Batas harian AI.</string>
+    <string name="scout_question_error_daily_limit">Profil ini mencapai batas harian AI. AI Scout berjalan lagi besok, atau ubah batasnya di Pengaturan, Batas harian AI.</string>
     <string name="scout_web_title">Scout: tanya dan kunci AI</string>
     <string name="scout_web_question_title">Tanya</string>
     <string name="scout_web_question_placeholder">Anda ingin menonton apa?</string>

@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Preto</string>
     <string name="ai_subs_bg_half">Preto translúcido</string>
     <string name="ai_subs_no_english">Não há legenda em inglês para traduzir</string>
-    <string name="ai_subs_needs_key">Adiciona primeiro uma chave de IA: Definições, Reprodução, Chaves de IA</string>
+    <string name="ai_subs_needs_key">Adiciona primeiro uma chave de IA: Definições, Chaves de IA</string>
     <string name="ai_subs_second_failed">Não foi possível carregar essa legenda</string>
     <string name="ai_subs_stop_bad_key">Tradução por IA parada: o serviço recusou a chave</string>
     <string name="ai_subs_stop_allowance">Tradução por IA parada: a quota gratuita ou o crédito da chave esgotou-se</string>
     <string name="ai_subs_stop_openrouter_credit">Tradução por IA em pausa: o crédito do OpenRouter está baixo. Adiciona crédito em openrouter.ai e volta a ativar a tradução.</string>
-    <string name="ai_subs_stop_daily_limit">Tradução por IA em pausa: este perfil atingiu o limite diário de %1$s. Altera-o em Definições, Reprodução, Limite diário de IA.</string>
+    <string name="ai_subs_stop_daily_limit">Tradução por IA em pausa: este perfil atingiu o limite diário de %1$s. Altera-o em Definições, Limite diário de IA.</string>
     <string name="ai_subs_auto_notice">A traduzir para %1$s com IA (%2$s)</string>
     <string name="ai_subs_stop_models">Tradução por IA parada: o serviço recusou os seus modelos</string>
     <string name="ai_subs_stop_rejected">Tradução por IA parada: o serviço recusou o pedido</string>

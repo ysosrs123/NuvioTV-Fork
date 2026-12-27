@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">整齊的來源卡片</string>
+    <string name="source_cards_tidy_sub">每張卡片上的畫面、聲音、語言和大小都在同一位置</string>
+    <string name="source_cards_auto_sub">整齊顯示，但 AIOStreams 和您自己設定的文字保持不變</string>
+    <string name="source_cards_always">一律整齊</string>
+    <string name="source_cards_own">擴充套件自己的文字</string>
+    <string name="source_card_sample">樣片</string>
+    <string name="source_card_burnt_in">內嵌字幕</string>
+    <string name="source_card_upscale">AI 放大</string>
+    <string name="source_card_dubbed">配音版</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_playback_ended_by_admin">サーバーの管理者が再生を停止しました。</string>
+</resources>

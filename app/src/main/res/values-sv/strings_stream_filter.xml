@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Två eller fler ljudspråk</string>
+    <string name="stream_filter_dubbed">Dubbad</string>
+    <string name="stream_filter_group">Releasegrupp</string>
+    <string name="stream_filter_group_sub">Hittade i den här listan, flest filer först</string>
+    <string name="stream_filter_group_unnamed">Ingen grupp angiven</string>
+    <string name="stream_filter_group_any">Alla</string>
+    <string name="stream_filter_word">Sök efter ett ord</string>
+    <string name="stream_filter_word_none">Inget</string>
+    <string name="stream_filter_word_set">”%1$s”</string>
+    <string name="stream_filter_word_sub">I filnamnet eller tilläggets beskrivning</string>
+    <string name="stream_filter_word_hint">Till exempel: dual audio</string>
+    <string name="stream_filter_word_used">Använda tidigare</string>
+    <string name="stream_filter_word_found">I %1$d av %2$d strömmar</string>
+    <string name="stream_filter_word_not_found">Finns inte i någon av de här strömmarna. Kontrollera stavningen eller prova ett kortare ord.</string>
+</resources>

@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">काला</string>
     <string name="ai_subs_bg_half">आधा काला</string>
     <string name="ai_subs_no_english">अनुवाद के लिए अंग्रेज़ी सबटाइटल नहीं है</string>
-    <string name="ai_subs_needs_key">पहले AI Key जोड़ें: सेटिंग्स, प्लेबैक, AI Key</string>
+    <string name="ai_subs_needs_key">पहले AI Key जोड़ें: सेटिंग्स, AI Key</string>
     <string name="ai_subs_second_failed">वह सबटाइटल लोड नहीं हो सका</string>
     <string name="ai_subs_stop_bad_key">AI अनुवाद रुका: सेवा ने Key अस्वीकार कर दी</string>
     <string name="ai_subs_stop_allowance">AI अनुवाद रुका: Key की मुफ़्त सीमा या क्रेडिट खत्म हो गया</string>
     <string name="ai_subs_stop_openrouter_credit">AI अनुवाद रोका गया: OpenRouter का क्रेडिट कम है। openrouter.ai पर क्रेडिट जोड़ें, फिर अनुवाद दोबारा चालू करें।</string>
-    <string name="ai_subs_stop_daily_limit">AI अनुवाद रोका गया: इस प्रोफ़ाइल की %1$s की दैनिक सीमा पूरी हो गई। इसे सेटिंग्स, प्लेबैक, AI दैनिक सीमा में बदलें।</string>
+    <string name="ai_subs_stop_daily_limit">AI अनुवाद रोका गया: इस प्रोफ़ाइल की %1$s की दैनिक सीमा पूरी हो गई। इसे सेटिंग्स, AI दैनिक सीमा में बदलें।</string>
     <string name="ai_subs_auto_notice">AI (%2$s) से %1$s में अनुवाद हो रहा है</string>
     <string name="ai_subs_stop_models">AI अनुवाद रुका: सेवा ने उसके मॉडल अस्वीकार कर दिए</string>
     <string name="ai_subs_stop_rejected">AI अनुवाद रुका: सेवा ने अनुरोध अस्वीकार कर दिया</string>

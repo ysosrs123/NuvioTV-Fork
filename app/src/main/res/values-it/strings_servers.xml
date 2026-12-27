@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">I titoli del tuo server multimediale non possono essere aggiunti a questa libreria. Attiva Usa i metadati degli addon per il server per salvarli qui.</string>
     <string name="library_source_servers">Server</string>
     <string name="library_servers_empty_title">Nessuna libreria selezionata</string>
-    <string name="library_servers_empty_message">Scegli quali librerie mostrare in Impostazioni, sotto Contenuti e scoperta, poi Server multimediali.</string>
+    <string name="library_servers_empty_message">Scegli quali librerie mostrare in Impostazioni, Server multimediali.</string>
     <string name="library_server_load_failed">Impossibile caricare %1$s</string>
     <string name="servers_add_silo_description">Accedi con un codice sul telefono o con la password di Silo.</string>
     <string name="silo_setup_title">Aggiungi Silo</string>

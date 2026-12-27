@@ -4110,9 +4110,9 @@
     <string name="proxy_failed_unreachable">Arc kunne ikke nå proxyen. Tjek adresse, port og type.</string>
     <string name="proxy_failed_rejected">Proxyen afviste brugernavnet eller adgangskoden.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc kunne ikke nå din proxy</string>
-    <string name="player_error_card_proxy_unreachable">Streams går gennem din proxy (%1$s), og den kan ikke nås, så intet blev sendt uden om den. Tjek proxyen, eller slå Stream-proxy fra i Indstillinger, Avanceret.</string>
+    <string name="player_error_card_proxy_unreachable">Streams går gennem din proxy (%1$s), og den kan ikke nås, så intet blev sendt uden om den. Tjek proxyen, eller slå Stream-proxy fra i Indstillinger.</string>
     <string name="player_error_card_proxy_rejected_title">Din proxy afviste Arc</string>
-    <string name="player_error_card_proxy_rejected">Din proxy (%1$s) afviste brugernavnet eller adgangskoden. Tjek dem i Indstillinger, Avanceret, Stream-proxy.</string>
+    <string name="player_error_card_proxy_rejected">Din proxy (%1$s) afviste brugernavnet eller adgangskoden. Tjek dem i Indstillinger, Stream-proxy.</string>
     <string name="player_error_card_proxy_mpv_title">MPV kan ikke bruge en SOCKS5-proxy</string>
     <string name="player_error_card_proxy_mpv">Stream-proxy er sat til SOCKS5, som MPV-afspilleren ikke kan bruge, så denne kilde blev ikke åbnet. Afspil den med ExoPlayer, eller brug en HTTP-proxy.</string>
 </resources>

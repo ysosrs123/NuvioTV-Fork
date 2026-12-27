@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_item_settings">Vaše nastavitve</string>
+    <string name="report_item_settings_hint">Jeziki, število dodatkov in profilov</string>
+</resources>

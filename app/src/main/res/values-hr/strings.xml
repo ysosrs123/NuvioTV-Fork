@@ -4769,9 +4769,9 @@
     <string name="proxy_failed_unreachable">Arc nije mogao doći do proxyja. Provjerite adresu, port i vrstu.</string>
     <string name="proxy_failed_rejected">Proxy je odbio korisničko ime ili lozinku.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc nije mogao doći do vašeg proxyja</string>
-    <string name="player_error_card_proxy_unreachable">Streamovi idu kroz vaš proxy (%1$s) koji nije dostupan, pa ništa nije poslano zaobilazno. Provjerite proxy ili isključite Proxy za streamove u Postavke, Napredno.</string>
+    <string name="player_error_card_proxy_unreachable">Streamovi idu kroz vaš proxy (%1$s) koji nije dostupan, pa ništa nije poslano zaobilazno. Provjerite proxy ili isključite Proxy za streamove u Postavkama.</string>
     <string name="player_error_card_proxy_rejected_title">Vaš proxy je odbio Arc</string>
-    <string name="player_error_card_proxy_rejected">Vaš proxy (%1$s) odbio je korisničko ime ili lozinku. Provjerite ih u Postavke, Napredno, Proxy za streamove.</string>
+    <string name="player_error_card_proxy_rejected">Vaš proxy (%1$s) odbio je korisničko ime ili lozinku. Provjerite ih u Postavke, Proxy za streamove.</string>
     <string name="player_error_card_proxy_mpv_title">MPV ne može koristiti SOCKS5 proxy</string>
     <string name="player_error_card_proxy_mpv">Proxy za streamove postavljen je na SOCKS5, što MPV player ne može koristiti, pa ovaj izvor nije otvoren. Reproducirajte ga pomoću ExoPlayera ili koristite HTTP proxy.</string>
 </resources>

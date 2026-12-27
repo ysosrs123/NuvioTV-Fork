@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Juoda</string>
     <string name="ai_subs_bg_half">Pusiau juoda</string>
     <string name="ai_subs_no_english">Nėra angliškų subtitrų vertimui</string>
-    <string name="ai_subs_needs_key">Pirmiausia pridėkite DI raktą: Nustatymai, Atkūrimas, DI raktai</string>
+    <string name="ai_subs_needs_key">Pirmiausia pridėkite DI raktą: Nustatymai, DI raktai</string>
     <string name="ai_subs_second_failed">Nepavyko įkelti tų subtitrų</string>
     <string name="ai_subs_stop_bad_key">DI vertimas sustabdytas: paslauga atmetė raktą</string>
     <string name="ai_subs_stop_allowance">DI vertimas sustabdytas: rakto nemokama kvota arba kreditas išnaudotas</string>
     <string name="ai_subs_stop_openrouter_credit">DI vertimas pristabdytas: OpenRouter kredito liko mažai. Papildykite kreditą openrouter.ai ir vėl įjunkite vertimą.</string>
-    <string name="ai_subs_stop_daily_limit">DI vertimas pristabdytas: šis profilis pasiekė dienos limitą %1$s. Pakeiskite jį: Nustatymai, Atkūrimas, DI dienos limitas.</string>
+    <string name="ai_subs_stop_daily_limit">DI vertimas pristabdytas: šis profilis pasiekė dienos limitą %1$s. Pakeiskite jį: Nustatymai, DI dienos limitas.</string>
     <string name="ai_subs_auto_notice">Verčiama į: %1$s naudojant DI (%2$s)</string>
     <string name="ai_subs_stop_models">DI vertimas sustabdytas: paslauga atmetė savo modelius</string>
     <string name="ai_subs_stop_rejected">DI vertimas sustabdytas: paslauga atmetė užklausą</string>

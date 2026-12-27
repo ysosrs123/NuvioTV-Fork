@@ -4782,9 +4782,9 @@
     <string name="proxy_failed_unreachable">Arc proxy\'ye ulaşamadı. Adresi, bağlantı noktasını ve türü kontrol edin.</string>
     <string name="proxy_failed_rejected">Proxy kullanıcı adını veya şifreyi reddetti.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc proxy\'nize ulaşamadı</string>
-    <string name="player_error_card_proxy_unreachable">Kaynaklar proxy\'niz (%1$s) üzerinden geçiyor ve ona ulaşılamıyor, bu yüzden hiçbir şey onu atlayarak gönderilmedi. Proxy\'yi kontrol edin veya Ayarlar, Gelişmiş bölümünde Yayın proxy\'sini kapatın.</string>
+    <string name="player_error_card_proxy_unreachable">Kaynaklar proxy\'niz (%1$s) üzerinden geçiyor ve ona ulaşılamıyor, bu yüzden hiçbir şey onu atlayarak gönderilmedi. Proxy\'yi kontrol edin veya Ayarlar bölümünde Yayın proxy\'sini kapatın.</string>
     <string name="player_error_card_proxy_rejected_title">Proxy\'niz Arc\'ı reddetti</string>
-    <string name="player_error_card_proxy_rejected">Proxy\'niz (%1$s) kullanıcı adını veya şifreyi reddetti. Bunları Ayarlar, Gelişmiş, Yayın proxy\'si bölümünde kontrol edin.</string>
+    <string name="player_error_card_proxy_rejected">Proxy\'niz (%1$s) kullanıcı adını veya şifreyi reddetti. Bunları Ayarlar, Yayın proxy\'si bölümünde kontrol edin.</string>
     <string name="player_error_card_proxy_mpv_title">MPV, SOCKS5 proxy kullanamaz</string>
     <string name="player_error_card_proxy_mpv">Yayın proxy\'si SOCKS5 olarak ayarlı ve MPV oynatıcı bunu kullanamaz, bu yüzden bu kaynak açılmadı. ExoPlayer ile oynatın veya HTTP proxy kullanın.</string>
 </resources>

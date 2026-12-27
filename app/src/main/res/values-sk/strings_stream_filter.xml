@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Dva alebo viac jazykov zvuku</string>
+    <string name="stream_filter_dubbed">Dabing</string>
+    <string name="stream_filter_group">Skupina vydania</string>
+    <string name="stream_filter_group_sub">Nájdené v tomto zozname, najprv tie s najviac súbormi</string>
+    <string name="stream_filter_group_unnamed">Skupina neuvedená</string>
+    <string name="stream_filter_group_any">Všetky</string>
+    <string name="stream_filter_word">Nájsť slovo</string>
+    <string name="stream_filter_word_none">Žiadne</string>
+    <string name="stream_filter_word_set">„%1$s“</string>
+    <string name="stream_filter_word_sub">V názve súboru alebo v popise doplnku</string>
+    <string name="stream_filter_word_hint">Napríklad: dual audio</string>
+    <string name="stream_filter_word_used">Použité predtým</string>
+    <string name="stream_filter_word_found">V %1$d z %2$d streamov</string>
+    <string name="stream_filter_word_not_found">Nie je v žiadnom z týchto streamov. Skontrolujte pravopis alebo skúste kratšie slovo.</string>
+</resources>

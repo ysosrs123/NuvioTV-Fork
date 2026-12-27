@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Μαύρο</string>
     <string name="ai_subs_bg_half">Μισό μαύρο</string>
     <string name="ai_subs_no_english">Δεν υπάρχει αγγλικός υπότιτλος για μετάφραση</string>
-    <string name="ai_subs_needs_key">Προσθέστε πρώτα κλειδί AI: Ρυθμίσεις, Αναπαραγωγή, Κλειδιά AI</string>
+    <string name="ai_subs_needs_key">Προσθέστε πρώτα κλειδί AI: Ρυθμίσεις, Κλειδιά AI</string>
     <string name="ai_subs_second_failed">Δεν ήταν δυνατή η φόρτωση αυτού του υποτίτλου</string>
     <string name="ai_subs_stop_bad_key">Η μετάφραση AI διακόπηκε: η υπηρεσία απέρριψε το κλειδί</string>
     <string name="ai_subs_stop_allowance">Η μετάφραση AI διακόπηκε: η δωρεάν ποσόστωση ή η πίστωση του κλειδιού εξαντλήθηκε</string>
     <string name="ai_subs_stop_openrouter_credit">Η μετάφραση AI τέθηκε σε παύση: η πίστωση στο OpenRouter είναι χαμηλή. Προσθέστε πίστωση στο openrouter.ai και ενεργοποιήστε ξανά τη μετάφραση.</string>
-    <string name="ai_subs_stop_daily_limit">Η μετάφραση AI τέθηκε σε παύση: αυτό το προφίλ έφτασε το ημερήσιο όριο των %1$s. Αλλάξτε το στις Ρυθμίσεις, Αναπαραγωγή, Ημερήσιο όριο AI.</string>
+    <string name="ai_subs_stop_daily_limit">Η μετάφραση AI τέθηκε σε παύση: αυτό το προφίλ έφτασε το ημερήσιο όριο των %1$s. Αλλάξτε το στις Ρυθμίσεις, Ημερήσιο όριο AI.</string>
     <string name="ai_subs_auto_notice">Μετάφραση σε %1$s με AI (%2$s)</string>
     <string name="ai_subs_stop_models">Η μετάφραση AI διακόπηκε: η υπηρεσία απέρριψε τα μοντέλα της</string>
     <string name="ai_subs_stop_rejected">Η μετάφραση AI διακόπηκε: η υπηρεσία απέρριψε το αίτημα</string>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Гледај на другом уређају</string>
+    <string name="film_share_notification">Ваш филм може да се гледа на другом уређају</string>
+    <string name="film_share_from">%1$s · од %2$s</string>
+    <string name="film_share_scan">Скенирајте код или унесите ову адресу на било ком уређају:</string>
+    <string name="film_share_apps">Отвара се у VLC-у или Infuse-у. На телевизору: VLC, „Нови стрим“.</string>
+    <string name="film_share_limits">Само кућна мрежа. Прекида се 15 минута после последњег коришћења.</string>
+    <string name="film_share_code">Код који отвара филм на другом уређају</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">%d уређај гледа</item>
+        <item quantity="few">%d уређаја гледају</item>
+        <item quantity="other">%d уређаја гледа</item>
+    </plurals>
+    <string name="film_share_large">Овај фајл је велики за Wi-Fi: %1$s. На другом уређају може да застаје због учитавања.</string>
+    <string name="film_share_stay_open">Филм мора да остане отворен на телевизору.</string>
+    <string name="film_share_refused">Сервис је одбио другу везу. Затворите филм на телевизору и покушајте поново.</string>
+    <string name="film_share_keep">Настави дељење</string>
+    <string name="film_share_stop">Заустави дељење</string>
+    <string name="film_share_unavailable_title">Дељење тренутно није могуће</string>
+    <string name="film_share_unavailable">Arc није пронашао кућну мрежу или слободну везу на овом уређају. Проверите кабл или Wi-Fi и покушајте поново.</string>
+    <string name="film_share_over">Дељење је завршено</string>
+    <string name="film_share_over_text">Поново отворите „Гледај на другом уређају“ за нови код.</string>
+    <string name="film_share_page_at">На телевизору: %1$s</string>
+    <string name="film_share_page_at_start">На телевизору: на почетку</string>
+    <string name="film_share_page_continue_vlc">Настави у VLC-у</string>
+    <string name="film_share_page_continue_infuse">Настави у Infuse-у</string>
+    <string name="film_share_page_open_vlc">Отвори у VLC-у</string>
+    <string name="film_share_page_open_infuse">Отвори у Infuse-у</string>
+    <string name="film_share_page_beginning">Од почетка у VLC-у</string>
+    <string name="film_share_page_other">Отвори у другом плејеру</string>
+    <string name="film_share_page_copy">Копирај везу</string>
+    <string name="film_share_page_copied">Копирано</string>
+    <string name="film_share_page_app_store">VLC је бесплатан у App Store-у.</string>
+    <string name="film_share_page_play_store">VLC је бесплатан у Play Store-у.</string>
+    <string name="film_share_page_wifi">Ради док је овај уређај на истој кућној мрежи као телевизор.</string>
+    <string name="film_share_page_apple">iPhone и iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Рачунар</string>
+    <string name="film_share_page_ended">Ова веза више не важи</string>
+    <string name="film_share_page_ended_text">На телевизору отворите „Још“ и изаберите „Гледај на другом уређају“ да бисте добили нови код.</string>
+    <string name="film_share_page_wrong">Ова адреса није исправна</string>
+    <string name="film_share_page_wrong_text">Проверите адресу на телевизору и унесите је поново.</string>
+    <string name="film_share_page_blocked">Превише погрешних покушаја. Уместо тога скенирајте код на телевизору.</string>
+</resources>

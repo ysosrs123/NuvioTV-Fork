@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Op ander apparaat kijken</string>
+    <string name="film_share_notification">Je film kan op een ander apparaat worden bekeken</string>
+    <string name="film_share_from">%1$s · vanaf %2$s</string>
+    <string name="film_share_scan">Scan de code of typ dit adres op een willekeurig apparaat:</string>
+    <string name="film_share_apps">Opent in VLC of Infuse. Op een tv: VLC, Nieuwe stream.</string>
+    <string name="film_share_limits">Alleen thuisnetwerk. Stopt 15 minuten na het laatste gebruik.</string>
+    <string name="film_share_code">Code die de film op een ander apparaat opent</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">%d apparaat kijkt</item>
+        <item quantity="other">%d apparaten kijken</item>
+    </plurals>
+    <string name="film_share_large">Dit bestand is groot voor Wi-Fi: %1$s. Op het andere apparaat kan het afspelen pauzeren om te laden.</string>
+    <string name="film_share_stay_open">Deze film moet op de tv open blijven.</string>
+    <string name="film_share_refused">De dienst weigerde een tweede verbinding. Sluit de film op de tv en probeer het opnieuw.</string>
+    <string name="film_share_keep">Blijven delen</string>
+    <string name="film_share_stop">Delen stoppen</string>
+    <string name="film_share_unavailable_title">Delen lukt nu niet</string>
+    <string name="film_share_unavailable">Arc vond geen thuisnetwerk of vrije verbinding op deze box. Controleer de kabel of Wi-Fi en probeer het opnieuw.</string>
+    <string name="film_share_over">Het delen is gestopt</string>
+    <string name="film_share_over_text">Open ‘Op ander apparaat kijken’ opnieuw voor een nieuwe code.</string>
+    <string name="film_share_page_at">Op de tv bij %1$s</string>
+    <string name="film_share_page_at_start">Op de tv aan het begin</string>
+    <string name="film_share_page_continue_vlc">Verder kijken in VLC</string>
+    <string name="film_share_page_continue_infuse">Verder kijken in Infuse</string>
+    <string name="film_share_page_open_vlc">Openen in VLC</string>
+    <string name="film_share_page_open_infuse">Openen in Infuse</string>
+    <string name="film_share_page_beginning">Vanaf het begin in VLC</string>
+    <string name="film_share_page_other">Openen in andere speler</string>
+    <string name="film_share_page_copy">Link kopiëren</string>
+    <string name="film_share_page_copied">Gekopieerd</string>
+    <string name="film_share_page_app_store">VLC is gratis in de App Store.</string>
+    <string name="film_share_page_play_store">VLC is gratis in de Play Store.</string>
+    <string name="film_share_page_wifi">Werkt zolang dit apparaat op hetzelfde thuisnetwerk zit als de tv.</string>
+    <string name="film_share_page_apple">iPhone en iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Computer</string>
+    <string name="film_share_page_ended">Deze link is verlopen</string>
+    <string name="film_share_page_ended_text">Open op de tv ‘Meer’ en kies ‘Op ander apparaat kijken’ voor een nieuwe code.</string>
+    <string name="film_share_page_wrong">Dit adres klopt niet</string>
+    <string name="film_share_page_wrong_text">Controleer het adres op de tv en typ het opnieuw.</string>
+    <string name="film_share_page_blocked">Te veel foute pogingen. Scan in plaats daarvan de code op de tv.</string>
+</resources>

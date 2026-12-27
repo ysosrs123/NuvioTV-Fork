@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">Просмотренные фильмы и полностью просмотренные сериалы не показываются в рядах главного экрана, в баннере, в коллекциях и в Scout. На «Продолжить просмотр» это не влияет.</string>
+</resources>

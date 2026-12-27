@@ -4823,9 +4823,9 @@
     <string name="proxy_failed_unreachable">Arc không kết nối được proxy. Hãy kiểm tra địa chỉ, cổng và loại.</string>
     <string name="proxy_failed_rejected">Proxy đã từ chối tên người dùng hoặc mật khẩu.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc không kết nối được proxy của bạn</string>
-    <string name="player_error_card_proxy_unreachable">Luồng đi qua proxy của bạn (%1$s) nhưng không kết nối được, nên không có gì được gửi đi vòng qua nó. Hãy kiểm tra proxy hoặc tắt Proxy luồng trong Cài đặt, Nâng cao.</string>
+    <string name="player_error_card_proxy_unreachable">Luồng đi qua proxy của bạn (%1$s) nhưng không kết nối được, nên không có gì được gửi đi vòng qua nó. Hãy kiểm tra proxy hoặc tắt Proxy luồng trong Cài đặt.</string>
     <string name="player_error_card_proxy_rejected_title">Proxy của bạn đã từ chối Arc</string>
-    <string name="player_error_card_proxy_rejected">Proxy của bạn (%1$s) đã từ chối tên người dùng hoặc mật khẩu. Hãy kiểm tra trong Cài đặt, Nâng cao, Proxy luồng.</string>
+    <string name="player_error_card_proxy_rejected">Proxy của bạn (%1$s) đã từ chối tên người dùng hoặc mật khẩu. Hãy kiểm tra trong Cài đặt, Proxy luồng.</string>
     <string name="player_error_card_proxy_mpv_title">MPV không dùng được proxy SOCKS5</string>
     <string name="player_error_card_proxy_mpv">Proxy luồng đang đặt là SOCKS5, loại mà trình phát MPV không dùng được, nên nguồn này chưa được mở. Hãy phát bằng ExoPlayer hoặc dùng proxy HTTP.</string>
 </resources>

@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Не удалось прочитать ответ. Повторите попытку.</string>
     <string name="scout_question_error_nothing">Подходящих названий не нашлось. Попробуйте спросить иначе.</string>
     <string name="scout_question_error_rejected">Сервис отклонил запрос. Проверьте настройки на странице в телефоне.</string>
-    <string name="scout_question_error_daily_limit">Этот профиль достиг дневного лимита ИИ. ИИ Scout снова заработает завтра, или измените лимит: Настройки, Воспроизведение, Дневной лимит ИИ.</string>
+    <string name="scout_question_error_daily_limit">Этот профиль достиг дневного лимита ИИ. ИИ Scout снова заработает завтра, или измените лимит: Настройки, Дневной лимит ИИ.</string>
     <string name="scout_web_title">Scout: вопросы и ключ ИИ</string>
     <string name="scout_web_question_title">Спросить</string>
     <string name="scout_web_question_placeholder">Что хочется посмотреть?</string>

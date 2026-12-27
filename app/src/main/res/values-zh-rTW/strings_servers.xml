@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">媒體伺服器中的標題無法加入此媒體庫。請為該伺服器開啟「使用擴充套件中繼資料」，以便儲存到這裡。</string>
     <string name="library_source_servers">伺服器</string>
     <string name="library_servers_empty_title">未選擇媒體庫</string>
-    <string name="library_servers_empty_message">請在設定的「內容與探索」下進入「媒體伺服器」，選擇要顯示的媒體庫。</string>
+    <string name="library_servers_empty_message">請在設定中進入「媒體伺服器」，選擇要顯示的媒體庫。</string>
     <string name="library_server_load_failed">無法載入 %1$s</string>
     <string name="servers_add_silo_description">用手機上的代碼或 Silo 密碼登入。</string>
     <string name="silo_setup_title">新增 Silo</string>

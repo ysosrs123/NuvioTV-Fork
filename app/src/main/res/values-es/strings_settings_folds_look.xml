@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Lo que completa TMDB</string>
+    <string name="settings_fold_tmdb_sub">Ilustraciones, reparto, tráilers y textos</string>
+    <string name="settings_fold_everything">Todo</string>
+    <string name="settings_fold_idle">Cuando nadie lo está usando</string>
+    <string name="settings_fold_idle_sub">Atenúa la pantalla o muestra ilustraciones, para que nada se queme en ella</string>
+    <string name="settings_fold_fine_tune">Ajustar este aspecto</string>
+    <string name="settings_fold_fine_tune_sub">Color del cristal, esmerilado y el anillo</string>
+</resources>

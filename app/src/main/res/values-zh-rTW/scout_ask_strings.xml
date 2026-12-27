@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">無法讀取回答。請重試。</string>
     <string name="scout_question_error_nothing">沒有傳回相符的片名。請換個方式提問。</string>
     <string name="scout_question_error_rejected">服務拒絕了請求。請檢查手機頁面上的設定。</string>
-    <string name="scout_question_error_daily_limit">此個人資料已達到 AI 每日上限。Scout 的 AI 明天會恢復，或在設定、播放、AI 每日上限中修改。</string>
+    <string name="scout_question_error_daily_limit">此個人資料已達到 AI 每日上限。Scout 的 AI 明天會恢復，或在設定、AI 每日上限中修改。</string>
     <string name="scout_web_title">Scout：提問和 AI 金鑰</string>
     <string name="scout_web_question_title">提問</string>
     <string name="scout_web_question_placeholder">你想看點什麼？</string>

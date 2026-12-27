@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Arc の文字が大きくなりました</string>
+    <string name="text_size_notice_message">名前、説明、ボタンが読みやすくなりました。以前に Arc の表示を大きくしているため、全体が大きすぎるかもしれません。設定の「%1$s」でいつでも変更できます。</string>
+    <string name="text_size_notice_keep">今のサイズのまま</string>
+    <string name="text_size_notice_normal">標準サイズにする</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Konto och profiler</string>
+    <string name="settings_menu_account_sub">Ditt konto, vem som tittar och din säkerhetskopia</string>
+    <string name="settings_menu_look">Utseende</string>
+    <string name="settings_menu_look_sub">Stil, färger, textstorlek, språk och Atmosphere</string>
+    <string name="settings_menu_home">Startsidan och sidor</string>
+    <string name="settings_menu_home_sub">Rader, affischer, Fortsätt titta, trailers och spoilers</string>
+    <string name="settings_menu_sources">Källor</string>
+    <string name="settings_menu_sources_sub">Var Arc letar och vad den väljer</string>
+    <string name="settings_menu_playback_sub">Spelaren, nästa avsnitt, överhoppning och buffring</string>
+    <string name="settings_menu_sound">Ljud</string>
+    <string name="settings_menu_sound_sub">Språk, nattläge och dina högtalare</string>
+    <string name="settings_menu_subtitles">Undertexter</string>
+    <string name="settings_menu_subtitles_sub">Vilka, hur de ser ut, tajming och översättning</string>
+    <string name="settings_menu_picture">Bild</string>
+    <string name="settings_menu_picture_sub">Bildfrekvens, Dolby Vision och HDR</string>
+    <string name="settings_menu_tracking">Spårning och betyg</string>
+    <string name="settings_menu_tracking_sub">Spårningstjänster, poäng och titelinformation</string>
+    <string name="settings_menu_help">Hjälp och system</string>
+    <string name="settings_menu_help_sub">Rapportera problem, kontrollera boxen, uppdateringar och lagring</string>
+    <string name="settings_group_where">Var Arc letar</string>
+    <string name="settings_group_picks">Vad Arc väljer</string>
+    <string name="settings_group_wrong">Är något fel?</string>
+    <string name="settings_check_box_sub">Internet, källor, format och rekommenderade inställningar</string>
+    <string name="settings_moved_title">Inställningsmenyn har ändrats</string>
+    <string name="settings_moved_body">Allt finns kvar, på färre ställen. Sök i inställningar hittar även de gamla namnen.</string>
+    <string name="settings_source_cards">Källkort</string>
+</resources>

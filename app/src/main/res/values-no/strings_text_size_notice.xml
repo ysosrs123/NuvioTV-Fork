@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Teksten i Arc er større nå</string>
+    <string name="text_size_notice_message">Navn, beskrivelser og knapper er lettere å lese. Du hadde gjort Arc større selv, så alt kan se for stort ut nå. Du kan endre dette når som helst i innstillingene, under %1$s.</string>
+    <string name="text_size_notice_keep">Behold min størrelse</string>
+    <string name="text_size_notice_normal">Bruk normal størrelse</string>
+</resources>

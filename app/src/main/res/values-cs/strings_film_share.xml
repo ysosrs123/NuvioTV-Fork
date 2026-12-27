@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Sledovat na jiném zařízení</string>
+    <string name="film_share_notification">Váš film lze sledovat na jiném zařízení</string>
+    <string name="film_share_from">%1$s · od %2$s</string>
+    <string name="film_share_scan">Naskenujte kód nebo zadejte tuto adresu na libovolném zařízení:</string>
+    <string name="film_share_apps">Otevře se ve VLC nebo Infuse. Na TV: VLC, Nový stream.</string>
+    <string name="film_share_limits">Jen domácí síť. Skončí 15 minut po posledním použití.</string>
+    <string name="film_share_code">Kód, který otevře film na jiném zařízení</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">Sleduje %d zařízení</item>
+        <item quantity="few">Sledují %d zařízení</item>
+        <item quantity="many">Sleduje %d zařízení</item>
+        <item quantity="other">Sleduje %d zařízení</item>
+    </plurals>
+    <string name="film_share_large">Soubor je na Wi-Fi velký: %1$s. Na druhém zařízení se může zastavovat kvůli načítání.</string>
+    <string name="film_share_stay_open">Tento film musí zůstat na TV otevřený.</string>
+    <string name="film_share_refused">Služba odmítla druhé připojení. Zavřete film na TV a zkuste to znovu.</string>
+    <string name="film_share_keep">Sdílet dál</string>
+    <string name="film_share_stop">Ukončit sdílení</string>
+    <string name="film_share_unavailable_title">Teď nelze sdílet</string>
+    <string name="film_share_unavailable">Arc na tomto zařízení nenašel domácí síť ani volné připojení. Zkontrolujte kabel nebo Wi-Fi a zkuste to znovu.</string>
+    <string name="film_share_over">Sdílení skončilo</string>
+    <string name="film_share_over_text">Pro nový kód znovu otevřete Sledovat na jiném zařízení.</string>
+    <string name="film_share_page_at">Na TV v čase %1$s</string>
+    <string name="film_share_page_at_start">Na TV na začátku</string>
+    <string name="film_share_page_continue_vlc">Pokračovat ve VLC</string>
+    <string name="film_share_page_continue_infuse">Pokračovat v Infuse</string>
+    <string name="film_share_page_open_vlc">Otevřít ve VLC</string>
+    <string name="film_share_page_open_infuse">Otevřít v Infuse</string>
+    <string name="film_share_page_beginning">Od začátku ve VLC</string>
+    <string name="film_share_page_other">Otevřít v jiném přehrávači</string>
+    <string name="film_share_page_copy">Kopírovat odkaz</string>
+    <string name="film_share_page_copied">Zkopírováno</string>
+    <string name="film_share_page_app_store">VLC je zdarma v App Store.</string>
+    <string name="film_share_page_play_store">VLC je zdarma v Play Store.</string>
+    <string name="film_share_page_wifi">Funguje, dokud je toto zařízení ve stejné domácí síti jako TV.</string>
+    <string name="film_share_page_apple">iPhone a iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Počítač</string>
+    <string name="film_share_page_ended">Platnost odkazu skončila</string>
+    <string name="film_share_page_ended_text">Na TV otevřete Více a vyberte Sledovat na jiném zařízení, abyste získali nový kód.</string>
+    <string name="film_share_page_wrong">Tato adresa není správná</string>
+    <string name="film_share_page_wrong_text">Zkontrolujte adresu na TV a zadejte ji znovu.</string>
+    <string name="film_share_page_blocked">Příliš mnoho chybných pokusů. Raději naskenujte kód na TV.</string>
+</resources>

@@ -4159,9 +4159,9 @@
     <string name="proxy_failed_unreachable">Arc не вдалося зʼєднатися з проксі. Перевірте адресу, порт і тип.</string>
     <string name="proxy_failed_rejected">Проксі відхилив імʼя користувача або пароль.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc не вдалося зʼєднатися з вашим проксі</string>
-    <string name="player_error_card_proxy_unreachable">Потоки проходять через ваш проксі (%1$s), але він недоступний, тому нічого не було надіслано в обхід нього. Перевірте проксі або вимкніть Проксі для потоків у Налаштування, Додатково.</string>
+    <string name="player_error_card_proxy_unreachable">Потоки проходять через ваш проксі (%1$s), але він недоступний, тому нічого не було надіслано в обхід нього. Перевірте проксі або вимкніть Проксі для потоків у Налаштуваннях.</string>
     <string name="player_error_card_proxy_rejected_title">Ваш проксі відхилив Arc</string>
-    <string name="player_error_card_proxy_rejected">Ваш проксі (%1$s) відхилив імʼя користувача або пароль. Перевірте їх у Налаштування, Додатково, Проксі для потоків.</string>
+    <string name="player_error_card_proxy_rejected">Ваш проксі (%1$s) відхилив імʼя користувача або пароль. Перевірте їх у Налаштування, Проксі для потоків.</string>
     <string name="player_error_card_proxy_mpv_title">MPV не може використовувати проксі SOCKS5</string>
     <string name="player_error_card_proxy_mpv">Проксі для потоків налаштовано на SOCKS5, який програвач MPV не підтримує, тому це джерело не відкрито. Відтворіть його через ExoPlayer або використайте HTTP-проксі.</string>
 </resources>

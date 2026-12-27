@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Nero</string>
     <string name="ai_subs_bg_half">Nero semitrasparente</string>
     <string name="ai_subs_no_english">Nessun sottotitolo inglese da tradurre</string>
-    <string name="ai_subs_needs_key">Aggiungi prima una chiave AI: Impostazioni, Riproduzione, Chiavi AI</string>
+    <string name="ai_subs_needs_key">Aggiungi prima una chiave AI: Impostazioni, Chiavi AI</string>
     <string name="ai_subs_second_failed">Impossibile caricare quel sottotitolo</string>
     <string name="ai_subs_stop_bad_key">Traduzione AI interrotta: il servizio ha rifiutato la chiave</string>
     <string name="ai_subs_stop_allowance">Traduzione AI interrotta: la quota gratuita o il credito della chiave sono esauriti</string>
     <string name="ai_subs_stop_openrouter_credit">Traduzione AI in pausa: il credito OpenRouter sta finendo. Aggiungi credito su openrouter.ai, poi riattiva la traduzione.</string>
-    <string name="ai_subs_stop_daily_limit">Traduzione AI in pausa: questo profilo ha raggiunto il limite giornaliero di %1$s. Modificalo in Impostazioni, Riproduzione, Limite giornaliero AI.</string>
+    <string name="ai_subs_stop_daily_limit">Traduzione AI in pausa: questo profilo ha raggiunto il limite giornaliero di %1$s. Modificalo in Impostazioni, Limite giornaliero AI.</string>
     <string name="ai_subs_auto_notice">Traduzione in %1$s con l\'AI (%2$s)</string>
     <string name="ai_subs_stop_models">Traduzione AI interrotta: il servizio ha rifiutato i suoi modelli</string>
     <string name="ai_subs_stop_rejected">Traduzione AI interrotta: il servizio ha rifiutato la richiesta</string>

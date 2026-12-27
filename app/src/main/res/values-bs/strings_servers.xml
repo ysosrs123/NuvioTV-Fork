@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Naslove s medijskog servera nije moguće dodati u ovu biblioteku. Uključi Koristi metapodatke addona za server da ih spremiš ovdje.</string>
     <string name="library_source_servers">Serveri</string>
     <string name="library_servers_empty_title">Nije odabrana nijedna biblioteka</string>
-    <string name="library_servers_empty_message">Odaberi biblioteke za prikaz u Postavkama, pod Content &amp; discovery, zatim Medijski serveri.</string>
+    <string name="library_servers_empty_message">Odaberi biblioteke za prikaz u Postavkama, Medijski serveri.</string>
     <string name="library_server_load_failed">Učitavanje nije uspjelo: %1$s</string>
     <string name="servers_add_silo_description">Prijavi se kodom na telefonu ili Silo lozinkom.</string>
     <string name="silo_setup_title">Dodaj Silo</string>

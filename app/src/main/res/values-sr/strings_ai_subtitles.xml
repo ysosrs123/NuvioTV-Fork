@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Црна</string>
     <string name="ai_subs_bg_half">Полупровидна црна</string>
     <string name="ai_subs_no_english">Нема енглеског титла за превођење</string>
-    <string name="ai_subs_needs_key">Прво додајте AI кључ: Подешавања, Репродукција, AI кључеви</string>
+    <string name="ai_subs_needs_key">Прво додајте AI кључ: Подешавања, AI кључеви</string>
     <string name="ai_subs_second_failed">Није могуће учитати тај титл</string>
     <string name="ai_subs_stop_bad_key">AI превођење заустављено: услуга је одбила кључ</string>
     <string name="ai_subs_stop_allowance">AI превођење заустављено: бесплатна квота или кредит кључа је потрошен</string>
     <string name="ai_subs_stop_openrouter_credit">AI превођење паузирано: кредит на OpenRouter је низак. Додајте кредит на openrouter.ai и поново укључите превођење.</string>
-    <string name="ai_subs_stop_daily_limit">AI превођење паузирано: овај профил је достигао дневно ограничење од %1$s. Промените га у: Подешавања, Репродукција, Дневно AI ограничење.</string>
+    <string name="ai_subs_stop_daily_limit">AI превођење паузирано: овај профил је достигао дневно ограничење од %1$s. Промените га у: Подешавања, Дневно AI ограничење.</string>
     <string name="ai_subs_auto_notice">Превођење на: %1$s помоћу AI (%2$s)</string>
     <string name="ai_subs_stop_models">AI превођење заустављено: услуга је одбила моделе</string>
     <string name="ai_subs_stop_rejected">AI превођење заустављено: услуга је одбила захтев</string>

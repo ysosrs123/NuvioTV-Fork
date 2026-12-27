@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">V kinách od %1$s</string>
+    <string name="title_release_home_since">Doma od %1$s</string>
+    <string name="title_release_home_from">Doma od %1$s</string>
+    <string name="title_release_home_unknown">Dátum pre domáce sledovanie zatiaľ nie je</string>
+</resources>

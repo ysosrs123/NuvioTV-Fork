@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">בבתי הקולנוע מ־%1$s</string>
+    <string name="title_release_home_since">לצפייה בבית מאז %1$s</string>
+    <string name="title_release_home_from">לצפייה בבית מ־%1$s</string>
+    <string name="title_release_home_unknown">עדיין אין תאריך לצפייה בבית</string>
+</resources>

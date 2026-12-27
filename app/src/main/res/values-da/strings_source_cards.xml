@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Overskuelige kildekort</string>
+    <string name="source_cards_tidy_sub">Billede, lyd, sprog og størrelse samme sted på hvert kort</string>
+    <string name="source_cards_auto_sub">Overskuelige, men AIOStreams og tekst, du selv har sat op, forbliver som de er</string>
+    <string name="source_cards_always">Altid overskuelige</string>
+    <string name="source_cards_own">Addonets egen tekst</string>
+    <string name="source_card_sample">Prøveklip</string>
+    <string name="source_card_burnt_in">Indbrændte undertekster</string>
+    <string name="source_card_upscale">AI-opskaleret</string>
+    <string name="source_card_dubbed">Synkroniseret</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Nội dung TMDB điền vào</string>
+    <string name="settings_fold_tmdb_sub">Ảnh, diễn viên, trailer và văn bản</string>
+    <string name="settings_fold_everything">Tất cả</string>
+    <string name="settings_fold_idle">Khi không ai dùng</string>
+    <string name="settings_fold_idle_sub">Làm tối màn hình hoặc hiện ảnh, để không bị lưu ảnh trên màn hình</string>
+    <string name="settings_fold_fine_tune">Tinh chỉnh kiểu hiển thị này</string>
+    <string name="settings_fold_fine_tune_sub">Màu kính, độ mờ kính và vòng</string>
+</resources>

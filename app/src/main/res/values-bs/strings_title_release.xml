@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">U kinima od %1$s</string>
+    <string name="title_release_home_since">Kod kuće od %1$s</string>
+    <string name="title_release_home_from">Kod kuće od %1$s</string>
+    <string name="title_release_home_unknown">Još nema datuma za gledanje kod kuće</string>
+</resources>

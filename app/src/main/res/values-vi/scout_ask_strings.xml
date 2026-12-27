@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Không thể đọc câu trả lời. Hãy thử lại.</string>
     <string name="scout_question_error_nothing">Không có tựa phim phù hợp nào trả về. Hãy thử hỏi theo cách khác.</string>
     <string name="scout_question_error_rejected">Dịch vụ từ chối yêu cầu. Hãy kiểm tra cài đặt trên trang điện thoại.</string>
-    <string name="scout_question_error_daily_limit">Hồ sơ này đã đạt giới hạn AI hằng ngày. AI của Scout chạy lại vào ngày mai, hoặc đổi giới hạn trong Cài đặt, Phát lại, Giới hạn AI hằng ngày.</string>
+    <string name="scout_question_error_daily_limit">Hồ sơ này đã đạt giới hạn AI hằng ngày. AI của Scout chạy lại vào ngày mai, hoặc đổi giới hạn trong Cài đặt, Giới hạn AI hằng ngày.</string>
     <string name="scout_web_title">Scout: hỏi và khóa AI</string>
     <string name="scout_web_question_title">Hỏi</string>
     <string name="scout_web_question_placeholder">Bạn muốn xem gì?</string>

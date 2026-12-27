@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Дві або більше мов звуку</string>
+    <string name="stream_filter_dubbed">Дубльовано</string>
+    <string name="stream_filter_group">Реліз-група</string>
+    <string name="stream_filter_group_sub">Знайдені в цьому списку, спершу з найбільшою кількістю файлів</string>
+    <string name="stream_filter_group_unnamed">Групу не вказано</string>
+    <string name="stream_filter_group_any">Будь-яка</string>
+    <string name="stream_filter_word">Знайти слово</string>
+    <string name="stream_filter_word_none">Немає</string>
+    <string name="stream_filter_word_set">«%1$s»</string>
+    <string name="stream_filter_word_sub">У назві файлу або описі від додатка</string>
+    <string name="stream_filter_word_hint">Наприклад: dual audio</string>
+    <string name="stream_filter_word_used">Використані раніше</string>
+    <string name="stream_filter_word_found">У %1$d з %2$d потоків</string>
+    <string name="stream_filter_word_not_found">Немає в жодному з цих потоків. Перевірте написання або спробуйте коротше слово.</string>
+</resources>

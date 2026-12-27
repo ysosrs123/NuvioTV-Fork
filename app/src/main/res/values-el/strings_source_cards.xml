@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Τακτοποιημένες κάρτες πηγών</string>
+    <string name="source_cards_tidy_sub">Εικόνα, ήχος, γλώσσα και μέγεθος στο ίδιο σημείο σε κάθε κάρτα</string>
+    <string name="source_cards_auto_sub">Τακτοποιημένες, αλλά το AIOStreams και το κείμενο που ορίσατε εσείς μένουν ως έχουν</string>
+    <string name="source_cards_always">Πάντα τακτοποιημένες</string>
+    <string name="source_cards_own">Το κείμενο του πρόσθετου</string>
+    <string name="source_card_sample">Δείγμα</string>
+    <string name="source_card_burnt_in">Ενσωματωμένοι υπότιτλοι</string>
+    <string name="source_card_upscale">Αναβάθμιση με AI</string>
+    <string name="source_card_dubbed">Μεταγλωττισμένο</string>
+</resources>

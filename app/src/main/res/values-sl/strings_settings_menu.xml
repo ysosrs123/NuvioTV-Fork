@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Račun in profili</string>
+    <string name="settings_menu_account_sub">Vaš račun, kdo gleda in varnostna kopija</string>
+    <string name="settings_menu_look">Videz</string>
+    <string name="settings_menu_look_sub">Slog, barve, velikost besedila, jezik in Atmosphere</string>
+    <string name="settings_menu_home">Domov in strani</string>
+    <string name="settings_menu_home_sub">Vrstice, plakati, Nadaljuj z ogledom, napovedniki in kvarniki</string>
+    <string name="settings_menu_sources">Viri</string>
+    <string name="settings_menu_sources_sub">Kje Arc išče in kaj izbere</string>
+    <string name="settings_menu_playback_sub">Predvajalnik, naslednja epizoda, preskakovanje in medpomnjenje</string>
+    <string name="settings_menu_sound">Zvok</string>
+    <string name="settings_menu_sound_sub">Jeziki, nočni način in vaši zvočniki</string>
+    <string name="settings_menu_subtitles">Podnapisi</string>
+    <string name="settings_menu_subtitles_sub">Kateri, kakšni so, časovni zamik in prevod</string>
+    <string name="settings_menu_picture">Slika</string>
+    <string name="settings_menu_picture_sub">Hitrost sličic, Dolby Vision in HDR</string>
+    <string name="settings_menu_tracking">Sledenje in ocene</string>
+    <string name="settings_menu_tracking_sub">Storitve za sledenje, točke in podatki o naslovih</string>
+    <string name="settings_menu_help">Pomoč in sistem</string>
+    <string name="settings_menu_help_sub">Prijava težave, preverjanje naprave, posodobitve in shramba</string>
+    <string name="settings_group_where">Kje Arc išče</string>
+    <string name="settings_group_picks">Kaj Arc izbere</string>
+    <string name="settings_group_wrong">Je kaj narobe?</string>
+    <string name="settings_check_box_sub">Internet, viri, formati in priporočene nastavitve</string>
+    <string name="settings_moved_title">Meni z nastavitvami se je spremenil</string>
+    <string name="settings_moved_body">Vse je še vedno tukaj, na manj mestih. Iskanje v Nastavitvah najde tudi stara imena.</string>
+    <string name="settings_source_cards">Kartice virov</string>
+</resources>

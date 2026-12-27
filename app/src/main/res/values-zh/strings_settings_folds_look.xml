@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">TMDB 填充的内容</string>
+    <string name="settings_fold_tmdb_sub">美术图、演员、预告片和文字</string>
+    <string name="settings_fold_everything">全部</string>
+    <string name="settings_fold_idle">无人使用时</string>
+    <string name="settings_fold_idle_sub">调暗屏幕或显示美术图，避免烧屏</string>
+    <string name="settings_fold_fine_tune">微调此外观</string>
+    <string name="settings_fold_fine_tune_sub">玻璃颜色、磨砂度和光环</string>
+</resources>

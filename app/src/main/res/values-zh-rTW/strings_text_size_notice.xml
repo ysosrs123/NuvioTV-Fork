@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Arc 的文字現在更大了</string>
+    <string name="text_size_notice_message">名稱、簡介和按鈕更容易看清楚。你之前已經放大過 Arc，所以現在整體可能會顯得太大。你可以隨時在設定的「%1$s」中變更。</string>
+    <string name="text_size_notice_keep">保留我的大小</string>
+    <string name="text_size_notice_normal">使用正常大小</string>
+</resources>

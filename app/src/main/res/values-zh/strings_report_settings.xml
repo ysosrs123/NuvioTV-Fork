@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_item_settings">您的设置</string>
+    <string name="report_item_settings_hint">语言、扩展和个人资料的数量</string>
+</resources>

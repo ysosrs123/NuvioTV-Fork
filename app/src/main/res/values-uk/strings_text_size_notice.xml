@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Текст в Arc тепер більший</string>
+    <string name="text_size_notice_message">Назви, описи та кнопки легше читати. Раніше Arc уже було збільшено вручну, тому тепер усе може здаватися завеликим. Це можна змінити будь-коли в налаштуваннях, у пункті «%1$s».</string>
+    <string name="text_size_notice_keep">Залишити мій розмір</string>
+    <string name="text_size_notice_normal">Звичайний розмір</string>
+</resources>

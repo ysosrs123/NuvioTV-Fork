@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">アカウントとプロフィール</string>
+    <string name="settings_menu_account_sub">アカウント、視聴する人、バックアップ</string>
+    <string name="settings_menu_look">外観</string>
+    <string name="settings_menu_look_sub">スタイル、色、文字サイズ、言語、雰囲気</string>
+    <string name="settings_menu_home">ホームとページ</string>
+    <string name="settings_menu_home_sub">行、ポスター、視聴を続ける、予告編、ネタバレ</string>
+    <string name="settings_menu_sources">ソース</string>
+    <string name="settings_menu_sources_sub">Arc が探す場所と選ぶもの</string>
+    <string name="settings_menu_playback_sub">プレーヤー、次のエピソード、スキップ、バッファリング</string>
+    <string name="settings_menu_sound">音声</string>
+    <string name="settings_menu_sound_sub">言語、ナイトモード、スピーカー</string>
+    <string name="settings_menu_subtitles">字幕</string>
+    <string name="settings_menu_subtitles_sub">種類、見た目、タイミング、翻訳</string>
+    <string name="settings_menu_picture">映像</string>
+    <string name="settings_menu_picture_sub">フレームレート、Dolby Vision、HDR</string>
+    <string name="settings_menu_tracking">トラッキングと評価</string>
+    <string name="settings_menu_tracking_sub">トラッカー、スコア、作品情報</string>
+    <string name="settings_menu_help">ヘルプとシステム</string>
+    <string name="settings_menu_help_sub">問題の報告、デバイスの確認、アップデート、ストレージ</string>
+    <string name="settings_group_where">Arc が探す場所</string>
+    <string name="settings_group_picks">Arc が選ぶもの</string>
+    <string name="settings_group_wrong">うまくいかないときは</string>
+    <string name="settings_check_box_sub">インターネット、ソース、対応形式、推奨設定</string>
+    <string name="settings_moved_title">設定メニューが変わりました</string>
+    <string name="settings_moved_body">すべての項目は、より少ない場所にまとまっています。設定の検索では以前の名前でも見つかります。</string>
+    <string name="settings_source_cards">ソースカード</string>
+</resources>

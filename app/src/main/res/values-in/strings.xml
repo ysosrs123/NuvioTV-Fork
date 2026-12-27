@@ -4748,9 +4748,9 @@
     <string name="proxy_failed_unreachable">Arc tidak dapat menjangkau proxy. Periksa alamat, port, dan jenisnya.</string>
     <string name="proxy_failed_rejected">Proxy menolak nama pengguna atau kata sandi.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc tidak dapat menjangkau proxy Anda</string>
-    <string name="player_error_card_proxy_unreachable">Stream melewati proxy Anda (%1$s) dan proxy tidak dapat dijangkau, jadi tidak ada yang dikirim lewat jalur lain. Periksa proxy, atau matikan Proxy stream di Pengaturan, Lanjutan.</string>
+    <string name="player_error_card_proxy_unreachable">Stream melewati proxy Anda (%1$s) dan proxy tidak dapat dijangkau, jadi tidak ada yang dikirim lewat jalur lain. Periksa proxy, atau matikan Proxy stream di Pengaturan.</string>
     <string name="player_error_card_proxy_rejected_title">Proxy Anda menolak Arc</string>
-    <string name="player_error_card_proxy_rejected">Proxy Anda (%1$s) menolak nama pengguna atau kata sandi. Periksa di Pengaturan, Lanjutan, Proxy stream.</string>
+    <string name="player_error_card_proxy_rejected">Proxy Anda (%1$s) menolak nama pengguna atau kata sandi. Periksa di Pengaturan, Proxy stream.</string>
     <string name="player_error_card_proxy_mpv_title">MPV tidak dapat memakai proxy SOCKS5</string>
     <string name="player_error_card_proxy_mpv">Proxy stream diatur ke SOCKS5, yang tidak dapat dipakai pemutar MPV, jadi sumber ini tidak dibuka. Putar dengan ExoPlayer, atau gunakan proxy HTTP.</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">Nos cinemas a %1$s</string>
+    <string name="title_release_home_since">Em casa desde %1$s</string>
+    <string name="title_release_home_from">Em casa a partir de %1$s</string>
+    <string name="title_release_home_unknown">Ainda sem data para ver em casa</string>
+</resources>

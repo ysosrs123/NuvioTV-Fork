@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Het antwoord kon niet worden gelezen. Probeer het opnieuw.</string>
     <string name="scout_question_error_nothing">Er kwamen geen passende titels terug. Probeer het anders te vragen.</string>
     <string name="scout_question_error_rejected">De dienst weigerde het verzoek. Controleer de instellingen op de telefoonpagina.</string>
-    <string name="scout_question_error_daily_limit">Dit profiel heeft de AI-daglimiet bereikt. De AI van Scout werkt morgen weer, of wijzig de limiet in Instellingen, Afspelen, AI-daglimiet.</string>
+    <string name="scout_question_error_daily_limit">Dit profiel heeft de AI-daglimiet bereikt. De AI van Scout werkt morgen weer, of wijzig de limiet in Instellingen, AI-daglimiet.</string>
     <string name="scout_web_title">Scout: vraag en AI-sleutel</string>
     <string name="scout_web_question_title">Vraag</string>
     <string name="scout_web_question_placeholder">Waar heb je zin in om te kijken?</string>

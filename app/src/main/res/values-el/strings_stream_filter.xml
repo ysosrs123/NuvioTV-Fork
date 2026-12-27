@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Δύο ή περισσότερες γλώσσες ήχου</string>
+    <string name="stream_filter_dubbed">Μεταγλωττισμένο</string>
+    <string name="stream_filter_group">Ομάδα κυκλοφορίας</string>
+    <string name="stream_filter_group_sub">Όσες βρέθηκαν στη λίστα, πρώτα αυτές με τα περισσότερα αρχεία</string>
+    <string name="stream_filter_group_unnamed">Χωρίς όνομα ομάδας</string>
+    <string name="stream_filter_group_any">Όλες</string>
+    <string name="stream_filter_word">Εύρεση λέξης</string>
+    <string name="stream_filter_word_none">Καμία</string>
+    <string name="stream_filter_word_set">«%1$s»</string>
+    <string name="stream_filter_word_sub">Στο όνομα του αρχείου ή στην περιγραφή του προσθέτου</string>
+    <string name="stream_filter_word_hint">Για παράδειγμα: dual audio</string>
+    <string name="stream_filter_word_used">Χρησιμοποιήθηκαν πριν</string>
+    <string name="stream_filter_word_found">Σε %1$d από %2$d ροές</string>
+    <string name="stream_filter_word_not_found">Δεν υπάρχει σε καμία από αυτές τις ροές. Ελέγξτε την ορθογραφία ή δοκιμάστε μια μικρότερη λέξη.</string>
+</resources>

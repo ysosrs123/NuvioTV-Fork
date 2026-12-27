@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">院线上映：%1$s</string>
+    <string name="title_release_home_since">%1$s 起可在家观看</string>
+    <string name="title_release_home_from">%1$s 起可在家观看</string>
+    <string name="title_release_home_unknown">在家观看日期待定</string>
+</resources>

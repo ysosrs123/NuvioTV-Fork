@@ -125,7 +125,6 @@
     <string name="usenet_phone_none">Noch keine.</string>
     <string name="usenet_phone_keep_secret">Gespeichert. Leer lassen, um es zu behalten.</string>
     <string name="usenet_phone_saved">Auf dem TV gespeichert.</string>
-    <string name="usenet_phone_link_expired">Dieser Link ist nicht mehr gültig. Scannen Sie den QR-Code auf dem TV erneut.</string>
     <string name="usenet_phone_secret_needed">Geben Sie Passwort oder API-Schlüssel erneut ein: Ein gespeicherter Wert gilt nur für den Server, für den er gespeichert wurde.</string>
     <string name="usenet_phone_unavailable">Der TV konnte dies nicht speichern. Lassen Sie die Usenet-Einstellungen im selben Profil geöffnet und versuchen Sie es erneut.</string>
     <string name="usenet_sources_save_error">Usenet-Quellen konnten nicht geladen oder gespeichert werden. Prüfen Sie den Gerätespeicher und versuchen Sie es erneut.</string>

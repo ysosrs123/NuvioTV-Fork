@@ -4823,9 +4823,9 @@
     <string name="proxy_failed_unreachable">Arc n\'a pas pu joindre le proxy. Vérifiez l\'adresse, le port et le type.</string>
     <string name="proxy_failed_rejected">Le proxy a refusé le nom d\'utilisateur ou le mot de passe.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc n\'a pas pu joindre votre proxy</string>
-    <string name="player_error_card_proxy_unreachable">Les flux passent par votre proxy (%1$s) et il est injoignable, donc rien n\'a été envoyé en le contournant. Vérifiez le proxy ou désactivez Proxy de flux dans Paramètres, Avancé.</string>
+    <string name="player_error_card_proxy_unreachable">Les flux passent par votre proxy (%1$s) et il est injoignable, donc rien n\'a été envoyé en le contournant. Vérifiez le proxy ou désactivez Proxy de flux dans Paramètres.</string>
     <string name="player_error_card_proxy_rejected_title">Votre proxy a refusé Arc</string>
-    <string name="player_error_card_proxy_rejected">Votre proxy (%1$s) a refusé le nom d\'utilisateur ou le mot de passe. Vérifiez-les dans Paramètres, Avancé, Proxy de flux.</string>
+    <string name="player_error_card_proxy_rejected">Votre proxy (%1$s) a refusé le nom d\'utilisateur ou le mot de passe. Vérifiez-les dans Paramètres, Proxy de flux.</string>
     <string name="player_error_card_proxy_mpv_title">MPV ne peut pas utiliser un proxy SOCKS5</string>
     <string name="player_error_card_proxy_mpv">Proxy de flux est réglé sur SOCKS5, que le lecteur MPV ne peut pas utiliser, donc cette source n\'a pas été ouverte. Lisez-la avec ExoPlayer ou utilisez un proxy HTTP.</string>
 </resources>

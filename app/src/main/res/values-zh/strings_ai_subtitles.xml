@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">黑色</string>
     <string name="ai_subs_bg_half">半透明黑</string>
     <string name="ai_subs_no_english">没有可供翻译的英语字幕</string>
-    <string name="ai_subs_needs_key">请先添加 AI 密钥：设置、播放、AI 密钥</string>
+    <string name="ai_subs_needs_key">请先添加 AI 密钥：设置、AI 密钥</string>
     <string name="ai_subs_second_failed">无法加载该字幕</string>
     <string name="ai_subs_stop_bad_key">AI 翻译已停止：服务拒绝了密钥</string>
     <string name="ai_subs_stop_allowance">AI 翻译已停止：密钥的免费额度或余额已用完</string>
     <string name="ai_subs_stop_openrouter_credit">AI 翻译已暂停：OpenRouter 余额不足。请在 openrouter.ai 充值，然后重新开启翻译。</string>
-    <string name="ai_subs_stop_daily_limit">AI 翻译已暂停：此个人资料已达到每日上限 %1$s。可在设置、播放、AI 每日上限中修改。</string>
+    <string name="ai_subs_stop_daily_limit">AI 翻译已暂停：此个人资料已达到每日上限 %1$s。可在设置、AI 每日上限中修改。</string>
     <string name="ai_subs_auto_notice">正在用 AI（%2$s）翻译成%1$s</string>
     <string name="ai_subs_stop_models">AI 翻译已停止：服务拒绝了其模型</string>
     <string name="ai_subs_stop_rejected">AI 翻译已停止：服务拒绝了请求</string>

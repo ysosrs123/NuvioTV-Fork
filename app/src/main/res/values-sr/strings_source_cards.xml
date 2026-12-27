@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Уредне картице извора</string>
+    <string name="source_cards_tidy_sub">Слика, звук, језик и величина на истом месту на свакој картици</string>
+    <string name="source_cards_auto_sub">Уредно, али AIOStreams и текст који сте сами подесили остају какви јесу</string>
+    <string name="source_cards_always">Увек уредно</string>
+    <string name="source_cards_own">Текст самог додатка</string>
+    <string name="source_card_sample">Узорак</string>
+    <string name="source_card_burnt_in">Утиснути титлови</string>
+    <string name="source_card_upscale">AI повећање</string>
+    <string name="source_card_dubbed">Синхронизовано</string>
+</resources>

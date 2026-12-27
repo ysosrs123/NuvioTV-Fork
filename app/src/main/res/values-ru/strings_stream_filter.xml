@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Два и более языка звука</string>
+    <string name="stream_filter_dubbed">Дубляж</string>
+    <string name="stream_filter_group">Релиз-группа</string>
+    <string name="stream_filter_group_sub">Найденные в этом списке, сначала с наибольшим числом файлов</string>
+    <string name="stream_filter_group_unnamed">Группа не указана</string>
+    <string name="stream_filter_group_any">Любая</string>
+    <string name="stream_filter_word">Найти слово</string>
+    <string name="stream_filter_word_none">Нет</string>
+    <string name="stream_filter_word_set">«%1$s»</string>
+    <string name="stream_filter_word_sub">В имени файла или описании от дополнения</string>
+    <string name="stream_filter_word_hint">Например: dual audio</string>
+    <string name="stream_filter_word_used">Использовались раньше</string>
+    <string name="stream_filter_word_found">В %1$d из %2$d потоков</string>
+    <string name="stream_filter_word_not_found">Нет ни в одном из этих потоков. Проверьте написание или попробуйте слово короче.</string>
+</resources>

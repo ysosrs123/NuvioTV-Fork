@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Cartes de sources ordonnées</string>
+    <string name="source_cards_tidy_sub">Image, son, langue et taille au même endroit sur chaque carte</string>
+    <string name="source_cards_auto_sub">Ordonnées, mais AIOStreams et le texte que vous avez configuré restent tels quels</string>
+    <string name="source_cards_always">Toujours ordonnées</string>
+    <string name="source_cards_own">Le texte de l\'addon</string>
+    <string name="source_card_sample">Extrait</string>
+    <string name="source_card_burnt_in">Sous-titres incrustés</string>
+    <string name="source_card_upscale">Agrandi par IA</string>
+    <string name="source_card_dubbed">Doublé</string>
+</resources>

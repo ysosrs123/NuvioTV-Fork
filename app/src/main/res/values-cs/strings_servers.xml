@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Tituly z vašeho mediálního serveru nelze přidat do této knihovny. Zapněte u serveru Použít metadata doplňků, aby se sem daly ukládat.</string>
     <string name="library_source_servers">Servery</string>
     <string name="library_servers_empty_title">Nejsou vybrány žádné knihovny</string>
-    <string name="library_servers_empty_message">Zobrazované knihovny vyberte v Nastavení, v sekci Obsah a objevování, pak Mediální servery.</string>
+    <string name="library_servers_empty_message">Zobrazované knihovny vyberte v Nastavení, Mediální servery.</string>
     <string name="library_server_load_failed">Nepodařilo se načíst: %1$s</string>
     <string name="servers_add_silo_description">Přihlaste se kódem na telefonu nebo heslem Silo.</string>
     <string name="silo_setup_title">Přidat Silo</string>

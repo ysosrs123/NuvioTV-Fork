@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Account &amp; profielen</string>
+    <string name="settings_menu_account_sub">Je account, wie er kijkt en je back-up</string>
+    <string name="settings_menu_look">Weergave</string>
+    <string name="settings_menu_look_sub">Stijl, kleuren, tekstgrootte, taal en Atmosphere</string>
+    <string name="settings_menu_home">Home &amp; pagina\'s</string>
+    <string name="settings_menu_home_sub">Rijen, posters, Verder kijken, trailers en spoilers</string>
+    <string name="settings_menu_sources">Bronnen</string>
+    <string name="settings_menu_sources_sub">Waar Arc zoekt en wat het kiest</string>
+    <string name="settings_menu_playback_sub">De speler, de volgende aflevering, overslaan en bufferen</string>
+    <string name="settings_menu_sound">Geluid</string>
+    <string name="settings_menu_sound_sub">Talen, nachtmodus en je speakers</string>
+    <string name="settings_menu_subtitles">Ondertiteling</string>
+    <string name="settings_menu_subtitles_sub">Welke, hoe ze eruitzien, timing en vertaling</string>
+    <string name="settings_menu_picture">Beeld</string>
+    <string name="settings_menu_picture_sub">Framerate, Dolby Vision en HDR</string>
+    <string name="settings_menu_tracking">Tracking &amp; beoordelingen</string>
+    <string name="settings_menu_tracking_sub">Trackers, scores en titelgegevens</string>
+    <string name="settings_menu_help">Hulp &amp; systeem</string>
+    <string name="settings_menu_help_sub">Probleem melden, box controleren, updates en opslag</string>
+    <string name="settings_group_where">Waar Arc zoekt</string>
+    <string name="settings_group_picks">Wat Arc kiest</string>
+    <string name="settings_group_wrong">Klopt er iets niet?</string>
+    <string name="settings_check_box_sub">Internet, bronnen, formaten en aanbevolen instellingen</string>
+    <string name="settings_moved_title">Het instellingenmenu is veranderd</string>
+    <string name="settings_moved_body">Alles is er nog, op minder plekken. Zoeken in Instellingen vindt ook de oude namen.</string>
+    <string name="settings_source_cards">Bronkaarten</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_playback_ended_by_admin">El administrador del servidor detuvo la reproducción.</string>
+</resources>

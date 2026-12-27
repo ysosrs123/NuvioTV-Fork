@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Was TMDB ergänzt</string>
+    <string name="settings_fold_tmdb_sub">Grafik, Besetzung, Trailer und Texte</string>
+    <string name="settings_fold_everything">Alles</string>
+    <string name="settings_fold_idle">Wenn niemand zuschaut</string>
+    <string name="settings_fold_idle_sub">Bildschirm abdunkeln oder Grafiken zeigen, damit nichts einbrennt</string>
+    <string name="settings_fold_fine_tune">Feineinstellung für diesen Look</string>
+    <string name="settings_fold_fine_tune_sub">Glasfarbe, Mattierung und der Ring</string>
+</resources>

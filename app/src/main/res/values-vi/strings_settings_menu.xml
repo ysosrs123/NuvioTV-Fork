@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Tài khoản và hồ sơ</string>
+    <string name="settings_menu_account_sub">Tài khoản, người đang xem và bản sao lưu của bạn</string>
+    <string name="settings_menu_look">Giao diện</string>
+    <string name="settings_menu_look_sub">Kiểu, màu sắc, cỡ chữ, ngôn ngữ và Không khí</string>
+    <string name="settings_menu_home">Trang chủ và các trang</string>
+    <string name="settings_menu_home_sub">Hàng, poster, Tiếp tục xem, trailer và nội dung tiết lộ</string>
+    <string name="settings_menu_sources">Nguồn</string>
+    <string name="settings_menu_sources_sub">Arc tìm ở đâu và chọn gì</string>
+    <string name="settings_menu_playback_sub">Trình phát, tập tiếp theo, bỏ qua và bộ đệm</string>
+    <string name="settings_menu_sound">Âm thanh</string>
+    <string name="settings_menu_sound_sub">Ngôn ngữ, chế độ ban đêm và loa của bạn</string>
+    <string name="settings_menu_subtitles">Phụ đề</string>
+    <string name="settings_menu_subtitles_sub">Chọn phụ đề, kiểu hiển thị, thời gian và bản dịch</string>
+    <string name="settings_menu_picture">Hình ảnh</string>
+    <string name="settings_menu_picture_sub">Tốc độ khung hình, Dolby Vision và HDR</string>
+    <string name="settings_menu_tracking">Theo dõi và đánh giá</string>
+    <string name="settings_menu_tracking_sub">Dịch vụ theo dõi, điểm số và thông tin nội dung</string>
+    <string name="settings_menu_help">Trợ giúp và hệ thống</string>
+    <string name="settings_menu_help_sub">Báo cáo lỗi, kiểm tra thiết bị, cập nhật và bộ nhớ</string>
+    <string name="settings_group_where">Arc tìm ở đâu</string>
+    <string name="settings_group_picks">Arc chọn gì</string>
+    <string name="settings_group_wrong">Có gì không ổn?</string>
+    <string name="settings_check_box_sub">Internet, nguồn, định dạng và cài đặt khuyến nghị</string>
+    <string name="settings_moved_title">Menu cài đặt đã thay đổi</string>
+    <string name="settings_moved_body">Mọi thứ vẫn ở đây, chỉ gom vào ít chỗ hơn. Tìm kiếm trong Cài đặt cũng tìm được tên cũ.</string>
+    <string name="settings_source_cards">Thẻ nguồn</string>
+</resources>

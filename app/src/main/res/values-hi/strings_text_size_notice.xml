@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Arc में टेक्स्ट अब बड़ा है</string>
+    <string name="text_size_notice_message">नाम, विवरण और बटन पढ़ना अब आसान है। आपने Arc को पहले ही बड़ा किया था, इसलिए अब सब कुछ बहुत बड़ा लग सकता है। आप इसे कभी भी सेटिंग्स में %1$s के अंतर्गत बदल सकते हैं।</string>
+    <string name="text_size_notice_keep">मेरा आकार रखें</string>
+    <string name="text_size_notice_normal">सामान्य आकार इस्तेमाल करें</string>
+</resources>

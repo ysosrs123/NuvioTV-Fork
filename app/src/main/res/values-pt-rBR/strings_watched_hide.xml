@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">Filmes assistidos e séries totalmente assistidas ficam fora das linhas do Início, do banner, das coleções e do Scout. Continuar Assistindo não é afetado.</string>
+</resources>

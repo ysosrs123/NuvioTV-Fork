@@ -123,7 +123,6 @@
     <string name="usenet_phone_none">暂无。</string>
     <string name="usenet_phone_keep_secret">已保存。留空即可保留。</string>
     <string name="usenet_phone_saved">已保存到电视。</string>
-    <string name="usenet_phone_link_expired">此链接已失效。请重新扫描电视上的二维码。</string>
     <string name="usenet_phone_secret_needed">请重新输入密码或 API 密钥：已保存的密钥只用于其保存时对应的服务器。</string>
     <string name="usenet_phone_unavailable">电视无法保存。请在同一个人资料中保持 Usenet 设置打开，然后重试。</string>
     <string name="usenet_sources_save_error">无法加载或保存 Usenet 来源。请检查设备存储空间后重试。</string>

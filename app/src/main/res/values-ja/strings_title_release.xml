@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">劇場公開 %1$s</string>
+    <string name="title_release_home_since">自宅視聴 %1$sから配信中</string>
+    <string name="title_release_home_from">自宅視聴 %1$sから</string>
+    <string name="title_release_home_unknown">自宅視聴の開始日は未定</string>
+</resources>

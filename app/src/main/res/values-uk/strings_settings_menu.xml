@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Акаунт і профілі</string>
+    <string name="settings_menu_account_sub">Ваш акаунт, хто дивиться та резервна копія</string>
+    <string name="settings_menu_look">Зовнішній вигляд</string>
+    <string name="settings_menu_look_sub">Стиль, кольори, розмір тексту, мова та Атмосфера</string>
+    <string name="settings_menu_home">Головна та сторінки</string>
+    <string name="settings_menu_home_sub">Ряди, постери, «Продовжити перегляд», трейлери та спойлери</string>
+    <string name="settings_menu_sources">Джерела</string>
+    <string name="settings_menu_sources_sub">Де Arc шукає і що вибирає</string>
+    <string name="settings_menu_playback_sub">Плеєр, наступний епізод, пропуски та буферизація</string>
+    <string name="settings_menu_sound">Звук</string>
+    <string name="settings_menu_sound_sub">Мови, нічний режим і ваші динаміки</string>
+    <string name="settings_menu_subtitles">Субтитри</string>
+    <string name="settings_menu_subtitles_sub">Які, як виглядають, таймінг і переклад</string>
+    <string name="settings_menu_picture">Зображення</string>
+    <string name="settings_menu_picture_sub">Частота кадрів, Dolby Vision і HDR</string>
+    <string name="settings_menu_tracking">Відстеження та оцінки</string>
+    <string name="settings_menu_tracking_sub">Трекери, бали та відомості про тайтли</string>
+    <string name="settings_menu_help">Довідка та система</string>
+    <string name="settings_menu_help_sub">Повідомити про проблему, перевірити приставку, оновлення та пам’ять</string>
+    <string name="settings_group_where">Де Arc шукає</string>
+    <string name="settings_group_picks">Що Arc вибирає</string>
+    <string name="settings_group_wrong">Щось не так?</string>
+    <string name="settings_check_box_sub">Інтернет, джерела, формати та рекомендовані налаштування</string>
+    <string name="settings_moved_title">Меню налаштувань змінилося</string>
+    <string name="settings_moved_body">Усе й далі тут, просто розділів менше. Пошук у налаштуваннях знаходить і старі назви.</string>
+    <string name="settings_source_cards">Картки джерел</string>
+</resources>

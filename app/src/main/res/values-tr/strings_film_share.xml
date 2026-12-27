@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Başka cihazda izle</string>
+    <string name="film_share_notification">Filminiz başka bir cihazda izlenebilir</string>
+    <string name="film_share_from">%1$s · %2$s konumundan</string>
+    <string name="film_share_scan">Kodu taratın veya bu adresi herhangi bir cihaza yazın:</string>
+    <string name="film_share_apps">VLC veya Infuse ile açılır. TV\'de: VLC, Yeni akış.</string>
+    <string name="film_share_limits">Yalnızca ev ağı. Son kullanımdan 15 dakika sonra sona erer.</string>
+    <string name="film_share_code">Filmi başka bir cihazda açan kod</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">%d cihaz izliyor</item>
+        <item quantity="other">%d cihaz izliyor</item>
+    </plurals>
+    <string name="film_share_large">Bu dosya Wi-Fi için büyük: %1$s. Diğer cihazda yükleme için duraklayabilir.</string>
+    <string name="film_share_stay_open">Bu film TV\'de açık kalmalı.</string>
+    <string name="film_share_refused">Hizmet ikinci bağlantıyı reddetti. TV\'de filmi kapatıp tekrar deneyin.</string>
+    <string name="film_share_keep">Paylaşımı sürdür</string>
+    <string name="film_share_stop">Paylaşımı durdur</string>
+    <string name="film_share_unavailable_title">Şu anda paylaşılamıyor</string>
+    <string name="film_share_unavailable">Arc bu TV kutusunda ev ağı veya boş bağlantı bulamadı. Kablosunu ya da Wi-Fi bağlantısını kontrol edip tekrar deneyin.</string>
+    <string name="film_share_over">Paylaşım sona erdi</string>
+    <string name="film_share_over_text">Yeni kod için Başka cihazda izle seçeneğini yeniden açın.</string>
+    <string name="film_share_page_at">TV\'deki konum: %1$s</string>
+    <string name="film_share_page_at_start">TV\'de filmin başında</string>
+    <string name="film_share_page_continue_vlc">VLC\'de devam et</string>
+    <string name="film_share_page_continue_infuse">Infuse\'da devam et</string>
+    <string name="film_share_page_open_vlc">VLC\'de aç</string>
+    <string name="film_share_page_open_infuse">Infuse\'da aç</string>
+    <string name="film_share_page_beginning">VLC\'de baştan izle</string>
+    <string name="film_share_page_other">Başka oynatıcıda aç</string>
+    <string name="film_share_page_copy">Bağlantıyı kopyala</string>
+    <string name="film_share_page_copied">Kopyalandı</string>
+    <string name="film_share_page_app_store">VLC, App Store\'da ücretsizdir.</string>
+    <string name="film_share_page_play_store">VLC, Play Store\'da ücretsizdir.</string>
+    <string name="film_share_page_wifi">Bu cihaz TV ile aynı ev ağında olduğu sürece çalışır.</string>
+    <string name="film_share_page_apple">iPhone ve iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Bilgisayar</string>
+    <string name="film_share_page_ended">Bu bağlantının süresi doldu</string>
+    <string name="film_share_page_ended_text">Yeni kod almak için TV\'de Daha Fazla menüsünü açıp Başka cihazda izle seçeneğini seçin.</string>
+    <string name="film_share_page_wrong">Bu adres doğru değil</string>
+    <string name="film_share_page_wrong_text">TV\'deki adresi kontrol edip yeniden yazın.</string>
+    <string name="film_share_page_blocked">Çok fazla hatalı deneme. Bunun yerine TV\'deki kodu taratın.</string>
+</resources>

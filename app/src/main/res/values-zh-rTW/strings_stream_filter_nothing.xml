@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_nothing">沒有符合此篩選條件的來源</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Ryddige kildekort</string>
+    <string name="source_cards_tidy_sub">Bilde, lyd, språk og størrelse på samme sted på hvert kort</string>
+    <string name="source_cards_auto_sub">Ryddige, men AIOStreams og tekst du har satt opp selv, forblir som de er</string>
+    <string name="source_cards_always">Alltid ryddige</string>
+    <string name="source_cards_own">Teksten fra tillegget</string>
+    <string name="source_card_sample">Prøveklipp</string>
+    <string name="source_card_burnt_in">Innbrente undertekster</string>
+    <string name="source_card_upscale">KI-oppskalert</string>
+    <string name="source_card_dubbed">Dubbet</string>
+</resources>

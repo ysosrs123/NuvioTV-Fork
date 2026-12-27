@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Fiók és profilok</string>
+    <string name="settings_menu_account_sub">A fiókod, ki nézi, és a biztonsági mentés</string>
+    <string name="settings_menu_look">Megjelenés</string>
+    <string name="settings_menu_look_sub">Stílus, színek, szövegméret, nyelv és Atmosphere</string>
+    <string name="settings_menu_home">Kezdőlap és oldalak</string>
+    <string name="settings_menu_home_sub">Sorok, poszterek, Megtekintés folytatása, előzetesek és spoilerek</string>
+    <string name="settings_menu_sources">Források</string>
+    <string name="settings_menu_sources_sub">Hol keres az Arc, és mit választ</string>
+    <string name="settings_menu_playback_sub">A lejátszó, a következő epizód, átugrás és pufferelés</string>
+    <string name="settings_menu_sound">Hang</string>
+    <string name="settings_menu_sound_sub">Nyelvek, éjszakai mód és a hangszóróid</string>
+    <string name="settings_menu_subtitles">Feliratok</string>
+    <string name="settings_menu_subtitles_sub">Melyik, milyen kinézettel, időzítés és fordítás</string>
+    <string name="settings_menu_picture">Kép</string>
+    <string name="settings_menu_picture_sub">Képfrissítés, Dolby Vision és HDR</string>
+    <string name="settings_menu_tracking">Követés és értékelések</string>
+    <string name="settings_menu_tracking_sub">Követőszolgáltatások, pontszámok és címadatok</string>
+    <string name="settings_menu_help">Súgó és rendszer</string>
+    <string name="settings_menu_help_sub">Hibajelentés, eszköz ellenőrzése, frissítések és tárhely</string>
+    <string name="settings_group_where">Hol keres az Arc</string>
+    <string name="settings_group_picks">Mit választ az Arc</string>
+    <string name="settings_group_wrong">Valami nem jó?</string>
+    <string name="settings_check_box_sub">Internet, források, formátumok és ajánlott beállítások</string>
+    <string name="settings_moved_title">Megváltozott a beállítások menüje</string>
+    <string name="settings_moved_body">Minden megvan, csak kevesebb helyen. A beállítások keresője a régi neveket is megtalálja.</string>
+    <string name="settings_source_cards">Forráskártyák</string>
+</resources>

@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">A médiakiszolgálódról származó címek nem adhatók hozzá ehhez a könyvtárhoz. A mentésükhöz kapcsold be a szervernél a Kiegészítők metaadatainak használata beállítást.</string>
     <string name="library_source_servers">Szerverek</string>
     <string name="library_servers_empty_title">Nincsenek kiválasztott könyvtárak</string>
-    <string name="library_servers_empty_message">Válaszd ki a megjelenítendő könyvtárakat a Beállítások → Tartalom és felfedezés → Médiakiszolgálók menüpontban.</string>
+    <string name="library_servers_empty_message">Válaszd ki a megjelenítendő könyvtárakat a Beállítások → Médiakiszolgálók menüpontban.</string>
     <string name="library_server_load_failed">Nem sikerült betölteni: %1$s</string>
     <string name="servers_add_silo_description">Jelentkezz be kóddal a telefonodon vagy a Silo-jelszavaddal.</string>
     <string name="silo_setup_title">Silo hozzáadása</string>

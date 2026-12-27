@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">النص في Arc أصبح أكبر الآن</string>
+    <string name="text_size_notice_message">أصبحت الأسماء والأوصاف والأزرار أسهل في القراءة. كنت قد كبّرت Arc بنفسك، لذا قد يبدو كل شيء كبيرًا جدًا الآن. يمكنك تغيير ذلك في أي وقت من الإعدادات، ضمن %1$s.</string>
+    <string name="text_size_notice_keep">الإبقاء على حجمي</string>
+    <string name="text_size_notice_normal">استخدام الحجم العادي</string>
+</resources>

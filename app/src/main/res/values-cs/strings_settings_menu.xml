@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Účet a profily</string>
+    <string name="settings_menu_account_sub">Váš účet, kdo se dívá a vaše záloha</string>
+    <string name="settings_menu_look">Vzhled</string>
+    <string name="settings_menu_look_sub">Styl, barvy, velikost textu, jazyk a Atmosphere</string>
+    <string name="settings_menu_home">Domů a stránky</string>
+    <string name="settings_menu_home_sub">Řádky, plakáty, Pokračovat ve sledování, trailery a spoilery</string>
+    <string name="settings_menu_sources">Zdroje</string>
+    <string name="settings_menu_sources_sub">Kde Arc hledá a co vybírá</string>
+    <string name="settings_menu_playback_sub">Přehrávač, další epizoda, přeskakování a bufferování</string>
+    <string name="settings_menu_sound">Zvuk</string>
+    <string name="settings_menu_sound_sub">Jazyky, noční režim a reproduktory</string>
+    <string name="settings_menu_subtitles">Titulky</string>
+    <string name="settings_menu_subtitles_sub">Které, jak vypadají, časování a překlad</string>
+    <string name="settings_menu_picture">Obraz</string>
+    <string name="settings_menu_picture_sub">Snímková frekvence, Dolby Vision a HDR</string>
+    <string name="settings_menu_tracking">Sledování a hodnocení</string>
+    <string name="settings_menu_tracking_sub">Trackery, skóre a údaje o titulech</string>
+    <string name="settings_menu_help">Nápověda a systém</string>
+    <string name="settings_menu_help_sub">Nahlášení problému, kontrola zařízení, aktualizace a úložiště</string>
+    <string name="settings_group_where">Kde Arc hledá</string>
+    <string name="settings_group_picks">Co Arc vybírá</string>
+    <string name="settings_group_wrong">Něco je špatně?</string>
+    <string name="settings_check_box_sub">Internet, zdroje, formáty a doporučená nastavení</string>
+    <string name="settings_moved_title">Nabídka nastavení se změnila</string>
+    <string name="settings_moved_body">Všechno tu stále je, jen na méně místech. Hledání v Nastavení najde i staré názvy.</string>
+    <string name="settings_source_cards">Karty zdrojů</string>
+</resources>

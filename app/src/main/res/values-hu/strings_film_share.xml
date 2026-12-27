@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Megtekintés másik eszközön</string>
+    <string name="film_share_notification">A filmed másik eszközön is megnézhető</string>
+    <string name="film_share_from">%1$s · innen: %2$s</string>
+    <string name="film_share_scan">Olvasd be a kódot, vagy írd be ezt a címet bármelyik eszközön:</string>
+    <string name="film_share_apps">VLC-ben vagy Infuse-ban nyílik meg. Tévén: VLC, Új adatfolyam.</string>
+    <string name="film_share_limits">Csak otthoni hálózaton. Az utolsó használat után 15 perccel leáll.</string>
+    <string name="film_share_code">Kód, amely megnyitja a filmet egy másik eszközön</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">%d eszköz nézi</item>
+        <item quantity="other">%d eszköz nézi</item>
+    </plurals>
+    <string name="film_share_large">Wi-Fi-hez nagy ez a fájl: %1$s. A másik eszközön meg-megállhat töltés miatt.</string>
+    <string name="film_share_stay_open">A filmnek nyitva kell maradnia a tévén.</string>
+    <string name="film_share_refused">A szolgáltatás elutasította a második kapcsolatot. Zárd be a filmet a tévén, és próbáld újra.</string>
+    <string name="film_share_keep">Megosztás folytatása</string>
+    <string name="film_share_stop">Megosztás leállítása</string>
+    <string name="film_share_unavailable_title">Most nem lehet megosztani</string>
+    <string name="film_share_unavailable">Az Arc nem talált otthoni hálózatot vagy szabad kapcsolatot ezen a boxon. Ellenőrizd a kábelt vagy a Wi-Fi-t, és próbáld újra.</string>
+    <string name="film_share_over">A megosztás véget ért</string>
+    <string name="film_share_over_text">Új kódért nyisd meg újra: Megtekintés másik eszközön.</string>
+    <string name="film_share_page_at">A tévén itt tart: %1$s</string>
+    <string name="film_share_page_at_start">A tévén az elején tart</string>
+    <string name="film_share_page_continue_vlc">Folytatás VLC-ben</string>
+    <string name="film_share_page_continue_infuse">Folytatás Infuse-ban</string>
+    <string name="film_share_page_open_vlc">Megnyitás VLC-ben</string>
+    <string name="film_share_page_open_infuse">Megnyitás Infuse-ban</string>
+    <string name="film_share_page_beginning">Az elejétől VLC-ben</string>
+    <string name="film_share_page_other">Megnyitás másik lejátszóban</string>
+    <string name="film_share_page_copy">Link másolása</string>
+    <string name="film_share_page_copied">Másolva</string>
+    <string name="film_share_page_app_store">A VLC ingyenes az App Store-ban.</string>
+    <string name="film_share_page_play_store">A VLC ingyenes a Play Store-ban.</string>
+    <string name="film_share_page_wifi">Addig működik, amíg ez az eszköz a tévével azonos otthoni hálózaton van.</string>
+    <string name="film_share_page_apple">iPhone és iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Számítógép</string>
+    <string name="film_share_page_ended">Ez a link lejárt</string>
+    <string name="film_share_page_ended_text">Új kódért a tévén nyisd meg a Továbbiak menüt, és válaszd ezt: Megtekintés másik eszközön.</string>
+    <string name="film_share_page_wrong">Ez a cím hibás</string>
+    <string name="film_share_page_wrong_text">Ellenőrizd a címet a tévén, és írd be újra.</string>
+    <string name="film_share_page_blocked">Túl sok hibás próbálkozás. Inkább olvasd be a kódot a tévéről.</string>
+</resources>

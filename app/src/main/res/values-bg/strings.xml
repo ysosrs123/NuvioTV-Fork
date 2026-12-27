@@ -4714,9 +4714,9 @@
     <string name="proxy_failed_unreachable">Arc не можа да достигне проксито. Провери адреса, порта и типа.</string>
     <string name="proxy_failed_rejected">Проксито отхвърли потребителското име или паролата.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc не можа да достигне твоето прокси</string>
-    <string name="player_error_card_proxy_unreachable">Източниците минават през твоето прокси (%1$s), което не е достъпно, затова нищо не беше изпратено в обход. Провери проксито или изключи Прокси за източници от Настройки, Разширени.</string>
+    <string name="player_error_card_proxy_unreachable">Източниците минават през твоето прокси (%1$s), което не е достъпно, затова нищо не беше изпратено в обход. Провери проксито или изключи Прокси за източници от Настройки.</string>
     <string name="player_error_card_proxy_rejected_title">Проксито ти отхвърли Arc</string>
-    <string name="player_error_card_proxy_rejected">Проксито ти (%1$s) отхвърли потребителското име или паролата. Провери ги в Настройки, Разширени, Прокси за източници.</string>
+    <string name="player_error_card_proxy_rejected">Проксито ти (%1$s) отхвърли потребителското име или паролата. Провери ги в Настройки, Прокси за източници.</string>
     <string name="player_error_card_proxy_mpv_title">MPV не може да използва SOCKS5 прокси</string>
     <string name="player_error_card_proxy_mpv">Прокси за източници е зададено на SOCKS5, който плейърът MPV не може да използва, затова този източник не беше отворен. Пусни го с ExoPlayer или използвай HTTP прокси.</string>
 </resources>

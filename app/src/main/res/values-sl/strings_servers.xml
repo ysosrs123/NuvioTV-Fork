@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Naslovov z vašega medijskega strežnika ni mogoče dodati v to knjižnico. Za shranjevanje tukaj vklopite Uporabi metapodatke dodatkov za ta strežnik.</string>
     <string name="library_source_servers">Strežniki</string>
     <string name="library_servers_empty_title">Ni izbranih knjižnic</string>
-    <string name="library_servers_empty_message">Izberite knjižnice za prikaz v Nastavitvah pod Vsebina in odkrivanje, nato Medijski strežniki.</string>
+    <string name="library_servers_empty_message">Knjižnice za prikaz izberite v Nastavitvah, Medijski strežniki.</string>
     <string name="library_server_load_failed">%1$s ni bilo mogoče naložiti</string>
     <string name="servers_add_silo_description">Prijavite se s kodo na telefonu ali z geslom za Silo.</string>
     <string name="silo_setup_title">Dodaj Silo</string>

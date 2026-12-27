@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Ką užpildo TMDB</string>
+    <string name="settings_fold_tmdb_sub">Apipavidalinimas, aktoriai, anonsai ir tekstai</string>
+    <string name="settings_fold_everything">Viskas</string>
+    <string name="settings_fold_idle">Kai niekas nesinaudoja</string>
+    <string name="settings_fold_idle_sub">Pritemdyti ekraną arba rodyti paveikslėlius, kad niekas neįdegtų</string>
+    <string name="settings_fold_fine_tune">Tiksliau derinti šią išvaizdą</string>
+    <string name="settings_fold_fine_tune_sub">Stiklo spalva, matiškumas ir žiedas</string>
+</resources>

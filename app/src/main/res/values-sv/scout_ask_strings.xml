@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Svaret kunde inte läsas. Försök igen.</string>
     <string name="scout_question_error_nothing">Inga matchande titlar kom tillbaka. Försök fråga på ett annat sätt.</string>
     <string name="scout_question_error_rejected">Tjänsten avvisade förfrågan. Kontrollera inställningarna på telefonsidan.</string>
-    <string name="scout_question_error_daily_limit">Den här profilen nådde sin AI-dagsgräns. Scouts AI startar igen i morgon, eller ändra gränsen i Inställningar, Uppspelning, AI-dagsgräns.</string>
+    <string name="scout_question_error_daily_limit">Den här profilen nådde sin AI-dagsgräns. Scouts AI startar igen i morgon, eller ändra gränsen i Inställningar, AI-dagsgräns.</string>
     <string name="scout_web_title">Scout: fråga och AI-nyckel</string>
     <string name="scout_web_question_title">Fråga</string>
     <string name="scout_web_question_placeholder">Vad har du lust att titta på?</string>

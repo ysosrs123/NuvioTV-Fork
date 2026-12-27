@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Odgovora ni bilo mogoče prebrati. Poskusite znova.</string>
     <string name="scout_question_error_nothing">Ni bilo ustreznih naslovov. Poskusite vprašati drugače.</string>
     <string name="scout_question_error_rejected">Storitev je zahtevo zavrnila. Preverite nastavitve na strani v telefonu.</string>
-    <string name="scout_question_error_daily_limit">Ta profil je dosegel dnevno omejitev UI. UI v Scoutu spet deluje jutri, ali pa spremenite omejitev v Nastavitve, Predvajanje, Dnevna omejitev UI.</string>
+    <string name="scout_question_error_daily_limit">Ta profil je dosegel dnevno omejitev UI. UI v Scoutu spet deluje jutri, ali pa spremenite omejitev v Nastavitve, Dnevna omejitev UI.</string>
     <string name="scout_web_title">Scout: vprašanja in ključ UI</string>
     <string name="scout_web_question_title">Vprašaj</string>
     <string name="scout_web_question_placeholder">Kaj bi radi gledali?</string>

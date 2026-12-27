@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">सिनेमाघरों में: %1$s</string>
+    <string name="title_release_home_since">घर पर %1$s से उपलब्ध</string>
+    <string name="title_release_home_from">घर पर %1$s से</string>
+    <string name="title_release_home_unknown">घर पर देखने की तारीख अभी तय नहीं</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">Gesehene Filme und komplett gesehene Serien erscheinen nicht in den Reihen der Startseite, im Banner, in Collections und in Scout. Weiter ansehen ist nicht betroffen.</string>
+</resources>

@@ -125,7 +125,6 @@
     <string name="usenet_phone_none">Henüz yok.</string>
     <string name="usenet_phone_keep_secret">Kaydedildi. Korumak için boş bırakın.</string>
     <string name="usenet_phone_saved">TV\'de kaydedildi.</string>
-    <string name="usenet_phone_link_expired">Bu bağlantı artık geçerli değil. TV\'deki QR kodu tekrar tarayın.</string>
     <string name="usenet_phone_secret_needed">Şifreyi veya API anahtarını tekrar girin: kayıtlı olan yalnızca kaydedildiği sunucu için kullanılır.</string>
     <string name="usenet_phone_unavailable">TV bunu kaydedemedi. Usenet ayarlarını aynı profilde açık tutun ve tekrar deneyin.</string>
     <string name="usenet_sources_save_error">Usenet kaynakları yüklenemedi veya kaydedilemedi. Aygıt depolamasını kontrol edip tekrar deneyin.</string>

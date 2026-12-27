@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Svaret kunne ikke leses. Prøv igjen.</string>
     <string name="scout_question_error_nothing">Ingen passende titler kom tilbake. Prøv å spørre på en annen måte.</string>
     <string name="scout_question_error_rejected">Tjenesten avviste forespørselen. Sjekk innstillingene på telefonsiden.</string>
-    <string name="scout_question_error_daily_limit">Denne profilen nådde sin daglige KI-grense. Scouts KI starter igjen i morgen, eller endre grensen i Innstillinger, Avspilling, Daglig KI-grense.</string>
+    <string name="scout_question_error_daily_limit">Denne profilen nådde sin daglige KI-grense. Scouts KI starter igjen i morgen, eller endre grensen i Innstillinger, Daglig KI-grense.</string>
     <string name="scout_web_title">Scout: spør og KI-nøkkel</string>
     <string name="scout_web_question_title">Spør</string>
     <string name="scout_web_question_placeholder">Hva har du lyst til å se?</string>

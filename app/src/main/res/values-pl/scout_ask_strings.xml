@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Nie udało się odczytać odpowiedzi. Spróbuj ponownie.</string>
     <string name="scout_question_error_nothing">Nie zwrócono pasujących tytułów. Spróbuj zapytać inaczej.</string>
     <string name="scout_question_error_rejected">Usługa odrzuciła żądanie. Sprawdź ustawienia na stronie w telefonie.</string>
-    <string name="scout_question_error_daily_limit">Ten profil osiągnął dzienny limit AI. AI w Scout zadziała znowu jutro albo zmień limit w: Ustawienia, Odtwarzanie, Dzienny limit AI.</string>
+    <string name="scout_question_error_daily_limit">Ten profil osiągnął dzienny limit AI. AI w Scout zadziała znowu jutro albo zmień limit w: Ustawienia, Dzienny limit AI.</string>
     <string name="scout_web_title">Scout: pytania i klucz AI</string>
     <string name="scout_web_question_title">Zapytaj</string>
     <string name="scout_web_question_placeholder">Na co masz ochotę?</string>

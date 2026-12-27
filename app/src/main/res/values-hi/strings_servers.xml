@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">आपके मीडिया सर्वर के टाइटल इस लाइब्रेरी में नहीं जोड़े जा सकते। उन्हें यहाँ सेव करने के लिए सर्वर के लिए \"ऐडऑन मेटाडेटा इस्तेमाल करें\" चालू करें।</string>
     <string name="library_source_servers">सर्वर</string>
     <string name="library_servers_empty_title">कोई लाइब्रेरी नहीं चुनी गई</string>
-    <string name="library_servers_empty_message">कौन सी लाइब्रेरी दिखानी हैं, यह सेटिंग्स में Content &amp; Discovery के तहत मीडिया सर्वर में चुनें।</string>
+    <string name="library_servers_empty_message">कौन सी लाइब्रेरी दिखानी हैं, यह सेटिंग्स, मीडिया सर्वर में चुनें।</string>
     <string name="library_server_load_failed">%1$s लोड नहीं हो सका</string>
     <string name="servers_add_silo_description">अपने फ़ोन पर कोड से या अपने Silo पासवर्ड से साइन इन करें।</string>
     <string name="silo_setup_title">Silo जोड़ें</string>

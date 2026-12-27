@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Kaj dopolni TMDB</string>
+    <string name="settings_fold_tmdb_sub">Naslovnice, igralci, napovedniki in besedila</string>
+    <string name="settings_fold_everything">Vse</string>
+    <string name="settings_fold_idle">Ko ga nihče ne uporablja</string>
+    <string name="settings_fold_idle_sub">Zatemni zaslon ali prikaže slike, da se nič ne vžge v zaslon</string>
+    <string name="settings_fold_fine_tune">Natančna nastavitev tega videza</string>
+    <string name="settings_fold_fine_tune_sub">Barva stekla, motnost in obroč</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Cartões de fontes arrumados</string>
+    <string name="source_cards_tidy_sub">Imagem, som, idioma e tamanho no mesmo sítio em cada cartão</string>
+    <string name="source_cards_auto_sub">Arrumados, mas o AIOStreams e o texto que configuraste ficam como estão</string>
+    <string name="source_cards_always">Sempre arrumados</string>
+    <string name="source_cards_own">O texto do addon</string>
+    <string name="source_card_sample">Amostra</string>
+    <string name="source_card_burnt_in">Legendas embutidas</string>
+    <string name="source_card_upscale">Ampliado com IA</string>
+    <string name="source_card_dubbed">Dobrado</string>
+</resources>

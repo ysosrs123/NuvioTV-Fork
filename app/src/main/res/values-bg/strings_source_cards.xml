@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Подредени карти на източниците</string>
+    <string name="source_cards_tidy_sub">Картина, звук, език и размер на едно и също място на всяка карта</string>
+    <string name="source_cards_auto_sub">Подредени, но AIOStreams и текстът, който сте настроили сами, остават както са</string>
+    <string name="source_cards_always">Винаги подредени</string>
+    <string name="source_cards_own">Текстът на самата добавка</string>
+    <string name="source_card_sample">Откъс</string>
+    <string name="source_card_burnt_in">Вградени в картината субтитри</string>
+    <string name="source_card_upscale">Уголемено с AI</string>
+    <string name="source_card_dubbed">Дублирано</string>
+</resources>

@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Η απάντηση δεν μπόρεσε να διαβαστεί. Δοκιμάστε ξανά.</string>
     <string name="scout_question_error_nothing">Δεν επιστράφηκαν τίτλοι που να ταιριάζουν. Δοκιμάστε να ρωτήσετε αλλιώς.</string>
     <string name="scout_question_error_rejected">Η υπηρεσία απέρριψε το αίτημα. Ελέγξτε τις ρυθμίσεις στη σελίδα του κινητού.</string>
-    <string name="scout_question_error_daily_limit">Αυτό το προφίλ έφτασε το ημερήσιο όριο AI. Το AI του Scout ξεκινά ξανά αύριο, ή αλλάξτε το όριο στις Ρυθμίσεις, Αναπαραγωγή, Ημερήσιο όριο AI.</string>
+    <string name="scout_question_error_daily_limit">Αυτό το προφίλ έφτασε το ημερήσιο όριο AI. Το AI του Scout ξεκινά ξανά αύριο, ή αλλάξτε το όριο στις Ρυθμίσεις, Ημερήσιο όριο AI.</string>
     <string name="scout_web_title">Scout: ερωτήσεις και κλειδί AI</string>
     <string name="scout_web_question_title">Ρωτήστε</string>
     <string name="scout_web_question_placeholder">Τι θα θέλατε να δείτε;</string>

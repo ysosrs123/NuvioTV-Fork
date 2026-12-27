@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Fekete</string>
     <string name="ai_subs_bg_half">Félig fekete</string>
     <string name="ai_subs_no_english">Nincs angol felirat a fordításhoz</string>
-    <string name="ai_subs_needs_key">Előbb adj hozzá MI-kulcsot: Beállítások, Lejátszás, MI-kulcsok</string>
+    <string name="ai_subs_needs_key">Előbb adj hozzá MI-kulcsot: Beállítások, MI-kulcsok</string>
     <string name="ai_subs_second_failed">A felirat nem tölthető be</string>
     <string name="ai_subs_stop_bad_key">Az MI-fordítás leállt: a szolgáltatás elutasította a kulcsot</string>
     <string name="ai_subs_stop_allowance">Az MI-fordítás leállt: a kulcs ingyenes kerete vagy egyenlege elfogyott</string>
     <string name="ai_subs_stop_openrouter_credit">Az MI-fordítás szünetel: az OpenRouter egyenlege alacsony. Tölts fel egyenleget az openrouter.ai oldalon, majd kapcsold be újra a fordítást.</string>
-    <string name="ai_subs_stop_daily_limit">Az MI-fordítás szünetel: ez a profil elérte a napi %1$s korlátot. Módosítás: Beállítások, Lejátszás, MI napi korlát.</string>
+    <string name="ai_subs_stop_daily_limit">Az MI-fordítás szünetel: ez a profil elérte a napi %1$s korlátot. Módosítás: Beállítások, MI napi korlát.</string>
     <string name="ai_subs_auto_notice">Fordítás ide: %1$s, MI-vel (%2$s)</string>
     <string name="ai_subs_stop_models">Az MI-fordítás leállt: a szolgáltatás elutasította a modelljeit</string>
     <string name="ai_subs_stop_rejected">Az MI-fordítás leállt: a szolgáltatás elutasította a kérést</string>

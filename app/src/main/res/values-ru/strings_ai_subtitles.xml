@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Чёрный</string>
     <string name="ai_subs_bg_half">Полупрозрачный чёрный</string>
     <string name="ai_subs_no_english">Нет английских субтитров для перевода</string>
-    <string name="ai_subs_needs_key">Сначала добавьте ключ ИИ: Настройки, Воспроизведение, Ключи ИИ</string>
+    <string name="ai_subs_needs_key">Сначала добавьте ключ ИИ: Настройки, Ключи ИИ</string>
     <string name="ai_subs_second_failed">Не удалось загрузить эти субтитры</string>
     <string name="ai_subs_stop_bad_key">Перевод ИИ остановлен: сервис отклонил ключ</string>
     <string name="ai_subs_stop_allowance">Перевод ИИ остановлен: бесплатный лимит или кредит ключа исчерпан</string>
     <string name="ai_subs_stop_openrouter_credit">Перевод ИИ приостановлен: на балансе OpenRouter мало средств. Пополните баланс на openrouter.ai и снова включите перевод.</string>
-    <string name="ai_subs_stop_daily_limit">Перевод ИИ приостановлен: этот профиль достиг дневного лимита %1$s. Измените его: Настройки, Воспроизведение, Дневной лимит ИИ.</string>
+    <string name="ai_subs_stop_daily_limit">Перевод ИИ приостановлен: этот профиль достиг дневного лимита %1$s. Измените его: Настройки, Дневной лимит ИИ.</string>
     <string name="ai_subs_auto_notice">Перевод на %1$s с помощью ИИ (%2$s)</string>
     <string name="ai_subs_stop_models">Перевод ИИ остановлен: сервис отклонил модели</string>
     <string name="ai_subs_stop_rejected">Перевод ИИ остановлен: сервис отклонил запрос</string>

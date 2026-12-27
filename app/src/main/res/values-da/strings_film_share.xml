@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Se på en anden enhed</string>
+    <string name="film_share_notification">Din film kan ses på en anden enhed</string>
+    <string name="film_share_from">%1$s · fra %2$s</string>
+    <string name="film_share_scan">Scan koden, eller skriv denne adresse på en hvilken som helst enhed:</string>
+    <string name="film_share_apps">Åbner i VLC eller Infuse. På et TV: VLC, Ny stream.</string>
+    <string name="film_share_limits">Kun hjemmenetværk. Slutter 15 minutter efter sidste brug.</string>
+    <string name="film_share_code">Kode, der åbner filmen på en anden enhed</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">%d enhed ser med</item>
+        <item quantity="other">%d enheder ser med</item>
+    </plurals>
+    <string name="film_share_large">Filen er stor til Wi-Fi: %1$s. Afspilningen kan holde pause for at indlæse på den anden enhed.</string>
+    <string name="film_share_stay_open">Filmen skal forblive åben på TV\'et.</string>
+    <string name="film_share_refused">Tjenesten afviste en ekstra forbindelse. Luk filmen på TV\'et, og prøv igen.</string>
+    <string name="film_share_keep">Fortsæt deling</string>
+    <string name="film_share_stop">Stop deling</string>
+    <string name="film_share_unavailable_title">Kan ikke dele lige nu</string>
+    <string name="film_share_unavailable">Arc fandt ikke noget hjemmenetværk eller nogen ledig forbindelse på denne boks. Tjek kablet eller Wi-Fi, og prøv igen.</string>
+    <string name="film_share_over">Delingen er slut</string>
+    <string name="film_share_over_text">Åbn »Se på en anden enhed« igen for at få en ny kode.</string>
+    <string name="film_share_page_at">På TV\'et ved %1$s</string>
+    <string name="film_share_page_at_start">På TV\'et ved begyndelsen</string>
+    <string name="film_share_page_continue_vlc">Fortsæt i VLC</string>
+    <string name="film_share_page_continue_infuse">Fortsæt i Infuse</string>
+    <string name="film_share_page_open_vlc">Åbn i VLC</string>
+    <string name="film_share_page_open_infuse">Åbn i Infuse</string>
+    <string name="film_share_page_beginning">Fra begyndelsen i VLC</string>
+    <string name="film_share_page_other">Åbn i en anden afspiller</string>
+    <string name="film_share_page_copy">Kopiér link</string>
+    <string name="film_share_page_copied">Kopieret</string>
+    <string name="film_share_page_app_store">VLC er gratis i App Store.</string>
+    <string name="film_share_page_play_store">VLC er gratis i Play Store.</string>
+    <string name="film_share_page_wifi">Virker, så længe enheden er på samme hjemmenetværk som TV\'et.</string>
+    <string name="film_share_page_apple">iPhone og iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Computer</string>
+    <string name="film_share_page_ended">Linket er udløbet</string>
+    <string name="film_share_page_ended_text">På TV\'et skal du åbne »Mere« og vælge »Se på en anden enhed« for at få en ny kode.</string>
+    <string name="film_share_page_wrong">Adressen er ikke rigtig</string>
+    <string name="film_share_page_wrong_text">Tjek adressen på TV\'et, og skriv den igen.</string>
+    <string name="film_share_page_blocked">For mange forkerte forsøg. Scan i stedet koden på TV\'et.</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Акаунт и профили</string>
+    <string name="settings_menu_account_sub">Вашият акаунт, кой гледа и резервното копие</string>
+    <string name="settings_menu_look">Външен вид</string>
+    <string name="settings_menu_look_sub">Стил, цветове, размер на текста, език и Atmosphere</string>
+    <string name="settings_menu_home">Начало и страници</string>
+    <string name="settings_menu_home_sub">Редове, плакати, „Продължи гледането“, трейлъри и спойлери</string>
+    <string name="settings_menu_sources">Източници</string>
+    <string name="settings_menu_sources_sub">Къде търси Arc и какво избира</string>
+    <string name="settings_menu_playback_sub">Плейър, следващ епизод, пропускане и буфериране</string>
+    <string name="settings_menu_sound">Звук</string>
+    <string name="settings_menu_sound_sub">Езици, нощен режим и говорители</string>
+    <string name="settings_menu_subtitles">Субтитри</string>
+    <string name="settings_menu_subtitles_sub">Кои, как изглеждат, синхрон и превод</string>
+    <string name="settings_menu_picture">Картина</string>
+    <string name="settings_menu_picture_sub">Честота на кадрите, Dolby Vision и HDR</string>
+    <string name="settings_menu_tracking">Проследяване и оценки</string>
+    <string name="settings_menu_tracking_sub">Тракери, точки и данни за заглавията</string>
+    <string name="settings_menu_help">Помощ и система</string>
+    <string name="settings_menu_help_sub">Докладване на проблем, проверка на устройството, актуализации и памет</string>
+    <string name="settings_group_where">Къде търси Arc</string>
+    <string name="settings_group_picks">Какво избира Arc</string>
+    <string name="settings_group_wrong">Нещо не е наред?</string>
+    <string name="settings_check_box_sub">Интернет, източници, формати и препоръчани настройки</string>
+    <string name="settings_moved_title">Менюто с настройки е променено</string>
+    <string name="settings_moved_body">Всичко е още тук, на по-малко места. Търсенето в Настройки намира и старите имена.</string>
+    <string name="settings_source_cards">Карти на източниците</string>
+</resources>

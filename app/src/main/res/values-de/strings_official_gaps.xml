@@ -815,7 +815,7 @@
     <string name="supporters_since">Unterstützt Nuvio seit %1$s</string>
     <string name="supporters_since_unknown">Unterstützt Nuvio mit Stolz</string>
     <string name="theme_color_arctic_blue">Arktisblau</string>
-    <string name="theme_color_custom">Benutzerdefiniert</string>
+    <string name="theme_color_custom">Eigene</string>
     <string name="theme_color_gold">Gold</string>
     <string name="theme_color_graphite">Graphit</string>
     <string name="theme_color_jade">Jade</string>

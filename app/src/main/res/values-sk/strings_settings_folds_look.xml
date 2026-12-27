@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Čo dopĺňa TMDB</string>
+    <string name="settings_fold_tmdb_sub">Grafika, obsadenie, trailery a texty</string>
+    <string name="settings_fold_everything">Všetko</string>
+    <string name="settings_fold_idle">Keď ho nikto nepoužíva</string>
+    <string name="settings_fold_idle_sub">Stlmí obrazovku alebo ukáže obrázky, aby sa nič nevypálilo</string>
+    <string name="settings_fold_fine_tune">Doladiť tento vzhľad</string>
+    <string name="settings_fold_fine_tune_sub">Farba skla, matnosť a prstenec</string>
+</resources>

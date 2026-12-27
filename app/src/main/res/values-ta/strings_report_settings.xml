@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_item_settings">உங்கள் அமைப்புகள்</string>
+    <string name="report_item_settings_hint">மொழிகள், அட்ஆன்கள் மற்றும் சுயவிவரங்களின் எண்ணிக்கை</string>
+</resources>

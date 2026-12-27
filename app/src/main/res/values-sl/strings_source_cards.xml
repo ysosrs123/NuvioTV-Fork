@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Urejene kartice virov</string>
+    <string name="source_cards_tidy_sub">Slika, zvok, jezik in velikost na istem mestu na vsaki kartici</string>
+    <string name="source_cards_auto_sub">Urejene, vendar AIOStreams in besedilo, ki ste ga nastavili sami, ostaneta, kot sta</string>
+    <string name="source_cards_always">Vedno urejene</string>
+    <string name="source_cards_own">Besedilo samega dodatka</string>
+    <string name="source_card_sample">Vzorec</string>
+    <string name="source_card_burnt_in">Vžgani podnapisi</string>
+    <string name="source_card_upscale">Povečano z UI</string>
+    <string name="source_card_dubbed">Sinhronizirano</string>
+</resources>

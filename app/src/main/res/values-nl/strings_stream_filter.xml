@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Twee of meer audiotalen</string>
+    <string name="stream_filter_dubbed">Nagesynchroniseerd</string>
+    <string name="stream_filter_group">Releasegroep</string>
+    <string name="stream_filter_group_sub">Gevonden in deze lijst, meeste bestanden eerst</string>
+    <string name="stream_filter_group_unnamed">Geen groep genoemd</string>
+    <string name="stream_filter_group_any">Alle</string>
+    <string name="stream_filter_word">Een woord zoeken</string>
+    <string name="stream_filter_word_none">Geen</string>
+    <string name="stream_filter_word_set">‘%1$s’</string>
+    <string name="stream_filter_word_sub">In de bestandsnaam of de beschrijving van de add-on</string>
+    <string name="stream_filter_word_hint">Bijvoorbeeld: dual audio</string>
+    <string name="stream_filter_word_used">Eerder gebruikt</string>
+    <string name="stream_filter_word_found">In %1$d van %2$d streams</string>
+    <string name="stream_filter_word_not_found">In geen van deze streams. Controleer de spelling of probeer een korter woord.</string>
+</resources>

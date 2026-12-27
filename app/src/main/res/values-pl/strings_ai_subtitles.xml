@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Czarne</string>
     <string name="ai_subs_bg_half">Półprzezroczyste czarne</string>
     <string name="ai_subs_no_english">Brak angielskich napisów do przetłumaczenia</string>
-    <string name="ai_subs_needs_key">Najpierw dodaj klucz AI: Ustawienia, Odtwarzanie, Klucze AI</string>
+    <string name="ai_subs_needs_key">Najpierw dodaj klucz AI: Ustawienia, Klucze AI</string>
     <string name="ai_subs_second_failed">Nie udało się wczytać tych napisów</string>
     <string name="ai_subs_stop_bad_key">Tłumaczenie AI zatrzymane: usługa odrzuciła klucz</string>
     <string name="ai_subs_stop_allowance">Tłumaczenie AI zatrzymane: wyczerpano darmowy limit lub środki na koncie klucza</string>
     <string name="ai_subs_stop_openrouter_credit">Tłumaczenie AI wstrzymane: kończą się środki na koncie OpenRouter. Doładuj konto na openrouter.ai i włącz tłumaczenie ponownie.</string>
-    <string name="ai_subs_stop_daily_limit">Tłumaczenie AI wstrzymane: ten profil osiągnął dzienny limit %1$s. Zmienisz go w: Ustawienia, Odtwarzanie, Dzienny limit AI.</string>
+    <string name="ai_subs_stop_daily_limit">Tłumaczenie AI wstrzymane: ten profil osiągnął dzienny limit %1$s. Zmienisz go w: Ustawienia, Dzienny limit AI.</string>
     <string name="ai_subs_auto_notice">Tłumaczenie na: %1$s za pomocą AI (%2$s)</string>
     <string name="ai_subs_stop_models">Tłumaczenie AI zatrzymane: usługa odrzuciła modele</string>
     <string name="ai_subs_stop_rejected">Tłumaczenie AI zatrzymane: usługa odrzuciła żądanie</string>

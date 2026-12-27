@@ -125,7 +125,6 @@
     <string name="usenet_phone_none">Още няма.</string>
     <string name="usenet_phone_keep_secret">Запазено. Оставете празно, за да остане.</string>
     <string name="usenet_phone_saved">Запазено на телевизора.</string>
-    <string name="usenet_phone_link_expired">Тази връзка вече не е валидна. Сканирайте отново QR кода на телевизора.</string>
     <string name="usenet_phone_secret_needed">Въведете отново паролата или API ключа: запазеният се използва само за сървъра, за който е запазен.</string>
     <string name="usenet_phone_unavailable">Телевизорът не можа да запази това. Оставете настройките на Usenet отворени, в същия профил, и опитайте пак.</string>
     <string name="usenet_sources_save_error">Източниците от Usenet не можаха да се заредят или запазят. Проверете паметта на устройството и опитайте пак.</string>

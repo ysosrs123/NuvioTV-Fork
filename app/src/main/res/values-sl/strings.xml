@@ -3600,9 +3600,9 @@
     <string name="proxy_failed_unreachable">Arc ni mogel doseči proxyja. Preverite naslov, vrata in vrsto.</string>
     <string name="proxy_failed_rejected">Proxy je zavrnil uporabniško ime ali geslo.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc ni mogel doseči vašega proxyja</string>
-    <string name="player_error_card_proxy_unreachable">Streami potekajo prek vašega proxyja (%1$s), ki ga ni mogoče doseči, zato ni bilo nič poslano mimo njega. Preverite proxy ali izklopite Proxy za streame v Nastavitve, Napredno.</string>
+    <string name="player_error_card_proxy_unreachable">Streami potekajo prek vašega proxyja (%1$s), ki ga ni mogoče doseči, zato ni bilo nič poslano mimo njega. Preverite proxy ali izklopite Proxy za streame v Nastavitvah.</string>
     <string name="player_error_card_proxy_rejected_title">Vaš proxy je zavrnil Arc</string>
-    <string name="player_error_card_proxy_rejected">Vaš proxy (%1$s) je zavrnil uporabniško ime ali geslo. Preverite ju v Nastavitve, Napredno, Proxy za streame.</string>
+    <string name="player_error_card_proxy_rejected">Vaš proxy (%1$s) je zavrnil uporabniško ime ali geslo. Preverite ju v Nastavitve, Proxy za streame.</string>
     <string name="player_error_card_proxy_mpv_title">MPV ne more uporabljati proxyja SOCKS5</string>
     <string name="player_error_card_proxy_mpv">Proxy za streame je nastavljen na SOCKS5, ki ga predvajalnik MPV ne more uporabljati, zato ta vir ni bil odprt. Predvajajte z ExoPlayer ali uporabite proxy HTTP.</string>
     <string name="cw_next_up_short">Naslednja</string>

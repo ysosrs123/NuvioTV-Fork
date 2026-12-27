@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">TMDBで補う内容</string>
+    <string name="settings_fold_tmdb_sub">アートワーク、出演者、予告編、テキスト</string>
+    <string name="settings_fold_everything">すべて</string>
+    <string name="settings_fold_idle">誰も使っていないとき</string>
+    <string name="settings_fold_idle_sub">画面を暗くするかアートワークを表示して、焼き付きを防ぎます</string>
+    <string name="settings_fold_fine_tune">この見た目を微調整</string>
+    <string name="settings_fold_fine_tune_sub">ガラスの色、フロスト、リング</string>
+</resources>

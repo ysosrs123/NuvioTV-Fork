@@ -4658,9 +4658,9 @@
     <string name="proxy_failed_unreachable">Arc nepavyko pasiekti tarpinio serverio. Patikrinkite adresą, prievadą ir tipą.</string>
     <string name="proxy_failed_rejected">Tarpinis serveris atmetė naudotojo vardą arba slaptažodį.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc nepavyko pasiekti jūsų tarpinio serverio</string>
-    <string name="player_error_card_proxy_unreachable">Srautai eina per jūsų tarpinį serverį (%1$s), bet jo pasiekti nepavyksta, todėl niekas nebuvo siunčiama apeinant jį. Patikrinkite tarpinį serverį arba išjunkite „Srautų tarpinis serveris“ skiltyje Nustatymai, Išplėstiniai.</string>
+    <string name="player_error_card_proxy_unreachable">Srautai eina per jūsų tarpinį serverį (%1$s), bet jo pasiekti nepavyksta, todėl niekas nebuvo siunčiama apeinant jį. Patikrinkite tarpinį serverį arba išjunkite „Srautų tarpinis serveris“ skiltyje Nustatymai.</string>
     <string name="player_error_card_proxy_rejected_title">Jūsų tarpinis serveris atmetė Arc</string>
-    <string name="player_error_card_proxy_rejected">Jūsų tarpinis serveris (%1$s) atmetė naudotojo vardą arba slaptažodį. Patikrinkite juos skiltyje Nustatymai, Išplėstiniai, Srautų tarpinis serveris.</string>
+    <string name="player_error_card_proxy_rejected">Jūsų tarpinis serveris (%1$s) atmetė naudotojo vardą arba slaptažodį. Patikrinkite juos skiltyje Nustatymai, Srautų tarpinis serveris.</string>
     <string name="player_error_card_proxy_mpv_title">MPV negali naudoti SOCKS5 tarpinio serverio</string>
     <string name="player_error_card_proxy_mpv">Nustatytas SOCKS5 tarpinis serveris, kurio MPV grotuvas negali naudoti, todėl šis šaltinis neatidarytas. Leiskite per ExoPlayer arba naudokite HTTP tarpinį serverį.</string>
 </resources>

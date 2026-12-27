@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Žiūrėti kitame įrenginyje</string>
+    <string name="film_share_notification">Jūsų filmą galima žiūrėti kitame įrenginyje</string>
+    <string name="film_share_from">%1$s · nuo %2$s</string>
+    <string name="film_share_scan">Nuskaitykite kodą arba įveskite šį adresą bet kuriame įrenginyje:</string>
+    <string name="film_share_apps">Atidaroma per VLC arba Infuse. Televizoriuje: VLC, „Naujas srautas“.</string>
+    <string name="film_share_limits">Tik namų tinkle. Baigiasi praėjus 15 minučių nuo paskutinio naudojimo.</string>
+    <string name="film_share_code">Kodas, atveriantis filmą kitame įrenginyje</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">Žiūri %d įrenginys</item>
+        <item quantity="few">Žiūri %d įrenginiai</item>
+        <item quantity="many">Žiūri %d įrenginio</item>
+        <item quantity="other">Žiūri %d įrenginių</item>
+    </plurals>
+    <string name="film_share_large">Šis failas didelis Wi-Fi ryšiui: %1$s. Kitame įrenginyje jis gali stabčioti, kol įkeliama.</string>
+    <string name="film_share_stay_open">Filmas turi likti atidarytas televizoriuje.</string>
+    <string name="film_share_refused">Paslauga atmetė antrą ryšį. Uždarykite filmą televizoriuje ir bandykite dar kartą.</string>
+    <string name="film_share_keep">Bendrinti toliau</string>
+    <string name="film_share_stop">Nebebendrinti</string>
+    <string name="film_share_unavailable_title">Šiuo metu bendrinti negalima</string>
+    <string name="film_share_unavailable">Arc šiame priedėlyje nerado namų tinklo arba laisvo ryšio. Patikrinkite laidą arba Wi-Fi ir bandykite dar kartą.</string>
+    <string name="film_share_over">Bendrinimas baigtas</string>
+    <string name="film_share_over_text">Vėl atidarykite „Žiūrėti kitame įrenginyje“, kad gautumėte naują kodą.</string>
+    <string name="film_share_page_at">Televizoriuje: %1$s</string>
+    <string name="film_share_page_at_start">Televizoriuje: pradžioje</string>
+    <string name="film_share_page_continue_vlc">Tęsti per VLC</string>
+    <string name="film_share_page_continue_infuse">Tęsti per Infuse</string>
+    <string name="film_share_page_open_vlc">Atidaryti per VLC</string>
+    <string name="film_share_page_open_infuse">Atidaryti per Infuse</string>
+    <string name="film_share_page_beginning">Nuo pradžios per VLC</string>
+    <string name="film_share_page_other">Atidaryti kitame leistuve</string>
+    <string name="film_share_page_copy">Kopijuoti nuorodą</string>
+    <string name="film_share_page_copied">Nukopijuota</string>
+    <string name="film_share_page_app_store">VLC nemokama App Store parduotuvėje.</string>
+    <string name="film_share_page_play_store">VLC nemokama Play Store parduotuvėje.</string>
+    <string name="film_share_page_wifi">Veikia, kol šis įrenginys yra tame pačiame namų tinkle kaip televizorius.</string>
+    <string name="film_share_page_apple">iPhone ir iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Kompiuteris</string>
+    <string name="film_share_page_ended">Ši nuoroda nebegalioja</string>
+    <string name="film_share_page_ended_text">Televizoriuje atidarykite „Daugiau“ ir pasirinkite „Žiūrėti kitame įrenginyje“, kad gautumėte naują kodą.</string>
+    <string name="film_share_page_wrong">Šis adresas neteisingas</string>
+    <string name="film_share_page_wrong_text">Patikrinkite adresą televizoriuje ir įveskite jį dar kartą.</string>
+    <string name="film_share_page_blocked">Per daug klaidingų bandymų. Verčiau nuskaitykite kodą televizoriuje.</string>
+</resources>

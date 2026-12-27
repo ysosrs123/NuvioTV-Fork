@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Tonton di perangkat lain</string>
+    <string name="film_share_notification">Film Anda bisa ditonton di perangkat lain</string>
+    <string name="film_share_from">%1$s · mulai %2$s</string>
+    <string name="film_share_scan">Pindai kode, atau ketik alamat ini di perangkat apa pun:</string>
+    <string name="film_share_apps">Dibuka di VLC atau Infuse. Di TV: VLC, Stream baru.</string>
+    <string name="film_share_limits">Hanya jaringan rumah. Berakhir 15 menit setelah terakhir dipakai.</string>
+    <string name="film_share_code">Kode untuk membuka film di perangkat lain</string>
+    <plurals name="film_share_watching">
+        <item quantity="other">%d perangkat sedang menonton</item>
+    </plurals>
+    <string name="film_share_large">File ini besar untuk Wi-Fi: %1$s. Pemutaran di perangkat lain bisa terhenti untuk memuat.</string>
+    <string name="film_share_stay_open">Film ini harus tetap terbuka di TV.</string>
+    <string name="film_share_refused">Layanan menolak koneksi kedua. Tutup film di TV lalu coba lagi.</string>
+    <string name="film_share_keep">Lanjutkan berbagi</string>
+    <string name="film_share_stop">Berhenti berbagi</string>
+    <string name="film_share_unavailable_title">Belum bisa berbagi</string>
+    <string name="film_share_unavailable">Arc tidak menemukan jaringan rumah atau koneksi yang bebas di box ini. Periksa kabel atau Wi-Fi lalu coba lagi.</string>
+    <string name="film_share_over">Berbagi telah berakhir</string>
+    <string name="film_share_over_text">Buka lagi “Tonton di perangkat lain” untuk mendapat kode baru.</string>
+    <string name="film_share_page_at">Posisi di TV: %1$s</string>
+    <string name="film_share_page_at_start">Posisi di TV: bagian awal</string>
+    <string name="film_share_page_continue_vlc">Lanjutkan di VLC</string>
+    <string name="film_share_page_continue_infuse">Lanjutkan di Infuse</string>
+    <string name="film_share_page_open_vlc">Buka di VLC</string>
+    <string name="film_share_page_open_infuse">Buka di Infuse</string>
+    <string name="film_share_page_beginning">Dari awal di VLC</string>
+    <string name="film_share_page_other">Buka di pemutar lain</string>
+    <string name="film_share_page_copy">Salin tautan</string>
+    <string name="film_share_page_copied">Tersalin</string>
+    <string name="film_share_page_app_store">VLC gratis di App Store.</string>
+    <string name="film_share_page_play_store">VLC gratis di Play Store.</string>
+    <string name="film_share_page_wifi">Berfungsi selama perangkat ini berada di jaringan rumah yang sama dengan TV.</string>
+    <string name="film_share_page_apple">iPhone dan iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Komputer</string>
+    <string name="film_share_page_ended">Tautan ini sudah berakhir</string>
+    <string name="film_share_page_ended_text">Di TV, buka “Lainnya” dan pilih “Tonton di perangkat lain” untuk mendapat kode baru.</string>
+    <string name="film_share_page_wrong">Alamat ini salah</string>
+    <string name="film_share_page_wrong_text">Periksa alamat di TV lalu ketik lagi.</string>
+    <string name="film_share_page_blocked">Terlalu banyak percobaan salah. Pindai saja kode di TV.</string>
+</resources>

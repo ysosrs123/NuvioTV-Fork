@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Črna</string>
     <string name="ai_subs_bg_half">Polprosojna črna</string>
     <string name="ai_subs_no_english">Ni angleškega podnapisa za prevajanje</string>
-    <string name="ai_subs_needs_key">Najprej dodajte ključ UI: Nastavitve, Predvajanje, Ključi UI</string>
+    <string name="ai_subs_needs_key">Najprej dodajte ključ UI: Nastavitve, Ključi UI</string>
     <string name="ai_subs_second_failed">Podnapisa ni bilo mogoče naložiti</string>
     <string name="ai_subs_stop_bad_key">Prevajanje z UI ustavljeno: storitev je zavrnila ključ</string>
     <string name="ai_subs_stop_allowance">Prevajanje z UI ustavljeno: brezplačna kvota ali kredit ključa je porabljen</string>
     <string name="ai_subs_stop_openrouter_credit">Prevajanje z UI začasno ustavljeno: kredita na OpenRouter je malo. Dodajte kredit na openrouter.ai in znova vklopite prevajanje.</string>
-    <string name="ai_subs_stop_daily_limit">Prevajanje z UI začasno ustavljeno: ta profil je dosegel dnevno omejitev %1$s. Spremenite jo v Nastavitve, Predvajanje, Dnevna omejitev UI.</string>
+    <string name="ai_subs_stop_daily_limit">Prevajanje z UI začasno ustavljeno: ta profil je dosegel dnevno omejitev %1$s. Spremenite jo v Nastavitve, Dnevna omejitev UI.</string>
     <string name="ai_subs_auto_notice">Prevajanje v: %1$s z UI (%2$s)</string>
     <string name="ai_subs_stop_models">Prevajanje z UI ustavljeno: storitev je zavrnila svoje modele</string>
     <string name="ai_subs_stop_rejected">Prevajanje z UI ustavljeno: storitev je zavrnila zahtevo</string>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Carduri de surse ordonate</string>
+    <string name="source_cards_tidy_sub">Imagine, sunet, limbă și dimensiune în același loc pe fiecare card</string>
+    <string name="source_cards_auto_sub">Ordonate, dar AIOStreams și textul configurat de tine rămân așa cum sunt</string>
+    <string name="source_cards_always">Mereu ordonate</string>
+    <string name="source_cards_own">Textul propriu al addonului</string>
+    <string name="source_card_sample">Mostră</string>
+    <string name="source_card_burnt_in">Subtitrări încorporate în imagine</string>
+    <string name="source_card_upscale">Mărit cu AI</string>
+    <string name="source_card_dubbed">Dublat</string>
+</resources>

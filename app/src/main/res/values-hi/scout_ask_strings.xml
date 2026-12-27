@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">जवाब पढ़ा नहीं जा सका। फिर कोशिश करें।</string>
     <string name="scout_question_error_nothing">कोई मेल खाता टाइटल नहीं मिला। दूसरे तरीके से पूछकर देखें।</string>
     <string name="scout_question_error_rejected">सेवा ने अनुरोध अस्वीकार कर दिया। फ़ोन पेज पर सेटिंग्स जाँचें।</string>
-    <string name="scout_question_error_daily_limit">इस प्रोफ़ाइल की AI दैनिक सीमा पूरी हो गई। Scout का AI कल फिर चलेगा, या सीमा सेटिंग्स, प्लेबैक, AI दैनिक सीमा में बदलें।</string>
+    <string name="scout_question_error_daily_limit">इस प्रोफ़ाइल की AI दैनिक सीमा पूरी हो गई। Scout का AI कल फिर चलेगा, या सीमा सेटिंग्स, AI दैनिक सीमा में बदलें।</string>
     <string name="scout_web_title">Scout: पूछें और AI कुंजी</string>
     <string name="scout_web_question_title">पूछें</string>
     <string name="scout_web_question_placeholder">आपका क्या देखने का मन है?</string>

@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">שחור</string>
     <string name="ai_subs_bg_half">חצי שחור</string>
     <string name="ai_subs_no_english">אין כתובית באנגלית לתרגם ממנה</string>
-    <string name="ai_subs_needs_key">קודם הוסיפו מפתח AI: הגדרות, הפעלה, מפתחות AI</string>
+    <string name="ai_subs_needs_key">קודם הוסיפו מפתח AI: הגדרות, מפתחות AI</string>
     <string name="ai_subs_second_failed">לא ניתן לטעון את הכתובית</string>
     <string name="ai_subs_stop_bad_key">תרגום AI נעצר: השירות דחה את המפתח</string>
     <string name="ai_subs_stop_allowance">תרגום AI נעצר: המכסה החינמית או היתרה של המפתח נגמרה</string>
     <string name="ai_subs_stop_openrouter_credit">תרגום AI הושהה: הקרדיט ב-OpenRouter נמוך. הוסיפו קרדיט ב-openrouter.ai והפעילו את התרגום שוב.</string>
-    <string name="ai_subs_stop_daily_limit">תרגום AI הושהה: הפרופיל הזה הגיע למגבלה היומית של %1$s. אפשר לשנות בהגדרות, הפעלה, מגבלה יומית ל-AI.</string>
+    <string name="ai_subs_stop_daily_limit">תרגום AI הושהה: הפרופיל הזה הגיע למגבלה היומית של %1$s. אפשר לשנות בהגדרות, מגבלה יומית ל-AI.</string>
     <string name="ai_subs_auto_notice">מתרגם ל%1$s עם AI (%2$s)</string>
     <string name="ai_subs_stop_models">תרגום AI נעצר: השירות דחה את המודלים שלו</string>
     <string name="ai_subs_stop_rejected">תרגום AI נעצר: השירות דחה את הבקשה</string>

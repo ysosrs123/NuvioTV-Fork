@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Non è stato possibile leggere la risposta. Riprova.</string>
     <string name="scout_question_error_nothing">Non sono tornati titoli corrispondenti. Prova a chiedere in un altro modo.</string>
     <string name="scout_question_error_rejected">Il servizio ha rifiutato la richiesta. Controlla le impostazioni nella pagina sul telefono.</string>
-    <string name="scout_question_error_daily_limit">Questo profilo ha raggiunto il limite giornaliero AI. L\'AI di Scout riparte domani, oppure cambia il limite in Impostazioni, Riproduzione, Limite giornaliero AI.</string>
+    <string name="scout_question_error_daily_limit">Questo profilo ha raggiunto il limite giornaliero AI. L\'AI di Scout riparte domani, oppure cambia il limite in Impostazioni, Limite giornaliero AI.</string>
     <string name="scout_web_title">Scout: domande e chiave AI</string>
     <string name="scout_web_question_title">Chiedi</string>
     <string name="scout_web_question_placeholder">Cosa ti va di guardare?</string>

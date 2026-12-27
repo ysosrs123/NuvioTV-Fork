@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">Obejrzane filmy i w całości obejrzane seriale nie pojawiają się w wierszach strony głównej, w banerze, kolekcjach ani w Scout. Nie dotyczy to sekcji Kontynuuj oglądanie.</string>
+</resources>

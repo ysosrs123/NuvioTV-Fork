@@ -129,7 +129,6 @@
     <string name="usenet_phone_none">Kol kas nėra.</string>
     <string name="usenet_phone_keep_secret">Išsaugota. Palikite tuščią, kad išliktų.</string>
     <string name="usenet_phone_saved">Išsaugota televizoriuje.</string>
-    <string name="usenet_phone_link_expired">Ši nuoroda nebegalioja. Dar kartą nuskaitykite QR kodą televizoriuje.</string>
     <string name="usenet_phone_secret_needed">Dar kartą įveskite slaptažodį arba API raktą: išsaugotas naudojamas tik tam serveriui, kuriam buvo išsaugotas.</string>
     <string name="usenet_phone_unavailable">Televizoriui nepavyko to išsaugoti. Laikykite jo Usenet nustatymus atidarytus tame pačiame profilyje ir bandykite dar kartą.</string>
     <string name="usenet_sources_save_error">Nepavyko įkelti ar išsaugoti Usenet šaltinių. Patikrinkite įrenginio saugyklą ir bandykite dar kartą.</string>

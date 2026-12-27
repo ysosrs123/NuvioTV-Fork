@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Tekst u Arcu je sada veći</string>
+    <string name="text_size_notice_message">Nazivi, opisi i dugmad se lakše čitaju. Arc je već bio ručno uvećan, pa sada sve može izgledati preveliko. To možeš promijeniti u svakom trenutku u postavkama, pod %1$s.</string>
+    <string name="text_size_notice_keep">Zadrži moju veličinu</string>
+    <string name="text_size_notice_normal">Koristi uobičajenu veličinu</string>
+</resources>

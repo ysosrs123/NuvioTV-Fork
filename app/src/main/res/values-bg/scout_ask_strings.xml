@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Отговорът не можа да бъде прочетен. Опитайте отново.</string>
     <string name="scout_question_error_nothing">Не се върнаха подходящи заглавия. Опитайте да попитате по друг начин.</string>
     <string name="scout_question_error_rejected">Услугата отказа заявката. Проверете настройките на страницата в телефона.</string>
-    <string name="scout_question_error_daily_limit">Този профил достигна дневния си лимит за ИИ. ИИ на Scout продължава утре или променете лимита в Настройки, Възпроизвеждане, Дневен лимит за ИИ.</string>
+    <string name="scout_question_error_daily_limit">Този профил достигна дневния си лимит за ИИ. ИИ на Scout продължава утре или променете лимита в Настройки, Дневен лимит за ИИ.</string>
     <string name="scout_web_title">Scout: въпроси и ключ за ИИ</string>
     <string name="scout_web_question_title">Питай</string>
     <string name="scout_web_question_placeholder">Какво ви се гледа?</string>

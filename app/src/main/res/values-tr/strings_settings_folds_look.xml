@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">TMDB\'nin doldurdukları</string>
+    <string name="settings_fold_tmdb_sub">Görseller, oyuncular, fragmanlar ve metinler</string>
+    <string name="settings_fold_everything">Her şey</string>
+    <string name="settings_fold_idle">Kimse kullanmazken</string>
+    <string name="settings_fold_idle_sub">Ekranı karartır veya görseller gösterir, böylece ekranda iz kalmaz</string>
+    <string name="settings_fold_fine_tune">Bu görünüme ince ayar</string>
+    <string name="settings_fold_fine_tune_sub">Cam rengi, buzluluk ve halka</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">Sinemalarda: %1$s</string>
+    <string name="title_release_home_since">Evde: %1$s tarihinden beri</string>
+    <string name="title_release_home_from">Evde: %1$s tarihinden itibaren</string>
+    <string name="title_release_home_unknown">Evde izleme tarihi henüz belli değil</string>
+</resources>

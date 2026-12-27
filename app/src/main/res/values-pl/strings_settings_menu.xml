@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Konto i profile</string>
+    <string name="settings_menu_account_sub">Twoje konto, kto ogląda i kopia zapasowa</string>
+    <string name="settings_menu_look">Wygląd</string>
+    <string name="settings_menu_look_sub">Styl, kolory, rozmiar tekstu, język i Nastrój</string>
+    <string name="settings_menu_home">Ekran główny i strony</string>
+    <string name="settings_menu_home_sub">Rzędy, plakaty, Kontynuuj oglądanie, zwiastuny i spoilery</string>
+    <string name="settings_menu_sources">Źródła</string>
+    <string name="settings_menu_sources_sub">Gdzie Arc szuka i co wybiera</string>
+    <string name="settings_menu_playback_sub">Odtwarzacz, następny odcinek, pomijanie i buforowanie</string>
+    <string name="settings_menu_sound">Dźwięk</string>
+    <string name="settings_menu_sound_sub">Języki, tryb nocny i twoje głośniki</string>
+    <string name="settings_menu_subtitles">Napisy</string>
+    <string name="settings_menu_subtitles_sub">Które, jak wyglądają, synchronizacja i tłumaczenie</string>
+    <string name="settings_menu_picture">Obraz</string>
+    <string name="settings_menu_picture_sub">Częstotliwość klatek, Dolby Vision i HDR</string>
+    <string name="settings_menu_tracking">Śledzenie i oceny</string>
+    <string name="settings_menu_tracking_sub">Trackery, noty i informacje o tytułach</string>
+    <string name="settings_menu_help">Pomoc i system</string>
+    <string name="settings_menu_help_sub">Zgłoś problem, sprawdź urządzenie, aktualizacje i pamięć</string>
+    <string name="settings_group_where">Gdzie Arc szuka</string>
+    <string name="settings_group_picks">Co Arc wybiera</string>
+    <string name="settings_group_wrong">Coś nie działa?</string>
+    <string name="settings_check_box_sub">Internet, źródła, formaty i zalecane ustawienia</string>
+    <string name="settings_moved_title">Menu ustawień się zmieniło</string>
+    <string name="settings_moved_body">Wszystko nadal tu jest, w mniejszej liczbie miejsc. Wyszukiwanie w ustawieniach znajduje też stare nazwy.</string>
+    <string name="settings_source_cards">Karty źródeł</string>
+</resources>

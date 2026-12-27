@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Paskyra ir profiliai</string>
+    <string name="settings_menu_account_sub">Jūsų paskyra, kas žiūri ir atsarginė kopija</string>
+    <string name="settings_menu_look">Išvaizda</string>
+    <string name="settings_menu_look_sub">Stilius, spalvos, teksto dydis, kalba ir Atmosfera</string>
+    <string name="settings_menu_home">Pradžia ir puslapiai</string>
+    <string name="settings_menu_home_sub">Eilutės, plakatai, Tęsti žiūrėjimą, anonsai ir siužeto detalės</string>
+    <string name="settings_menu_sources">Šaltiniai</string>
+    <string name="settings_menu_sources_sub">Kur Arc ieško ir ką pasirenka</string>
+    <string name="settings_menu_playback_sub">Grotuvas, kita serija, praleidimas ir buferizavimas</string>
+    <string name="settings_menu_sound">Garsas</string>
+    <string name="settings_menu_sound_sub">Kalbos, naktinis režimas ir garsiakalbiai</string>
+    <string name="settings_menu_subtitles">Subtitrai</string>
+    <string name="settings_menu_subtitles_sub">Kurie, kaip atrodo, laikas ir vertimas</string>
+    <string name="settings_menu_picture">Vaizdas</string>
+    <string name="settings_menu_picture_sub">Kadrų dažnis, Dolby Vision ir HDR</string>
+    <string name="settings_menu_tracking">Stebėjimas ir įvertinimai</string>
+    <string name="settings_menu_tracking_sub">Stebėjimo paslaugos, balai ir informacija apie pavadinimus</string>
+    <string name="settings_menu_help">Pagalba ir sistema</string>
+    <string name="settings_menu_help_sub">Pranešimas apie problemą, įrenginio patikra, naujiniai ir saugykla</string>
+    <string name="settings_group_where">Kur Arc ieško</string>
+    <string name="settings_group_picks">Ką Arc pasirenka</string>
+    <string name="settings_group_wrong">Kažkas negerai?</string>
+    <string name="settings_check_box_sub">Internetas, šaltiniai, formatai ir rekomenduojami nustatymai</string>
+    <string name="settings_moved_title">Nustatymų meniu pasikeitė</string>
+    <string name="settings_moved_body">Viskas tebėra čia, tik mažiau vietų. Paieška nustatymuose randa ir senus pavadinimus.</string>
+    <string name="settings_source_cards">Šaltinių kortelės</string>
+</resources>

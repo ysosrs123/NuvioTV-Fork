@@ -11,7 +11,7 @@
     <string name="stream_choice_sound_subtitle">Nur der Ton. Ihre Bildauswahl bleibt gleich.</string>
     <string name="stream_choice_sound_dialog_subtitle">Arc behält das gewählte Bild und wählt dazu die beste Tonspur.</string>
     <string name="stream_choice_sound_automatic_value">Automatisch: %1$s</string>
-    <string name="stream_choice_tv">Was dieser Fernseher abspielt</string>
+    <string name="stream_choice_tv">Was dieser TV abspielt</string>
     <string name="stream_choice_tv_not_checked">Noch nicht geprüft</string>
     <string name="stream_choice_tv_checked_today">Heute geprüft</string>
     <plurals name="stream_choice_tv_checked_days">
@@ -27,7 +27,7 @@
     <string name="stream_choice_auto_play">Automatische Wiedergabe</string>
     <string name="stream_choice_advanced_rules">Erweiterte Regeln</string>
     <string name="stream_choice_advanced_rules_subtitle">Bevorzugte, erforderliche und ausgeblendete Listen, Release-Gruppen und Sortierung.</string>
-    <string name="stream_choice_sort_custom_subtitle">Reihenfolge der Stream-Liste. Beide sortierten Optionen folgen der Auflösungsreihenfolge in Ihren Erweiterten Regeln.</string>
+    <string name="stream_choice_sort_custom_subtitle">Reihenfolge der Stream-Liste. Sortiert wird nach der Auflösungsreihenfolge Ihrer Erweiterten Regeln.</string>
     <string name="stream_choice_advanced_rules_custom_only">Wird vom Stil „Benutzerdefiniert“ verwendet.</string>
     <string name="stream_style_recommended">Empfohlen für diesen Fernseher</string>
     <string name="stream_style_recommended_description">Das Beste, was dieser Fernseher und Ihr Audiosystem wirklich zeigen, im Rahmen Ihrer Internetgeschwindigkeit.</string>

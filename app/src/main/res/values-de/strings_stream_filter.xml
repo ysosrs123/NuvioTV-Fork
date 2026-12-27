@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Zwei oder mehr Tonsprachen</string>
+    <string name="stream_filter_dubbed">Synchronisiert</string>
+    <string name="stream_filter_group">Release-Gruppe</string>
+    <string name="stream_filter_group_sub">In dieser Liste gefunden, die meisten Dateien zuerst</string>
+    <string name="stream_filter_group_unnamed">Keine Gruppe genannt</string>
+    <string name="stream_filter_group_any">Alle</string>
+    <string name="stream_filter_word">Wort suchen</string>
+    <string name="stream_filter_word_none">Keins</string>
+    <string name="stream_filter_word_set">„%1$s“</string>
+    <string name="stream_filter_word_sub">Im Dateinamen oder in der Beschreibung des Add-ons</string>
+    <string name="stream_filter_word_hint">Zum Beispiel: dual audio</string>
+    <string name="stream_filter_word_used">Zuletzt verwendet</string>
+    <string name="stream_filter_word_found">In %1$d von %2$d Streams</string>
+    <string name="stream_filter_word_not_found">In keinem dieser Streams. Prüfen Sie die Schreibweise oder versuchen Sie ein kürzeres Wort.</string>
+</resources>

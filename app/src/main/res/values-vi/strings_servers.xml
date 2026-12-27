@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Không thể thêm nội dung từ máy chủ đa phương tiện vào thư viện này. Hãy bật Dùng siêu dữ liệu từ tiện ích cho máy chủ để lưu chúng tại đây.</string>
     <string name="library_source_servers">Máy chủ</string>
     <string name="library_servers_empty_title">Chưa chọn thư viện nào</string>
-    <string name="library_servers_empty_message">Chọn thư viện cần hiển thị trong Cài đặt, mục Nội dung &amp; Khám phá, rồi Máy chủ đa phương tiện.</string>
+    <string name="library_servers_empty_message">Chọn thư viện cần hiển thị trong Cài đặt, Máy chủ đa phương tiện.</string>
     <string name="library_server_load_failed">Không tải được %1$s</string>
     <string name="servers_add_silo_description">Đăng nhập bằng mã trên điện thoại hoặc bằng mật khẩu Silo.</string>
     <string name="silo_setup_title">Thêm Silo</string>

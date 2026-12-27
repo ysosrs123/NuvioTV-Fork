@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_plain">Arc यह सोर्स नहीं चला सका। कोई दूसरा सोर्स आज़माएँ।</string>
+</resources>

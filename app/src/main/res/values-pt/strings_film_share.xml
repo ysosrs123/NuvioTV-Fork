@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Ver noutro dispositivo</string>
+    <string name="film_share_notification">O teu filme pode ser visto noutro dispositivo</string>
+    <string name="film_share_from">%1$s · a partir de %2$s</string>
+    <string name="film_share_scan">Lê o código ou escreve este endereço em qualquer dispositivo:</string>
+    <string name="film_share_apps">Abre no VLC ou no Infuse. Numa TV: VLC, Nova transmissão.</string>
+    <string name="film_share_limits">Só na rede doméstica. Termina 15 minutos após a última utilização.</string>
+    <string name="film_share_code">Código que abre o filme noutro dispositivo</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">%d dispositivo a ver</item>
+        <item quantity="other">%d dispositivos a ver</item>
+    </plurals>
+    <string name="film_share_large">Este ficheiro é grande para Wi-Fi: %1$s. Pode parar para carregar no outro dispositivo.</string>
+    <string name="film_share_stay_open">Este filme tem de continuar aberto na TV.</string>
+    <string name="film_share_refused">O serviço recusou uma segunda ligação. Fecha o filme na TV e tenta novamente.</string>
+    <string name="film_share_keep">Continuar a partilhar</string>
+    <string name="film_share_stop">Parar de partilhar</string>
+    <string name="film_share_unavailable_title">Não é possível partilhar agora</string>
+    <string name="film_share_unavailable">O Arc não encontrou uma rede doméstica ou uma ligação livre neste dispositivo. Verifica o cabo ou o Wi-Fi e tenta novamente.</string>
+    <string name="film_share_over">A partilha terminou</string>
+    <string name="film_share_over_text">Abre novamente «Ver noutro dispositivo» para obter um novo código.</string>
+    <string name="film_share_page_at">Na TV vai em %1$s</string>
+    <string name="film_share_page_at_start">Na TV vai no início</string>
+    <string name="film_share_page_continue_vlc">Continuar no VLC</string>
+    <string name="film_share_page_continue_infuse">Continuar no Infuse</string>
+    <string name="film_share_page_open_vlc">Abrir no VLC</string>
+    <string name="film_share_page_open_infuse">Abrir no Infuse</string>
+    <string name="film_share_page_beginning">Do início no VLC</string>
+    <string name="film_share_page_other">Abrir noutro leitor</string>
+    <string name="film_share_page_copy">Copiar ligação</string>
+    <string name="film_share_page_copied">Copiada</string>
+    <string name="film_share_page_app_store">O VLC é gratuito na App Store.</string>
+    <string name="film_share_page_play_store">O VLC é gratuito na Play Store.</string>
+    <string name="film_share_page_wifi">Funciona enquanto este dispositivo estiver na mesma rede doméstica que a TV.</string>
+    <string name="film_share_page_apple">iPhone e iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Computador</string>
+    <string name="film_share_page_ended">Esta ligação terminou</string>
+    <string name="film_share_page_ended_text">Na TV, abre «Mais» e escolhe «Ver noutro dispositivo» para obter um novo código.</string>
+    <string name="film_share_page_wrong">Este endereço não está correto</string>
+    <string name="film_share_page_wrong_text">Verifica o endereço na TV e escreve-o novamente.</string>
+    <string name="film_share_page_blocked">Demasiadas tentativas erradas. Em vez disso, lê o código na TV.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">TMDB क्या-क्या भरता है</string>
+    <string name="settings_fold_tmdb_sub">आर्टवर्क, कलाकार, ट्रेलर और टेक्स्ट</string>
+    <string name="settings_fold_everything">सब कुछ</string>
+    <string name="settings_fold_idle">जब कोई इस्तेमाल न कर रहा हो</string>
+    <string name="settings_fold_idle_sub">स्क्रीन धीमी करें या आर्टवर्क दिखाएँ, ताकि स्क्रीन पर कोई छाप न पड़े</string>
+    <string name="settings_fold_fine_tune">इस लुक को बारीकी से सेट करें</string>
+    <string name="settings_fold_fine_tune_sub">ग्लास का रंग, फ़्रॉस्ट और रिंग</string>
+</resources>

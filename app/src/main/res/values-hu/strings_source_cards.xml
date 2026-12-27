@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Áttekinthető forráskártyák</string>
+    <string name="source_cards_tidy_sub">Kép, hang, nyelv és méret minden kártyán ugyanazon a helyen</string>
+    <string name="source_cards_auto_sub">Áttekinthető, de az AIOStreams és a saját magad által beállított szöveg marad, ahogy van</string>
+    <string name="source_cards_always">Mindig áttekinthető</string>
+    <string name="source_cards_own">A kiegészítő saját szövege</string>
+    <string name="source_card_sample">Minta</string>
+    <string name="source_card_burnt_in">Beégetett felirat</string>
+    <string name="source_card_upscale">AI-felskálázott</string>
+    <string name="source_card_dubbed">Szinkronizált</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">Les films vus et les séries entièrement vues sont retirés des rangées de l\'accueil, de la bannière, des collections et de Scout. Continuer à regarder n\'est pas concerné.</string>
+</resources>

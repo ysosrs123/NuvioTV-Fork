@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Yang diisi TMDB</string>
+    <string name="settings_fold_tmdb_sub">Gambar visual, pemeran, trailer, dan teks</string>
+    <string name="settings_fold_everything">Semua</string>
+    <string name="settings_fold_idle">Saat tidak ada yang memakai</string>
+    <string name="settings_fold_idle_sub">Redupkan layar atau tampilkan gambar, agar tidak ada yang membekas di layar</string>
+    <string name="settings_fold_fine_tune">Atur detail tampilan ini</string>
+    <string name="settings_fold_fine_tune_sub">Warna kaca, keburaman, dan cincin</string>
+</resources>

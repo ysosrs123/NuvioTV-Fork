@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Arc\'taki yazılar artık daha büyük</string>
+    <string name="text_size_notice_message">Adlar, açıklamalar ve düğmeler daha kolay okunuyor. Arc\'ı daha önce kendiniz büyütmüştünüz, bu yüzden artık her şey fazla büyük görünebilir. Bunu istediğiniz zaman Ayarlar\'da, %1$s altında değiştirebilirsiniz.</string>
+    <string name="text_size_notice_keep">Boyutumu koru</string>
+    <string name="text_size_notice_normal">Normal boyutu kullan</string>
+</resources>

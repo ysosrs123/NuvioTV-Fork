@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Охайні картки джерел</string>
+    <string name="source_cards_tidy_sub">Зображення, звук, мова й розмір на тому самому місці на кожній картці</string>
+    <string name="source_cards_auto_sub">Охайні, але AIOStreams і текст, який ви налаштували самі, залишаються як є</string>
+    <string name="source_cards_always">Завжди охайні</string>
+    <string name="source_cards_own">Текст самого адона</string>
+    <string name="source_card_sample">Фрагмент</string>
+    <string name="source_card_burnt_in">Вшиті у відео субтитри</string>
+    <string name="source_card_upscale">Збільшено ШІ</string>
+    <string name="source_card_dubbed">Дубльований</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Два или повече аудио езика</string>
+    <string name="stream_filter_dubbed">Дублирано</string>
+    <string name="stream_filter_group">Група на изданието</string>
+    <string name="stream_filter_group_sub">Намерени в този списък, първо тези с най-много файлове</string>
+    <string name="stream_filter_group_unnamed">Без посочена група</string>
+    <string name="stream_filter_group_any">Всички</string>
+    <string name="stream_filter_word">Търсене на дума</string>
+    <string name="stream_filter_word_none">Няма</string>
+    <string name="stream_filter_word_set">„%1$s“</string>
+    <string name="stream_filter_word_sub">В името на файла или в описанието на добавката</string>
+    <string name="stream_filter_word_hint">Например: dual audio</string>
+    <string name="stream_filter_word_used">Използвани преди</string>
+    <string name="stream_filter_word_found">В %1$d от %2$d стрийма</string>
+    <string name="stream_filter_word_not_found">Няма я в нито един от тези стриймове. Проверете правописа или опитайте с по-кратка дума.</string>
+</resources>

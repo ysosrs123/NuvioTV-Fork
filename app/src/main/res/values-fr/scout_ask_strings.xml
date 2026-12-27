@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">La réponse n\'a pas pu être lue. Réessayez.</string>
     <string name="scout_question_error_nothing">Aucun titre correspondant n\'est revenu. Essayez de poser la question autrement.</string>
     <string name="scout_question_error_rejected">Le service a refusé la demande. Vérifiez les réglages sur la page du téléphone.</string>
-    <string name="scout_question_error_daily_limit">Ce profil a atteint sa limite quotidienne IA. L\'IA de Scout reprend demain, ou modifiez la limite dans Paramètres, Lecture, Limite quotidienne IA.</string>
+    <string name="scout_question_error_daily_limit">Ce profil a atteint sa limite quotidienne IA. L\'IA de Scout reprend demain, ou modifiez la limite dans Paramètres, Limite quotidienne IA.</string>
     <string name="scout_web_title">Scout : question et clé d\'IA</string>
     <string name="scout_web_question_title">Demander</string>
     <string name="scout_web_question_placeholder">Qu\'avez-vous envie de regarder ?</string>

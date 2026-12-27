@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Răspunsul nu a putut fi citit. Încearcă din nou.</string>
     <string name="scout_question_error_nothing">Nu au revenit titluri potrivite. Încearcă să întrebi altfel.</string>
     <string name="scout_question_error_rejected">Serviciul a refuzat cererea. Verifică setările pe pagina din telefon.</string>
-    <string name="scout_question_error_daily_limit">Acest profil a atins limita zilnică de IA. IA din Scout pornește din nou mâine sau schimbă limita în Setări, Redare, Limită zilnică IA.</string>
+    <string name="scout_question_error_daily_limit">Acest profil a atins limita zilnică de IA. IA din Scout pornește din nou mâine sau schimbă limita în Setări, Limită zilnică IA.</string>
     <string name="scout_web_title">Scout: întrebări și cheie IA</string>
     <string name="scout_web_question_title">Întreabă</string>
     <string name="scout_web_question_placeholder">Ce ai chef să vezi?</string>

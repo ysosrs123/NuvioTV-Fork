@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">視聴済みの映画と全話視聴済みの番組を、ホームの行、バナー、コレクション、Scoutから除外します。「視聴を続ける」には影響しません。</string>
+</resources>

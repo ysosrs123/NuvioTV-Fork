@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">メディアサーバーのタイトルはこのライブラリに追加できません。ここに保存するには、サーバーの「アドオンのメタデータを使用」をオンにしてください。</string>
     <string name="library_source_servers">サーバー</string>
     <string name="library_servers_empty_title">ライブラリが選択されていません</string>
-    <string name="library_servers_empty_message">設定のコンテンツ &amp; ディスカバー、メディアサーバーで、表示するライブラリを選択してください。</string>
+    <string name="library_servers_empty_message">設定のメディアサーバーで、表示するライブラリを選択してください。</string>
     <string name="library_server_load_failed">%1$sを読み込めませんでした</string>
     <string name="servers_add_silo_description">スマートフォンでコードを使うか、Siloのパスワードでサインインします。</string>
     <string name="silo_setup_title">Siloを追加</string>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">अकाउंट और प्रोफ़ाइल</string>
+    <string name="settings_menu_account_sub">आपका अकाउंट, कौन देख रहा है और आपका बैकअप</string>
+    <string name="settings_menu_look">रूप-रंग</string>
+    <string name="settings_menu_look_sub">स्टाइल, रंग, अक्षरों का आकार, भाषा और माहौल</string>
+    <string name="settings_menu_home">होम और पेज</string>
+    <string name="settings_menu_home_sub">रो, पोस्टर, देखना जारी रखें, ट्रेलर और स्पॉइलर</string>
+    <string name="settings_menu_sources">सोर्स</string>
+    <string name="settings_menu_sources_sub">Arc कहाँ खोजता है और क्या चुनता है</string>
+    <string name="settings_menu_playback_sub">प्लेयर, अगला एपिसोड, स्किप करना और बफ़रिंग</string>
+    <string name="settings_menu_sound">आवाज़</string>
+    <string name="settings_menu_sound_sub">भाषाएँ, नाइट मोड और आपके स्पीकर</string>
+    <string name="settings_menu_subtitles">सबटाइटल</string>
+    <string name="settings_menu_subtitles_sub">कौन-से, कैसे दिखें, समय और अनुवाद</string>
+    <string name="settings_menu_picture">तस्वीर</string>
+    <string name="settings_menu_picture_sub">फ़्रेम रेट, Dolby Vision और HDR</string>
+    <string name="settings_menu_tracking">ट्रैकिंग और रेटिंग</string>
+    <string name="settings_menu_tracking_sub">ट्रैकर, स्कोर और टाइटल की जानकारी</string>
+    <string name="settings_menu_help">मदद और सिस्टम</string>
+    <string name="settings_menu_help_sub">समस्या की रिपोर्ट, बॉक्स की जाँच, अपडेट और स्टोरेज</string>
+    <string name="settings_group_where">Arc कहाँ खोजे</string>
+    <string name="settings_group_picks">Arc क्या चुने</string>
+    <string name="settings_group_wrong">कुछ गड़बड़ है?</string>
+    <string name="settings_check_box_sub">इंटरनेट, सोर्स, फ़ॉर्मेट और अनुशंसित सेटिंग्स</string>
+    <string name="settings_moved_title">सेटिंग्स मेन्यू बदल गया है</string>
+    <string name="settings_moved_body">सब कुछ अब भी यहीं है, कम जगहों में। सेटिंग्स में खोज पुराने नाम भी ढूँढ लेती है।</string>
+    <string name="settings_source_cards">सोर्स कार्ड</string>
+</resources>

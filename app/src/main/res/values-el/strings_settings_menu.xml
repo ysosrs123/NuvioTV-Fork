@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Λογαριασμός &amp; προφίλ</string>
+    <string name="settings_menu_account_sub">Ο λογαριασμός σας, ποιος βλέπει και το αντίγραφό σας</string>
+    <string name="settings_menu_look">Εμφάνιση</string>
+    <string name="settings_menu_look_sub">Στυλ, χρώματα, μέγεθος κειμένου, γλώσσα και Atmosphere</string>
+    <string name="settings_menu_home">Αρχική &amp; σελίδες</string>
+    <string name="settings_menu_home_sub">Γραμμές, αφίσες, Συνέχεια παρακολούθησης, τρέιλερ και σπόιλερ</string>
+    <string name="settings_menu_sources">Πηγές</string>
+    <string name="settings_menu_sources_sub">Πού ψάχνει το Arc και τι διαλέγει</string>
+    <string name="settings_menu_playback_sub">Ο player, το επόμενο επεισόδιο, οι παραλείψεις και το buffering</string>
+    <string name="settings_menu_sound">Ήχος</string>
+    <string name="settings_menu_sound_sub">Γλώσσες, νυχτερινή λειτουργία και τα ηχεία σας</string>
+    <string name="settings_menu_subtitles">Υπότιτλοι</string>
+    <string name="settings_menu_subtitles_sub">Ποιοι, πώς φαίνονται, χρονισμός και μετάφραση</string>
+    <string name="settings_menu_picture">Εικόνα</string>
+    <string name="settings_menu_picture_sub">Ρυθμός καρέ, Dolby Vision και HDR</string>
+    <string name="settings_menu_tracking">Παρακολούθηση &amp; βαθμολογίες</string>
+    <string name="settings_menu_tracking_sub">Trackers, βαθμοί και στοιχεία τίτλων</string>
+    <string name="settings_menu_help">Βοήθεια &amp; σύστημα</string>
+    <string name="settings_menu_help_sub">Αναφορά προβλήματος, έλεγχος συσκευής, ενημερώσεις και χώρος</string>
+    <string name="settings_group_where">Πού ψάχνει το Arc</string>
+    <string name="settings_group_picks">Τι διαλέγει το Arc</string>
+    <string name="settings_group_wrong">Κάτι δεν πάει καλά;</string>
+    <string name="settings_check_box_sub">Internet, πηγές, μορφές και προτεινόμενες ρυθμίσεις</string>
+    <string name="settings_moved_title">Το μενού ρυθμίσεων άλλαξε</string>
+    <string name="settings_moved_body">Όλα είναι ακόμη εδώ, σε λιγότερα σημεία. Η αναζήτηση στις Ρυθμίσεις βρίσκει και τα παλιά ονόματα.</string>
+    <string name="settings_source_cards">Κάρτες πηγών</string>
+</resources>

@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Чорний</string>
     <string name="ai_subs_bg_half">Напівпрозорий чорний</string>
     <string name="ai_subs_no_english">Немає англійських субтитрів для перекладу</string>
-    <string name="ai_subs_needs_key">Спершу додайте ключ ШІ: Налаштування, Відтворення, Ключі ШІ</string>
+    <string name="ai_subs_needs_key">Спершу додайте ключ ШІ: Налаштування, Ключі ШІ</string>
     <string name="ai_subs_second_failed">Не вдалося завантажити ці субтитри</string>
     <string name="ai_subs_stop_bad_key">Переклад ШІ зупинено: сервіс відхилив ключ</string>
     <string name="ai_subs_stop_allowance">Переклад ШІ зупинено: безкоштовний ліміт або кредит ключа вичерпано</string>
     <string name="ai_subs_stop_openrouter_credit">Переклад ШІ призупинено: на рахунку OpenRouter мало коштів. Поповніть рахунок на openrouter.ai і знову увімкніть переклад.</string>
-    <string name="ai_subs_stop_daily_limit">Переклад ШІ призупинено: цей профіль досяг денного ліміту %1$s. Змініть його: Налаштування, Відтворення, Денний ліміт ШІ.</string>
+    <string name="ai_subs_stop_daily_limit">Переклад ШІ призупинено: цей профіль досяг денного ліміту %1$s. Змініть його: Налаштування, Денний ліміт ШІ.</string>
     <string name="ai_subs_auto_notice">Переклад: %1$s, за допомогою ШІ (%2$s)</string>
     <string name="ai_subs_stop_models">Переклад ШІ зупинено: сервіс відхилив моделі</string>
     <string name="ai_subs_stop_rejected">Переклад ШІ зупинено: сервіс відхилив запит</string>

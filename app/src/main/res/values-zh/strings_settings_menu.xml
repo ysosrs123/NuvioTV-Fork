@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">账户与个人资料</string>
+    <string name="settings_menu_account_sub">你的账户、观看者和备份</string>
+    <string name="settings_menu_look">外观</string>
+    <string name="settings_menu_look_sub">样式、颜色、文字大小、语言和氛围</string>
+    <string name="settings_menu_home">首页与页面</string>
+    <string name="settings_menu_home_sub">行、海报、继续观看、预告片和剧透</string>
+    <string name="settings_menu_sources">来源</string>
+    <string name="settings_menu_sources_sub">Arc 在哪里查找，挑选什么</string>
+    <string name="settings_menu_playback_sub">播放器、下一集、跳过和缓冲</string>
+    <string name="settings_menu_sound">声音</string>
+    <string name="settings_menu_sound_sub">语言、夜间模式和扬声器</string>
+    <string name="settings_menu_subtitles">字幕</string>
+    <string name="settings_menu_subtitles_sub">选哪种、外观、时间和翻译</string>
+    <string name="settings_menu_picture">画面</string>
+    <string name="settings_menu_picture_sub">帧率、Dolby Vision 和 HDR</string>
+    <string name="settings_menu_tracking">追踪与评分</string>
+    <string name="settings_menu_tracking_sub">追踪服务、分数和作品信息</string>
+    <string name="settings_menu_help">帮助与系统</string>
+    <string name="settings_menu_help_sub">报告问题、检查设备、更新和存储空间</string>
+    <string name="settings_group_where">Arc 在哪里查找</string>
+    <string name="settings_group_picks">Arc 挑选什么</string>
+    <string name="settings_group_wrong">遇到问题？</string>
+    <string name="settings_check_box_sub">网络、来源、格式和推荐设置</string>
+    <string name="settings_moved_title">设置菜单已更改</string>
+    <string name="settings_moved_body">所有内容都还在，只是归到更少的地方。在设置中搜索旧名称也能找到。</string>
+    <string name="settings_source_cards">来源卡片</string>
+</resources>

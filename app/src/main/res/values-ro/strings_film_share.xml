@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Vizionează pe alt dispozitiv</string>
+    <string name="film_share_notification">Filmul tău poate fi vizionat pe alt dispozitiv</string>
+    <string name="film_share_from">%1$s · de la %2$s</string>
+    <string name="film_share_scan">Scanează codul sau tastează această adresă pe orice dispozitiv:</string>
+    <string name="film_share_apps">Se deschide în VLC sau Infuse. Pe un TV: VLC, Flux nou.</string>
+    <string name="film_share_limits">Doar în rețeaua de acasă. Se oprește la 15 minute după ultima folosire.</string>
+    <string name="film_share_code">Cod care deschide filmul pe alt dispozitiv</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">%d dispozitiv vizionează</item>
+        <item quantity="few">%d dispozitive vizionează</item>
+        <item quantity="other">%d de dispozitive vizionează</item>
+    </plurals>
+    <string name="film_share_large">Fișier mare pentru Wi-Fi: %1$s. Pe celălalt dispozitiv se poate opri ca să se încarce.</string>
+    <string name="film_share_stay_open">Filmul trebuie să rămână deschis pe TV.</string>
+    <string name="film_share_refused">Serviciul a refuzat a doua conexiune. Închide filmul pe TV și încearcă din nou.</string>
+    <string name="film_share_keep">Continuă partajarea</string>
+    <string name="film_share_stop">Oprește partajarea</string>
+    <string name="film_share_unavailable_title">Nu se poate partaja acum</string>
+    <string name="film_share_unavailable">Arc nu a găsit o rețea de acasă sau o conexiune liberă pe acest box. Verifică cablul sau Wi-Fi-ul și încearcă din nou.</string>
+    <string name="film_share_over">Partajarea s-a încheiat</string>
+    <string name="film_share_over_text">Deschide din nou Vizionează pe alt dispozitiv pentru un cod nou.</string>
+    <string name="film_share_page_at">Filmul de pe TV e la %1$s</string>
+    <string name="film_share_page_at_start">Filmul de pe TV e la început</string>
+    <string name="film_share_page_continue_vlc">Continuă în VLC</string>
+    <string name="film_share_page_continue_infuse">Continuă în Infuse</string>
+    <string name="film_share_page_open_vlc">Deschide în VLC</string>
+    <string name="film_share_page_open_infuse">Deschide în Infuse</string>
+    <string name="film_share_page_beginning">De la început în VLC</string>
+    <string name="film_share_page_other">Deschide în alt player</string>
+    <string name="film_share_page_copy">Copiază linkul</string>
+    <string name="film_share_page_copied">Copiat</string>
+    <string name="film_share_page_app_store">VLC este gratuit în App Store.</string>
+    <string name="film_share_page_play_store">VLC este gratuit în Play Store.</string>
+    <string name="film_share_page_wifi">Funcționează cât timp dispozitivul este în aceeași rețea de acasă ca TV-ul.</string>
+    <string name="film_share_page_apple">iPhone și iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Computer</string>
+    <string name="film_share_page_ended">Acest link a expirat</string>
+    <string name="film_share_page_ended_text">Pe TV, deschide Mai multe și alege Vizionează pe alt dispozitiv pentru un cod nou.</string>
+    <string name="film_share_page_wrong">Adresa nu este corectă</string>
+    <string name="film_share_page_wrong_text">Verifică adresa de pe TV și tasteaz-o din nou.</string>
+    <string name="film_share_page_blocked">Prea multe încercări greșite. Mai bine scanează codul de pe TV.</string>
+</resources>

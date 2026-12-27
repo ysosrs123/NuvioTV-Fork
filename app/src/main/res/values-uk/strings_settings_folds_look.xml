@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Що заповнює TMDB</string>
+    <string name="settings_fold_tmdb_sub">Зображення, актори, трейлери й тексти</string>
+    <string name="settings_fold_everything">Усе</string>
+    <string name="settings_fold_idle">Коли ніхто не користується</string>
+    <string name="settings_fold_idle_sub">Затемнювати екран або показувати зображення, щоб нічого не вигоріло</string>
+    <string name="settings_fold_fine_tune">Тонке налаштування цього вигляду</string>
+    <string name="settings_fold_fine_tune_sub">Колір скла, матовість і кільце</string>
+</resources>

@@ -2912,9 +2912,9 @@
     <string name="proxy_failed_unreachable">Arc nije mogao doći do proksija. Provjeri adresu, port i tip.</string>
     <string name="proxy_failed_rejected">Proksi je odbio korisničko ime ili lozinku.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc nije mogao doći do tvog proksija</string>
-    <string name="player_error_card_proxy_unreachable">Streamovi idu preko tvog proksija (%1$s), a on nije dostupan, pa ništa nije poslano mimo njega. Provjeri proksi ili isključi Proksi za streamove u Postavke, Napredno.</string>
+    <string name="player_error_card_proxy_unreachable">Streamovi idu preko tvog proksija (%1$s), a on nije dostupan, pa ništa nije poslano mimo njega. Provjeri proksi ili isključi Proksi za streamove u Postavkama.</string>
     <string name="player_error_card_proxy_rejected_title">Tvoj proksi je odbio Arc</string>
-    <string name="player_error_card_proxy_rejected">Tvoj proksi (%1$s) odbio je korisničko ime ili lozinku. Provjeri ih u Postavke, Napredno, Proksi za streamove.</string>
+    <string name="player_error_card_proxy_rejected">Tvoj proksi (%1$s) odbio je korisničko ime ili lozinku. Provjeri ih u Postavke, Proksi za streamove.</string>
     <string name="player_error_card_proxy_mpv_title">MPV ne može koristiti SOCKS5 proksi</string>
     <string name="player_error_card_proxy_mpv">Proksi za streamove je postavljen na SOCKS5, koji MPV player ne može koristiti, pa ovaj izvor nije otvoren. Pusti ga preko ExoPlayera ili koristi HTTP proksi.</string>
 </resources>

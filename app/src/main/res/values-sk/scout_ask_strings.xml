@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Odpoveď sa nepodarilo prečítať. Skúste to znova.</string>
     <string name="scout_question_error_nothing">Nevrátili sa žiadne zodpovedajúce tituly. Skúste sa opýtať inak.</string>
     <string name="scout_question_error_rejected">Služba požiadavku odmietla. Skontrolujte nastavenia na stránke v telefóne.</string>
-    <string name="scout_question_error_daily_limit">Tento profil dosiahol denný limit AI. AI v Scoute pobeží znova zajtra, alebo limit zmeníte v Nastavenia, Prehrávanie, Denný limit AI.</string>
+    <string name="scout_question_error_daily_limit">Tento profil dosiahol denný limit AI. AI v Scoute pobeží znova zajtra, alebo limit zmeníte v Nastavenia, Denný limit AI.</string>
     <string name="scout_web_title">Scout: otázky a kľúč AI</string>
     <string name="scout_web_question_title">Opýtať sa</string>
     <string name="scout_web_question_placeholder">Na čo máte chuť?</string>

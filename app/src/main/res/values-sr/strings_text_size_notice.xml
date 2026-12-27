@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Текст у Arc-у је сада већи</string>
+    <string name="text_size_notice_message">Називи, описи и дугмад се лакше читају. Arc је већ био ручно увећан, па сада све може да изгледа превелико. То можеш да промениш у сваком тренутку у подешавањима, под %1$s.</string>
+    <string name="text_size_notice_keep">Задржи моју величину</string>
+    <string name="text_size_notice_normal">Користи уобичајену величину</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">الحساب والملفات الشخصية</string>
+    <string name="settings_menu_account_sub">حسابك ومن يشاهد ونسختك الاحتياطية</string>
+    <string name="settings_menu_look">المظهر</string>
+    <string name="settings_menu_look_sub">النمط والألوان وحجم النص واللغة وAtmosphere</string>
+    <string name="settings_menu_home">الرئيسية والصفحات</string>
+    <string name="settings_menu_home_sub">الصفوف والملصقات ومتابعة المشاهدة والإعلانات وحرق الأحداث</string>
+    <string name="settings_menu_sources">المصادر</string>
+    <string name="settings_menu_sources_sub">أين يبحث Arc وماذا يختار</string>
+    <string name="settings_menu_playback_sub">المشغّل والحلقة التالية والتخطي والتخزين المؤقت</string>
+    <string name="settings_menu_sound">الصوت</string>
+    <string name="settings_menu_sound_sub">اللغات ووضع الليل وسماعاتك</string>
+    <string name="settings_menu_subtitles">الترجمة</string>
+    <string name="settings_menu_subtitles_sub">أي ترجمة وشكلها وتوقيتها وترجمتها الآلية</string>
+    <string name="settings_menu_picture">الصورة</string>
+    <string name="settings_menu_picture_sub">معدل الإطارات وDolby Vision وHDR</string>
+    <string name="settings_menu_tracking">التتبع والتقييمات</string>
+    <string name="settings_menu_tracking_sub">خدمات التتبع والدرجات وتفاصيل العناوين</string>
+    <string name="settings_menu_help">المساعدة والنظام</string>
+    <string name="settings_menu_help_sub">الإبلاغ عن مشكلة وفحص الجهاز والتحديثات والتخزين</string>
+    <string name="settings_group_where">أين يبحث Arc</string>
+    <string name="settings_group_picks">ماذا يختار Arc</string>
+    <string name="settings_group_wrong">هل هناك مشكلة؟</string>
+    <string name="settings_check_box_sub">الإنترنت والمصادر والصيغ والإعدادات الموصى بها</string>
+    <string name="settings_moved_title">تغيّرت قائمة الإعدادات</string>
+    <string name="settings_moved_body">كل شيء ما زال هنا، في أماكن أقل. والبحث في الإعدادات يجد الأسماء القديمة أيضًا.</string>
+    <string name="settings_source_cards">بطاقات المصادر</string>
+</resources>

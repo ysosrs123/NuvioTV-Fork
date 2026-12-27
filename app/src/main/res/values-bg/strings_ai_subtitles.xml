@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Черен</string>
     <string name="ai_subs_bg_half">Полупрозрачен черен</string>
     <string name="ai_subs_no_english">Няма английски субтитри за превод</string>
-    <string name="ai_subs_needs_key">Първо добавете ключ за ИИ: Настройки, Възпроизвеждане, Ключове за ИИ</string>
+    <string name="ai_subs_needs_key">Първо добавете ключ за ИИ: Настройки, Ключове за ИИ</string>
     <string name="ai_subs_second_failed">Тези субтитри не можаха да се заредят</string>
     <string name="ai_subs_stop_bad_key">Преводът от ИИ е спрян: услугата отхвърли ключа</string>
     <string name="ai_subs_stop_allowance">Преводът от ИИ е спрян: безплатният лимит или кредитът на ключа е изчерпан</string>
     <string name="ai_subs_stop_openrouter_credit">Преводът от ИИ е паузиран: кредитът в OpenRouter е нисък. Добавете кредит на openrouter.ai и включете превода отново.</string>
-    <string name="ai_subs_stop_daily_limit">Преводът от ИИ е паузиран: този профил достигна дневния си лимит от %1$s. Променете го в Настройки, Възпроизвеждане, Дневен лимит за ИИ.</string>
+    <string name="ai_subs_stop_daily_limit">Преводът от ИИ е паузиран: този профил достигна дневния си лимит от %1$s. Променете го в Настройки, Дневен лимит за ИИ.</string>
     <string name="ai_subs_auto_notice">Превод на %1$s с ИИ (%2$s)</string>
     <string name="ai_subs_stop_models">Преводът от ИИ е спрян: услугата отхвърли моделите</string>
     <string name="ai_subs_stop_rejected">Преводът от ИИ е спрян: услугата отхвърли заявката</string>

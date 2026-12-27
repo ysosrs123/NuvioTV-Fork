@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_plain">Arc לא הצליח לנגן את המקור הזה. כדאי לנסות מקור אחר.</string>
+</resources>

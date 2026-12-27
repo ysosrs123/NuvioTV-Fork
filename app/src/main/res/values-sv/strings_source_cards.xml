@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Prydliga källkort</string>
+    <string name="source_cards_tidy_sub">Bild, ljud, språk och storlek på samma plats på varje kort</string>
+    <string name="source_cards_auto_sub">Överskådliga, men AIOStreams och text du själv har ställt in förblir som de är</string>
+    <string name="source_cards_always">Alltid överskådliga</string>
+    <string name="source_cards_own">Tilläggets egen text</string>
+    <string name="source_card_sample">Provklipp</string>
+    <string name="source_card_burnt_in">Inbrända undertexter</string>
+    <string name="source_card_upscale">AI-uppskalad</string>
+    <string name="source_card_dubbed">Dubbad</string>
+</resources>

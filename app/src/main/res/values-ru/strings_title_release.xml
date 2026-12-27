@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">В кинотеатрах с %1$s</string>
+    <string name="title_release_home_since">Дома с %1$s</string>
+    <string name="title_release_home_from">Дома с %1$s</string>
+    <string name="title_release_home_unknown">Даты домашнего релиза пока нет</string>
+</resources>

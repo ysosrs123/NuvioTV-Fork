@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Наслови са вашег медијског сервера не могу да се додају у ову библиотеку. Укључите опцију Користи метаподатке додатака за тај сервер да бисте их овде сачували.</string>
     <string name="library_source_servers">Сервери</string>
     <string name="library_servers_empty_title">Нема изабраних библиотека</string>
-    <string name="library_servers_empty_message">Изаберите које библиотеке се приказују у Подешавањима, под Садржај и откривање, затим Медијски сервери.</string>
+    <string name="library_servers_empty_message">Изаберите које библиотеке се приказују у Подешавањима, Медијски сервери.</string>
     <string name="library_server_load_failed">Учитавање није успело: %1$s</string>
     <string name="servers_add_silo_description">Пријавите се помоћу кода на телефону или Silo лозинком.</string>
     <string name="silo_setup_title">Додај Silo</string>

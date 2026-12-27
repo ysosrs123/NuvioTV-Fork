@@ -3267,7 +3267,7 @@
     <string name="library_server_title_unsupported">আপনার মিডিয়া সার্ভার থেকে টাইটেলগুলো এই লাইব্রেরিতে যোগ করা যাবে না। সেগুলোকে এখানে সেভ করতে সার্ভারের জন্য \'অ্যাডন মেটাডেটা ব্যবহার করুন\' চালু করুন।</string>
     <string name="library_source_servers">সার্ভার</string>
     <string name="library_servers_empty_title">কোনো লাইব্রেরি নির্বাচন করা হয়নি</string>
-    <string name="library_servers_empty_message">সেটিংস-এ কন্টেন্ট ও ডিসকভারি-র অধীনে মিডিয়া সার্ভার থেকে কোন লাইব্রেরিগুলো দেখাবেন তা বাছুন।</string>
+    <string name="library_servers_empty_message">সেটিংস-এ মিডিয়া সার্ভার থেকে কোন লাইব্রেরিগুলো দেখাবেন তা বাছুন।</string>
     <string name="library_server_load_failed">%1$s লোড করা যায়নি</string>
     <string name="layout_show_library_badge">“লাইব্রেরিতে আছে” ব্যাজ দেখান</string>
     <string name="layout_show_library_badge_sub">লাইব্রেরিতে থাকা শিরোনামগুলোর পোস্টারে বুকমার্ক ব্যাজ দিয়ে চিহ্নিত করুন।</string>
@@ -3295,9 +3295,9 @@
     <string name="proxy_failed_unreachable">Arc প্রক্সিতে পৌঁছাতে পারেনি। ঠিকানা, পোর্ট ও ধরন পরীক্ষা করুন।</string>
     <string name="proxy_failed_rejected">প্রক্সি ব্যবহারকারীর নাম বা পাসওয়ার্ড প্রত্যাখ্যান করেছে।</string>
     <string name="player_error_card_proxy_unreachable_title">Arc আপনার প্রক্সিতে পৌঁছাতে পারেনি</string>
-    <string name="player_error_card_proxy_unreachable">স্ট্রিম আপনার প্রক্সির (%1$s) মাধ্যমে যায় এবং সেটিতে পৌঁছানো যাচ্ছে না, তাই প্রক্সি এড়িয়ে কিছু পাঠানো হয়নি। প্রক্সি পরীক্ষা করুন, অথবা সেটিংস, উন্নত-এ স্ট্রিম প্রক্সি বন্ধ করুন।</string>
+    <string name="player_error_card_proxy_unreachable">স্ট্রিম আপনার প্রক্সির (%1$s) মাধ্যমে যায় এবং সেটিতে পৌঁছানো যাচ্ছে না, তাই প্রক্সি এড়িয়ে কিছু পাঠানো হয়নি। প্রক্সি পরীক্ষা করুন, অথবা সেটিংস-এ স্ট্রিম প্রক্সি বন্ধ করুন।</string>
     <string name="player_error_card_proxy_rejected_title">আপনার প্রক্সি Arc-কে প্রত্যাখ্যান করেছে</string>
-    <string name="player_error_card_proxy_rejected">আপনার প্রক্সি (%1$s) ব্যবহারকারীর নাম বা পাসওয়ার্ড প্রত্যাখ্যান করেছে। সেটিংস, উন্নত, স্ট্রিম প্রক্সি-তে সেগুলো পরীক্ষা করুন।</string>
+    <string name="player_error_card_proxy_rejected">আপনার প্রক্সি (%1$s) ব্যবহারকারীর নাম বা পাসওয়ার্ড প্রত্যাখ্যান করেছে। সেটিংস, স্ট্রিম প্রক্সি-তে সেগুলো পরীক্ষা করুন।</string>
     <string name="player_error_card_proxy_mpv_title">MPV SOCKS5 প্রক্সি ব্যবহার করতে পারে না</string>
     <string name="player_error_card_proxy_mpv">স্ট্রিম প্রক্সি SOCKS5-এ সেট করা আছে, যা MPV প্লেয়ার ব্যবহার করতে পারে না, তাই এই সোর্স খোলা হয়নি। ExoPlayer দিয়ে চালান, অথবা HTTP প্রক্সি ব্যবহার করুন।</string>
 </resources>

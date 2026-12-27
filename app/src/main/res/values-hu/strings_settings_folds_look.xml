@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">Amit a TMDB tölt ki</string>
+    <string name="settings_fold_tmdb_sub">Képek, szereplők, előzetesek és szövegek</string>
+    <string name="settings_fold_everything">Minden</string>
+    <string name="settings_fold_idle">Amikor senki sem használja</string>
+    <string name="settings_fold_idle_sub">A képernyő elsötétítése vagy képek megjelenítése, hogy semmi ne égjen be</string>
+    <string name="settings_fold_fine_tune">A kinézet finomhangolása</string>
+    <string name="settings_fold_fine_tune_sub">Üveg színe, mattítás és a gyűrű</string>
+</resources>

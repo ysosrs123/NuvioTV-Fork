@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Besedilo v Arcu je zdaj večje</string>
+    <string name="text_size_notice_message">Imena, opisi in gumbi so lažje berljivi. Arc je bil že prej ročno povečan, zato je zdaj morda vse videti preveliko. To lahko kadar koli spremeniš v nastavitvah, pod %1$s.</string>
+    <string name="text_size_notice_keep">Ohrani mojo velikost</string>
+    <string name="text_size_notice_normal">Uporabi običajno velikost</string>
+</resources>

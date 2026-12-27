@@ -127,7 +127,6 @@
     <string name="usenet_phone_none">Још нема.</string>
     <string name="usenet_phone_keep_secret">Сачувано. Оставите празно да бисте задржали.</string>
     <string name="usenet_phone_saved">Сачувано на ТВ-у.</string>
-    <string name="usenet_phone_link_expired">Овај линк више не важи. Поново скенирајте QR код на ТВ-у.</string>
     <string name="usenet_phone_secret_needed">Поново унесите лозинку или API кључ: сачувани се користи само за сервер за који је сачуван.</string>
     <string name="usenet_phone_unavailable">ТВ није могао ово да сачува. Држите његова Usenet подешавања отворена, на истом профилу, и покушајте поново.</string>
     <string name="usenet_sources_save_error">Usenet изворе није могуће учитати ни сачувати. Проверите меморију уређаја и покушајте поново.</string>

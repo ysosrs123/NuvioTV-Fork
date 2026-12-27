@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Гледане на друго устройство</string>
+    <string name="film_share_notification">Вашият филм може да се гледа на друго устройство</string>
+    <string name="film_share_from">%1$s · от %2$s</string>
+    <string name="film_share_scan">Сканирайте кода или въведете този адрес на всяко устройство:</string>
+    <string name="film_share_apps">Отваря се във VLC или Infuse. На телевизор: VLC, „Нов поток“.</string>
+    <string name="film_share_limits">Само в домашната мрежа. Спира 15 минути след последната употреба.</string>
+    <string name="film_share_code">Код, който отваря филма на друго устройство</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">%d устройство гледа</item>
+        <item quantity="other">%d устройства гледат</item>
+    </plurals>
+    <string name="film_share_large">Този файл е голям за Wi-Fi: %1$s. Възможно е да спира за зареждане на другото устройство.</string>
+    <string name="film_share_stay_open">Филмът трябва да остане отворен на телевизора.</string>
+    <string name="film_share_refused">Услугата отказа втора връзка. Затворете филма на телевизора и опитайте отново.</string>
+    <string name="film_share_keep">Продължи споделянето</string>
+    <string name="film_share_stop">Спри споделянето</string>
+    <string name="film_share_unavailable_title">В момента не може да се сподели</string>
+    <string name="film_share_unavailable">Arc не откри домашна мрежа или свободна връзка на тази приставка. Проверете кабела или Wi-Fi и опитайте отново.</string>
+    <string name="film_share_over">Споделянето приключи</string>
+    <string name="film_share_over_text">Отворете отново „Гледане на друго устройство“ за нов код.</string>
+    <string name="film_share_page_at">На телевизора: %1$s</string>
+    <string name="film_share_page_at_start">На телевизора: в началото</string>
+    <string name="film_share_page_continue_vlc">Продължи във VLC</string>
+    <string name="film_share_page_continue_infuse">Продължи в Infuse</string>
+    <string name="film_share_page_open_vlc">Отвори във VLC</string>
+    <string name="film_share_page_open_infuse">Отвори в Infuse</string>
+    <string name="film_share_page_beginning">Отначало във VLC</string>
+    <string name="film_share_page_other">Отвори в друг плейър</string>
+    <string name="film_share_page_copy">Копирай връзката</string>
+    <string name="film_share_page_copied">Копирано</string>
+    <string name="film_share_page_app_store">VLC е безплатен в App Store.</string>
+    <string name="film_share_page_play_store">VLC е безплатен в Play Store.</string>
+    <string name="film_share_page_wifi">Работи, докато това устройство е в същата домашна мрежа като телевизора.</string>
+    <string name="film_share_page_apple">iPhone и iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Компютър</string>
+    <string name="film_share_page_ended">Тази връзка вече не е активна</string>
+    <string name="film_share_page_ended_text">На телевизора отворете „Още“ и изберете „Гледане на друго устройство“, за да получите нов код.</string>
+    <string name="film_share_page_wrong">Този адрес не е правилен</string>
+    <string name="film_share_page_wrong_text">Проверете адреса на телевизора и го въведете отново.</string>
+    <string name="film_share_page_blocked">Твърде много грешни опити. Вместо това сканирайте кода на телевизора.</string>
+</resources>

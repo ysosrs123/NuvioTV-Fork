@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Cont și profiluri</string>
+    <string name="settings_menu_account_sub">Contul tău, cine se uită și backupul</string>
+    <string name="settings_menu_look">Aspect</string>
+    <string name="settings_menu_look_sub">Stil, culori, mărimea textului, limbă și Atmosphere</string>
+    <string name="settings_menu_home">Acasă și pagini</string>
+    <string name="settings_menu_home_sub">Rânduri, postere, Continuă vizionarea, trailere și spoilere</string>
+    <string name="settings_menu_sources">Surse</string>
+    <string name="settings_menu_sources_sub">Unde caută Arc și ce alege</string>
+    <string name="settings_menu_playback_sub">Playerul, episodul următor, omiterea și buffering</string>
+    <string name="settings_menu_sound">Sunet</string>
+    <string name="settings_menu_sound_sub">Limbi, mod noapte și boxele tale</string>
+    <string name="settings_menu_subtitles">Subtitrări</string>
+    <string name="settings_menu_subtitles_sub">Care, cum arată, sincronizare și traducere</string>
+    <string name="settings_menu_picture">Imagine</string>
+    <string name="settings_menu_picture_sub">Rată de cadre, Dolby Vision și HDR</string>
+    <string name="settings_menu_tracking">Urmărire și evaluări</string>
+    <string name="settings_menu_tracking_sub">Trackere, scoruri și detalii despre titluri</string>
+    <string name="settings_menu_help">Ajutor și sistem</string>
+    <string name="settings_menu_help_sub">Raportează o problemă, verifică dispozitivul, actualizări și spațiu</string>
+    <string name="settings_group_where">Unde caută Arc</string>
+    <string name="settings_group_picks">Ce alege Arc</string>
+    <string name="settings_group_wrong">Ceva nu merge?</string>
+    <string name="settings_check_box_sub">Internet, surse, formate și setări recomandate</string>
+    <string name="settings_moved_title">Meniul de setări s-a schimbat</string>
+    <string name="settings_moved_body">Totul este încă aici, în mai puține locuri. Căutarea din Setări găsește și denumirile vechi.</string>
+    <string name="settings_source_cards">Carduri de surse</string>
+</resources>

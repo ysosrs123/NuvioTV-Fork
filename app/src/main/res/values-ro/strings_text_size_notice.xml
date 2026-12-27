@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Textul din Arc este acum mai mare</string>
+    <string name="text_size_notice_message">Numele, descrierile și butoanele se citesc mai ușor. Măriseși deja Arc, așa că acum totul poate părea prea mare. Poți schimba asta oricând în setări, la %1$s.</string>
+    <string name="text_size_notice_keep">Păstrează dimensiunea mea</string>
+    <string name="text_size_notice_normal">Folosește dimensiunea normală</string>
+</resources>

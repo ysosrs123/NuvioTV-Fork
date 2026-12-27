@@ -4737,9 +4737,9 @@
     <string name="proxy_failed_unreachable">Arc no pudo acceder al proxy. Comprueba la dirección, el puerto y el tipo.</string>
     <string name="proxy_failed_rejected">El proxy rechazó el usuario o la contraseña.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc no pudo acceder a tu proxy</string>
-    <string name="player_error_card_proxy_unreachable">Las fuentes pasan por tu proxy (%1$s) y no se puede acceder a él, así que no se envió nada por otra vía. Comprueba el proxy o desactiva Proxy para fuentes en Ajustes, Avanzado.</string>
+    <string name="player_error_card_proxy_unreachable">Las fuentes pasan por tu proxy (%1$s) y no se puede acceder a él, así que no se envió nada por otra vía. Comprueba el proxy o desactiva Proxy para fuentes en Ajustes.</string>
     <string name="player_error_card_proxy_rejected_title">Tu proxy rechazó a Arc</string>
-    <string name="player_error_card_proxy_rejected">Tu proxy (%1$s) rechazó el usuario o la contraseña. Compruébalos en Ajustes, Avanzado, Proxy para fuentes.</string>
+    <string name="player_error_card_proxy_rejected">Tu proxy (%1$s) rechazó el usuario o la contraseña. Compruébalos en Ajustes, Proxy para fuentes.</string>
     <string name="player_error_card_proxy_mpv_title">MPV no puede usar un proxy SOCKS5</string>
     <string name="player_error_card_proxy_mpv">Proxy para fuentes está configurado como SOCKS5, que el reproductor MPV no admite, así que no se abrió esta fuente. Reprodúcela con ExoPlayer o usa un proxy HTTP.</string>
     <string name="cw_premiere">Estreno</string>

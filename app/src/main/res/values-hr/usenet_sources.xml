@@ -127,7 +127,6 @@
     <string name="usenet_phone_none">Još ništa.</string>
     <string name="usenet_phone_keep_secret">Spremljeno. Ostavi prazno kako bi se zadržalo.</string>
     <string name="usenet_phone_saved">Spremljeno na TV-u.</string>
-    <string name="usenet_phone_link_expired">Ova poveznica više nije valjana. Ponovno skeniraj QR kôd na TV-u.</string>
     <string name="usenet_phone_secret_needed">Ponovno unesi lozinku ili API ključ: spremljeni se koristi samo za poslužitelj za koji je spremljen.</string>
     <string name="usenet_phone_unavailable">TV ovo nije mogao spremiti. Drži njegove Usenet postavke otvorenima, na istom profilu, i pokušaj ponovno.</string>
     <string name="usenet_sources_save_error">Nije moguće učitati ili spremiti Usenet izvore. Provjeri pohranu uređaja i pokušaj ponovno.</string>

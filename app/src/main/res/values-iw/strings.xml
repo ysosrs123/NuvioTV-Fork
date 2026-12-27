@@ -4816,9 +4816,9 @@
     <string name="proxy_failed_unreachable">Arc לא הצליח להגיע לפרוקסי. בדוק את הכתובת, הפורט והסוג.</string>
     <string name="proxy_failed_rejected">הפרוקסי דחה את שם המשתמש או הסיסמה.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc לא הצליח להגיע לפרוקסי שלך</string>
-    <string name="player_error_card_proxy_unreachable">המקורות עוברים דרך הפרוקסי שלך (%1$s) ואי אפשר להגיע אליו, ולכן שום דבר לא נשלח בעקיפתו. בדוק את הפרוקסי, או כבה את פרוקסי למקורות בהגדרות, מתקדם.</string>
+    <string name="player_error_card_proxy_unreachable">המקורות עוברים דרך הפרוקסי שלך (%1$s) ואי אפשר להגיע אליו, ולכן שום דבר לא נשלח בעקיפתו. בדוק את הפרוקסי, או כבה את פרוקסי למקורות בהגדרות.</string>
     <string name="player_error_card_proxy_rejected_title">הפרוקסי שלך דחה את Arc</string>
-    <string name="player_error_card_proxy_rejected">הפרוקסי שלך (%1$s) דחה את שם המשתמש או הסיסמה. בדוק אותם בהגדרות, מתקדם, פרוקסי למקורות.</string>
+    <string name="player_error_card_proxy_rejected">הפרוקסי שלך (%1$s) דחה את שם המשתמש או הסיסמה. בדוק אותם בהגדרות, פרוקסי למקורות.</string>
     <string name="player_error_card_proxy_mpv_title">MPV לא יכול להשתמש בפרוקסי SOCKS5</string>
     <string name="player_error_card_proxy_mpv">פרוקסי למקורות מוגדר ל-SOCKS5, שנגן MPV לא יכול להשתמש בו, ולכן המקור הזה לא נפתח. נגן אותו באמצעות ExoPlayer, או השתמש בפרוקסי HTTP.</string>
 </resources>

@@ -4800,9 +4800,9 @@
     <string name="proxy_failed_unreachable">Arc no pudo acceder al proxy. Revisa la dirección, el puerto y el tipo.</string>
     <string name="proxy_failed_rejected">El proxy rechazó el nombre de usuario o la contraseña.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc no pudo acceder a tu proxy</string>
-    <string name="player_error_card_proxy_unreachable">Los streams pasan por tu proxy (%1$s) y no se puede acceder a él, por lo que no se envió nada sin pasar por él. Revisa el proxy o desactiva Proxy de streaming en Configuración, Avanzado.</string>
+    <string name="player_error_card_proxy_unreachable">Los streams pasan por tu proxy (%1$s) y no se puede acceder a él, por lo que no se envió nada sin pasar por él. Revisa el proxy o desactiva Proxy de streaming en Configuración.</string>
     <string name="player_error_card_proxy_rejected_title">Tu proxy rechazó a Arc</string>
-    <string name="player_error_card_proxy_rejected">Tu proxy (%1$s) rechazó el nombre de usuario o la contraseña. Revísalos en Configuración, Avanzado, Proxy de streaming.</string>
+    <string name="player_error_card_proxy_rejected">Tu proxy (%1$s) rechazó el nombre de usuario o la contraseña. Revísalos en Configuración, Proxy de streaming.</string>
     <string name="player_error_card_proxy_mpv_title">MPV no puede usar un proxy SOCKS5</string>
     <string name="player_error_card_proxy_mpv">Proxy de streaming está configurado en SOCKS5, que el reproductor MPV no puede usar, así que no se abrió esta fuente. Reprodúcela con ExoPlayer o usa un proxy HTTP.</string>
     <string name="cd_in_library">En tu biblioteca</string>

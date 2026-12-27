@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_nothing">Nenhuma fonte corresponde a este filtro</string>
+</resources>

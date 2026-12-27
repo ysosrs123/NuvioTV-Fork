@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">لا يمكن إضافة عناوين خادم الوسائط إلى هذه المكتبة. فعّل استخدام البيانات الوصفية للإضافات للخادم لحفظها هنا.</string>
     <string name="library_source_servers">الخوادم</string>
     <string name="library_servers_empty_title">لم تُحدَّد مكتبات</string>
-    <string name="library_servers_empty_message">اختر المكتبات التي تريد عرضها في الإعدادات، ضمن المحتوى والاستكشاف، ثم خوادم الوسائط.</string>
+    <string name="library_servers_empty_message">اختر المكتبات التي تريد عرضها في الإعدادات، خوادم الوسائط.</string>
     <string name="library_server_load_failed">تعذّر تحميل %1$s</string>
     <string name="servers_add_silo_description">سجّل الدخول برمز على هاتفك، أو بكلمة مرور Silo.</string>
     <string name="silo_setup_title">إضافة Silo</string>

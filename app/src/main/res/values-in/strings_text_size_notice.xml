@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Teks di Arc sekarang lebih besar</string>
+    <string name="text_size_notice_message">Nama, deskripsi, dan tombol lebih mudah dibaca. Anda sudah pernah memperbesar Arc, jadi sekarang semuanya mungkin tampak terlalu besar. Anda bisa mengubahnya kapan saja di Pengaturan, pada %1$s.</string>
+    <string name="text_size_notice_keep">Pertahankan ukuran saya</string>
+    <string name="text_size_notice_normal">Gunakan ukuran normal</string>
+</resources>

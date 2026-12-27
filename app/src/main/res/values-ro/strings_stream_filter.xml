@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Două sau mai multe limbi audio</string>
+    <string name="stream_filter_dubbed">Dublat</string>
+    <string name="stream_filter_group">Grup de release</string>
+    <string name="stream_filter_group_sub">Găsite în această listă, întâi cele cu cele mai multe fișiere</string>
+    <string name="stream_filter_group_unnamed">Niciun grup menționat</string>
+    <string name="stream_filter_group_any">Oricare</string>
+    <string name="stream_filter_word">Caută un cuvânt</string>
+    <string name="stream_filter_word_none">Niciunul</string>
+    <string name="stream_filter_word_set">„%1$s”</string>
+    <string name="stream_filter_word_sub">În numele fișierului sau în descrierea addon-ului</string>
+    <string name="stream_filter_word_hint">De exemplu: dual audio</string>
+    <string name="stream_filter_word_used">Folosite anterior</string>
+    <string name="stream_filter_word_found">În %1$d din %2$d stream-uri</string>
+    <string name="stream_filter_word_not_found">Nu apare în niciunul dintre aceste stream-uri. Verifică ortografia sau încearcă un cuvânt mai scurt.</string>
+</resources>

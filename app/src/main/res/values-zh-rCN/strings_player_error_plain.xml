@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_plain">Arc 无法播放此来源。请尝试其他来源。</string>
+</resources>

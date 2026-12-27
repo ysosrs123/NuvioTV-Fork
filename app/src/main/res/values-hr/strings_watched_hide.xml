@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">Pogledani filmovi i potpuno pogledane serije izostavljaju se iz redova na početnoj, iz banera, kolekcija i Scouta. Nastavi gledati se ne mijenja.</string>
+</resources>

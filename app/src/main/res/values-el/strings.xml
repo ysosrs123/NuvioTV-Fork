@@ -4735,9 +4735,9 @@
     <string name="proxy_failed_unreachable">Το Arc δεν μπόρεσε να φτάσει στο πρόξι. Ελέγξτε τη διεύθυνση, τη θύρα και τον τύπο.</string>
     <string name="proxy_failed_rejected">Το πρόξι απέρριψε το όνομα χρήστη ή τον κωδικό πρόσβασης.</string>
     <string name="player_error_card_proxy_unreachable_title">Το Arc δεν μπόρεσε να φτάσει στο πρόξι σας</string>
-    <string name="player_error_card_proxy_unreachable">Οι ροές περνούν μέσω του πρόξι σας (%1$s) και δεν είναι προσβάσιμο, επομένως δεν στάλθηκε τίποτα παρακάμπτοντάς το. Ελέγξτε το πρόξι ή απενεργοποιήστε το Πρόξι ροών στις Ρυθμίσεις, Για προχωρημένους.</string>
+    <string name="player_error_card_proxy_unreachable">Οι ροές περνούν μέσω του πρόξι σας (%1$s) και δεν είναι προσβάσιμο, επομένως δεν στάλθηκε τίποτα παρακάμπτοντάς το. Ελέγξτε το πρόξι ή απενεργοποιήστε το Πρόξι ροών στις Ρυθμίσεις.</string>
     <string name="player_error_card_proxy_rejected_title">Το πρόξι σας απέρριψε το Arc</string>
-    <string name="player_error_card_proxy_rejected">Το πρόξι σας (%1$s) απέρριψε το όνομα χρήστη ή τον κωδικό πρόσβασης. Ελέγξτε τα στις Ρυθμίσεις, Για προχωρημένους, Πρόξι ροών.</string>
+    <string name="player_error_card_proxy_rejected">Το πρόξι σας (%1$s) απέρριψε το όνομα χρήστη ή τον κωδικό πρόσβασης. Ελέγξτε τα στις Ρυθμίσεις, Πρόξι ροών.</string>
     <string name="player_error_card_proxy_mpv_title">Το MPV δεν μπορεί να χρησιμοποιήσει πρόξι SOCKS5</string>
     <string name="player_error_card_proxy_mpv">Το Πρόξι ροών έχει οριστεί σε SOCKS5, που το πρόγραμμα αναπαραγωγής MPV δεν μπορεί να χρησιμοποιήσει, οπότε αυτή η πηγή δεν άνοιξε. Αναπαράγετε την με ExoPlayer ή χρησιμοποιήστε πρόξι HTTP.</string>
 </resources>

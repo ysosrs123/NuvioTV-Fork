@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Аккуратные карточки источников</string>
+    <string name="source_cards_tidy_sub">Изображение, звук, язык и размер на одном и том же месте на каждой карточке</string>
+    <string name="source_cards_auto_sub">Аккуратные, но AIOStreams и текст, который вы настроили сами, остаются как есть</string>
+    <string name="source_cards_always">Всегда аккуратные</string>
+    <string name="source_cards_own">Текст самого аддона</string>
+    <string name="source_card_sample">Фрагмент</string>
+    <string name="source_card_burnt_in">Вшитые в видео субтитры</string>
+    <string name="source_card_upscale">Увеличено ИИ</string>
+    <string name="source_card_dubbed">Дублированный</string>
+</resources>

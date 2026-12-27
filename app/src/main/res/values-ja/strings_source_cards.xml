@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">ソースカードを整理して表示</string>
+    <string name="source_cards_tidy_sub">映像、音声、言語、サイズをすべてのカードで同じ位置に表示します</string>
+    <string name="source_cards_auto_sub">整理して表示します。ただし、AIOStreamsと自分で設定したテキストはそのまま残ります</string>
+    <string name="source_cards_always">常に整理して表示</string>
+    <string name="source_cards_own">アドオンの元のテキスト</string>
+    <string name="source_card_sample">サンプル</string>
+    <string name="source_card_burnt_in">焼き付け字幕</string>
+    <string name="source_card_upscale">AIアップスケール</string>
+    <string name="source_card_dubbed">吹き替え</string>
+</resources>

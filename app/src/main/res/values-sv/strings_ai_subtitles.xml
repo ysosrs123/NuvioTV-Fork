@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Svart</string>
     <string name="ai_subs_bg_half">Halvsvart</string>
     <string name="ai_subs_no_english">Ingen engelsk undertext att översätta från</string>
-    <string name="ai_subs_needs_key">Lägg först till en AI-nyckel: Inställningar, Uppspelning, AI-nycklar</string>
+    <string name="ai_subs_needs_key">Lägg först till en AI-nyckel: Inställningar, AI-nycklar</string>
     <string name="ai_subs_second_failed">Det gick inte att läsa in undertexten</string>
     <string name="ai_subs_stop_bad_key">AI-översättningen stoppades: tjänsten avvisade nyckeln</string>
     <string name="ai_subs_stop_allowance">AI-översättningen stoppades: nyckelns gratisutrymme eller tillgodohavande är slut</string>
     <string name="ai_subs_stop_openrouter_credit">AI-översättningen pausades: OpenRouter-krediten är låg. Lägg till kredit på openrouter.ai och slå på översättningen igen.</string>
-    <string name="ai_subs_stop_daily_limit">AI-översättningen pausades: den här profilen nådde sin dagsgräns på %1$s. Ändra den i Inställningar, Uppspelning, AI-dagsgräns.</string>
+    <string name="ai_subs_stop_daily_limit">AI-översättningen pausades: den här profilen nådde sin dagsgräns på %1$s. Ändra den i Inställningar, AI-dagsgräns.</string>
     <string name="ai_subs_auto_notice">Översätter till %1$s med AI (%2$s)</string>
     <string name="ai_subs_stop_models">AI-översättningen stoppades: tjänsten avvisade modellerna</string>
     <string name="ai_subs_stop_rejected">AI-översättningen stoppades: tjänsten avvisade begäran</string>

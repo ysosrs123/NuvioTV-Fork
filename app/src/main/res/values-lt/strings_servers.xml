@@ -213,5 +213,5 @@
     <string name="servers_play_method_direct_stream">Tiesioginis srautinis perdavimas</string>
     <string name="library_server_title_unsupported">Turinio iš medijos serverio negalima pridėti į šią biblioteką. Norėdami jį čia išsaugoti, įjunkite serverio parinktį „Naudoti priedų metaduomenis“.</string>
     <string name="library_servers_empty_title">Nepasirinkta bibliotekų</string>
-    <string name="library_servers_empty_message">Nustatymų skiltyje „Turinys ir atradimas“, tada „Medijos serveriai“ pasirinkite, kurias bibliotekas rodyti.</string>
+    <string name="library_servers_empty_message">Nustatymų skiltyje „Medijos serveriai“ pasirinkite, kurias bibliotekas rodyti.</string>
 </resources>

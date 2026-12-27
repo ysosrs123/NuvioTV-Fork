@@ -4801,9 +4801,9 @@
     <string name="proxy_failed_unreachable">Arc kon de proxy niet bereiken. Controleer het adres, de poort en het type.</string>
     <string name="proxy_failed_rejected">De proxy heeft de gebruikersnaam of het wachtwoord geweigerd.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc kon je proxy niet bereiken</string>
-    <string name="player_error_card_proxy_unreachable">Streams lopen via je proxy (%1$s), maar die is niet bereikbaar, dus er is niets omheen gestuurd. Controleer de proxy, of zet Streamproxy uit via Instellingen, Geavanceerd.</string>
+    <string name="player_error_card_proxy_unreachable">Streams lopen via je proxy (%1$s), maar die is niet bereikbaar, dus er is niets omheen gestuurd. Controleer de proxy, of zet Streamproxy uit via Instellingen.</string>
     <string name="player_error_card_proxy_rejected_title">Je proxy heeft Arc geweigerd</string>
-    <string name="player_error_card_proxy_rejected">Je proxy (%1$s) heeft de gebruikersnaam of het wachtwoord geweigerd. Controleer ze via Instellingen, Geavanceerd, Streamproxy.</string>
+    <string name="player_error_card_proxy_rejected">Je proxy (%1$s) heeft de gebruikersnaam of het wachtwoord geweigerd. Controleer ze via Instellingen, Streamproxy.</string>
     <string name="player_error_card_proxy_mpv_title">MPV kan geen SOCKS5-proxy gebruiken</string>
     <string name="player_error_card_proxy_mpv">Streamproxy staat op SOCKS5, dat de MPV-speler niet kan gebruiken, dus deze bron is niet geopend. Speel af met ExoPlayer, of gebruik een HTTP-proxy.</string>
 </resources>

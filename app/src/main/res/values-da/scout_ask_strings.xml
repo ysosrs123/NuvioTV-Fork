@@ -59,7 +59,7 @@
     <string name="scout_question_error_answer">Svaret kunne ikke læses. Prøv igen.</string>
     <string name="scout_question_error_nothing">Ingen matchende titler kom tilbage. Prøv at spørge på en anden måde.</string>
     <string name="scout_question_error_rejected">Tjenesten afviste anmodningen. Tjek indstillingerne på telefonsiden.</string>
-    <string name="scout_question_error_daily_limit">Denne profil har nået sin daglige AI-grænse. Scouts AI starter igen i morgen, eller ændr grænsen i Indstillinger, Afspilning, Daglig AI-grænse.</string>
+    <string name="scout_question_error_daily_limit">Denne profil har nået sin daglige AI-grænse. Scouts AI starter igen i morgen, eller ændr grænsen i Indstillinger, Daglig AI-grænse.</string>
     <string name="scout_web_title">Scout: spørg og AI-nøgle</string>
     <string name="scout_web_question_title">Spørg</string>
     <string name="scout_web_question_placeholder">Hvad har du lyst til at se?</string>

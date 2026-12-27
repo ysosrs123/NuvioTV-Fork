@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">A megnézett filmek és a teljesen megnézett sorozatok kimaradnak a Kezdőlap soraiból, a bannerből, a gyűjteményekből és a Scoutból. A Megtekintés folytatása sort ez nem érinti.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">To eller flere lydsprog</string>
+    <string name="stream_filter_dubbed">Dubbet</string>
+    <string name="stream_filter_group">Udgivelsesgruppe</string>
+    <string name="stream_filter_group_sub">Fundet på denne liste, flest filer først</string>
+    <string name="stream_filter_group_unnamed">Ingen gruppe nævnt</string>
+    <string name="stream_filter_group_any">Alle</string>
+    <string name="stream_filter_word">Find et ord</string>
+    <string name="stream_filter_word_none">Intet</string>
+    <string name="stream_filter_word_set">“%1$s”</string>
+    <string name="stream_filter_word_sub">I filnavnet eller addonens beskrivelse</string>
+    <string name="stream_filter_word_hint">For eksempel: dual audio</string>
+    <string name="stream_filter_word_used">Brugt før</string>
+    <string name="stream_filter_word_found">I %1$d af %2$d streams</string>
+    <string name="stream_filter_word_not_found">Ikke i nogen af disse streams. Tjek stavningen, eller prøv et kortere ord.</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">Las películas vistas y las series vistas por completo no aparecen en las filas de Inicio, el banner, las colecciones ni Scout. Continuar viendo no se ve afectado.</string>
+</resources>

@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Schwarz</string>
     <string name="ai_subs_bg_half">Halb schwarz</string>
     <string name="ai_subs_no_english">Kein englischer Untertitel zum Übersetzen</string>
-    <string name="ai_subs_needs_key">Zuerst einen KI-Schlüssel hinzufügen: Einstellungen, Wiedergabe, KI-Schlüssel</string>
+    <string name="ai_subs_needs_key">Zuerst einen KI-Schlüssel hinzufügen: Einstellungen, KI-Schlüssel</string>
     <string name="ai_subs_second_failed">Dieser Untertitel konnte nicht geladen werden</string>
     <string name="ai_subs_stop_bad_key">KI-Übersetzung gestoppt: Der Dienst hat den Schlüssel abgelehnt</string>
     <string name="ai_subs_stop_allowance">KI-Übersetzung gestoppt: Das kostenlose Kontingent oder Guthaben des Schlüssels ist aufgebraucht</string>
     <string name="ai_subs_stop_openrouter_credit">KI-Übersetzung pausiert: Das OpenRouter-Guthaben ist knapp. Guthaben auf openrouter.ai aufladen und die Übersetzung dann wieder einschalten.</string>
-    <string name="ai_subs_stop_daily_limit">KI-Übersetzung pausiert: Dieses Profil hat sein Tageslimit von %1$s erreicht. Ändern unter Einstellungen, Wiedergabe, KI-Tageslimit.</string>
+    <string name="ai_subs_stop_daily_limit">KI-Übersetzung pausiert: Dieses Profil hat sein Tageslimit von %1$s erreicht. Ändern unter Einstellungen, KI-Tageslimit.</string>
     <string name="ai_subs_auto_notice">Übersetze mit KI nach %1$s (%2$s)</string>
     <string name="ai_subs_stop_models">KI-Übersetzung gestoppt: Der Dienst hat die Modelle abgelehnt</string>
     <string name="ai_subs_stop_rejected">KI-Übersetzung gestoppt: Der Dienst hat die Anfrage abgelehnt</string>

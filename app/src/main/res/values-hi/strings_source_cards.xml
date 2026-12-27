@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">सुव्यवस्थित सोर्स कार्ड</string>
+    <string name="source_cards_tidy_sub">हर कार्ड पर चित्र, ध्वनि, भाषा और आकार एक ही जगह</string>
+    <string name="source_cards_auto_sub">सुव्यवस्थित, लेकिन AIOStreams और आपका खुद सेट किया हुआ टेक्स्ट वैसा ही रहता है</string>
+    <string name="source_cards_always">हमेशा सुव्यवस्थित</string>
+    <string name="source_cards_own">ऐडऑन का अपना टेक्स्ट</string>
+    <string name="source_card_sample">नमूना</string>
+    <string name="source_card_burnt_in">चित्र में जुड़े सबटाइटल</string>
+    <string name="source_card_upscale">AI अपस्केल</string>
+    <string name="source_card_dubbed">डब किया हुआ</string>
+</resources>

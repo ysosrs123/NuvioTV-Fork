@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_cards_tidy_title">Tvarkingos šaltinių kortelės</string>
+    <string name="source_cards_tidy_sub">Vaizdas, garsas, kalba ir dydis toje pačioje vietoje kiekvienoje kortelėje</string>
+    <string name="source_cards_auto_sub">Tvarkingos, bet AIOStreams ir jūsų pačių nustatytas tekstas lieka, kaip yra</string>
+    <string name="source_cards_always">Visada tvarkingos</string>
+    <string name="source_cards_own">Paties priedo tekstas</string>
+    <string name="source_card_sample">Ištrauka</string>
+    <string name="source_card_burnt_in">Įrašyti į vaizdą subtitrai</string>
+    <string name="source_card_upscale">Padidinta DI</string>
+    <string name="source_card_dubbed">Dubliuota</string>
+</resources>

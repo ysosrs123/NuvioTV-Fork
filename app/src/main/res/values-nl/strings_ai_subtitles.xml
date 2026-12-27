@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Zwart</string>
     <string name="ai_subs_bg_half">Half zwart</string>
     <string name="ai_subs_no_english">Geen Engelse ondertitel om uit te vertalen</string>
-    <string name="ai_subs_needs_key">Voeg eerst een AI-sleutel toe: Instellingen, Afspelen, AI-sleutels</string>
+    <string name="ai_subs_needs_key">Voeg eerst een AI-sleutel toe: Instellingen, AI-sleutels</string>
     <string name="ai_subs_second_failed">Die ondertitel kon niet worden geladen</string>
     <string name="ai_subs_stop_bad_key">AI-vertaling gestopt: de dienst weigerde de sleutel</string>
     <string name="ai_subs_stop_allowance">AI-vertaling gestopt: het gratis tegoed of saldo van de sleutel is op</string>
     <string name="ai_subs_stop_openrouter_credit">AI-vertaling gepauzeerd: het OpenRouter-tegoed is bijna op. Voeg tegoed toe op openrouter.ai en zet de vertaling daarna weer aan.</string>
-    <string name="ai_subs_stop_daily_limit">AI-vertaling gepauzeerd: dit profiel heeft de daglimiet van %1$s bereikt. Wijzig dit in Instellingen, Afspelen, AI-daglimiet.</string>
+    <string name="ai_subs_stop_daily_limit">AI-vertaling gepauzeerd: dit profiel heeft de daglimiet van %1$s bereikt. Wijzig dit in Instellingen, AI-daglimiet.</string>
     <string name="ai_subs_auto_notice">Vertalen naar %1$s met AI (%2$s)</string>
     <string name="ai_subs_stop_models">AI-vertaling gestopt: de dienst weigerde de modellen</string>
     <string name="ai_subs_stop_rejected">AI-vertaling gestopt: de dienst weigerde het verzoek</string>

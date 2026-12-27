@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_menu_account">Konto og profiler</string>
+    <string name="settings_menu_account_sub">Din konto, hvem der ser med, og din sikkerhedskopi</string>
+    <string name="settings_menu_look">Udseende</string>
+    <string name="settings_menu_look_sub">Stil, farver, tekststørrelse, sprog og Atmosphere</string>
+    <string name="settings_menu_home">Hjem og sider</string>
+    <string name="settings_menu_home_sub">Rækker, plakater, Fortsæt med at se, trailere og spoilere</string>
+    <string name="settings_menu_sources">Kilder</string>
+    <string name="settings_menu_sources_sub">Hvor Arc leder, og hvad den vælger</string>
+    <string name="settings_menu_playback_sub">Afspilleren, næste episode, overspringning og buffering</string>
+    <string name="settings_menu_sound">Lyd</string>
+    <string name="settings_menu_sound_sub">Sprog, nattilstand og dine højttalere</string>
+    <string name="settings_menu_subtitles">Undertekster</string>
+    <string name="settings_menu_subtitles_sub">Hvilke, udseende, timing og oversættelse</string>
+    <string name="settings_menu_picture">Billede</string>
+    <string name="settings_menu_picture_sub">Billedfrekvens, Dolby Vision og HDR</string>
+    <string name="settings_menu_tracking">Sporing og bedømmelser</string>
+    <string name="settings_menu_tracking_sub">Trackere, scorer og oplysninger om titler</string>
+    <string name="settings_menu_help">Hjælp og system</string>
+    <string name="settings_menu_help_sub">Rapportér et problem, tjek boksen, opdateringer og lagerplads</string>
+    <string name="settings_group_where">Hvor Arc leder</string>
+    <string name="settings_group_picks">Hvad Arc vælger</string>
+    <string name="settings_group_wrong">Er der noget galt?</string>
+    <string name="settings_check_box_sub">Internet, kilder, formater og anbefalede indstillinger</string>
+    <string name="settings_moved_title">Indstillingsmenuen er ændret</string>
+    <string name="settings_moved_body">Alt er her stadig, på færre steder. Søgning i Indstillinger finder også de gamle navne.</string>
+    <string name="settings_source_cards">Kildekort</string>
+</resources>

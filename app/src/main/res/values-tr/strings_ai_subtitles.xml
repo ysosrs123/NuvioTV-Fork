@@ -46,12 +46,12 @@
     <string name="ai_subs_bg_black">Siyah</string>
     <string name="ai_subs_bg_half">Yarı siyah</string>
     <string name="ai_subs_no_english">Çevrilecek İngilizce altyazı yok</string>
-    <string name="ai_subs_needs_key">Önce bir YZ anahtarı ekleyin: Ayarlar, Oynatma, YZ anahtarları</string>
+    <string name="ai_subs_needs_key">Önce bir YZ anahtarı ekleyin: Ayarlar, YZ anahtarları</string>
     <string name="ai_subs_second_failed">Bu altyazı yüklenemedi</string>
     <string name="ai_subs_stop_bad_key">YZ çevirisi durdu: hizmet anahtarı reddetti</string>
     <string name="ai_subs_stop_allowance">YZ çevirisi durdu: anahtarın ücretsiz hakkı veya kredisi bitti</string>
     <string name="ai_subs_stop_openrouter_credit">YZ çevirisi duraklatıldı: OpenRouter kredisi azaldı. openrouter.ai adresinden kredi ekleyin, sonra çeviriyi yeniden açın.</string>
-    <string name="ai_subs_stop_daily_limit">YZ çevirisi duraklatıldı: bu profil %1$s günlük sınırına ulaştı. Ayarlar, Oynatma, YZ günlük sınırı bölümünden değiştirin.</string>
+    <string name="ai_subs_stop_daily_limit">YZ çevirisi duraklatıldı: bu profil %1$s günlük sınırına ulaştı. Ayarlar, YZ günlük sınırı bölümünden değiştirin.</string>
     <string name="ai_subs_auto_notice">YZ ile %1$s diline çevriliyor (%2$s)</string>
     <string name="ai_subs_stop_models">YZ çevirisi durdu: hizmet modellerini reddetti</string>
     <string name="ai_subs_stop_rejected">YZ çevirisi durdu: hizmet isteği reddetti</string>

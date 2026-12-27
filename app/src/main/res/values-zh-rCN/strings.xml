@@ -4593,9 +4593,9 @@
     <string name="proxy_failed_unreachable">Arc 无法连接代理。请检查地址、端口和类型。</string>
     <string name="proxy_failed_rejected">代理拒绝了用户名或密码。</string>
     <string name="player_error_card_proxy_unreachable_title">Arc 无法连接您的代理</string>
-    <string name="player_error_card_proxy_unreachable">流会通过您的代理 (%1$s)，但无法连接，因此没有绕过代理发送任何内容。请检查代理，或在“设置，高级”中关闭流代理。</string>
+    <string name="player_error_card_proxy_unreachable">流会通过您的代理 (%1$s)，但无法连接，因此没有绕过代理发送任何内容。请检查代理，或在“设置”中关闭流代理。</string>
     <string name="player_error_card_proxy_rejected_title">您的代理拒绝了 Arc</string>
-    <string name="player_error_card_proxy_rejected">您的代理 (%1$s) 拒绝了用户名或密码。请在“设置，高级，流代理”中检查。</string>
+    <string name="player_error_card_proxy_rejected">您的代理 (%1$s) 拒绝了用户名或密码。请在“设置，流代理”中检查。</string>
     <string name="player_error_card_proxy_mpv_title">MPV 无法使用 SOCKS5 代理</string>
     <string name="player_error_card_proxy_mpv">流代理已设为 SOCKS5，MPV 播放器无法使用，因此未打开此来源。请用 ExoPlayer 播放，或改用 HTTP 代理。</string>
 </resources>

@@ -4925,9 +4925,9 @@
     <string name="proxy_failed_unreachable">Arc nie mógł połączyć się z proxy. Sprawdź adres, port i typ.</string>
     <string name="proxy_failed_rejected">Proxy odrzuciło nazwę użytkownika lub hasło.</string>
     <string name="player_error_card_proxy_unreachable_title">Arc nie mógł połączyć się z Twoim proxy</string>
-    <string name="player_error_card_proxy_unreachable">Strumienie przechodzą przez Twoje proxy (%1$s), ale jest ono nieosiągalne, więc nic nie zostało wysłane z pominięciem go. Sprawdź proxy lub wyłącz Proxy dla strumieni w Ustawienia, Zaawansowane.</string>
+    <string name="player_error_card_proxy_unreachable">Strumienie przechodzą przez Twoje proxy (%1$s), ale jest ono nieosiągalne, więc nic nie zostało wysłane z pominięciem go. Sprawdź proxy lub wyłącz Proxy dla strumieni w Ustawieniach.</string>
     <string name="player_error_card_proxy_rejected_title">Twoje proxy odrzuciło Arc</string>
-    <string name="player_error_card_proxy_rejected">Twoje proxy (%1$s) odrzuciło nazwę użytkownika lub hasło. Sprawdź je w Ustawienia, Zaawansowane, Proxy dla strumieni.</string>
+    <string name="player_error_card_proxy_rejected">Twoje proxy (%1$s) odrzuciło nazwę użytkownika lub hasło. Sprawdź je w Ustawienia, Proxy dla strumieni.</string>
     <string name="player_error_card_proxy_mpv_title">MPV nie obsługuje proxy SOCKS5</string>
     <string name="player_error_card_proxy_mpv">Proxy dla strumieni ustawiono na SOCKS5, którego odtwarzacz MPV nie obsługuje, więc to źródło nie zostało otwarte. Odtwórz je w ExoPlayer lub użyj proxy HTTP.</string>
 </resources>

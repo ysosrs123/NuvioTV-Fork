@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">两种或更多音频语言</string>
+    <string name="stream_filter_dubbed">配音</string>
+    <string name="stream_filter_group">发行组</string>
+    <string name="stream_filter_group_sub">此列表中的发行组，文件最多的在前</string>
+    <string name="stream_filter_group_unnamed">未注明发行组</string>
+    <string name="stream_filter_group_any">任意</string>
+    <string name="stream_filter_word">查找词语</string>
+    <string name="stream_filter_word_none">无</string>
+    <string name="stream_filter_word_set">“%1$s”</string>
+    <string name="stream_filter_word_sub">在文件名或扩展的说明中</string>
+    <string name="stream_filter_word_hint">例如：dual audio</string>
+    <string name="stream_filter_word_used">以前用过</string>
+    <string name="stream_filter_word_found">%2$d 个流中有 %1$d 个包含</string>
+    <string name="stream_filter_word_not_found">这些流中都没有。请检查拼写，或换一个更短的词。</string>
+</resources>

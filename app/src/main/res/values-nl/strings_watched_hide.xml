@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_watched_titles_hide_desc_all">Bekeken films en volledig bekeken series worden weggelaten uit de rijen op Home, de banner, collecties en Scout. Verder kijken verandert niet.</string>
+</resources>

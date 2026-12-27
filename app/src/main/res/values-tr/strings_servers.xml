@@ -127,7 +127,7 @@
     <string name="library_server_title_unsupported">Medya sunucunuzdaki içerikler bu kütüphaneye eklenemez. Buraya kaydetmek için sunucuda Eklenti bilgilerini kullan seçeneğini açın.</string>
     <string name="library_source_servers">Sunucular</string>
     <string name="library_servers_empty_title">Kütüphane seçilmedi</string>
-    <string name="library_servers_empty_message">Gösterilecek kütüphaneleri Ayarlar\'da, İçerik ve Keşif, ardından Medya sunucuları altında seçin.</string>
+    <string name="library_servers_empty_message">Gösterilecek kütüphaneleri Ayarlar\'da, Medya sunucuları altında seçin.</string>
     <string name="library_server_load_failed">%1$s yüklenemedi</string>
     <string name="servers_add_silo_description">Telefonunuzdaki bir kodla veya Silo şifrenizle giriş yapın.</string>
     <string name="silo_setup_title">Silo ekle</string>

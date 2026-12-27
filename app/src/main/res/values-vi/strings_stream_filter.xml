@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_filter_multi_audio">Từ hai ngôn ngữ âm thanh</string>
+    <string name="stream_filter_dubbed">Lồng tiếng</string>
+    <string name="stream_filter_group">Nhóm phát hành</string>
+    <string name="stream_filter_group_sub">Có trong danh sách này, nhiều tệp nhất trước</string>
+    <string name="stream_filter_group_unnamed">Không ghi tên nhóm</string>
+    <string name="stream_filter_group_any">Bất kỳ</string>
+    <string name="stream_filter_word">Tìm một từ</string>
+    <string name="stream_filter_word_none">Không có</string>
+    <string name="stream_filter_word_set">“%1$s”</string>
+    <string name="stream_filter_word_sub">Trong tên tệp hoặc mô tả của tiện ích</string>
+    <string name="stream_filter_word_hint">Ví dụ: dual audio</string>
+    <string name="stream_filter_word_used">Đã dùng trước đây</string>
+    <string name="stream_filter_word_found">Có trong %1$d trên %2$d luồng</string>
+    <string name="stream_filter_word_not_found">Không có trong luồng nào. Hãy kiểm tra chính tả hoặc thử một từ ngắn hơn.</string>
+</resources>

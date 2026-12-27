@@ -2409,9 +2409,9 @@
     <string name="proxy_failed_unreachable">Arc प्रॉक्सी तक नहीं पहुँच सका। पता, पोर्ट और प्रकार जाँचें।</string>
     <string name="proxy_failed_rejected">प्रॉक्सी ने उपयोगकर्ता नाम या पासवर्ड अस्वीकार कर दिया।</string>
     <string name="player_error_card_proxy_unreachable_title">Arc आपके प्रॉक्सी तक नहीं पहुँच सका</string>
-    <string name="player_error_card_proxy_unreachable">स्ट्रीम आपके प्रॉक्सी (%1$s) से होकर जाती हैं और उस तक पहुँचा नहीं जा सकता, इसलिए उसे बायपास करके कुछ नहीं भेजा गया। प्रॉक्सी जाँचें, या सेटिंग्स, एडवांस्ड में स्ट्रीम प्रॉक्सी बंद करें।</string>
+    <string name="player_error_card_proxy_unreachable">स्ट्रीम आपके प्रॉक्सी (%1$s) से होकर जाती हैं और उस तक पहुँचा नहीं जा सकता, इसलिए उसे बायपास करके कुछ नहीं भेजा गया। प्रॉक्सी जाँचें, या सेटिंग्स में स्ट्रीम प्रॉक्सी बंद करें।</string>
     <string name="player_error_card_proxy_rejected_title">आपके प्रॉक्सी ने Arc को अस्वीकार कर दिया</string>
-    <string name="player_error_card_proxy_rejected">आपके प्रॉक्सी (%1$s) ने उपयोगकर्ता नाम या पासवर्ड अस्वीकार कर दिया। उन्हें सेटिंग्स, एडवांस्ड, स्ट्रीम प्रॉक्सी में जाँचें।</string>
+    <string name="player_error_card_proxy_rejected">आपके प्रॉक्सी (%1$s) ने उपयोगकर्ता नाम या पासवर्ड अस्वीकार कर दिया। उन्हें सेटिंग्स, स्ट्रीम प्रॉक्सी में जाँचें।</string>
     <string name="player_error_card_proxy_mpv_title">MPV SOCKS5 प्रॉक्सी का उपयोग नहीं कर सकता</string>
     <string name="player_error_card_proxy_mpv">स्ट्रीम प्रॉक्सी SOCKS5 पर सेट है, जिसे MPV प्लेयर उपयोग नहीं कर सकता, इसलिए यह सोर्स नहीं खोला गया। इसे ExoPlayer में चलाएँ, या HTTP प्रॉक्सी का उपयोग करें।</string>
 </resources>

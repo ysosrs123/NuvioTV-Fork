@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">צפייה במכשיר אחר</string>
+    <string name="film_share_notification">אפשר לצפות בסרט שלך במכשיר אחר</string>
+    <string name="film_share_from">%1$s · מ-%2$s</string>
+    <string name="film_share_scan">יש לסרוק את הקוד, או להקליד את הכתובת הזו בכל מכשיר:</string>
+    <string name="film_share_apps">נפתח ב-VLC או ב-Infuse. בטלוויזיה: VLC, זרם חדש.</string>
+    <string name="film_share_limits">ברשת הביתית בלבד. השיתוף מסתיים 15 דקות אחרי השימוש האחרון.</string>
+    <string name="film_share_code">קוד שפותח את הסרט במכשיר אחר</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">מכשיר אחד צופה</item>
+        <item quantity="two">שני מכשירים צופים</item>
+        <item quantity="many">%d מכשירים צופים</item>
+        <item quantity="other">%d מכשירים צופים</item>
+    </plurals>
+    <string name="film_share_large">הקובץ הזה גדול עבור Wi-Fi: %1$s. ייתכנו עצירות לטעינה במכשיר האחר.</string>
+    <string name="film_share_stay_open">הסרט הזה חייב להישאר פתוח בטלוויזיה.</string>
+    <string name="film_share_refused">השירות דחה חיבור שני. יש לסגור את הסרט בטלוויזיה ולנסות שוב.</string>
+    <string name="film_share_keep">המשך שיתוף</string>
+    <string name="film_share_stop">הפסקת שיתוף</string>
+    <string name="film_share_unavailable_title">אי אפשר לשתף כרגע</string>
+    <string name="film_share_unavailable">Arc לא מצא רשת ביתית או חיבור פנוי במכשיר הזה. יש לבדוק את הכבל או את ה-Wi-Fi ולנסות שוב.</string>
+    <string name="film_share_over">השיתוף הסתיים</string>
+    <string name="film_share_over_text">לקבלת קוד חדש יש לפתוח שוב את “צפייה במכשיר אחר”.</string>
+    <string name="film_share_page_at">בטלוויזיה: %1$s</string>
+    <string name="film_share_page_at_start">בטלוויזיה: בהתחלה</string>
+    <string name="film_share_page_continue_vlc">המשך ב-VLC</string>
+    <string name="film_share_page_continue_infuse">המשך ב-Infuse</string>
+    <string name="film_share_page_open_vlc">פתיחה ב-VLC</string>
+    <string name="film_share_page_open_infuse">פתיחה ב-Infuse</string>
+    <string name="film_share_page_beginning">מההתחלה ב-VLC</string>
+    <string name="film_share_page_other">פתיחה בנגן אחר</string>
+    <string name="film_share_page_copy">העתקת קישור</string>
+    <string name="film_share_page_copied">הועתק</string>
+    <string name="film_share_page_app_store">VLC זמין בחינם ב-App Store.</string>
+    <string name="film_share_page_play_store">VLC זמין בחינם ב-Play Store.</string>
+    <string name="film_share_page_wifi">עובד כשהמכשיר הזה מחובר לאותה רשת ביתית כמו הטלוויזיה.</string>
+    <string name="film_share_page_apple">iPhone ו-iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">מחשב</string>
+    <string name="film_share_page_ended">הקישור הזה כבר לא פעיל</string>
+    <string name="film_share_page_ended_text">בטלוויזיה, יש לפתוח את “עוד” ולבחור “צפייה במכשיר אחר” כדי לקבל קוד חדש.</string>
+    <string name="film_share_page_wrong">הכתובת הזו שגויה</string>
+    <string name="film_share_page_wrong_text">יש לבדוק את הכתובת בטלוויזיה ולהקליד אותה שוב.</string>
+    <string name="film_share_page_blocked">יותר מדי ניסיונות שגויים. במקום זאת, אפשר לסרוק את הקוד שבטלוויזיה.</string>
+</resources>

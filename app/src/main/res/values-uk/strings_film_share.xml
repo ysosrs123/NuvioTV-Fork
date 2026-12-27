@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Дивитися на іншому пристрої</string>
+    <string name="film_share_notification">Ваш фільм можна дивитися на іншому пристрої</string>
+    <string name="film_share_from">%1$s · з %2$s</string>
+    <string name="film_share_scan">Відскануйте код або введіть цю адресу на будь-якому пристрої:</string>
+    <string name="film_share_apps">Відкривається у VLC або Infuse. На телевізорі: VLC, «Новий потік».</string>
+    <string name="film_share_limits">Лише домашня мережа. Вимикається через 15 хвилин після останнього використання.</string>
+    <string name="film_share_code">Код, що відкриває фільм на іншому пристрої</string>
+    <plurals name="film_share_watching">
+        <item quantity="one">Дивиться %d пристрій</item>
+        <item quantity="few">Дивляться %d пристрої</item>
+        <item quantity="many">Дивляться %d пристроїв</item>
+        <item quantity="other">Дивляться %d пристрою</item>
+    </plurals>
+    <string name="film_share_large">Цей файл завеликий для Wi-Fi: %1$s. На іншому пристрої він може зупинятися для завантаження.</string>
+    <string name="film_share_stay_open">Фільм має залишатися відкритим на телевізорі.</string>
+    <string name="film_share_refused">Сервіс відхилив друге підключення. Закрийте фільм на телевізорі та спробуйте ще раз.</string>
+    <string name="film_share_keep">Залишити доступ відкритим</string>
+    <string name="film_share_stop">Закрити доступ</string>
+    <string name="film_share_unavailable_title">Зараз поділитися неможливо</string>
+    <string name="film_share_unavailable">Arc не знайшов домашньої мережі або вільного підключення на цій приставці. Перевірте кабель або Wi-Fi та спробуйте ще раз.</string>
+    <string name="film_share_over">Доступ закрито</string>
+    <string name="film_share_over_text">Знову відкрийте «Дивитися на іншому пристрої», щоб отримати новий код.</string>
+    <string name="film_share_page_at">На телевізорі: %1$s</string>
+    <string name="film_share_page_at_start">На телевізорі: на самому початку</string>
+    <string name="film_share_page_continue_vlc">Продовжити у VLC</string>
+    <string name="film_share_page_continue_infuse">Продовжити в Infuse</string>
+    <string name="film_share_page_open_vlc">Відкрити у VLC</string>
+    <string name="film_share_page_open_infuse">Відкрити в Infuse</string>
+    <string name="film_share_page_beginning">З початку у VLC</string>
+    <string name="film_share_page_other">Відкрити в іншому плеєрі</string>
+    <string name="film_share_page_copy">Копіювати посилання</string>
+    <string name="film_share_page_copied">Скопійовано</string>
+    <string name="film_share_page_app_store">VLC безкоштовно в App Store.</string>
+    <string name="film_share_page_play_store">VLC безкоштовно в Play Store.</string>
+    <string name="film_share_page_wifi">Працює, поки цей пристрій у тій самій домашній мережі, що й телевізор.</string>
+    <string name="film_share_page_apple">iPhone та iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Комп\'ютер</string>
+    <string name="film_share_page_ended">Це посилання вже не діє</string>
+    <string name="film_share_page_ended_text">На телевізорі відкрийте «Ще» та виберіть «Дивитися на іншому пристрої», щоб отримати новий код.</string>
+    <string name="film_share_page_wrong">Неправильна адреса</string>
+    <string name="film_share_page_wrong_text">Перевірте адресу на телевізорі та введіть її ще раз.</string>
+    <string name="film_share_page_blocked">Забагато невдалих спроб. Відскануйте код на телевізорі.</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_title">Xem trên thiết bị khác</string>
+    <string name="film_share_notification">Có thể xem phim của bạn trên thiết bị khác</string>
+    <string name="film_share_from">%1$s · từ %2$s</string>
+    <string name="film_share_scan">Quét mã, hoặc nhập địa chỉ này trên thiết bị bất kỳ:</string>
+    <string name="film_share_apps">Mở bằng VLC hoặc Infuse. Trên TV: VLC, Luồng mới.</string>
+    <string name="film_share_limits">Chỉ trong mạng gia đình. Kết thúc sau 15 phút kể từ lần dùng cuối.</string>
+    <string name="film_share_code">Mã mở phim trên thiết bị khác</string>
+    <plurals name="film_share_watching">
+        <item quantity="other">%d thiết bị đang xem</item>
+    </plurals>
+    <string name="film_share_large">Tệp này lớn đối với Wi-Fi: %1$s. Phim có thể dừng để tải trên thiết bị kia.</string>
+    <string name="film_share_stay_open">Cần để phim này luôn mở trên TV.</string>
+    <string name="film_share_refused">Dịch vụ đã từ chối kết nối thứ hai. Đóng phim trên TV rồi thử lại.</string>
+    <string name="film_share_keep">Tiếp tục chia sẻ</string>
+    <string name="film_share_stop">Dừng chia sẻ</string>
+    <string name="film_share_unavailable_title">Hiện không thể chia sẻ</string>
+    <string name="film_share_unavailable">Arc không tìm thấy mạng gia đình hoặc kết nối trống trên thiết bị này. Kiểm tra cáp hoặc Wi-Fi rồi thử lại.</string>
+    <string name="film_share_over">Đã kết thúc chia sẻ</string>
+    <string name="film_share_over_text">Mở lại “Xem trên thiết bị khác” để lấy mã mới.</string>
+    <string name="film_share_page_at">Trên TV đang ở %1$s</string>
+    <string name="film_share_page_at_start">Trên TV đang ở đầu phim</string>
+    <string name="film_share_page_continue_vlc">Xem tiếp trong VLC</string>
+    <string name="film_share_page_continue_infuse">Xem tiếp trong Infuse</string>
+    <string name="film_share_page_open_vlc">Mở bằng VLC</string>
+    <string name="film_share_page_open_infuse">Mở bằng Infuse</string>
+    <string name="film_share_page_beginning">Xem từ đầu trong VLC</string>
+    <string name="film_share_page_other">Mở bằng trình phát khác</string>
+    <string name="film_share_page_copy">Sao chép liên kết</string>
+    <string name="film_share_page_copied">Đã sao chép</string>
+    <string name="film_share_page_app_store">VLC miễn phí trên App Store.</string>
+    <string name="film_share_page_play_store">VLC miễn phí trên Play Store.</string>
+    <string name="film_share_page_wifi">Hoạt động khi thiết bị này dùng cùng mạng gia đình với TV.</string>
+    <string name="film_share_page_apple">iPhone và iPad</string>
+    <string name="film_share_page_android">Android</string>
+    <string name="film_share_page_computer">Máy tính</string>
+    <string name="film_share_page_ended">Liên kết này đã hết hạn</string>
+    <string name="film_share_page_ended_text">Trên TV, mở “Thêm” rồi chọn “Xem trên thiết bị khác” để lấy mã mới.</string>
+    <string name="film_share_page_wrong">Địa chỉ này không đúng</string>
+    <string name="film_share_page_wrong_text">Kiểm tra địa chỉ trên TV rồi nhập lại.</string>
+    <string name="film_share_page_blocked">Quá nhiều lần thử sai. Thay vào đó, hãy quét mã trên TV.</string>
+</resources>

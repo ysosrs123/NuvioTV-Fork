@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_plain">Το Arc δεν μπόρεσε να αναπαράγει αυτήν την πηγή. Δοκιμάστε άλλη πηγή.</string>
+</resources>

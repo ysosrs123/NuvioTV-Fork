@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Text v Arcu je teď větší</string>
+    <string name="text_size_notice_message">Názvy, popisy a tlačítka se lépe čtou. Arc byl už předtím ručně zvětšený, takže teď může všechno vypadat příliš velké. Kdykoli to můžeš změnit v nastavení, v položce %1$s.</string>
+    <string name="text_size_notice_keep">Ponechat moji velikost</string>
+    <string name="text_size_notice_normal">Použít běžnou velikost</string>
+</resources>

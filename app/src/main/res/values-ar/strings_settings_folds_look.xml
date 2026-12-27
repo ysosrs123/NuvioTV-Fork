@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_fold_tmdb">ما يملؤه TMDB</string>
+    <string name="settings_fold_tmdb_sub">الصور الفنية وطاقم التمثيل والإعلانات والنصوص</string>
+    <string name="settings_fold_everything">كل شيء</string>
+    <string name="settings_fold_idle">عندما لا يستخدمه أحد</string>
+    <string name="settings_fold_idle_sub">تعتيم الشاشة أو عرض صور فنية، حتى لا يعلق شيء على الشاشة</string>
+    <string name="settings_fold_fine_tune">ضبط دقيق لهذا المظهر</string>
+    <string name="settings_fold_fine_tune_sub">لون الزجاج والضبابية والحلقة</string>
+</resources>

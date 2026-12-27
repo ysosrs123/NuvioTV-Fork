@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_item_settings">Dine indstillinger</string>
+    <string name="report_item_settings_hint">Sprog, antal addons og profiler</string>
+</resources>
