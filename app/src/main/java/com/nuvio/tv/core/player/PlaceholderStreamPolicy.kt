@@ -39,6 +39,9 @@ object PlaceholderStreamPolicy {
      */
     const val MIN_NOTICE_CLIP_BYTES = 256L * 1024L
 
+    /** Add-ons round the size they list, so a file this close to it is the listed one. */
+    const val LISTED_SIZE_TOLERANCE_PERCENT = 5L
+
     /**
      * The runtime guard. Only titles the metadata says run longer than this are
      * subject to the floor, so clips and extras are never judged.
@@ -145,6 +148,16 @@ object PlaceholderStreamPolicy {
         }
         val verdict = evaluate(contentLengthBytes, durationMs = null, expectedRuntimeMs = expectedRuntimeMs)
         return (verdict as? Verdict.Reject)?.takeIf { it.reason == Reason.ImplausibleSize }
+    }
+
+    /**
+     * Whether the server sent the very file the add-on listed, such as a film's trailer. A provider puts its notice
+     * in place of the listed file, so the notice never has that size; a listing as small as a notice proves nothing.
+     */
+    fun isFileAsListed(contentLengthBytes: Long?, listedBytes: Long?): Boolean {
+        if (contentLengthBytes == null || listedBytes == null) return false
+        if (contentLengthBytes <= MIN_PLAUSIBLE_BYTES || listedBytes <= MIN_PLAUSIBLE_BYTES) return false
+        return kotlin.math.abs(contentLengthBytes - listedBytes) <= listedBytes / 100L * LISTED_SIZE_TOLERANCE_PERCENT
     }
 
     /**

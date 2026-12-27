@@ -87,7 +87,7 @@ internal object SourceFailoverSelection {
 
     /**
      * Where the next source opens after an automatic switch: the failed source's position, so it does
-     * not load from the start first and then seek. Null for a pick by the user or nothing to carry.
+     * not load from the start first and then seek. Null for a pick by the user ([SourceSwitchSpot]) or nothing to carry.
      */
     fun startPositionMs(automatic: Boolean, carriedPositionMs: Long?): Long? =
         carriedPositionMs?.takeIf { automatic && it > 0L }

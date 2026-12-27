@@ -1342,6 +1342,15 @@ internal fun PlayerRuntimeController.attemptDeadSourceFailover(
         return true
     }
 
+    if (error.findInvalidResponseCodeException()?.responseCode in setOf(404, 410)) {
+        val positionMs = _exoPlayer?.currentPosition?.takeIf { it > 0L } ?: 0L
+        val reopening = tryNewServerSession(positionMs) {
+            val listener = currentExoPlayerListener
+            if (listener != null) listener.onPlayerError(error) else surfaceSourceFailoverError(detailedError)
+        }
+        if (reopening) return true
+    }
+
     val serverKey = serverPlayback.session(currentStreamUrl)?.target?.key()
     if (ServerDeadAnswerRetry.shouldRetry(serverKey, isDeadSourceHttpError(error), serverDeadAnswerRetried)) {
         serverKey?.let { serverDeadAnswerRetried += it }

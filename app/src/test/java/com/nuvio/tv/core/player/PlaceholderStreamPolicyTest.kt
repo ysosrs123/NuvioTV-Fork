@@ -37,6 +37,29 @@ class PlaceholderStreamPolicyTest {
     }
 
     @Test
+    fun `a trailer of the size the add-on listed is the listed file`() {
+        assertTrue(PlaceholderStreamPolicy.isFileAsListed(1_126_302_218L, 1_126_302_218L))
+        // "1.13 GB" read back from the add-on's text.
+        assertTrue(PlaceholderStreamPolicy.isFileAsListed(1_126_302_218L, 1_130_000_000L))
+        assertTrue(PlaceholderStreamPolicy.isFileAsListed(40_000_000L, 40_000_000L))
+    }
+
+    @Test
+    fun `a notice in place of the listed file is not`() {
+        assertEquals(false, PlaceholderStreamPolicy.isFileAsListed(5_042_778L, 3_370_875_769L))
+        assertEquals(false, PlaceholderStreamPolicy.isFileAsListed(120_000_000L, 3_370_875_769L))
+        // Listed at its own small size, a clip could still be a notice.
+        assertEquals(false, PlaceholderStreamPolicy.isFileAsListed(7_824_462L, 7_824_462L))
+    }
+
+    @Test
+    fun `without a listed size or a real one nothing is known`() {
+        assertEquals(false, PlaceholderStreamPolicy.isFileAsListed(1_126_302_218L, null))
+        assertEquals(false, PlaceholderStreamPolicy.isFileAsListed(null, 1_126_302_218L))
+        assertEquals(false, PlaceholderStreamPolicy.isFileAsListed(1_126_302_218L, 0L))
+    }
+
+    @Test
     fun `rejects a StremThru no-matching-file placeholder`() {
         assertTrue(
             rejected(

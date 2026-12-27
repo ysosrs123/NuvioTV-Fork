@@ -44,6 +44,27 @@ internal fun PlayerRuntimeController.rejectPlaceholderStream(
 }
 
 /**
+ * A trailer or other short file the viewer picked, of the size the add-on listed: it plays on. It still counts as a
+ * placeholder for progress, scrobbles and the watched mark. One Arc picked is left for the next source as before.
+ */
+internal fun PlayerRuntimeController.playsChosenShortFile(): Boolean {
+    val listedBytes = currentVideoSize.takeIf { sizeMeasuredUrl != currentStreamUrl }
+    val plays = playsChosenShortFile(
+        chosenByArc = ProviderNoticeMoveOn.chosenByArc(deadSourceFailoverCount, currentStreamUrl, autoSelectedSourceUrl),
+        contentLengthBytes = PlaybackByteCounter.contentLengthFor(currentStreamUrl),
+        listedBytes = listedBytes
+    )
+    if (plays && chosenShortFileNotedUrl != currentStreamUrl) {
+        chosenShortFileNotedUrl = currentStreamUrl
+        notePlaceholderLine("PLACEHOLDER_KEPT reason=chosen_file_as_listed listedBytes=$listedBytes")
+    }
+    return plays
+}
+
+internal fun playsChosenShortFile(chosenByArc: Boolean, contentLengthBytes: Long?, listedBytes: Long?): Boolean =
+    !chosenByArc && PlaceholderStreamPolicy.isFileAsListed(contentLengthBytes, listedBytes)
+
+/**
  * A film or episode stream judged a placeholder played to its end: says so and opens the sources
  * list instead of finishing the title. Runs once per stream.
  */
@@ -62,6 +83,8 @@ internal fun PlayerRuntimeController.offerSourcesAfterPlaceholderEnded() {
             "host=${currentStreamUrl.safeHost()}"
     )
     cancelNextEpisodeAutoPlayOnFatalError()
-    com.nuvio.tv.ui.components.ArcNotice.makeText(context, context.getString(R.string.player_error_placeholder_stream), Toast.LENGTH_LONG).show()
+    if (!playsChosenShortFile()) {
+        com.nuvio.tv.ui.components.ArcNotice.makeText(context, context.getString(R.string.player_error_placeholder_stream), Toast.LENGTH_LONG).show()
+    }
     showSourcesPanel()
 }

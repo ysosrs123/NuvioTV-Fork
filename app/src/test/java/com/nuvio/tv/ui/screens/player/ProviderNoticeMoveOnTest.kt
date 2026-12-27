@@ -32,6 +32,25 @@ class ProviderNoticeMoveOnTest {
     }
 
     @Test
+    fun `a trailer of the listed size plays when the viewer picked it and moves on when Arc did`() {
+        val url = "https://c.example/film-trailer.mkv"
+        val size = 1_126_302_218L
+        val byViewer = ProviderNoticeMoveOn.chosenByArc(0, url, null)
+        assertTrue(playsChosenShortFile(byViewer, size, size))
+        val byAutoPlay = ProviderNoticeMoveOn.chosenByArc(0, url, url)
+        assertFalse(playsChosenShortFile(byAutoPlay, size, size))
+        assertTrue(ProviderNoticeMoveOn.applies(byAutoPlay, mediaServerPlayback = false))
+        val afterFailover = ProviderNoticeMoveOn.chosenByArc(1, url, null)
+        assertFalse(playsChosenShortFile(afterFailover, size, size))
+        assertTrue(ProviderNoticeMoveOn.applies(afterFailover, mediaServerPlayback = false))
+    }
+
+    @Test
+    fun `a notice in place of the file the viewer picked is still stopped`() {
+        assertFalse(playsChosenShortFile(chosenByArc = false, contentLengthBytes = 5_042_778L, listedBytes = 3_370_875_769L))
+    }
+
+    @Test
     fun `media server playback keeps its own fallback`() {
         assertFalse(ProviderNoticeMoveOn.applies(chosenByArc = true, mediaServerPlayback = true))
     }
