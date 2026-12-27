@@ -191,4 +191,13 @@ class LinkLogRedactionTest {
         assertEquals("(null)", (null as String?).urlForLog())
         assertEquals("https://a.example/REDACTED/manifest.json", "https://a.example/$rdKey/manifest.json".urlForLog())
     }
+
+    @Test
+    fun `the server key in an episode's picture address is masked, whatever stands after it`() {
+        val picture = "http://192.168.1.10:8096/Items/12/Images/Primary?api_key=made-up-key-1&maxWidth=400"
+        for (text in listOf(picture, "failed: $picture", "{\"thumbnail\":\"${picture.replace("/", "\\/")}\"}")) {
+            assertFalse(text.redactLinksForLog().contains("made-up-key"))
+            assertFalse(text.redactUrlCredentials().contains("made-up-key"))
+        }
+    }
 }

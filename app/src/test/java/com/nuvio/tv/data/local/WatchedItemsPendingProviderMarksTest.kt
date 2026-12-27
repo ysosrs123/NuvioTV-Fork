@@ -86,6 +86,23 @@ class WatchedItemsPendingProviderMarksTest {
     }
 
     @Test
+    fun `episodes a provider lacks are hidden, not lost`() = runTest {
+        val preferences = harness()
+        for (episode in 1..3) preferences.markAsWatched(item("tt_show", season = 1, episode = episode), profileId = 1)
+        preferences.setAsideKeepingPendingProviderMarks(profileId = 1)
+        preferences.markAsWatched(item("tt_show", season = 1, episode = 2, watchedAt = 20L), profileId = 1)
+
+        preferences.setAsideEpisodes("tt_show", listOf(1 to 2, 1 to 9), profileId = 1)
+        assertEquals(emptyList<WatchedItem>(), preferences.getAllItems(1))
+
+        preferences.restoreSetAside(profileId = 1)
+        assertEquals(
+            mapOf(1 to 10L, 2 to 20L, 3 to 10L),
+            preferences.getAllItems(1).associate { it.episode to it.watchedAt }
+        )
+    }
+
+    @Test
     fun `a mark taken off while a provider is the source does not come back`() = runTest {
         val preferences = harness()
         preferences.markAsWatched(item(MOVIE), profileId = 1)

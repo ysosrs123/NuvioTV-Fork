@@ -57,6 +57,23 @@ class TvMazeCalendarClientTest {
         assertEquals(mapOf(1 to 1_764_972_000_000L, 83 to 1_765_000_000_000L), updates)
     }
 
+    @Test fun theScheduleKeepsOnlyTheWantedShows() = runBlocking {
+        server.enqueue(json("[${scheduled(1, "tt1")},${scheduled(2, "tt2")}]"))
+        val shows = client.schedule(setOf("imdb:tt2")) { true }
+        assertEquals("/schedule/full", server.takeRequest().path)
+        assertEquals(listOf(2), shows.map { it.id })
+    }
+
+    @Test fun aScheduleThatFailsOrBreaksOffThrows() {
+        server.enqueue(json("busy", 503))
+        assertThrows(CalendarFetchException::class.java) { runBlocking { client.schedule(setOf("imdb:tt1")) { true } } }
+        server.enqueue(json("[${scheduled(1, "tt1")},{\"id\":"))
+        assertThrows(java.io.IOException::class.java) { runBlocking { client.schedule(setOf("imdb:tt1")) { true } } }
+    }
+
+    private fun scheduled(id: Int, imdb: String) =
+        """{"id":${id}0,"season":1,"number":1,"airdate":"2026-10-09","_embedded":{"show":{"id":$id,"externals":{"imdb":"$imdb"}}}}"""
+
     @Test fun updatesForAWeekAskForTheWeek() = runBlocking {
         server.enqueue(json("{}"))
         assertEquals(emptyMap<Int, Long>(), client.updates(CalendarTvMazeUpdatesPeriod.WEEK))

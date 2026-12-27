@@ -128,6 +128,12 @@ class CalendarRefresherTest {
             if (tvMazeChangesFail) throw CalendarFetchException("TVmaze 503")
             return tvMazeChanges
         }
+        val schedulesAsked: MutableList<Set<String>> = Collections.synchronizedList(mutableListOf())
+        var schedule: suspend (() -> Boolean) -> List<CalendarScheduledShow> = { emptyList() }
+        override suspend fun tvMazeSchedule(wanted: Set<String>, keepReading: () -> Boolean): List<CalendarScheduledShow> {
+            schedulesAsked += wanted
+            return schedule(keepReading)
+        }
         override suspend fun traktNextEpisode(ids: CalendarIds): CalendarShowDates? = null
         override suspend fun tmdbFind(imdb: String, type: CalendarTitleType): Long? = null
         override suspend fun tmdbShow(tmdbId: Long) = CalendarShowDates()
@@ -266,6 +272,27 @@ class CalendarRefresherTest {
         assertEquals(3, remote.nameCalls.size)
     }
 
+    @Test fun aBellFromAPageBringsATitleNoListHoldsAndTakesItAwayAgain() = runBlocking {
+        inputs.followed[1] = shows(1)
+        val page = CalendarTitleCandidate(
+            CalendarIds(imdb = "tt9", tmdb = 9), CalendarTitleType.SERIES, CalendarOrigin.LIBRARY,
+            name = "From its page", contentId = "tt9", poster = "poster.jpg"
+        )
+        inputs.bells = setOf("series:imdb:tt9")
+        refresher.bellChanged(page, on = true)
+        awaitIdle()
+        until("the title") { 9 in titles() }
+        val title = titles().getValue(9)
+        assertEquals("From its page", title.name)
+        assertEquals("tt9", title.contentId)
+        assertEquals("poster.jpg", title.poster)
+        assertEquals(setOf(CalendarOrigin.BELL), title.origins)
+
+        inputs.bells = emptySet()
+        refresher.bellChanged(page, on = false)
+        until("the title to go") { 9 !in titles() && 1 in titles() }
+    }
+
     @Test fun namesThatCannotBeReadEndThePassAndAreAskedAgainNextTime() = runBlocking {
         inputs.followed[1] = shows(1, 2, 3, 4, 5)
         inputs.language = "es"
@@ -279,6 +306,62 @@ class CalendarRefresherTest {
         remote.namesFail = false
         refresher.requestRefresh(CalendarRefreshReason.CALENDAR_OPENED)
         until("the names") { titles().getValue(5).shownName == "es 5" }
+    }
+
+    private fun scheduled(n: Int) = CalendarScheduledShow(
+        n, CalendarShowDates(
+            status = CalendarShowStatus.RUNNING, ids = CalendarIds(imdb = "tt$n"),
+            entries = listOf(CalendarEntry(season = 1, episode = 1, airDate = "2026-10-08"))
+        )
+    )
+
+    @Test fun aNewCalendarShowsWhatTheScheduleListsBeforeAnyShowIsRead() = runBlocking {
+        inputs.followed[1] = shows(*(1..25).toList().toIntArray())
+        remote.schedule = { listOf(scheduled(21), scheduled(24)) }
+        remote.gates[21] = CompletableDeferred()
+        refresher.requestRefresh(CalendarRefreshReason.CALENDAR_OPENED)
+        remote.awaitStarted(21)
+
+        assertEquals(listOf("show:21"), remote.calls.toList())
+        assertEquals(setOf(21, 24), titles().filterValues { it.entries.isNotEmpty() }.keys)
+        assertEquals(25, remote.schedulesAsked.single().size)
+
+        remote.gates.getValue(21).complete(Unit)
+        awaitIdle()
+        assertEquals(listOf("show:21", "show:24"), remote.calls.take(2))
+        assertEquals(25, remote.calls.size)
+        assertTrue(titles().getValue(21).entries.single().timeKnown)
+        until("the saved schedule time") { storage.load(1).headStartAtMs == now.toEpochMilli() }
+    }
+
+    @Test fun aScheduleThatCannotBeReadLeavesTheNormalReadAlone() = runBlocking {
+        inputs.followed[1] = shows(*(1..20).toList().toIntArray())
+        remote.schedule = { throw CalendarFetchException("TVmaze 503") }
+        refresher.requestRefresh(CalendarRefreshReason.CALENDAR_OPENED)
+        awaitIdle()
+
+        assertEquals(20, remote.calls.size)
+        assertEquals(0L, storage.load(1).headStartAtMs)
+        assertEquals(1, remote.schedulesAsked.size)
+    }
+
+    @Test fun pressingPlayEndsTheScheduleRead() = runBlocking {
+        inputs.followed[1] = shows(*(1..20).toList().toIntArray())
+        val reading = CompletableDeferred<Unit>()
+        remote.schedule = { keepReading ->
+            reading.complete(Unit)
+            while (keepReading()) delay(5)
+            throw CalendarFetchException("stopped for playback")
+        }
+        refresher.requestRefresh(CalendarRefreshReason.HOME_SETTLED)
+        withTimeout(5_000) { reading.await() }
+        inputs.playbackActive.value = true
+        delay(200)
+        assertTrue(remote.calls.isEmpty())
+
+        inputs.playbackActive.value = false
+        awaitIdle()
+        assertEquals(20, remote.calls.size)
     }
 
     private fun waitingBetweenSeasons(n: Int) = CalendarTitleRecord(

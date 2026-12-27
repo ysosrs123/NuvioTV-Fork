@@ -26,6 +26,25 @@ class PlayerControlLayoutTest {
         assertEquals(PlayerControlPlacement(audio, centre, false), layout.entries.single { it.action == audio })
         assertEquals(listOf(play, stats), layout.visibleGroups(all).getValue(right).take(2))
     }
+    @Test fun `watch elsewhere joins a layout saved before it, in More, and changes nothing else`() {
+        val share = PlayerControlAction.WATCH_ELSEWHERE
+        for (start in listOf(PlayerControlLayout.default(), PlayerControlLayout.original(true), PlayerControlLayout.default().withGroup(audio, left).withVisibility(stats, false))) {
+            val saved = start.encode().split(";").filterNot { it.startsWith(share.id) }.joinToString(";")
+            assertFalse(saved.contains(share.id))
+            val layout = PlayerControlLayout.decode(saved)!!
+            assertEquals(start.entries.filter { it.action != share }, layout.entries.filter { it.action != share })
+            assertEquals(PlayerControlPlacement(share, right, true), layout.entries.single { it.action == share })
+            val rightRow = layout.entries.filter { it.group == right }.map { it.action }
+            assertTrue(rightRow.indexOf(share) > rightRow.indexOf(PlayerControlAction.MORE))
+        }
+    }
+    @Test fun `watch elsewhere sits right after the external player`() {
+        for (layout in listOf(PlayerControlLayout.default(), PlayerControlLayout.original(false), PlayerControlLayout.original(true))) {
+            val actions = layout.entries.map { it.action }
+            assertEquals(actions.indexOf(PlayerControlAction.EXTERNAL) + 1, actions.indexOf(PlayerControlAction.WATCH_ELSEWHERE))
+            assertTrue(layout.entries.single { it.action == PlayerControlAction.WATCH_ELSEWHERE }.visible)
+        }
+    }
     @Test fun `first valid duplicate wins and invalid or unknown records do not erase choices`() {
         val layout = PlayerControlLayout.decode("v1|future_action,left,1;audio,left,2;audio,centre,0;audio,right,1;stats,wrong,1;play_pause,right,1")!!
         assertEquals(PlayerControlPlacement(audio, centre, false), layout.entries.single { it.action == audio })

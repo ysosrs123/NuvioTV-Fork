@@ -171,6 +171,98 @@ class FloppyTrackingProviderTest {
         assertTrue(h.ledger.stamps(1, 603L).isEmpty())
     }
 
+    private val nothingRemoved = """{"detail":"accepted","retracted":false}"""
+
+    private fun FakeFloppyEngine.namedUnwatches() =
+        requests.filter { it.path == scrobblePath && it.json!!.contains("played_at") }.map { it.json!! }
+
+    @Test
+    fun `a film seen more than once loses only the viewing recorded here`() = runTest {
+        val h = manualToken()
+        val writer = FloppyTrackingHistoryWriter(h.store, h.api, h.ledger)
+        val here = Instant.parse("2026-11-05T09:12:34.567Z").toEpochMilli()
+        h.ledger.record(1, 603L, here)
+        h.ledger.record(1, 603L, here - 86_400_000L)
+        h.engine.onceFirst(FloppyHttpMethod.POST, scrobblePath, 200, nothingRemoved)
+        h.engine.on(
+            FloppyHttpMethod.GET,
+            history,
+            200,
+            """[{"consumption_id":7,"end_date":"2026-11-05T09:12:00Z"},{"consumption_id":9,"end_date":"2026-12-01T10:00:00Z"},{"consumption_id":3,"end_date":null}]"""
+        )
+
+        assertEquals(1, writer.removeFromHistory(1, listOf(movie)).attemptedCount)
+
+        assertEquals(listOf(scrobblePath, history, scrobblePath), h.engine.paths())
+        assertTrue(h.engine.namedUnwatches().single().contains("\"played_at\":\"2026-11-05T09:12:00Z\""))
+        assertEquals(listOf(here - 86_400_000L), h.ledger.stamps(1, 603L))
+    }
+
+    @Test
+    fun `without a viewing from this box the latest one goes`() = runTest {
+        val h = manualToken()
+        val writer = FloppyTrackingHistoryWriter(h.store, h.api, h.ledger)
+        h.engine.onceFirst(FloppyHttpMethod.POST, scrobblePath, 200, nothingRemoved)
+        h.engine.on(
+            FloppyHttpMethod.GET,
+            history,
+            200,
+            """{"results":[{"consumption_id":3,"end_date":"2024-01-01T10:00:00Z"},{"consumption_id":9,"end_date":"2026-03-01T12:00:00.250000Z"}]}"""
+        )
+
+        writer.removeFromHistory(1, listOf(movie))
+
+        assertTrue(h.engine.namedUnwatches().single().contains("\"played_at\":\"2026-03-01T12:00:00.250Z\""))
+    }
+
+    @Test
+    fun `nothing more is sent when Floppy has no viewing of the film or the title is an episode`() = runTest {
+        val h = manualToken()
+        val writer = FloppyTrackingHistoryWriter(h.store, h.api, h.ledger)
+        h.ledger.record(1, 603L, 1_000L)
+        h.engine.onceFirst(FloppyHttpMethod.POST, scrobblePath, 200, nothingRemoved)
+        h.engine.on(FloppyHttpMethod.GET, history, 404, """{"detail":"Not tracked."}""")
+
+        writer.removeFromHistory(1, listOf(movie))
+
+        assertEquals(listOf(scrobblePath, history), h.engine.paths())
+        assertTrue(h.ledger.stamps(1, 603L).isEmpty())
+
+        h.engine.requests.clear()
+        h.engine.onceFirst(FloppyHttpMethod.POST, scrobblePath, 200, nothingRemoved)
+        writer.removeFromHistory(1, listOf(episode))
+        assertEquals(listOf(scrobblePath), h.engine.paths())
+    }
+
+    @Test
+    fun `a viewing Floppy keeps when asked by name stays on record and is not asked for again`() = runTest {
+        val h = manualToken()
+        val writer = FloppyTrackingHistoryWriter(h.store, h.api, h.ledger)
+        val here = Instant.parse("2026-11-05T09:12:34Z").toEpochMilli()
+        h.ledger.record(1, 603L, here)
+        repeat(2) { h.engine.onceFirst(FloppyHttpMethod.POST, scrobblePath, 200, nothingRemoved) }
+        h.engine.on(FloppyHttpMethod.GET, history, 200, """[{"consumption_id":7,"end_date":"2026-11-05T09:12:34Z"}]""")
+
+        writer.removeFromHistory(1, listOf(movie))
+
+        assertEquals(listOf(scrobblePath, history, scrobblePath), h.engine.paths())
+        assertEquals(listOf(here), h.ledger.stamps(1, 603L))
+    }
+
+    @Test
+    fun `an answer that says it removed the film needs no second request`() = runTest {
+        val h = manualToken()
+        val writer = FloppyTrackingHistoryWriter(h.store, h.api, h.ledger)
+        h.ledger.record(1, 603L, 1_000L)
+        h.engine.onceFirst(FloppyHttpMethod.POST, scrobblePath, 200, """{"detail":"accepted","retracted":true}""")
+
+        writer.removeFromHistory(1, listOf(movie))
+
+        assertEquals(listOf(scrobblePath), h.engine.paths())
+        assertTrue(h.engine.namedUnwatches().isEmpty())
+        assertTrue(h.ledger.stamps(1, 603L).isEmpty())
+    }
+
     @Test
     fun `an episode with the same tmdb number as a film leaves the film's record alone`() = runTest {
         val h = manualToken()

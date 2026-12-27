@@ -41,6 +41,11 @@ class CalendarTitleFetcherTest {
         override suspend fun tmdbShow(tmdbId: Long) = tmdbShow.also { call("tmdbShow:$tmdbId") }
         override suspend fun tmdbSeason(tmdbId: Long, season: Int) = tmdbSeason.also { call("tmdbSeason:$tmdbId/$season") }
         override suspend fun tmdbFilm(tmdbId: Long, region: String) = tmdbFilm.also { call("tmdbFilm:$tmdbId/$region") }
+        var filmName: String? = null
+        override suspend fun tmdbLocalName(tmdbId: Long, type: CalendarTitleType, language: String): String? {
+            if (failOn == "name") throw failWith()
+            return filmName
+        }
         override suspend fun tvdbAirs(ids: CalendarIds): TvdbAirs? {
             tvdbCalls += ids
             if (failOn == "tvdb") throw failWith()
@@ -251,6 +256,18 @@ class CalendarTitleFetcherTest {
         val outcome = CalendarTitleFetcher(remote, "AU").refresh(film, emptyMap(), false, now)
         assertEquals(listOf("find:tt0133093", "tmdbFilm:603/AU"), remote.calls)
         assertEquals(CalendarEntryKind.MOVIE_DIGITAL, outcome.record.entries.single().kind)
+    }
+
+    @Test fun aFilmWithoutANameGetsOneAndItsDatesDoNotWaitForIt() = runBlocking {
+        val film = CalendarTitleRecord("movie:tmdb:603", CalendarTitleType.MOVIE, CalendarIds(tmdb = 603))
+        val named = CalendarTitleFetcher(FakeRemote().apply { filmName = "The Matrix" }, "AU").refresh(film, emptyMap(), false, now)
+        assertEquals("The Matrix", named.record.name)
+        val kept = CalendarTitleFetcher(FakeRemote().apply { filmName = "The Matrix" }, "AU")
+            .refresh(film.copy(name = "Matrix"), emptyMap(), false, now)
+        assertEquals("Matrix", kept.record.name)
+        val offline = CalendarTitleFetcher(FakeRemote().apply { failOn = "name" }, "AU").refresh(film, emptyMap(), false, now)
+        assertNull(offline.record.name)
+        assertEquals(0, offline.record.failures)
     }
 
     @Test fun aFailureKeepsTheOldDatesAndBacksOff() = runBlocking {

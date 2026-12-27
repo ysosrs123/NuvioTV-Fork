@@ -123,6 +123,20 @@ class TrailerServiceLanguageFallbackTest {
     }
 
     @Test
+    fun `without a trailer from Spain the one from Mexico plays and English stays unasked`() = runTest {
+        coEvery { tmdbApi.getMovieVideos(any(), any(), "es", "es-ES,es-MX") } returns Response.success(
+            TmdbVideosResponse(id = 1, results = listOf(video("mxTrailer01", "es").copy(iso31661 = "MX")))
+        )
+        tmdbHas("en-US", video("enTrailer01", "en"))
+        youTubePlays("mxTrailer01", "enTrailer01")
+
+        val result = service("es").lookupTrailer("Title", "2026", "101", "movie")
+
+        assertEquals("https://cdn.example/mxTrailer01.mp4", result.source?.videoUrl)
+        coVerify(exactly = 0) { tmdbApi.getMovieVideos(any(), any(), "en-US") }
+    }
+
+    @Test
     fun `a video already tried in German is not tried again in English`() = runTest {
         tmdbHas("de-DE", video("sharedKey01", "de"))
         tmdbHas("en-US", video("sharedKey01", "en"))

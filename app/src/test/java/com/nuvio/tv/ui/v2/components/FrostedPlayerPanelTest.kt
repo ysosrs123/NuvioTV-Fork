@@ -101,7 +101,7 @@ class FrostedPlayerPanelTest {
             Regex("""\.v2PlayerPanel\(|arcSurface\(\s*SurfaceKind\.PLAYER_PANEL,|playerPanel = true\) \{""").containsMatchIn(text)
         }.filter { it.name !in setOf("ArcSurface.kt", "ObsidianGlass.kt", "V2PlayerPanel.kt") }.toList()
         assertTrue(hosts.size >= 8)
-        val missing = hosts.filter { it.name !in withoutSmallText && "PlayerPanelContent {" !in it.readText() }.map { it.name }
+        val missing = hosts.filter { it.name !in withoutSmallText && it.readText().let { text -> "PlayerPanelContent {" !in text && "PickerPanelContent {" !in text } }.map { it.name }
         assertEquals(emptyList<String>(), missing)
     }
 }

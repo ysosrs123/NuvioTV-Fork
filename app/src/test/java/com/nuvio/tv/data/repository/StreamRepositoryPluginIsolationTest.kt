@@ -19,6 +19,8 @@ import com.nuvio.tv.core.usenet.UsenetRelease
 import com.nuvio.tv.data.mediaserver.ServerStreamSource
 import com.nuvio.tv.data.local.DebridSettingsDataStore
 import com.nuvio.tv.data.local.PlayerSettings
+import com.nuvio.tv.data.mediaserver.ServerException
+import com.nuvio.tv.data.mediaserver.ServerFailure
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.data.mediaserver.ServerPlaybackTarget
 import com.nuvio.tv.data.mediaserver.ServerStreams
@@ -64,8 +66,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import retrofit2.Response
@@ -737,6 +741,109 @@ class StreamRepositoryPluginIsolationTest {
         coVerify(exactly = 0) { harness.tmdbService.ensureTmdbId(any(), any()) }
     }
 
+    @Test
+    fun `a server slower than the wait ends the search on time and its links follow`() = runBlocking {
+        val answer = CompletableDeferred<List<Stream>>()
+        val harness = newHarness(emptyList(), serverSources = listOf(ServerStreamSource("Box", preferred = false) { answer.await() }))
+        harness.repository.serverSourceWaitMs = 100
+
+        val results = withTimeout(5_000) { harness.repository.getStreamsFromAllAddons("movie", "tt1341338", null, null).toList() }
+        assertEquals(listOf("Fast Addon"), (results.last() as NetworkResult.Success).data.map { it.addonName })
+
+        answer.complete(listOf(serverLink()))
+        val late = withTimeout(5_000) { harness.repository.lateServerStreams("movie", "tt1341338", null, null).first() }
+        assertEquals(listOf("Box"), late.map { it.addonName })
+        assertEquals(1, late.single().streams.size)
+    }
+
+    @Test
+    fun `a server still looking the title up is asked again after the search`() = runBlocking {
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        val harness = newHarness(emptyList(), serverSources = listOf(ServerStreamSource("Box", preferred = false) {
+            if (asked.incrementAndGet() < 3) throw ServerException(ServerFailure.INCOMPLETE)
+            listOf(serverLink())
+        }))
+
+        val results = withTimeout(5_000) { harness.repository.getStreamsFromAllAddons("movie", "tt1341338", null, null).toList() }
+        assertEquals(listOf("Fast Addon"), (results.last() as NetworkResult.Success).data.map { it.addonName })
+
+        val late = withTimeout(5_000) { harness.repository.lateServerStreams("movie", "tt1341338", null, null).first() }
+        assertEquals(listOf("Box"), late.map { it.addonName })
+        assertEquals(3, asked.get())
+    }
+
+    @Test
+    fun `a profile change ends the wait, the new profile's server is not asked`() = runBlocking {
+        val profile = MutableStateFlow(1)
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        val harness = newHarness(emptyList(), activeProfile = profile, serverSources = listOf(ServerStreamSource("Box", preferred = false) {
+            if (asked.incrementAndGet() == 1) throw ServerException(ServerFailure.INCOMPLETE)
+            listOf(serverLink())
+        }))
+
+        withTimeout(5_000) { harness.repository.getStreamsFromAllAddons("movie", "tt1341338", null, null).toList() }
+        profile.value = 2
+        delay(1_200)
+        assertEquals(1, asked.get())
+        profile.value = 1
+        assertNull(withTimeoutOrNull(200) { harness.repository.lateServerStreams("movie", "tt1341338", null, null).first() })
+    }
+
+    @Test
+    fun `links that arrive after a profile change are kept for nobody`() = runBlocking {
+        val profile = MutableStateFlow(1)
+        val answer = CompletableDeferred<List<Stream>>()
+        val harness = newHarness(emptyList(), activeProfile = profile,
+            serverSources = listOf(ServerStreamSource("Box", preferred = false) { answer.await() }))
+        harness.repository.serverSourceWaitMs = 100
+
+        withTimeout(5_000) { harness.repository.getStreamsFromAllAddons("movie", "tt1341338", null, null).toList() }
+        profile.value = 2
+        answer.complete(listOf(serverLink()))
+        delay(300)
+        for (id in listOf(2, 1)) {
+            profile.value = id
+            assertNull(withTimeoutOrNull(200) { harness.repository.lateServerStreams("movie", "tt1341338", null, null).first() })
+        }
+    }
+
+    @Test
+    fun `a server that refuses is not asked again`() = runBlocking {
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        val harness = newHarness(emptyList(), serverSources = listOf(ServerStreamSource("Box", preferred = false) {
+            asked.incrementAndGet()
+            throw ServerException(ServerFailure.AUTH_REQUIRED)
+        }))
+
+        withTimeout(5_000) { harness.repository.getStreamsFromAllAddons("movie", "tt1341338", null, null).toList() }
+        delay(800)
+        assertEquals(1, asked.get())
+    }
+
+    @Test
+    fun `a search still open for its plugins takes a late server itself`() = runBlocking {
+        val answer = CompletableDeferred<List<Stream>>()
+        val harness = newHarness(listOf(compatibleScraper()),
+            serverSources = listOf(ServerStreamSource("Box", preferred = false) { answer.await() }))
+        harness.repository.serverSourceWaitMs = 100
+        coEvery { harness.tmdbService.ensureTmdbId("tt1341338", "movie") } returns "123"
+        harness.repository.setLocalPluginSearchPaused(true)
+
+        val result = withTimeout(5_000) {
+            harness.repository.getStreamsFromAllAddons("movie", "tt1341338", null, null).first {
+                if (harness.repository.sourcesAnsweredExceptPlugins("movie", "tt1341338", null, null)) answer.complete(listOf(serverLink()))
+                it is NetworkResult.Success && it.data.any { group -> group.addonName == "Box" }
+            }
+        }
+        assertEquals(setOf("Fast Addon", "Box"), (result as NetworkResult.Success).data.map { it.addonName }.toSet())
+    }
+
+    private fun serverLink() = Stream(
+        name = "Box", title = null, description = null, url = null, ytId = null, infoHash = null, fileIdx = null,
+        externalUrl = null, behaviorHints = null, addonName = "Box", addonLogo = null,
+        serverTarget = ServerPlaybackTarget(ServerItemRef("c1", "m1"), "ms1")
+    )
+
     private fun failingAddon(): Addon = compatibleAddon().copy(id = "tavern", name = "The Tavern", displayName = "The Tavern", baseUrl = FAILING_URL)
 
     private fun failingKey(): String = AddonHealthStore.addonKey(canonicalizeAddonUrl(FAILING_URL))
@@ -779,7 +886,8 @@ class StreamRepositoryPluginIsolationTest {
             every { sources(any(), any(), any(), any(), any(), any()) } returns serverSources
             every { logSkippedSources(any(), any(), any(), any()) } returns Unit
         },
-        health: Map<String, HealthRecord> = emptyMap()
+        health: Map<String, HealthRecord> = emptyMap(),
+        activeProfile: MutableStateFlow<Int> = MutableStateFlow(1)
     ): Harness {
         val addon = compatibleAddon()
         val api = mockk<AddonApi>()
@@ -805,7 +913,7 @@ class StreamRepositoryPluginIsolationTest {
         every { pluginManager.repositories } returns flowOf(emptyList())
 
         val profileManager = mockk<ProfileManager>(relaxed = true)
-        every { profileManager.activeProfileId } returns MutableStateFlow(1)
+        every { profileManager.activeProfileId } returns activeProfile
 
         val tmdbService = mockk<TmdbService>(relaxed = true)
         val debridSettingsDataStore = mockk<DebridSettingsDataStore>()
