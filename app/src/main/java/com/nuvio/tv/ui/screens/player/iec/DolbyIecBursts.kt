@@ -14,12 +14,16 @@ internal class DolbyIecBursts(val eac3: Boolean, private val followLayout: Boole
     private val group = ByteArray(if (eac3) burstBytes - Iec61937Packer.DATA_OFFSET else 0)
     private var groupBytes = 0
     private var groupBlocks = 0
+    @Volatile
     private var groupLayout = DolbyLayout.UNKNOWN
 
     /** The layout of the last whole burst, read by the keep-alive thread; [DolbyLayout.UNKNOWN] unless followed. */
     @Volatile
     var layout: DolbyLayout = DolbyLayout.UNKNOWN
         private set
+
+    /** Before the first whole burst: what the frames collected so far say. */
+    val layoutSoFar: DolbyLayout get() = layout.takeIf { it != DolbyLayout.UNKNOWN } ?: groupLayout
 
     /**
      * Takes the whole syncframes in [data] from [start] to [end]. Each finished burst is packed into an array from

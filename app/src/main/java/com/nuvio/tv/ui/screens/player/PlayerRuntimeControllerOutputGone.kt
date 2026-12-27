@@ -10,6 +10,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.media3.common.Player
 import com.nuvio.tv.core.player.FrameRateUtils
+import com.nuvio.tv.core.player.thumbnail.SeekThumbnails
 import com.nuvio.tv.core.report.PlaybackRecorder
 import com.nuvio.tv.core.report.RecorderEvent
 import kotlinx.coroutines.delay
@@ -25,9 +26,12 @@ internal fun PlayerRuntimeController.onSoundOutputGone(wasPlaying: Boolean) {
     val loss = soundOutputLoss()
     noteOutputGone("loss=$loss route=${currentAudioOutputRoute?.key}")
     if (loss == SoundOutputGoneRule.Loss.SOUND_OF_TV) return
+    if (SoundOutputGoneRule.leavesThumbnailsHold(loss, pauseIntent.heldForThumbnails)) return
     if (SoundOutputGoneRule.awayAtOnce(loss, partyBridge?.hostsParty == true)) pausedFromOutside = true
     outputGoneJob?.cancel()
     if (loss == SoundOutputGoneRule.Loss.HEADPHONES) {
+        // The thumbnails screen would start the film when it is done; now it waits for the viewer.
+        if (pauseIntent.heldForThumbnails) SeekThumbnails.waitForViewerAfterPrepare()
         userPausedManually = true
     } else {
         pauseIntent.holdForOutput()

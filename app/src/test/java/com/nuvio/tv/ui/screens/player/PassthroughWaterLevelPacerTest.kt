@@ -277,6 +277,110 @@ class PassthroughWaterLevelPacerTest {
     }
 
     @Test
+    fun anOutputThatSwallowsItsWholeBuffer_startsTheFilmsTimeWhenItDoes() {
+        val events = mutableListOf<String>()
+        val pacer = PassthroughWaterLevelPacer { events += it }
+        pacer.onFormat(mime(MimeTypes.AUDIO_E_AC3))
+        pacer.onPlay(0L)
+        fill(pacer, 0L, 32_000L, nowMs = 0L)
+        for (now in 0L..560L step 10L) assertEquals(0L, pacer.clampPositionUs(0L, now, 1f))
+        fill(pacer, 224_000L, 32_000L, nowMs = 570L)
+        assertEquals(0L, pacer.clampPositionUs(768_000L, 570L, 1f))
+        assertEquals(1, events.count { it.startsWith("water_level_leap ") })
+
+        var next = 800_000L
+        for (now in 580L..5_000L step 10L) {
+            next = fill(pacer, next, 32_000L, nowMs = now)
+            assertEquals((now - 570L) * 1_000L, pacer.clampPositionUs((now - 570L) * 1_000L + 768_000L, now, 1f))
+        }
+        assertEquals(1, events.count { it.startsWith("water_level_leap") })
+    }
+
+    @Test
+    fun aFirstStepNoLongerThanTheTimeSincePlay_isLeftAsItIs_butNoted() {
+        for ((stepUs, atMs) in listOf(300_000L to 400L, 400_000L to 400L, 440_000L to 400L, 768_000L to 900L)) {
+            val events = mutableListOf<String>()
+            val pacer = PassthroughWaterLevelPacer { events += it }
+            pacer.onFormat(mime(MimeTypes.AUDIO_E_AC3))
+            pacer.onPlay(0L)
+            fill(pacer, 0L, 32_000L, nowMs = 0L)
+            pacer.clampPositionUs(0L, atMs - 10L, 1f)
+            fill(pacer, 224_000L, 32_000L, nowMs = atMs)
+            assertEquals("$stepUs after $atMs", stepUs, pacer.clampPositionUs(stepUs, atMs, 1f))
+            assertEquals(
+                listOf("water_level_leap_unsure mime=${MimeTypes.AUDIO_E_AC3} stepUs=$stepUs waitedUs=${atMs * 1_000L}"),
+                events.filter { it.startsWith("water_level_leap") }
+            )
+        }
+    }
+
+    @Test
+    fun aLeap_isForgottenAtTheNextSkip_andAPauseKeepsIt() {
+        val pacer = PassthroughWaterLevelPacer()
+        pacer.onFormat(mime(MimeTypes.AUDIO_E_AC3))
+        pacer.onPlay(0L)
+        var next = fill(pacer, 0L, 32_000L, nowMs = 0L)
+        pacer.clampPositionUs(0L, 560L, 1f)
+        next = fill(pacer, next, 32_000L, nowMs = 1_570L)
+        assertEquals(0L, pacer.clampPositionUs(768_000L, 570L, 1f))
+        pacer.onPause(1_570L)
+        pacer.onPlay(9_000L)
+        assertEquals(1_000_000L, pacer.clampPositionUs(1_768_000L, 9_000L, 1f))
+
+        pacer.onTimelineReset(10_000L)
+        fill(pacer, 60_000_000L, 32_000L, nowMs = 10_000L)
+        assertEquals(60_000_000L, pacer.clampPositionUs(60_000_000L, 10_000L, 1f))
+        assertEquals(60_010_000L, pacer.clampPositionUs(60_010_000L, 10_010L, 1f))
+        assertEquals(60_100_000L, pacer.clampPositionUs(60_100_000L, 10_050L, 1f))
+    }
+
+    @Test
+    fun aSmoothOrLateReadStart_isNoLeap() {
+        val events = mutableListOf<String>()
+        for ((firstMoveUs, atMs) in listOf(10_000L to 50L, 250_000L to 60L, 700_000L to 740L)) {
+            val pacer = PassthroughWaterLevelPacer { events += it }
+            pacer.onFormat(mime(MimeTypes.AUDIO_E_AC3))
+            pacer.onPlay(0L)
+            fill(pacer, 0L, 32_000L, nowMs = 0L)
+            pacer.clampPositionUs(0L, 40L, 1f)
+            pacer.clampPositionUs(firstMoveUs, atMs, 1f)
+            pacer.clampPositionUs(firstMoveUs + 768_000L, atMs + 10L, 1f)
+        }
+        assertTrue(events.none { it.startsWith("water_level_leap") })
+    }
+
+    @Test
+    fun aClockBeyondTheSoundWritten_isNoLeap() {
+        for (written in listOf(false, true)) {
+            val events = mutableListOf<String>()
+            val pacer = PassthroughWaterLevelPacer { events += it }
+            pacer.onFormat(mime(MimeTypes.AUDIO_E_AC3))
+            pacer.onPlay(0L)
+            if (written) fill(pacer, 0L, 32_000L, nowMs = 0L)
+            pacer.clampPositionUs(0L, 0L, 1f)
+            assertEquals(
+                50_000L + PassthroughWaterLevelPacer.POSITION_LEAD_SLACK_US,
+                pacer.clampPositionUs(5_000_000L, 50L, 1f)
+            )
+            assertTrue(events.none { it.startsWith("water_level_leap") })
+        }
+    }
+
+    @Test
+    fun arcsOwnOutput_isNotJudgedForALeap() {
+        val pacer = PassthroughWaterLevelPacer()
+        pacer.onFormat(mime(MimeTypes.AUDIO_E_AC3))
+        pacer.setIecPacked(true)
+        pacer.onPlay(0L)
+        fill(pacer, 0L, 32_000L, nowMs = 0L)
+        pacer.clampPositionUs(0L, 0L, 1f)
+        assertEquals(
+            10_000L + PassthroughWaterLevelPacer.POSITION_LEAD_SLACK_US,
+            pacer.clampPositionUs(768_000L, 10L, 1f)
+        )
+    }
+
+    @Test
     fun position_clampsWallLeadAndPreservesLag() {
         val pacer = PassthroughWaterLevelPacer()
         pacer.onFormat(mime(MimeTypes.AUDIO_AC3))

@@ -268,6 +268,62 @@ class DolbyIecTest {
         assertFalse(dolbyHoldSilenceEnabled(""))
         assertFalse(dolbyHoldSilenceEnabled("pause"))
         assertTrue(dolbyHoldSilenceEnabled("silence"))
+        assertTrue(dolbyHoldSilenceEnabled("silence_atmos"))
+        for (value in listOf(null, "", "pause", "silence")) assertFalse(dolbyHoldAtmosSilenceEnabled(value))
+        assertTrue(dolbyHoldAtmosSilenceEnabled("silence_atmos"))
+    }
+
+    @Test
+    fun holdAtmosSilence_holdsAtmosOnPlainFiveOne_andLeavesTheRestAlone() {
+        val plain = filmFrame(DolbySilence.frame(true, DolbyLayout.SURROUND)!!)
+        val silence = DolbySilence.burst(true, DolbyLayout.SURROUND)!!
+        for ((format, frame) in listOf(eac3Joc() to plain, eac3() to atmosFrame(plain))) {
+            val events = mutableListOf<String>()
+            val held = heldWrites(format, listOf(frame), holdSilence = true, events = events, holdAtmosSilence = true)
+            assertTrue(held.isNotEmpty())
+            assertTrue(held.all { it.contentEquals(silence) })
+            assertEquals(1, events.count { it == "iec_dolby_hold kind=silence layout=atmos" })
+        }
+        val sevenOne = listOf(plain, eac3Frame(blocksCode = 3, size = 512, dependent = true))
+        val held = heldWrites(eac3(), sevenOne, holdSilence = true, holdAtmosSilence = true)
+        assertTrue(held.isNotEmpty())
+        assertTrue(held.all { it.contentEquals(eac3Pause()) })
+    }
+
+    @Test
+    fun holdAtmosSilence_theSoundThatPlayedOutIntoThePauseIsNotHeardAgain() {
+        val events = mutableListOf<String>()
+        val sink = sink(Tracks(), RecordingSink(), events, holdSilence = true, holdAtmosSilence = true)
+        sink.configure(eac3Joc(), 0, null)
+        sink.play()
+        val film = atmosFrame(filmFrame(DolbySilence.frame(true, DolbyLayout.SURROUND)!!))
+        repeat(6) { assertTrue(sink.handleBuffer(ByteBuffer.wrap(film), it * FRAME_US, 1)) }
+        sink.pause()
+        assertTrue(events.single { it.startsWith("iec_keepalive_replay") }.endsWith("silent=true"))
+    }
+
+    @Test
+    fun holdAtmosSilence_theFilmGoesOnAfterThePause_onTheSameTrackAndClock() {
+        val factory = Tracks()
+        val sink = sink(factory, RecordingSink(), holdSilence = true, holdAtmosSilence = true)
+        sink.configure(eac3Joc(), 0, null)
+        sink.play()
+        val film = atmosFrame(filmFrame(DolbySilence.frame(true, DolbyLayout.SURROUND)!!))
+        repeat(10) { assertTrue(sink.handleBuffer(ByteBuffer.wrap(film), it * FRAME_US, 1)) }
+        val track = factory.tracks.single()
+        track.playOut()
+        val atPause = sink.getCurrentPositionUs(false)
+        sink.pause()
+        repeat(5) {
+            sink.keepAliveTick()
+            track.playOut()
+        }
+        sink.play()
+        assertEquals(atPause, sink.getCurrentPositionUs(false))
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(film), 10 * FRAME_US, 1))
+        assertFalse(track.writes.last().data.contentEquals(DolbySilence.burst(true, DolbyLayout.SURROUND)!!))
+        assertEquals(0, track.pauses)
+        assertEquals(0, track.flushes)
     }
 
     @Test
@@ -334,16 +390,106 @@ class DolbyIecTest {
     }
 
     @Test
-    fun holdSilence_beforeTheFilmStaysOnPauseBursts() {
+    fun holdSilence_beforeTheFilmHoldsOnSilenceToo_butNotForAtmosOrSevenOne() {
+        fun writesBefore(format: Format, first: ByteArray, holdSilence: Boolean = true): List<ByteArray> {
+            val factory = Tracks()
+            val sink = sink(factory, RecordingSink(), prerollMs = 1_000, holdSilence = holdSilence)
+            sink.configure(format, 0, null)
+            assertTrue(sink.handleBuffer(ByteBuffer.wrap(first), 0L, 1))
+            repeat(10) { sink.keepAliveTick() }
+            return factory.tracks.single().writes.map { it.data }.also { assertTrue(it.isNotEmpty()) }
+        }
+        for (eac3 in listOf(false, true)) {
+            val film = filmFrame(DolbySilence.frame(eac3, DolbyLayout.SURROUND)!!)
+            val silence = DolbySilence.burst(eac3, DolbyLayout.SURROUND)!!
+            val pause = if (eac3) eac3Pause() else ac3Pause()
+            val format = if (eac3) eac3() else ac3()
+            assertTrue("eac3=$eac3", writesBefore(format, film).all { it.contentEquals(silence) })
+            assertTrue("eac3=$eac3 off", writesBefore(format, film, holdSilence = false).all { it.contentEquals(pause) })
+        }
+        val plain = filmFrame(DolbySilence.frame(true, DolbyLayout.SURROUND)!!)
+        assertTrue(writesBefore(eac3Joc(), plain).all { it.contentEquals(eac3Pause()) })
+        val sevenOne = plain + eac3Frame(blocksCode = 3, size = 512, dependent = true)
+        assertTrue(writesBefore(eac3(), sevenOne).all { it.contentEquals(eac3Pause()) })
+    }
+
+    @Test
+    fun holdSilence_theSoundThatPlayedOutIntoThePauseIsNotHeardAgain() {
+        for (holdSilence in listOf(true, false)) {
+            val events = mutableListOf<String>()
+            val factory = Tracks()
+            val sink = sink(factory, RecordingSink(), events, holdSilence = holdSilence)
+            sink.configure(ac3(), 0, null)
+            sink.play()
+            val film = filmFrame(DolbySilence.frame(false, DolbyLayout.SURROUND)!!)
+            val silence = DolbySilence.burst(false, DolbyLayout.SURROUND)!!
+            repeat(6) { assertTrue(sink.handleBuffer(ByteBuffer.wrap(film), it * FRAME_US, 1)) }
+            val track = factory.tracks.single()
+            sink.pause()
+            val replay = events.single { it.startsWith("iec_keepalive_replay") }
+            val frames = replay.substringAfter("frames=").substringBefore(' ').toInt()
+            assertTrue(replay, frames > 0)
+            assertEquals(holdSilence, replay.endsWith("silent=true"))
+            repeat(3) {
+                sink.keepAliveTick()
+                track.playOut()
+            }
+            val before = track.writes.size
+            sink.play()
+            repeat(3) {
+                track.playOut()
+                sink.keepAliveTick()
+                sink.handleBuffer(ByteBuffer.wrap(film), 6 * FRAME_US, 1)
+            }
+            val after = track.writes.drop(before).map { it.data }
+            assertTrue("hold=$holdSilence ${after.size} of $frames", after.size >= frames)
+            assertTrue("hold=$holdSilence", after.take(frames).all { it.contentEquals(silence) == holdSilence })
+        }
+    }
+
+    @Test
+    fun holdSilence_twoQuickPauses_everySoundGoesOutExactlyOnce_andTheClockStaysRight() {
         val factory = Tracks()
-        val sink = sink(factory, RecordingSink(), prerollMs = 1_000, holdSilence = true)
+        val sink = sink(factory, RecordingSink(), holdSilence = true)
         sink.configure(ac3(), 0, null)
-        val film = filmFrame(DolbySilence.frame(false, DolbyLayout.SURROUND)!!)
-        assertTrue(sink.handleBuffer(ByteBuffer.wrap(film), 0L, 1))
-        repeat(10) { sink.keepAliveTick() }
-        val writes = factory.tracks.single().writes
-        assertTrue(writes.isNotEmpty())
-        assertTrue(writes.all { it.data.contentEquals(ac3Pause()) })
+        sink.play()
+        val silent = DolbySilence.frame(false, DolbyLayout.SURROUND)!!
+        val films = List(24) { n -> filmFrame(silent).also { it[101] = (n + 1).toByte() } }
+        val bursts = films.map { film ->
+            ByteArray(Iec61937Packer.AC3_BURST_BYTES).also {
+                assertTrue(Iec61937Packer.packAc3Into(film, 0, film.size, film[5].toInt() and 0x07, it))
+            }
+        }
+        var fed = 0
+        fun feed(count: Int) = repeat(count) {
+            if (fed < films.size && sink.handleBuffer(ByteBuffer.wrap(films[fed]), fed * FRAME_US, 1)) fed++
+        }
+        feed(6)
+        val track = factory.tracks.single()
+        val burstBytes = bursts[0].size
+        track.playHead = 2 * burstBytes
+        val atPause = sink.getCurrentPositionUs(false)
+        sink.pause()
+        sink.keepAliveTick()
+        sink.play()
+        track.playHead += burstBytes
+        feed(3)
+        sink.pause()
+        repeat(3) {
+            sink.keepAliveTick()
+            track.playOut()
+        }
+        assertTrue(sink.getCurrentPositionUs(false) >= atPause)
+        sink.play()
+        repeat(60) {
+            feed(2)
+            sink.keepAliveTick()
+            track.playOut()
+        }
+        assertEquals(films.size, fed)
+        val sent = track.writes.map { write -> bursts.indexOfFirst { it.contentEquals(write.data) } }.filter { it >= 0 }
+        assertEquals(films.indices.toList(), sent)
+        assertEquals(films.size * FRAME_US, sink.getCurrentPositionUs(false))
     }
 
     @Test
@@ -418,6 +564,36 @@ class DolbyIecTest {
         val ac3Film = sink(factory, RecordingSink(), events, stallMemory = memory)
         ac3Film.configure(ac3(), 0, null)
         assertTrue("AC-3 keeps its own track", ac3Film.isIecActive)
+    }
+
+    @Test
+    fun eac3_onABoxThatCountsItFourTimesTooFast_movesToAndroidsOutput_alsoForTheNextFilm() {
+        val events = mutableListOf<String>()
+        val track = DeepTrack(depthMs = 50, sampleRate = 192_000).apply { countedTimes = 4 }
+        val factory = DeepTracks(track)
+        val inner = RecordingSink()
+        val sink = sink(factory, inner, events)
+        sink.configure(eac3Joc(), 0, null)
+        sink.play()
+        val movedAtMs = playEac3(sink, track, 10_000)
+        assertTrue("moved at $movedAtMs ms, $events", movedAtMs in 500..3_000)
+        assertEquals(1, events.count { it.startsWith("iec_fallback_to_raw reason=head_rate=over") })
+        assertTrue("the film goes on there", inner.buffers > 100)
+
+        val next = sink(factory, RecordingSink(), events)
+        next.configure(eac3Joc(), 0, null)
+        assertFalse(next.isIecActive)
+    }
+
+    @Test
+    fun eac3_aCountLessThanASecondAhead_staysOnTheOwnTrack() {
+        val events = mutableListOf<String>()
+        val track = DeepTrack(depthMs = 50, sampleRate = 192_000).apply { countedAheadMs = 900 }
+        val sink = sink(DeepTracks(track), RecordingSink(), events)
+        sink.configure(eac3Joc(), 0, null)
+        sink.play()
+        assertEquals(-1, playEac3(sink, track, 20_000))
+        assertTrue(events.none { it.startsWith("iec_fallback_to_raw") })
     }
 
     @Test
@@ -660,10 +836,11 @@ class DolbyIecTest {
         format: Format,
         unit: List<ByteArray>,
         holdSilence: Boolean,
-        events: MutableList<String> = mutableListOf()
+        events: MutableList<String> = mutableListOf(),
+        holdAtmosSilence: Boolean = false
     ): List<ByteArray> {
         val factory = Tracks()
-        val sink = sink(factory, RecordingSink(), events, holdSilence = holdSilence)
+        val sink = sink(factory, RecordingSink(), events, holdSilence = holdSilence, holdAtmosSilence = holdAtmosSilence)
         sink.configure(format, 0, null)
         sink.play()
         repeat(10) { n ->
@@ -686,6 +863,7 @@ class DolbyIecTest {
         route: String? = null,
         prerollMs: Int = 0,
         holdSilence: Boolean = false,
+        holdAtmosSilence: Boolean = false,
         stallMemory: IecOutputStallWatch.Memory = IecOutputStallWatch.LocalMemory()
     ): IecPassthroughAudioSink = IecPassthroughAudioSink(
         sink = inner,
@@ -697,6 +875,7 @@ class DolbyIecTest {
         outputRouteKey = route?.let { key -> { key } },
         dolbyIecEnabled = dolby,
         dolbyHoldSilence = holdSilence,
+        dolbyHoldAtmosSilence = holdAtmosSilence,
         prerollMs = prerollMs,
         stallMemory = stallMemory
     )
@@ -790,6 +969,9 @@ class DolbyIecTest {
         override val payload: HbrPayload = HbrPayload.IEC_BURST
         override val bufferSizeBytes: Int = sampleRate * frameSizeBytes
         var underruns = 0
+        /** What the box reports instead of the frames it played. */
+        var countedTimes = 1
+        var countedAheadMs = 0
         private var written = 0L
         private var head = 0L
         private var takenFrames = 0L
@@ -829,7 +1011,8 @@ class DolbyIecTest {
         override fun pause() = Unit
         override fun flush() = Unit
         override fun release() = Unit
-        override fun playbackHeadFrames(): Long = head
+        override fun playbackHeadFrames(): Long =
+            if (head == 0L) 0L else head * countedTimes + countedAheadMs * sampleRate / 1000L
         override fun setVolume(volume: Float) = Unit
         override fun underrunCount(): Int = underruns
     }

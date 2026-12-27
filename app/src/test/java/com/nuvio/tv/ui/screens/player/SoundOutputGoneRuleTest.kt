@@ -131,4 +131,11 @@ class SoundOutputGoneRuleTest {
         assertTrue(SoundOutputGoneRule.interrupts(wasPlaying = true, heldByArc = false))
         assertTrue(SoundOutputGoneRule.interrupts(wasPlaying = false, heldByArc = true))
     }
+
+    @Test
+    fun `a short HDMI drop leaves the film to the thumbnails screen, headphones pause it`() {
+        assertTrue(SoundOutputGoneRule.leavesThumbnailsHold(Loss.HDMI, heldForThumbnails = true))
+        assertFalse(SoundOutputGoneRule.leavesThumbnailsHold(Loss.HEADPHONES, heldForThumbnails = true))
+        assertFalse(SoundOutputGoneRule.leavesThumbnailsHold(Loss.HDMI, heldForThumbnails = false))
+    }
 }

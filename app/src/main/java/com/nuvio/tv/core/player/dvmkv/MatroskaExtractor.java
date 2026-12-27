@@ -938,6 +938,9 @@ public class MatroskaExtractor implements Extractor {
     this.maxWholeCuesBytes = maxWholeCuesBytes;
   }
 
+  public final int getMaxWholeCuesBytes() {
+    return maxWholeCuesBytes;
+  }
 
   @Nullable
   public final BooleanSupplier getCuesOutOfReach() {
@@ -2517,41 +2520,6 @@ public class MatroskaExtractor implements Extractor {
     }
   }
 
-  /**
-   * Vendored copy of {@code DtsUtil.isSampleDtsHd} (a post-1.8.0 API not present in the stock
-   * media3 this app links against in AAR mode). Relies only on long-standing public {@link DtsUtil}
-   * APIs ({@code getFrameType}, {@code getDtsFrameSize}, {@code FRAME_TYPE_*}). Peeks the sample to
-   * decide whether a DTS track carries a DTS-HD extension substream.
-   */
-  private static boolean isSampleDtsHd(ExtractorInput input, int sampleSize) throws IOException {
-    ParsableByteArray sampleData = new ParsableByteArray(sampleSize);
-    if (!input.peekFully(
-        sampleData.getData(), /* offset= */ 0, sampleSize, /* allowEndOfInput= */ true)) {
-      return false;
-    }
-    input.resetPeekPosition();
-    // Equivalent to the post-1.8.0 ParsableByteArray.peekInt(): read the leading
-    // int without consuming it (the 10-byte header is read from position 0 next).
-    int word = sampleData.readInt();
-    sampleData.setPosition(0);
-    if (androidx.media3.extractor.DtsUtil.getFrameType(word) == androidx.media3.extractor.DtsUtil.FRAME_TYPE_CORE) {
-      if (sampleData.bytesLeft() < 10) {
-        return false;
-      }
-      byte[] header = new byte[10];
-      sampleData.readBytes(header, /* offset= */ 0, /* length= */ 10);
-      sampleData.setPosition(0);
-      int frameSize = androidx.media3.extractor.DtsUtil.getDtsFrameSize(header);
-      if (frameSize <= 0 || sampleData.bytesLeft() < frameSize + 4) {
-        return false;
-      }
-      sampleData.skipBytes(frameSize);
-      word = sampleData.readInt();
-      return androidx.media3.extractor.DtsUtil.getFrameType(word) == androidx.media3.extractor.DtsUtil.FRAME_TYPE_EXTENSION_SUBSTREAM;
-    }
-    return false;
-  }
-
   protected void handleBlockAdditionalData(
       Track track, int blockAdditionalId, ExtractorInput input, int contentSize)
       throws IOException {
@@ -2761,6 +2729,7 @@ public class MatroskaExtractor implements Extractor {
         if (zlibSampleSource == null) {
           input.resetPeekPosition();
         }
+        peekedData = withStrippedHeader(track, peekedData);
         String mimeType = com.nuvio.tv.core.player.dvmkv.DtsUtil.getDtsAudioMimeType(peekedData);
         track.format = track.format.buildUpon().setSampleMimeType(mimeType).build();
         track.format = DtsStreamType.refineFormat(track.format, peekedData, 0, peekedData.length);
@@ -4018,39 +3987,60 @@ public class MatroskaExtractor implements Extractor {
     }
     int searchEnd = min(dataEnd, pos + MAX_EARLY_DTS_BLOCK_HEADER_BYTES);
     if (!ensureScanBytes(input, searchEnd)) return;
-    int syncPos = -1;
-    for (int p = pos; p + 4 <= searchEnd; p++) {
-      int word = (earlyAudioScanBuffer[p] & 0xff) << 24
-          | (earlyAudioScanBuffer[p + 1] & 0xff) << 16
-          | (earlyAudioScanBuffer[p + 2] & 0xff) << 8
-          | (earlyAudioScanBuffer[p + 3] & 0xff);
-      if (androidx.media3.extractor.DtsUtil.getFrameType(word)
-          != androidx.media3.extractor.DtsUtil.FRAME_TYPE_UNKNOWN) {
-        syncPos = p;
-        break;
+    if (hasStrippedHeader(track)) {
+      // The sync word is among the stripped bytes, so only the lace sizes say where the frame starts.
+      pos = MatroskaBlockLacing.sampleDataOffset(
+          earlyAudioScanBuffer, pos, searchEnd, (flags & 0x06) >> 1);
+    } else {
+      while (pos + 4 <= searchEnd && DtsUtil.frameTypeAt(earlyAudioScanBuffer, pos)
+          == androidx.media3.extractor.DtsUtil.FRAME_TYPE_UNKNOWN) {
+        pos++;
       }
+      if (pos + 4 > searchEnd) return;
     }
-    if (syncPos < 0) return;
-    pos = syncPos;
+    if (pos < 0) return;
     int frameLength = min(dataEnd - pos, MAX_EARLY_DTS_FRAME_BYTES);
     if (frameLength < 16 || !ensureScanBytes(input, pos + frameLength)) {
       return;
     }
+    byte[] frame = withStrippedHeader(
+        track, Arrays.copyOfRange(earlyAudioScanBuffer, pos, pos + frameLength));
+    if (DtsUtil.frameTypeAt(frame, 0)
+        == androidx.media3.extractor.DtsUtil.FRAME_TYPE_UNKNOWN) {
+      return;
+    }
     if (track.waitingForDtsAnalysis) {
-      String mimeType =
-          DtsUtil.getDtsAudioMimeType(Arrays.copyOfRange(earlyAudioScanBuffer, pos, pos + frameLength));
+      String mimeType = DtsUtil.getDtsAudioMimeType(frame);
       if (mimeType != null && !mimeType.equals(track.format.sampleMimeType)) {
         track.format = track.format.buildUpon().setSampleMimeType(mimeType).build();
       }
       track.waitingForDtsAnalysis = false;
       track.dtsTypeBlocksToRead = DTS_TYPE_EXTRA_BLOCKS + 1;
     }
-    track.format = DtsStreamType.refineFormat(track.format, earlyAudioScanBuffer, pos, pos + frameLength);
+    track.format = DtsStreamType.refineFormat(track.format, frame, 0, frame.length);
     track.dtsTypeBlocksToRead =
         !MimeTypes.AUDIO_DTS_HD.equals(track.format.sampleMimeType)
                 || DtsStreamType.of(track.format) != null
             ? 0
             : track.dtsTypeBlocksToRead - 1;
+  }
+
+  private static boolean hasStrippedHeader(Track track) {
+    return track.sampleStrippedBytes != null
+        && track.sampleStrippedBytes.length > 0
+        && !track.hasContentEncryption
+        && track.contentCompressionAlgorithm != CONTENT_COMPRESSION_ZLIB;
+  }
+
+  /** The bytes that header stripping took off every frame, back in front of this one. */
+  private static byte[] withStrippedHeader(Track track, byte[] frame) {
+    if (!hasStrippedHeader(track)) {
+      return frame;
+    }
+    byte[] header = track.sampleStrippedBytes;
+    byte[] whole = Arrays.copyOf(header, header.length + frame.length);
+    System.arraycopy(frame, 0, whole, header.length, frame.length);
+    return whole;
   }
 
   private void capturePrimer(ExtractorInput input, Track track, int flags, int pos, int dataEnd)

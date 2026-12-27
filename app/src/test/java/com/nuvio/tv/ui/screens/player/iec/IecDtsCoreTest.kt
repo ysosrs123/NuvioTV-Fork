@@ -195,6 +195,26 @@ class IecDtsCoreTest {
     }
 
     @Test
+    fun paddingBeforeTheExtension_stillSendsTheCore() {
+        val extension = byteArrayOf(0x64, 0x58, 0x20, 0x25) + ByteArray(4000)
+        val core = coreFrame(samples = 512, size = 2010, headerSize = 2010)
+
+        val factory = Tracks()
+        val inner = RecordingSink()
+        val sink = sink(factory, inner, dtsHd(6, DtsStreamType.MASTER_AUDIO), dtsHdAsCore = true)
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(core + ByteArray(2) + extension), 0L, 1))
+        assertTrue(sink.isIecActive)
+        assertEquals(2048, factory.tracks.single().written)
+        assertEquals(0, inner.buffers)
+
+        val other = RecordingSink()
+        val refused = sink(Tracks(), other, dtsHd(6, DtsStreamType.MASTER_AUDIO), dtsHdAsCore = true)
+        assertTrue(refused.handleBuffer(ByteBuffer.wrap(core + byteArrayOf(0, 1) + extension), 0L, 1))
+        assertFalse(refused.isIecActive)
+        assertEquals(1, other.buffers)
+    }
+
+    @Test
     fun dtsHdWithoutTheCoreRule_keepsTheWideCarrier() {
         val factory = Tracks()
         val sink = sink(factory, RecordingSink(), dtsHd(6, DtsStreamType.MASTER_AUDIO))

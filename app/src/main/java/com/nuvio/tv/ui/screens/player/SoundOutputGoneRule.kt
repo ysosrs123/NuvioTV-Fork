@@ -40,6 +40,9 @@ internal object SoundOutputGoneRule {
      */
     fun interrupts(wasPlaying: Boolean, heldByArc: Boolean): Boolean = wasPlaying || heldByArc
 
+    /** The thumbnails screen starts the film itself when it is done, so a short HDMI drop leaves its hold alone. */
+    fun leavesThumbnailsHold(loss: Loss, heldForThumbnails: Boolean): Boolean = heldForThumbnails && loss == Loss.HDMI
+
     enum class Step { WAIT, PLAY, STAY_PAUSED }
 
     enum class Loss {
