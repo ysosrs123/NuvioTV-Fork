@@ -1,6 +1,7 @@
 package com.nuvio.tv.data.trakt
 
 import android.util.Log
+import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.core.player.ScreensaverController
 import com.nuvio.tv.core.tracking.TrackingRefreshIntent
 import javax.inject.Inject
@@ -14,7 +15,7 @@ const val TRAKT_FOREGROUND_REFRESH_INTERVAL_MS = 5 * 60_000L
 
 /**
  * Asks Trakt for changes made elsewhere while Arc stays on screen, every five minutes counted from the last check
- * of any kind, and not while something plays. Run it only while the app is visible.
+ * of any kind, and not while something plays or the player is open. Run it only while the app is visible.
  */
 @Singleton
 class TraktForegroundRefresh internal constructor(
@@ -30,8 +31,9 @@ class TraktForegroundRefresh internal constructor(
         var missed = 0
         while (true) {
             delay(traktForegroundCheckDelayMs(lastChecked(), nowEpochMs()))
-            if (playbackActive.value) {
+            if (playbackActive.value || PlayerSessionTracker.isOpenNow) {
                 playbackActive.first { !it }
+                PlayerSessionTracker.awaitClosed()
                 continue
             }
             if (traktForegroundCheckDelayMs(lastChecked(), nowEpochMs()) > 0L) continue

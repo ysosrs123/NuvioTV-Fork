@@ -208,8 +208,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         // delayed and on IO: walking thousands of cache entries must not land
         // on the cold-start path.
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-            delay(CACHE_READOUT_DELAY_MS)
-            logCacheSizes()
+            readCacheSizes(CACHE_READOUT_DELAY_MS, ::logCacheSizes)
         }
 
         // The playback window follows the Automatic speed-up switch from the first connection on, prewarm included.
@@ -431,4 +430,11 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             .bitmapFactoryMaxParallelism(com.nuvio.tv.core.image.HOME_POSTER_BITMAP_PARALLELISM)
             .build()
     }
+}
+
+/** Walking the caches reads thousands of files for one log line, so it waits for a film to end too. */
+internal suspend fun readCacheSizes(delayMs: Long, read: () -> Unit) {
+    delay(delayMs)
+    com.nuvio.tv.core.player.PlayerSessionTracker.awaitClosed()
+    read()
 }

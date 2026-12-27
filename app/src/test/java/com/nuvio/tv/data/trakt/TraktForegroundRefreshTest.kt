@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.trakt
 
+import com.nuvio.tv.core.player.PlayerSessionTracker
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -71,6 +72,24 @@ class TraktForegroundRefreshTest {
         playing.value = false
         runCurrent()
         assertEquals(listOf(20 * minute), checks)
+    }
+
+    @Test
+    fun `nothing is checked while a paused film is open`() = runTest {
+        val handOff = PlayerSessionTracker.closeHandOff
+        PlayerSessionTracker.closeHandOff = { it.run() }
+        val film = PlayerSessionTracker.open()
+        try {
+            start()
+            advanceTimeBy(20 * minute)
+            assertEquals(emptyList<Long>(), checks)
+            film.close()
+            advanceTimeBy(minute)
+            assertEquals(1, checks.size)
+        } finally {
+            film.close()
+            PlayerSessionTracker.closeHandOff = handOff
+        }
     }
 
     @Test

@@ -1,11 +1,19 @@
 package com.nuvio.tv.core.tracking
 
+import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.model.WatchedItem
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,6 +62,36 @@ class TrackingProgressRefreshCoordinatorTest {
         assertEquals(1, simkl.refreshCount)
         assertEquals(TrackingRefreshIntent.AUTOMATIC, simkl.lastIntent)
         assertEquals(listOf(TrackingProviderId.TRAKT), failures.map { it.providerId })
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `a timed refresh due during a film runs once after it, any other goes at once`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val handOff = PlayerSessionTracker.closeHandOff
+        PlayerSessionTracker.closeHandOff = { it.run() }
+        val film = PlayerSessionTracker.open()
+        mockkStatic(Dispatchers::class)
+        try {
+            every { Dispatchers.IO } returns dispatcher
+            val simkl = FakeProgressProvider(TrackingProviderId.SIMKL, authenticated = true)
+            val coordinator = TrackingProgressRefreshCoordinator(TrackingProgressProviderRegistry(setOf(simkl)))
+            repeat(5) { coordinator.refreshWhenPlayerClosed(TrackingRefreshIntent.AUTOMATIC) }
+            advanceTimeBy(3 * 60 * 60_000L)
+            assertEquals(0, simkl.refreshCount)
+            coordinator.refreshWhenPlayerClosed(TrackingRefreshIntent.INVALIDATED)
+            assertEquals(1, simkl.refreshCount)
+            film.close()
+            advanceTimeBy(60_000L)
+            assertEquals(2, simkl.refreshCount)
+            assertEquals(TrackingRefreshIntent.AUTOMATIC, simkl.lastIntent)
+            coordinator.refreshWhenPlayerClosed(TrackingRefreshIntent.AUTOMATIC)
+            assertEquals(3, simkl.refreshCount)
+        } finally {
+            film.close()
+            PlayerSessionTracker.closeHandOff = handOff
+            unmockkStatic(Dispatchers::class)
+        }
     }
 
     @Test

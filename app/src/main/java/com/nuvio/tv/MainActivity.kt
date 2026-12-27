@@ -1069,7 +1069,7 @@ open class MainActivity : ComponentActivity() {
                                 com.nuvio.tv.core.sync.androidtv.TvChannelRefreshJobService.scheduleImmediate(this@MainActivity)
                                 com.nuvio.tv.core.sync.androidtv.TvChannelRefreshJobService.schedulePeriodic(this@MainActivity)
                                 // Kill the process to free RAM on low-memory devices.
-                                android.os.Process.killProcess(android.os.Process.myPid())
+                                if (com.nuvio.tv.core.runtime.WorkAfterLeaving.leavingEndsArc(confirmExitEnabled)) android.os.Process.killProcess(android.os.Process.myPid())
                             }
                         } else {
                             backPressedOnce = true
@@ -1982,9 +1982,9 @@ open class MainActivity : ComponentActivity() {
             if (firstResume) {
                 // Home loads first; then only the trackers that are due refresh, one after another.
                 delay(FIRST_TRACKER_REFRESH_DELAY_MS)
-                trackingProgressRefreshCoordinator.refreshConnected(TrackingRefreshIntent.AUTOMATIC, oneAtATime = true)
+                trackingProgressRefreshCoordinator.refreshWhenPlayerClosed(TrackingRefreshIntent.AUTOMATIC, oneAtATime = true)
             } else {
-                trackingProgressRefreshCoordinator.refreshConnected(
+                trackingProgressRefreshCoordinator.refreshWhenPlayerClosed(
                     resumeRefreshIntent(externalPlaybackTracker.takeReturnFromPlayer())
                 )
             }

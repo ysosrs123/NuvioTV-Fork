@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.trakt
 
+import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.tracking.TrackingRefreshIntent
 import com.nuvio.tv.data.local.TraktAuthState
@@ -98,6 +99,18 @@ class TraktSyncRepositoryTest {
         assertEquals(setOf(1 to 1, 1 to 2, 1 to 3), repository.projection.value.watchedShowEpisodes["tt7821582"])
         repository.refresh(TrackingRefreshIntent.AUTOMATIC)
         assertEquals(0, remote.activitiesCalls)
+    }
+
+    @Test
+    fun `an automatic refresh somebody waits for goes at once with the player open`() = runBlocking {
+        val repository = repository()
+        val film = PlayerSessionTracker.open()
+        try {
+            repository.refresh(TrackingRefreshIntent.AUTOMATIC)
+            assertEquals(1, remote.activitiesCalls)
+        } finally {
+            film.close()
+        }
     }
 
     @Test

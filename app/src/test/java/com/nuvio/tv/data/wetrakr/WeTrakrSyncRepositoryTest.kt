@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.wetrakr
 
+import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.core.tracking.TrackingExternalIds
 import com.nuvio.tv.core.tracking.TrackingMediaKind
 import com.nuvio.tv.core.tracking.TrackingMediaReference
@@ -73,6 +74,20 @@ class WeTrakrSyncRepositoryTest {
         assertEquals(2, remote.calls)
         assertTrue(repository.currentProjection().isWatched("tt15239678", null, null))
         assertFalse(repository.state.value.isLoading)
+    }
+
+    @Test
+    fun `an automatic refresh somebody waits for goes at once with the player open`() = runTest {
+        val harness = WeTrakrHarness().apply { signIn(); seed() }
+        val remote = SlowRemote(activities).apply { release.complete(Unit) }
+        val repository = harness.repository(TestScope(testScheduler), remote)
+        val film = PlayerSessionTracker.open()
+        try {
+            repository.refresh(TrackingRefreshIntent.AUTOMATIC)
+            assertEquals(1, remote.calls)
+        } finally {
+            film.close()
+        }
     }
 
     @Test

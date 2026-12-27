@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nuvio.tv.TestPreferencesStore
+import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.tracking.TrackingRefreshIntent
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
@@ -149,6 +150,30 @@ class SimklSyncRepositoryStorageTest {
             releaseRetry.complete(Unit)
             retry.join()
             assertTrue(provider.remoteProgressLoaded.first())
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `progress asked for as the player opens waits for the account when the last check is old`() = runTest {
+        var syncs = 0
+        val engine = mockk<SimklSyncEngine>()
+        coEvery { engine.synchronize(any()) } coAnswers {
+            syncs++
+            firstArg<SimklSyncSnapshot>().copy(isInitialized = true, lastCheckedAtEpochMs = 2L)
+        }
+        val storage = FakeSimklSyncStorage()
+        storage.snapshots[1] = json.encodeToString(SimklSyncSnapshot(isInitialized = true, lastCheckedAtEpochMs = 1L))
+        withProgressProvider(engine, storage) { _, provider ->
+            val film = PlayerSessionTracker.open()
+            try {
+                provider.episodeProgress("tt1").first()
+                assertEquals(1, syncs)
+                provider.allProgress.first()
+                assertEquals(2, syncs)
+            } finally {
+                film.close()
+            }
         }
     }
 
