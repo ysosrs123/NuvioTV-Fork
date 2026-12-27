@@ -3,6 +3,7 @@
 package com.nuvio.tv.ui.screens.account
 
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.nuvio.tv.ui.components.dialogButtons
 import com.nuvio.tv.ui.components.PageDropdownMenu
 import com.nuvio.tv.ui.light.ButtonDefaults
 import com.nuvio.tv.ui.light.Button
@@ -274,7 +275,7 @@ private fun ServerConnectionDialog(
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.dialogButtons().fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
             ServerDialogButton(
@@ -338,7 +339,7 @@ private fun ServerTrustConfirmationDialog(
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.dialogButtons().fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
             ServerDialogButton(
@@ -425,7 +426,7 @@ private fun OfficialServerConfirmationDialog(
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.dialogButtons().fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
             ServerDialogButton(

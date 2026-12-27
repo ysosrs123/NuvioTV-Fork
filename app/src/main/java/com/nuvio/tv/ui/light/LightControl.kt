@@ -23,6 +23,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -88,10 +90,16 @@ internal data class ControlLook(
     val glow: PerState<Glow>
 )
 
+/** True around a control that takes the place of a focused one: it looks focused from its first frame. */
+internal val LocalStartsFocused = staticCompositionLocalOf { false }
+
+private const val FOCUS_AWAITED_FRAMES = 20
+
 @Stable
-private class ControlState {
-    var focused by mutableStateOf(false)
+private class ControlState(startsFocused: Boolean) {
+    var focused by mutableStateOf(startsFocused)
         private set
+    private var focusSeen = !startsFocused
     var pressed by mutableStateOf(false)
         private set
     private var last: Interaction? = null
@@ -104,11 +112,23 @@ private class ControlState {
             else -> 300
         }
 
+    /** Drops the look of a focus that never came. */
+    suspend fun awaitFocus(onChange: () -> Unit) {
+        if (focusSeen) return
+        repeat(FOCUS_AWAITED_FRAMES) { withFrameNanos { } }
+        if (focusSeen) return
+        focused = false
+        onChange()
+    }
+
     suspend fun follow(source: MutableInteractionSource, onChange: () -> Unit) {
         source.interactions.collect { interaction ->
             last = interaction
             when (interaction) {
-                is FocusInteraction.Focus -> focused = true
+                is FocusInteraction.Focus -> {
+                    focusSeen = true
+                    focused = true
+                }
                 is FocusInteraction.Unfocus -> focused = false
                 is PressInteraction.Press -> pressed = true
                 is PressInteraction.Release, is PressInteraction.Cancel -> pressed = false
@@ -134,7 +154,8 @@ internal fun LightControl(
     content: @Composable BoxScope.() -> Unit
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
-    val state = remember(source) { ControlState() }
+    val startsFocused = LocalStartsFocused.current
+    val state = remember(source) { ControlState(startsFocused) }
     val scope = rememberCoroutineScope()
     val scaleNow by rememberUpdatedState { look.scale.pick(enabled, state.focused, state.pressed) }
     val zoom = remember(state) { Animatable(Snapshot.withoutReadObservation { scaleNow() }) }
@@ -143,6 +164,7 @@ internal fun LightControl(
         if (target != zoom.targetValue) scope.launch { zoom.animateTo(target, tween(state.zoomMillis, easing = ZoomEasing)) }
     }
     LaunchedEffect(source, state) { state.follow(source, rezoom) }
+    if (startsFocused) LaunchedEffect(state) { state.awaitFocus(rezoom) }
     LaunchedEffect(look.scale, enabled) { rezoom() }
 
     val press = remember { PressInteraction.Press(Offset.Zero) }

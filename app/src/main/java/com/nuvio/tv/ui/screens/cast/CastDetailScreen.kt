@@ -103,6 +103,8 @@ import com.nuvio.tv.ui.components.LocalLandscapePosterMode
 import com.nuvio.tv.ui.components.rememberShimmerFill
 import com.nuvio.tv.ui.components.shimmerFill
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
+import com.nuvio.tv.ui.screens.home.HeroBackdropState
+import com.nuvio.tv.ui.screens.home.rowPosterOpener
 import com.nuvio.tv.ui.v2.components.SurfaceKind
 import com.nuvio.tv.ui.v2.components.arcSurface
 import java.text.SimpleDateFormat
@@ -175,8 +177,10 @@ fun CastDetailScreen(
         com.nuvio.tv.ui.components.posteroptions.PosterOptionsHost(
             state = posterOptionsState,
             controller = viewModel.posterOptions,
-            onNavigateToDetail = { id, type, addonBaseUrl ->
-                onNavigateToDetail(id, type, addonBaseUrl.takeIf { it.isNotBlank() })
+            onNavigateToDetail = remember(posterOptionsState.target, onNavigateToDetail) {
+                rowPosterOpener(listOfNotNull(posterOptionsState.target)) { id, type, addonBaseUrl ->
+                    onNavigateToDetail(id, type, addonBaseUrl.takeIf { it.isNotBlank() })
+                }
             }
         )
     }
@@ -329,6 +333,7 @@ private fun CastDetailContent(
                                 onRestoreFocusHandled = { pendingRestoreItemId = null },
                                 onItemClick = { item ->
                                     pendingRestoreItemId = item.id
+                                    HeroBackdropState.updateForPoster(item)
                                     onNavigateToDetail(item.id, item.apiType, null)
                                 },
                                 onItemLongPress = { item ->

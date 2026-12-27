@@ -335,6 +335,7 @@ internal object PlaybackRecorder {
         frameBuckets.restart()
         releaseTiming.restart()
         screenTiming.restart()
+        syncGap.restart()
     }
 
     private fun settleFromNow() {
@@ -359,6 +360,23 @@ internal object PlaybackRecorder {
         if (recordingOn) screenTiming.onWanted(wantedNs, readAgeUs)
     }
 
+    /** `adb shell setprop debug.arc.syncgap 0` before the film starts leaves the measuring out, to see what it costs. */
+    private val syncGap = SyncGap {
+        com.nuvio.tv.core.player.thumbnail.HardwareThumbSwitch.systemProperty(SyncGap.PROPERTY)?.trim() != "0"
+    }
+
+    /** Playback thread, for each picture the player looks at: the next ones are needed to compare picture and sound. */
+    fun wantsShownFrames(): Boolean = (enabled || recordingOn) && syncGap.wantsFrames(System.nanoTime())
+
+    /** The same picture and moment as [onFrameShown], with the time as the sound output counts it. */
+    fun onFrameShownBesideSound(pictureUs: Long, shownNs: Long) {
+        if (!enabled && !recordingOn) return
+        syncGap.onShown(pictureUs, shownNs)?.let { event(RecorderEvent.SYNC_GAP, it) }
+    }
+
+    /** Picture less sound in ms as they leave the box, null until measured since the last start or jump. */
+    fun syncGapMs(): Int? = syncGap.gapMs
+
     /** The decoder reports a frame on screen; [shownNs] is in [System.nanoTime] time. */
     fun onFrameShown(presentationUs: Long, shownNs: Long) {
         if (recordingOn) screenTiming.onShown(presentationUs, shownNs)
@@ -371,7 +389,10 @@ internal object PlaybackRecorder {
 
     /** Playback thread, each time the picture reads the sound position. */
     fun noteSoundPosition(positionUs: Long) {
-        if (recordingOn) screenTiming.onSoundPosition(positionUs, System.nanoTime())
+        if (!enabled && !recordingOn) return
+        val now = System.nanoTime()
+        if (recordingOn) screenTiming.onSoundPosition(positionUs, now)
+        syncGap.onSound(positionUs, now)
     }
 
     /** A new player starts drawing: its first frame has no gap to the last one of the player before. */

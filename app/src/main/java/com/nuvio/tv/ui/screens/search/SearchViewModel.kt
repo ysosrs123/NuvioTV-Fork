@@ -278,12 +278,9 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Returns the cached backdrop URL from a previously prefetched meta, or null.
-     */
-    fun getCachedBackdrop(id: String, type: String): String? {
-        return metaRepository.getCachedMeta(type, id)?.backdropUrl
-    }
+    /** The wide picture of the loaded details, never their portrait poster: it goes behind a whole page. */
+    fun getCachedBackdrop(id: String, type: String): String? =
+        metaRepository.getCachedMeta(type, id)?.let { it.background ?: it.landscapePoster }
 
     fun onEvent(event: SearchEvent) {
         when (event) {

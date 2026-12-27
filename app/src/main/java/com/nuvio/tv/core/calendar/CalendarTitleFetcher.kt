@@ -15,6 +15,8 @@ interface CalendarRemoteSources {
     suspend fun tvMazeShow(id: Int, now: Instant): CalendarShowDates
     /** Show id to the epoch millis of its last change, for every TVmaze show changed in [period]. */
     suspend fun tvMazeUpdates(period: CalendarTvMazeUpdatesPeriod): Map<Int, Long> = emptyMap()
+    /** The shows of TVmaze's full schedule with an alias in [wanted]; throws when [keepReading] turns false. */
+    suspend fun tvMazeSchedule(wanted: Set<String>, keepReading: () -> Boolean): List<CalendarScheduledShow> = emptyList()
     /** Null when Trakt does not know the show or cannot be reached. */
     suspend fun traktNextEpisode(ids: CalendarIds): CalendarShowDates?
     /** Null when Trakt does not know the season; throws when Trakt cannot be reached. */
@@ -39,6 +41,7 @@ class DefaultCalendarRemoteSources @Inject constructor(
     override suspend fun tvMazeLookup(ids: CalendarIds) = tvMaze.lookup(ids)
     override suspend fun tvMazeShow(id: Int, now: Instant) = tvMaze.show(id, now)
     override suspend fun tvMazeUpdates(period: CalendarTvMazeUpdatesPeriod) = tvMaze.updates(period)
+    override suspend fun tvMazeSchedule(wanted: Set<String>, keepReading: () -> Boolean) = tvMaze.schedule(wanted, keepReading)
     override suspend fun traktNextEpisode(ids: CalendarIds) = trakt.nextEpisode(ids)
     override suspend fun traktSeason(ids: CalendarIds, season: Int) = trakt.seasonEpisodes(ids, season)
     override suspend fun tmdbFind(imdb: String, type: CalendarTitleType) = tmdb.findTmdbId(imdb, type)
@@ -95,7 +98,17 @@ class CalendarTitleFetcher(
     private suspend fun refreshFilm(record: CalendarTitleRecord, now: Instant): CalendarTitleRecord {
         val withTmdb = withTmdbId(record)
         val tmdbId = withTmdb.ids.tmdb ?: return withTmdb
-        return withTmdb.withSource(CalendarSource.TMDB, remote.tmdbFilm(tmdbId, region).entries, now)
+        return withTmdb.copy(name = withTmdb.name ?: filmName(tmdbId))
+            .withSource(CalendarSource.TMDB, remote.tmdbFilm(tmdbId, region).entries, now)
+    }
+
+    /** For a film only the bell brought here, which reached this box without a name. */
+    private suspend fun filmName(tmdbId: Long): String? = try {
+        remote.tmdbLocalName(tmdbId, CalendarTitleType.MOVIE, "en-US")
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        null
     }
 
     /** A show the Trakt calendar covers is read at TVmaze once a day for the dates it has right; a miss changes nothing. */
@@ -263,7 +276,7 @@ class CalendarTitleFetcher(
         learned: MutableMap<String, CalendarTvMazeId>,
         now: Instant
     ): Int? {
-        val aliases = tvMazeAliases(ids)
+        val aliases = calendarTvMazeAliases(ids)
         if (aliases.isEmpty()) return null
         aliases.firstNotNullOfOrNull { known[it]?.id }?.let { return it }
         val missingUntil = now.minus(NOT_FOUND_RECHECK).toEpochMilli()
@@ -271,7 +284,7 @@ class CalendarTitleFetcher(
         val stamp = now.toEpochMilli()
         return when (val lookup = remote.tvMazeLookup(ids)) {
             is TvMazeLookup.Found -> {
-                tvMazeAliases(ids.merged(lookup.ids)).forEach { learned[it] = CalendarTvMazeId(lookup.id, stamp) }
+                calendarTvMazeAliases(ids.merged(lookup.ids)).forEach { learned[it] = CalendarTvMazeId(lookup.id, stamp) }
                 lookup.id
             }
             TvMazeLookup.NotFound -> {
@@ -287,9 +300,6 @@ class CalendarTitleFetcher(
 
     private fun CalendarTitleRecord.withPosterChecked(now: Instant): CalendarTitleRecord =
         if (poster.isNullOrBlank()) copy(posterCheckedAtMs = now.toEpochMilli()) else this
-
-    private fun tvMazeAliases(ids: CalendarIds): List<String> =
-        listOfNotNull(ids.imdb?.let { "imdb:$it" }, ids.tvdb?.let { "tvdb:$it" })
 
     private suspend fun withTmdbId(record: CalendarTitleRecord): CalendarTitleRecord {
         if (record.ids.tmdb != null) return record

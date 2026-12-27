@@ -116,6 +116,7 @@ fun ArcNoticeHost() {
             NuvioNoticePill(
                 text = text,
                 maxLines = 3,
+                solid = true,
                 modifier = Modifier
                     .padding(bottom = NuvioTheme.spacing.xxxl)
                     .graphicsLayer { this.alpha = alpha.value }

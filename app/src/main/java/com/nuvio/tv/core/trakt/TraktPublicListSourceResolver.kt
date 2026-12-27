@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.trakt
 
+import com.nuvio.tv.domain.model.ScoreSource
 import android.content.Context
 import com.nuvio.tv.R
 import com.nuvio.tv.core.network.NetworkResult
@@ -195,6 +196,7 @@ class TraktPublicListSourceResolver @Inject constructor(
             description = overview?.takeIf { it.isNotBlank() },
             releaseInfo = year?.toString() ?: released?.take(4),
             imdbRating = rating?.toFloat(),
+            scoreSource = ScoreSource.TRAKT,
             genres = genres.orEmpty(),
             runtime = runtime?.takeIf { it > 0 }?.let { "$it min" },
             status = status,
@@ -229,6 +231,7 @@ class TraktPublicListSourceResolver @Inject constructor(
             description = overview?.takeIf { it.isNotBlank() },
             releaseInfo = year?.toString() ?: firstAired?.take(4),
             imdbRating = rating?.toFloat(),
+            scoreSource = ScoreSource.TRAKT,
             genres = genres.orEmpty(),
             runtime = runtime?.takeIf { it > 0 }?.let { "$it min" },
             status = status,

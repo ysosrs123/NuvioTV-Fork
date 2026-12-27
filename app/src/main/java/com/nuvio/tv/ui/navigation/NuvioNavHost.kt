@@ -345,7 +345,7 @@ private fun PlaybackNavHost(
                         collectionId == com.nuvio.tv.core.scout.ScoutMixCatalogProvider.COLLECTION_ID ->
                             navController.navigate(Screen.ScoutMix.createRoute(folderId))
                         surprise != null -> navController.navigate(
-                            Screen.Detail.createRoute("tmdb:${surprise.tmdbId}", if (surprise.tv) "series" else "movie", null)
+                            Screen.Detail.createRoute("tmdb:${surprise.tmdbId}", if (surprise.tv) "series" else "movie", null, heroBackdropUrl = surprise.backdrop)
                         )
                         scoutTile && folderId in setOf(
                             com.nuvio.tv.core.scout.ScoutCatalogProvider.FOLDER_SURPRISE,
@@ -1355,7 +1355,7 @@ private fun PlaybackNavHost(
         composable(Screen.ScoutAsk.route) {
             com.nuvio.tv.ui.screens.scout.ask.AskScreen(
                 onOpenTitle = { itemId, itemType ->
-                    navController.navigate(Screen.Detail.createRoute(itemId = itemId, itemType = itemType))
+                    navController.openDetailWithPicture(itemId, itemType)
                 },
                 onBack = { navController.popBackStack() }
             )
@@ -1377,7 +1377,7 @@ private fun PlaybackNavHost(
         ) {
             com.nuvio.tv.ui.screens.scout.ask.AskScreen(
                 onOpenTitle = { itemId, itemType ->
-                    navController.navigate(Screen.Detail.createRoute(itemId = itemId, itemType = itemType))
+                    navController.openDetailWithPicture(itemId, itemType)
                 },
                 onBack = { navController.popBackStack() }
             )
@@ -1414,7 +1414,7 @@ private fun PlaybackNavHost(
                     )
                 },
                 onOpenShow = { show ->
-                    navController.navigate(Screen.Detail.createRoute(show.id, show.type, show.addonBaseUrl))
+                    navController.navigate(Screen.Detail.createRoute(show.id, show.type, show.addonBaseUrl, heroBackdropUrl = show.backdrop, heroLogoUrl = show.logo))
                 },
                 onFindShow = { navController.navigate(Screen.Search.route) },
                 onAdjust = { recipe -> navController.navigate(Screen.ScoutMixOwn.createRoute(recipe)) }
@@ -1438,15 +1438,7 @@ private fun PlaybackNavHost(
                 viewModel = searchViewModel,
                 onAskScout = { question -> navController.navigate(Screen.ScoutAskQuestion.createRoute(question)) },
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    val heroBackdrop = HeroBackdropState.consumeAndClear()
-                    navController.navigate(
-                        Screen.Detail.createRoute(
-                            itemId = itemId,
-                            itemType = itemType,
-                            addonBaseUrl = addonBaseUrl,
-                            heroBackdropUrl = heroBackdrop
-                        )
-                    )
+                    navController.openDetailWithPicture(itemId, itemType, addonBaseUrl)
                 },
                 onNavigateToSeeAll = { catalogId, addonId, type ->
                     navController.navigate(
@@ -1461,15 +1453,7 @@ private fun PlaybackNavHost(
             DiscoverScreen(
                 showBuiltInHeader = !hideBuiltInHeaders,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    val heroBackdrop = HeroBackdropState.consumeAndClear()
-                    navController.navigate(
-                        Screen.Detail.createRoute(
-                            itemId = itemId,
-                            itemType = itemType,
-                            addonBaseUrl = addonBaseUrl,
-                            heroBackdropUrl = heroBackdrop
-                        )
-                    )
+                    navController.openDetailWithPicture(itemId, itemType, addonBaseUrl)
                 }
             )
         }
@@ -1478,7 +1462,7 @@ private fun PlaybackNavHost(
             LibraryScreen(
                 showBuiltInHeader = !hideBuiltInHeaders,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
+                    navController.openDetailWithPicture(itemId, itemType, addonBaseUrl)
                 },
                 onNavigateToCatalogSeeAll = { catalogId, addonId, type ->
                     navController.navigate(Screen.CatalogSeeAll.createRoute(catalogId, addonId, type))
@@ -1512,7 +1496,7 @@ private fun PlaybackNavHost(
                 showBuiltInHeader = !hideBuiltInHeaders,
                 onOpenTitle = { row ->
                     val itemId = row.contentId ?: return@CalendarScreen
-                    navController.navigate(Screen.Detail.createRoute(itemId, row.apiType))
+                    navController.openDetailWithPicture(itemId, row.apiType)
                 },
                 onWatch = { target -> navController.openCalendarWatchTarget(target) }
             )
@@ -1702,8 +1686,7 @@ private fun PlaybackNavHost(
         ) {
             com.nuvio.tv.ui.screens.collection.FolderDetailScreen(
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    val art = HeroBackdropState.consumeArtworkForTitle(itemId, itemType)
-                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl, heroBackdropUrl = art?.backdropUrl, heroLogoUrl = art?.logoUrl))
+                    navController.openDetailWithPicture(itemId, itemType, addonBaseUrl)
                 },
                 onBack = { navController.popBackStack() }
             )
@@ -1792,8 +1775,7 @@ private fun PlaybackNavHost(
                 searchViewModel = searchViewModel,
                 viewModel = homeViewModel,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    val art = HeroBackdropState.consumeArtworkForTitle(itemId, itemType)
-                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl, heroBackdropUrl = art?.backdropUrl, heroLogoUrl = art?.logoUrl))
+                    navController.openDetailWithPicture(itemId, itemType, addonBaseUrl)
                 },
                 onBackPress = { navController.popBackStack() }
             )
@@ -1813,7 +1795,7 @@ private fun PlaybackNavHost(
             CastDetailScreen(
                 onBackPress = { navController.popBackStack() },
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
+                    navController.openDetailWithPicture(itemId, itemType, addonBaseUrl)
                 }
             )
         }
@@ -1833,17 +1815,23 @@ private fun PlaybackNavHost(
             TmdbEntityBrowseScreen(
                 onBackPress = { navController.popBackStack() },
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
+                    navController.openDetailWithPicture(itemId, itemType, addonBaseUrl)
                 }
             )
         }
     }
 }
 
+/** Opens a title's page with the picture and logo the page before it handed over for this very title. */
+private fun androidx.navigation.NavController.openDetailWithPicture(id: String, type: String, addonBaseUrl: String? = null) {
+    val art = HeroBackdropState.consumeArtworkForTitle(id, type)
+    navigate(Screen.Detail.createRoute(id, type, addonBaseUrl, heroBackdropUrl = art?.backdropUrl, heroLogoUrl = art?.logoUrl))
+}
+
 @androidx.compose.runtime.Composable
 private fun ScoutPageRoute(navController: androidx.navigation.NavHostController, askHasKey: Boolean, startOnTaste: Boolean, startOnMixes: Boolean = false) {
     com.nuvio.tv.ui.screens.scout.ScoutScreen(
-        onOpenTitle = { id, type -> navController.navigate(Screen.Detail.createRoute(id, type, null)) },
+        onOpenTitle = { id, type -> navController.openDetailWithPicture(id, type) },
         onPlayTitle = { id, type, backdrop, logo ->
             navController.navigate(Screen.Detail.createRoute(id, type, null, heroBackdropUrl = backdrop, playOnLoad = true, heroLogoUrl = logo))
         },

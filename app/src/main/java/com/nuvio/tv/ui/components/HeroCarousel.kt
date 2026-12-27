@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.components
 
+import com.nuvio.tv.domain.model.ScoreSource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -316,10 +317,10 @@ private fun HeroCarouselSlide(
         status = item.status,
         isSeries = item.apiType.equals("series", ignoreCase = true) || item.apiType.equals("tv", ignoreCase = true)
     )
-    val ratingText = remember(item.imdbRating, showImdbRatings) {
+    val ratingText = remember(item.imdbRating, item.scoreSource, showImdbRatings) {
         item.imdbRating
             ?.takeIf { showImdbRatings }
-            ?.let { String.format("%.1f", it) }
+            ?.let { com.nuvio.tv.domain.model.scoreText(it, item.scoreSource) }
     }
     val hasMdbListRatings = mdbListShowOnHero && item.mdbListRatings?.isEmpty() == false
     val hasMetaBadge = ageRatingBadge != null || statusBadge != null
@@ -407,7 +408,7 @@ private fun HeroCarouselSlide(
                             }
                             if (showImdbInPrimary) {
                                 if (trailingMetadata.isNotEmpty()) HeroCarouselMetaDivider()
-                                HeroCarouselImdbMeta(ratingText.orEmpty())
+                                HeroCarouselImdbMeta(ratingText.orEmpty(), item.scoreSource)
                             }
                         }
                     }
@@ -426,7 +427,7 @@ private fun HeroCarouselSlide(
                         contentColor = NuvioTheme.colors.TextPrimary
                     )
                     if (hasMetaBadge && (showImdb || hasMdbListRatings)) HeroCarouselMetaDivider()
-                    if (showImdb) HeroCarouselImdbMeta(ratingText.orEmpty())
+                    if (showImdb) HeroCarouselImdbMeta(ratingText.orEmpty(), item.scoreSource)
                     if (hasMdbListRatings) {
                         MDBListRatingsRow(
                             ratings = item.mdbListRatings!!,
@@ -454,12 +455,13 @@ private fun HeroCarouselSlide(
 }
 
 @Composable
-private fun HeroCarouselImdbMeta(ratingText: String) {
+private fun HeroCarouselImdbMeta(ratingText: String, source: ScoreSource) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
     ) {
-        ImdbRatingSourceLabel(
+        ScoreSourceLabel(
+            source = source,
             logoModifier = Modifier.size(NuvioTheme.spacing.xl),
             textStyle = MaterialTheme.typography.labelMedium,
             textColor = NuvioTheme.colors.TextSecondary

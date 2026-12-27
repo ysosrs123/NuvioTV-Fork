@@ -3,11 +3,11 @@
     <string name="usenet_ranking_original">Current sorting</string>
     <string name="usenet_ranking_original_desc">Keep your existing sort order and search limits.</string>
     <string name="usenet_ranking_balanced">Balanced</string>
-    <string name="usenet_ranking_balanced_desc">Quality tiers and trusted release groups, with a preference for movies under 30 GB and episodes under 5 GB. Larger releases remain available.</string>
+    <string name="usenet_ranking_balanced_desc">Quality tiers and trusted release groups, with a preference for films under 30 GB and episodes under 5 GB. Larger releases remain available.</string>
     <string name="usenet_ranking_best">Best Quality</string>
     <string name="usenet_ranking_best_desc">Prioritize remuxes, high-quality encodes and trusted release groups. 1080p remuxes rank above 4K WEB-DL. No preferred size ceiling.</string>
     <string name="usenet_ranking_smaller">Smaller Files</string>
-    <string name="usenet_ranking_smaller_desc">Prefer 1080p WEB releases and efficient codecs, with movies under 12 GB and episodes under 2 GB. Keep larger alternatives below.</string>
+    <string name="usenet_ranking_smaller_desc">Prefer 1080p WEB releases and efficient codecs, with films under 12 GB and episodes under 2 GB. Keep larger alternatives below.</string>
     <string name="usenet_ranking_hd_sdr">1080p / SDR</string>
     <string name="usenet_ranking_hd_sdr_desc">Prefer 1080p and 720p releases without HDR or Dolby Vision labels, with a boost for AVC video and AAC or Dolby Digital Plus audio. Keep other formats as alternatives. Release labels cannot guarantee playback compatibility.</string>
     <string name="usenet_ranking_language">Preferred language</string>
@@ -26,7 +26,7 @@
     <string name="usenet_ranking_name">Profile name</string>
     <string name="usenet_ranking_languages">Preferred languages</string>
     <string name="usenet_ranking_languages_hint">Comma-separated codes, in order: en, ja, nl, de, fr, es, it, pt, ko, zh, hi, ru, uk, ar, pl, tr, multi, dual. Language tags are inferred from release names; missing tags remain eligible.</string>
-    <string name="usenet_ranking_movie_size">Preferred movie size (GB)</string>
+    <string name="usenet_ranking_movie_size">Preferred film size (GB)</string>
     <string name="usenet_ranking_episode_size">Preferred episode size (GB)</string>
     <string name="usenet_ranking_size_hint">A preference, not a filter. Larger releases stay below. 0 means no preference. Season packs use per-episode size when known; unknown sizes remain eligible.</string>
     <string name="usenet_ranking_bucket">Top results per category</string>
@@ -43,7 +43,7 @@
     <string name="usenet_ranking_add_condition">Add condition</string>
     <string name="usenet_ranking_preview">Preview sorting</string>
     <string name="usenet_ranking_preview_hint">One release per line: release name | size in GB | age in days | indexer. Size, age and indexer are optional. This previews the profile only; the search limits on your TV still apply to real results.</string>
-    <string name="usenet_ranking_movies">Movies</string>
+    <string name="usenet_ranking_movies">Films</string>
     <string name="usenet_ranking_episodes">Episodes</string>
     <string name="usenet_ranking_previewing">Sorting the sample releases…</string>
     <string name="usenet_ranking_preview_count">Releases shown</string>

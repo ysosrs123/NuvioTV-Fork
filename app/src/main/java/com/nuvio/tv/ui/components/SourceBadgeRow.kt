@@ -50,6 +50,7 @@ import com.nuvio.tv.core.stream.SourcePrefetchSignal
 import com.nuvio.tv.core.stream.showsReadyTick
 import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import com.nuvio.tv.domain.model.DebridStreamAudioChannel
 import com.nuvio.tv.domain.model.DebridStreamAudioTag
 import com.nuvio.tv.domain.model.DebridStreamQuality
@@ -227,7 +228,7 @@ private fun SourceFound(
             Text(
                 text = stringResource(R.string.stream_tier_best),
                 modifier = first,
-                fontSize = 13.sp,
+                fontSize = smallText(13.sp),
                 color = Color.White.copy(alpha = 0.75f),
                 maxLines = 1
             )
@@ -312,7 +313,7 @@ private fun SourceBadges(
 
 @Composable
 internal fun SourceMetadataChip(label: String) {
-    Text(label, fontSize = 12.sp, color = Color.White.copy(alpha = .9f),
+    Text(label, fontSize = smallText(12.sp), color = Color.White.copy(alpha = .9f),
         modifier = Modifier.arcInset(RoundedCornerShape(999.dp), Color.White.copy(alpha = .08f))
             .padding(horizontal = 10.dp, vertical = 2.dp))
 }

@@ -140,7 +140,7 @@ fun CollectionRowSection(
         ) {
             Text(
                 text = collection.title,
-                style = MaterialTheme.typography.headlineMedium.copy(
+                style = NuvioTheme.textStyles.rowTitle.copy(
                     textDirection = collection.title.contentTextDirection()
                 ),
                 color = NuvioTheme.colors.TextPrimary,

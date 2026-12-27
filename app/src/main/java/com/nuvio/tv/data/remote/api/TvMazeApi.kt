@@ -3,10 +3,12 @@ package com.nuvio.tv.data.remote.api
 import com.nuvio.tv.data.remote.dto.TvMazeEpisodeDto
 import com.nuvio.tv.data.remote.dto.TvMazeSeasonDto
 import com.nuvio.tv.data.remote.dto.TvMazeShowDto
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Streaming
 
 interface TvMazeApi {
 
@@ -31,4 +33,9 @@ interface TvMazeApi {
     /** Every show changed in the period ("day" or "week"): show id to the time of its last change, in seconds. */
     @GET("updates/shows")
     suspend fun getShowUpdates(@Query("since") since: String): Response<Map<String, Long>>
+
+    /** Every dated coming episode of every show in one file of several MB; TVmaze makes it anew once a day. */
+    @Streaming
+    @GET("schedule/full")
+    suspend fun getFullSchedule(): Response<ResponseBody>
 }

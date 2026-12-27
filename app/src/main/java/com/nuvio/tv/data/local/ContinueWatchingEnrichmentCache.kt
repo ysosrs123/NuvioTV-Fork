@@ -69,7 +69,9 @@ data class CachedInProgressItem(
     @SerializedName("releaseInfo", alternate = ["s"]) val releaseInfo: String? = null,
     @SerializedName("contentLanguage", alternate = ["t"]) val contentLanguage: String? = null,
     /** Null in snapshots from before this field: Gson skips Kotlin defaults, and those showed the rating. */
-    @SerializedName("ratingVisible", alternate = ["u"]) val ratingVisible: Boolean? = null
+    @SerializedName("ratingVisible", alternate = ["u"]) val ratingVisible: Boolean? = null,
+    /** Null in snapshots from before this field: a film's score could then be IMDb's or TMDB's. */
+    @SerializedName("scoreSource") val scoreSource: String? = null
 )
 
 @Singleton

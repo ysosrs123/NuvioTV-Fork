@@ -227,6 +227,7 @@ class CalendarRefresher internal constructor(
     private var owner: Owner? = null
     private var watched: CalendarWatchedIndex? = null
     @Volatile private var tvMazeUpdatesFailedAtMs = 0L
+    @Volatile private var headStartFailedAtMs = 0L
 
     private val _state = MutableStateFlow(CalendarState())
     val state: StateFlow<CalendarState> = _state.asStateFlow()
@@ -281,6 +282,15 @@ class CalendarRefresher internal constructor(
                 requestRefresh(CalendarRefreshReason.SOURCES_PENDING)
             }
         }
+    }
+
+    /** Titles a page turned the bell on for, as that page knows them: no list may hold them. */
+    private val bellTitles = java.util.concurrent.ConcurrentHashMap<String, CalendarTitleCandidate>()
+
+    fun bellChanged(title: CalendarTitleCandidate, on: Boolean) {
+        val key = calendarTitleKey(title.type, title.ids) ?: return
+        if (on) bellTitles[key] = title.copy(origin = CalendarOrigin.BELL) else bellTitles.remove(key)
+        requestRefresh(CalendarRefreshReason.SETTINGS_CHANGED)
     }
 
     /** Reads the cached Calendar without asking for anything new. */
@@ -397,10 +407,11 @@ class CalendarRefresher internal constructor(
             )
             val unread = if (traktItems != null) sources.unreadOrigins - CalendarOrigin.TRAKT_CALENDAR else sources.unreadOrigins
             val carried = carriedCalendarCandidates(snapshot.titles, unread)
-            val result = followCalendarTitles(sources.candidates + traktCandidates + carried, rules, now)
+            val fromPages = bellTitles.values.filter { title -> settings.bellOn.any { calendarKeyMatches(it, title.type, title.ids) } }
+            val result = followCalendarTitles(sources.candidates + traktCandidates + carried + fromPages, rules, now)
             val followed = result.titles.withCachedPosters(sources.cachedPosters)
 
-            val due = withOwner(current) {
+            val dueCount = withOwner(current) {
                 var records = applyAddonEntries(reconcileCalendarRecords(followed, data.titles), sources.addonEntries, now)
                     .withCachedArt(sources.cachedArt)
                 records = when {
@@ -421,11 +432,10 @@ class CalendarRefresher internal constructor(
                     tvMazeUpdatesFetchedAtMs = if (tvMazeUpdates != null) now.toEpochMilli() else data.tvMazeUpdatesFetchedAtMs
                 )
                 publishLocked()
-                records.filter { it.isDue(now) }
-                    .sortedWith(compareByDescending<CalendarTitleRecord> { CalendarOrigin.BELL in it.origins }.thenBy { it.nextRefreshAtMs })
+                records.count { it.isDue(now) }
             } ?: return true
             save(current, force = true)
-            Log.i(TAG, "refresh reason=$reason titles=${followed.size} due=${due.size} trakt=${traktItems?.size ?: "-"} tvmazeList=${tvMazeUpdates?.size ?: "-"}")
+            Log.i(TAG, "refresh reason=$reason titles=${followed.size} due=$dueCount trakt=${traktItems?.size ?: "-"} tvmazeList=${tvMazeUpdates?.size ?: "-"}")
             calendarLeftOutSummary(result.leftOut).forEach { Log.i(TAG, it) }
             calendarUnresolvedSummary(sources.unresolved, sources.unresolvedNames)?.let { Log.i(TAG, it) }
             if (!complete) {
@@ -433,8 +443,10 @@ class CalendarRefresher internal constructor(
                 val kept = snapshot.titles.count { record -> record.origins.any { it in unread } }
                 Log.w(TAG, "sources not ready: $notReady; kept $kept titles they gave last time")
             }
-            if (due.isNotEmpty()) {
-                setRefreshing(current, me, refreshing = true, remaining = due.size)
+            if (dueCount > 0) {
+                setRefreshing(current, me, refreshing = true, remaining = dueCount)
+                giveHeadStart(current, now)
+                val due = withOwner(current) { data.titles.inRefreshOrder(now) } ?: return true
                 val fetcher = CalendarTitleFetcher(remote, inputs.region())
                 val queue = ArrayDeque(due.map { it.key })
                 supervisorScope {
@@ -469,6 +481,30 @@ class CalendarRefresher internal constructor(
             }
         }
         return complete
+    }
+
+    /** Many shows never read before, as on a new Calendar: one file shows their coming episodes at once. */
+    private suspend fun giveHeadStart(current: Owner, now: Instant) {
+        val wanted = withOwner(current) { calendarHeadStartWanted(data.titles, data.headStartAtMs, now, headStartFailedAtMs) } ?: return
+        if (wanted.isEmpty()) return
+        awaitNoPlayback()
+        val startedAt = System.nanoTime()
+        val shows = try {
+            remote.tvMazeSchedule(wanted) { !inputs.playbackActive.value }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            // Playback ended the read: no fault of the file, so the next refresh may try again.
+            if (!inputs.playbackActive.value) headStartFailedAtMs = now.toEpochMilli()
+            Log.w(TAG, "head start skipped: ${error.message}")
+            return
+        }
+        withOwner(current) {
+            data = data.copy(titles = data.titles.withHeadStart(shows, now), headStartAtMs = now.toEpochMilli())
+            publishLocked()
+        } ?: return
+        save(current, force = true)
+        Log.i(TAG, "head start shows=${shows.size} ids=${wanted.size} ms=${(System.nanoTime() - startedAt) / 1_000_000}")
     }
 
     private suspend fun refreshOne(current: Owner, key: String, fetcher: CalendarTitleFetcher) {

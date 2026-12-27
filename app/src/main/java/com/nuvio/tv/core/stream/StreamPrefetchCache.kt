@@ -622,7 +622,9 @@ object StreamPrefetchCache {
         priorityBingeGroup: String? = null,
         preferredPluginOnly: Boolean = false,
         continuePluginOnly: Boolean = false,
-        contentId: String? = null
+        contentId: String? = null,
+        /** Told before a kept list is handed out: every source but the ones only Play may ask has answered. */
+        onKeptList: () -> Unit = {}
     ): Flow<NetworkResult<List<AddonStreams>>> {
         // A user refresh must bypass BOTH caches -- this
         // prefetch layer (hit/join below) AND the repository session cache
@@ -658,6 +660,7 @@ object StreamPrefetchCache {
                     return@flow
                 }
                 emit(NetworkResult.Loading)
+                onKeptList()
                 emit(NetworkResult.Success(hitData))
                 emitPlayOnlySources(hitData, type, videoId, season, episode, contentId)
             }

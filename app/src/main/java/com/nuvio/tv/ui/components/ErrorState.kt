@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.components
 
 import com.nuvio.tv.ui.v2.components.ArcOwnButton
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -12,8 +13,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text as CoreText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -39,6 +46,7 @@ fun ErrorState(
         message = message,
         strings = rememberErrorStateStrings()
     ).annotated
+    var retryFocused by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -54,16 +62,24 @@ fun ErrorState(
         Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
         ArcOwnButton(
             onClick = onRetry,
+            modifier = Modifier.onFocusChanged { retryFocused = it.isFocused },
             rest = NuvioTheme.colors.BackgroundCard,
             ink = NuvioTheme.colors.TextPrimary,
             focusedRest = NuvioTheme.colors.FocusBackground,
-            focusedInk = NuvioTheme.colors.Primary,
+            focusedInk = NuvioTheme.colors.TextPrimary,
             shape = RoundedCornerShape(NuvioTheme.radii.md)
         ) {
-            Text(stringResource(R.string.action_retry))
+            // Told by the same event as the button's fill, so the two always match.
+            val ink = NuvioTheme.colors.TextPrimary
+            Text(
+                text = stringResource(R.string.action_retry),
+                color = retryInk(retryFocused, resting = ink, highlighted = arcControlFocusContent(ink))
+            )
         }
     }
 }
+
+internal fun retryInk(focused: Boolean, resting: Color, highlighted: Color): Color = if (focused) highlighted else resting
 
 internal fun formatErrorStateMessage(message: String): String {
     return buildErrorStatePresentation(

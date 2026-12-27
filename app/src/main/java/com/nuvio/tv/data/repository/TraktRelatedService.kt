@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.repository
 
+import com.nuvio.tv.domain.model.ScoreSource
 import com.nuvio.tv.core.trakt.traktBestBackdropUrl
 import com.nuvio.tv.core.trakt.traktBestLandscapeUrl
 import com.nuvio.tv.core.trakt.traktBestLogoUrl
@@ -262,6 +263,7 @@ private fun toMetaPreviewInternal(
         description = overview?.trim()?.takeIf { it.isNotBlank() },
         releaseInfo = releaseInfo,
         imdbRating = ratingValue?.toFloat(),
+        scoreSource = ScoreSource.TRAKT,
         genres = genresList.orEmpty(),
         runtime = runtimeMinutes?.takeIf { it > 0 }?.let { "$it min" },
         status = statusValue?.trim()?.takeIf { it.isNotBlank() },

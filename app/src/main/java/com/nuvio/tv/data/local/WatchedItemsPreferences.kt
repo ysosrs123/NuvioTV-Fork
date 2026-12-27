@@ -437,7 +437,26 @@ class WatchedItemsPreferences @Inject constructor(
         }
     }
 
-    /** Brings back what [setAsideKeepingPendingProviderMarks] set aside. A mark made since then wins. */
+    /** Hides [episodes] the tracking provider does not have while it is the source; [restoreSetAside] brings them back. */
+    suspend fun setAsideEpisodes(
+        contentId: String,
+        episodes: Collection<Pair<Int, Int>>,
+        profileId: Int = profileManager.activeProfileId.value
+    ) {
+        if (episodes.isEmpty()) return
+        val keys = episodes.mapTo(HashSet()) { (season, episode) -> WatchedMutationKey(contentId, season, episode) }
+        owner(profileId).edit { preferences, decoder ->
+            val current = preferences[watchedItemsKey].orEmpty()
+            val aside = preferences[setAsideItemsKey].orEmpty()
+            decoder.decode(aside + current)
+            val (hidden, left) = current.partition { json -> decoder.key(json) in keys }
+            if (hidden.isEmpty()) return@edit
+            preferences[watchedItemsKey] = left.toSet()
+            preferences[setAsideItemsKey] = withMissing(hidden.toSet(), aside, decoder)
+        }
+    }
+
+    /** Brings back what [setAsideKeepingPendingProviderMarks] and [setAsideEpisodes] hid. A mark made since then wins. */
     suspend fun restoreSetAside(profileId: Int = profileManager.activeProfileId.value) {
         owner(profileId).edit { preferences, decoder ->
             val aside = preferences[setAsideItemsKey].orEmpty()

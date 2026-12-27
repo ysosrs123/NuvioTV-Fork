@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_item_settings">Your settings</string>
+    <string name="report_item_settings_hint">Languages, number of add-ons and profiles</string>
+</resources>

@@ -61,6 +61,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -90,6 +92,9 @@ private const val TAG = "StreamRepositoryImpl"
 
 /** Deadline for loading one media server's streams. */
 private const val SERVER_SOURCE_FETCH_TIMEOUT_MS = 15_000L
+/** How much longer a server may take before its links are given up, once the search has gone on without it. */
+private const val SERVER_LATE_LIMIT_MS = 45_000L
+private const val SERVER_LATE_RETRY_MS = 500L
 private const val PLUGIN_LINK_DELIVERY_MARGIN_MS = 1_500L
 private const val PLUGIN_ICON_SIZE = "128"
 
@@ -172,6 +177,62 @@ class StreamRepositoryImpl @Inject constructor(
     }
 
     private val streamSearchSessions = StreamSearchSessionCache()
+    private val serverLoadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val lateServers = LateServerSources(serverLoadScope)
+    internal var serverSourceWaitMs = SERVER_SOURCE_FETCH_TIMEOUT_MS
+
+    private fun lateServerKey(type: String, videoId: String, season: Int?, episode: Int?): String =
+        "${profileManager.activeProfileId.value}|${serverStreams.revision}|" + pluginSearchKey(type, videoId, season, episode)
+
+    override fun lateServerStreams(
+        type: String, videoId: String, season: Int?, episode: Int?
+    ): Flow<List<AddonStreams>> = flow {
+        val rules = hiddenFormatRules()
+        emitAll(lateServers.of(lateServerKey(type, videoId, season, episode)).map { FormatCheckStreamRules.withoutHidden(it, rules) })
+    }
+
+    /**
+     * [first] is the load the search stopped waiting for. A server still looking the title up is asked again, but only
+     * while [sameProfile]: another profile's servers must never answer for the one that searched. Null when it changed.
+     */
+    private suspend fun lateServerLoad(
+        source: ServerStreamSource,
+        first: Deferred<List<Stream>>,
+        sameProfile: () -> Boolean
+    ): List<Stream>? {
+        val startedMs = android.os.SystemClock.elapsedRealtime()
+        var streams = emptyList<Stream>()
+        var failure: Throwable? = null
+        try {
+            streams = try {
+                first.await()
+            } catch (e: ServerException) {
+                if (e.serverFailure() != ServerFailure.INCOMPLETE) throw e
+                loadOnceLookedUp(source, sameProfile)
+            }
+        } catch (e: CancellationException) {
+            first.cancel()
+            throw e
+        } catch (e: Exception) {
+            failure = e
+        }
+        if (!sameProfile()) return null
+        Log.i(ServerStreams.TAG, serverSourceLogLine(source.name, android.os.SystemClock.elapsedRealtime() - startedMs, streams.size,
+            "late_" + serverSourceOutcome(streams.size, source.matchedItems, failure, timedOut = false), failure))
+        return streams
+    }
+
+    private suspend fun loadOnceLookedUp(source: ServerStreamSource, sameProfile: () -> Boolean): List<Stream> {
+        while (true) {
+            delay(SERVER_LATE_RETRY_MS)
+            if (!sameProfile()) return emptyList()
+            try {
+                return source.load()
+            } catch (e: ServerException) {
+                if (e.serverFailure() != ServerFailure.INCOMPLETE) throw e
+            }
+        }
+    }
     private val localPluginSearchPaused = MutableStateFlow(false)
 
     override fun setLocalPluginSearchPaused(paused: Boolean) {
@@ -547,6 +608,8 @@ class StreamRepositoryImpl @Inject constructor(
         // A side search fills in a few add-ons for a list already shown; what the title's own search knows stays.
         val search = Any()
         if (!sideSearch) sourcesAnsweredExceptPlugins.remove(searchKey)
+        val lateKey = lateServerKey(type, videoId, season, episode)
+        if (serverSources.isNotEmpty()) lateServers.begin(lateKey)
 
         try {
             // A series started from a plugin keeps the next episode on that plugin.
@@ -777,8 +840,10 @@ class StreamRepositoryImpl @Inject constructor(
                         var timedOut = false
                         var streamCount = 0
                         var failure: Throwable? = null
+                        // Runs on its own, so a server slower than the wait can still finish.
+                        val load = serverLoadScope.async { source.load() }
                         try {
-                            val streams = withTimeoutOrNull(SERVER_SOURCE_FETCH_TIMEOUT_MS) { source.load() }
+                            val streams = withTimeoutOrNull(serverSourceWaitMs) { load.await() }
                                 ?: run {
                                     timedOut = true
                                     throw ServerException(ServerFailure.UNREACHABLE)
@@ -798,12 +863,25 @@ class StreamRepositoryImpl @Inject constructor(
                             if (e is CancellationException) throw e
                             finished = true
                             if (!timedOut) failure = e
+                            if (timedOut || e.serverFailure() == ServerFailure.INCOMPLETE) {
+                                lateServers.expect(lateKey, SERVER_LATE_LIMIT_MS) {
+                                    val sameProfile = { lateServerKey(type, videoId, season, episode) == lateKey }
+                                    val late = lateServerLoad(source, load, sameProfile)?.withoutExactDuplicates().orEmpty()
+                                    val group = AddonStreams(source.name, null, late)
+                                    val shown = keptPerSource(presentStreams(group, debridSettings))
+                                    if (late.isEmpty() || !sameProfile()) return@expect null
+                                    // A search still open for its plugins takes the links itself.
+                                    resultChannel.trySend(StreamSourceUpdate.Addon(group))
+                                    shown
+                                }
+                            }
                             attemptedFailures += StreamAttemptFailure(
                                 addonName = source.name,
                                 kind = StreamFailureKind.REQUEST_FAILED,
                                 detail = context.getString(e.serverFailure().messageRes())
                             )
                         } finally {
+                            if (!finished) load.cancel()
                             val outcome = if (finished) {
                                 serverSourceOutcome(streamCount, source.matchedItems, failure, timedOut)
                             } else {

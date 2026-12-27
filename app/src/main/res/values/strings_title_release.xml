@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_release_cinema">In cinemas %1$s</string>
+    <string name="title_release_home_since">At home since %1$s</string>
+    <string name="title_release_home_from">At home from %1$s</string>
+    <string name="title_release_home_unknown">No home release date yet</string>
+</resources>

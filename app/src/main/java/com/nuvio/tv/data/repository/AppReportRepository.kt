@@ -5,6 +5,7 @@ import com.nuvio.tv.core.build.IssueReports
 import com.nuvio.tv.core.report.PlaybackRecorder
 import com.nuvio.tv.core.report.RecorderEventLine
 import com.nuvio.tv.core.report.ReportFacts
+import com.nuvio.tv.data.local.PlayerSettingsDataStore
 import com.nuvio.tv.data.remote.dto.AppReportCrashDto
 import com.nuvio.tv.data.remote.dto.AppReportRequestDto
 import com.nuvio.tv.data.remote.dto.PlaybackIssueAppDto
@@ -15,8 +16,11 @@ import com.squareup.moshi.Moshi
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 enum class AppReportKind(val key: String) { Bug("bug"), Idea("idea"), Crash("crash") }
 
@@ -36,6 +40,7 @@ internal const val APP_REPORT_RECENT_HEADER = "--- Recent screens and playback -
 internal const val APP_REPORT_SLOW_HEADER = "--- Slow frames by minute and screen ---"
 internal const val APP_REPORT_PICKS_HEADER = "--- Last automatic stream picks ---"
 private const val APP_REPORT_LOG_READ_LINES = 2000
+private const val APP_REPORT_LANGUAGES_WAIT_MS = 1_000L
 
 /** Lines the system writes under Arc's process that say nothing about Arc and crowd out what does. */
 internal fun withoutLogNoise(lines: List<String>): List<String> =
@@ -107,10 +112,14 @@ internal fun buildAppReport(
     extra = extra
 )
 
+internal fun withLanguages(extra: Map<String, String>?, languages: String?): Map<String, String>? =
+    if (languages == null) extra else extra.orEmpty() + (REPORT_LANGUAGES_FACT to languages)
+
 @Singleton
 class AppReportRepository @Inject constructor(
     private val outbox: ReportOutbox,
     private val reportFacts: ReportFacts,
+    private val playerSettings: PlayerSettingsDataStore,
     private val moshi: Moshi,
     @ApplicationContext private val context: Context
 ) {
@@ -126,7 +135,7 @@ class AppReportRepository @Inject constructor(
                 network = PlaybackReportFacts.network(context),
                 box = PlaybackReportFacts.box(context),
                 events = if (choices.includeLog && choices.kind != AppReportKind.Crash) PlaybackRecorder.snapshot().events else emptyList(),
-                extra = reportFacts.collect(),
+                extra = withLanguages(reportFacts.collect(), languages()),
                 recent = if (withLog) ArcBreadcrumbs.recent() else emptyList(),
                 log = if (withLog) runCatching { ArcLogTail.read(APP_REPORT_LOG_READ_LINES, APP_REPORT_LOG_WAIT_MS) }.getOrDefault(emptyList()) else emptyList(),
                 slowFrames = if (withLog) ArcSlowFrames.lines() else emptyList(),
@@ -135,5 +144,15 @@ class AppReportRepository @Inject constructor(
             moshi.adapter(AppReportRequestDto::class.java).toJson(body).toByteArray(Charsets.UTF_8)
         }
         outbox.deliver(ReportRoute.App, choices.kind.key, json)
+    }
+
+    private suspend fun languages(): String? = try {
+        withTimeoutOrNull(APP_REPORT_LANGUAGES_WAIT_MS) {
+            reportLanguagesText(playerSettings.playerSettings.first(), reportDeviceLanguages())
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
 }

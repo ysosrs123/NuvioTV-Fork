@@ -50,6 +50,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.UserProfile
 import com.nuvio.tv.ui.components.MemberBrandWordmark
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import com.nuvio.tv.ui.util.rememberLongPressKeyTracker
 import com.nuvio.tv.core.atmosphere.motion.AtmosMotions
 import com.nuvio.tv.domain.model.AtmosphereTheme
@@ -185,7 +186,7 @@ fun V2ProfileLanding(
                         maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(6.dp))
                     Text(if (profile.isPrimary) stringResource(R.string.profile_selection_primary_badge) else "",
-                        color = NuvioTheme.colors.TextTertiary, fontSize = 11.sp, modifier = Modifier.height(18.dp))
+                        color = NuvioTheme.colors.TextTertiary, fontSize = smallText(11.sp), modifier = Modifier.height(18.dp))
                 }
             }
         }
@@ -204,7 +205,7 @@ fun V2ProfileLanding(
                 Text(stringResource(if (management) R.string.sync_generate_done else R.string.profile_manage_button))
             }
         }
-    Text(hint, color = NuvioTheme.colors.TextTertiary, fontSize = 14.sp,
+    Text(hint, color = NuvioTheme.colors.TextTertiary, fontSize = smallText(14.sp),
         modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp).atmosphereMeasure(atmosphere) { hint(it) })
 }
 

@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.floppy
 
+import android.util.Log
 import com.nuvio.tv.core.profile.FirstUseStateFlow
 import com.nuvio.tv.core.tracking.TrackingCapability
 import com.nuvio.tv.core.tracking.TrackingHistoryItem
@@ -119,10 +120,7 @@ class FloppyTrackingHistoryWriter @Inject constructor(
         var oldServer = false
         sendEach(items.filterNot { TrackingHistoryItem(it).isWholeSeriesMark }.distinct()) { media ->
             when (if (oldServer) UnwatchAnswer.OLD_SERVER else sendUnwatch(scope, media)) {
-                UnwatchAnswer.RETRACTED -> {
-                    attempted++
-                    media.filmTmdbId()?.let { ledger.forget(profileId, it) }
-                }
+                UnwatchAnswer.RETRACTED -> attempted++
                 UnwatchAnswer.NOT_FOUND -> {
                     attempted++
                     notFound++
@@ -139,10 +137,31 @@ class FloppyTrackingHistoryWriter @Inject constructor(
     private suspend fun sendUnwatch(scope: FloppyAuthScope, media: TrackingMediaReference): UnwatchAnswer {
         val body = floppyUnwatchBody(media) ?: return UnwatchAnswer.NOT_FOUND
         return try {
-            if (retryingOnce { api.unwatch(scope, body) }) UnwatchAnswer.RETRACTED else UnwatchAnswer.OLD_SERVER
+            val film = media.filmTmdbId()
+            when (retryingOnce { api.unwatch(scope, body) }) {
+                FloppyUnwatchResult.REMOVED -> film?.let { ledger.forget(scope.profileId, it) }
+                FloppyUnwatchResult.NOTHING_REMOVED -> film?.let { removeOneViewing(scope, media, it) }
+                FloppyUnwatchResult.OLD_SERVER -> return UnwatchAnswer.OLD_SERVER
+            }
+            UnwatchAnswer.RETRACTED
         } catch (error: FloppyApiException) {
             if (error.status != 404) throw error
             UnwatchAnswer.NOT_FOUND
+        }
+    }
+
+    /** Floppy leaves a film with several viewings alone until it is told which one was meant. */
+    private suspend fun removeOneViewing(scope: FloppyAuthScope, media: TrackingMediaReference, tmdb: Long) {
+        val endedAtMs = floppyViewingToRemove(api.filmPlays(scope, tmdb), ledger.stamps(scope.profileId, tmdb))
+        if (endedAtMs == null) {
+            ledger.forget(scope.profileId, tmdb)
+            return
+        }
+        val body = floppyUnwatchBody(media, playedAtMs = endedAtMs) ?: return
+        if (retryingOnce { api.unwatch(scope, body) } == FloppyUnwatchResult.REMOVED) {
+            ledger.forgetPlay(scope.profileId, tmdb, endedAtMs)
+        } else {
+            Log.w("FloppyHistoryWriter", "Floppy kept the viewing of film $tmdb it was asked to take back")
         }
     }
 

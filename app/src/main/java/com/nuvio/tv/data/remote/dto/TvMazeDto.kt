@@ -69,3 +69,24 @@ data class TvMazeEpisodeDto(
     @Json(name = "airstamp") val airstamp: String? = null,
     @Json(name = "runtime") val runtime: Int? = null
 )
+
+/** An episode of TVmaze's full schedule, which carries its show. */
+@JsonClass(generateAdapter = true)
+data class TvMazeScheduledEpisodeDto(
+    @Json(name = "id") val id: Int? = null,
+    @Json(name = "name") val name: String? = null,
+    @Json(name = "season") val season: Int? = null,
+    @Json(name = "number") val number: Int? = null,
+    @Json(name = "type") val type: String? = null,
+    @Json(name = "airdate") val airdate: String? = null,
+    @Json(name = "airtime") val airtime: String? = null,
+    @Json(name = "airstamp") val airstamp: String? = null,
+    @Json(name = "_embedded") val embedded: TvMazeScheduledShowDto? = null
+) {
+    fun episode() = TvMazeEpisodeDto(id, name, season, number, type, airdate, airtime, airstamp)
+}
+
+@JsonClass(generateAdapter = true)
+data class TvMazeScheduledShowDto(
+    @Json(name = "show") val show: TvMazeShowDto? = null
+)

@@ -54,6 +54,7 @@ import com.nuvio.tv.data.remote.supabase.ProfileBackgroundCatalogItem
 import com.nuvio.tv.ui.light.PaintedText
 import com.nuvio.tv.ui.light.paintedLine
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.tv.material3.LocalTextStyle
@@ -196,7 +197,7 @@ private fun ProfileBackgroundItem(
         PaintedText(
             text = label,
             style = LocalTextStyle.current.merge(TextStyle(
-                fontSize = 13.sp,
+                fontSize = smallText(13.sp),
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                 textAlign = TextAlign.Center
             )),

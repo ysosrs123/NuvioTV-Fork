@@ -38,7 +38,9 @@ internal fun NuvioNoticePill(
     modifier: Modifier = Modifier,
     maxLines: Int = 1,
     textColor: Color = NuvioTheme.colors.TextPrimary,
-    warning: Boolean = false
+    warning: Boolean = false,
+    /** Over a page with words: near solid in the looks that are clear without a blurred page, so nothing shines through. */
+    solid: Boolean = false
 ) {
     val liquid = arcLook() == ArcLook.LIQUID_GLASS
     val shape = if (liquid) RoundedCornerShape(percent = 50) else RoundedCornerShape(NuvioTheme.radii.md)
@@ -47,11 +49,11 @@ internal fun NuvioNoticePill(
             modifier = modifier
                 .then(
                     if (LocalV2Appearance.current != null) {
-                        Modifier.nuvioGlass(GlassRole.HUD, shape = shape)
+                        Modifier.nuvioGlass(GlassRole.HUD, shape = shape, neutralBackdrop = solid)
                     } else {
                         Modifier
                             .clip(shape)
-                            .arcSurface(SurfaceKind.PLAIN, shape, NuvioTheme.colors.BackgroundElevated.copy(alpha = 0.86f))
+                            .arcSurface(SurfaceKind.PLAIN, shape, NuvioTheme.colors.BackgroundElevated.copy(alpha = if (solid) 1f else 0.86f))
                     }
                 )
                 .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Warning.copy(alpha = WARNING_LINE_ALPHA), shape)
@@ -83,11 +85,11 @@ internal fun NuvioNoticePill(
                     Modifier.liquidPane(shape, arcGlassTint(), LiquidTint.PLAYER_ALPHA, liquidLensOn(), capsule = true)
                         .padding(horizontal = NuvioTheme.spacing.sm)
                 } else if (LocalV2Appearance.current != null) {
-                    Modifier.nuvioGlass(GlassRole.HUD, shape = shape)
+                    Modifier.nuvioGlass(GlassRole.HUD, shape = shape, neutralBackdrop = solid)
                 } else {
                     Modifier
                         .clip(shape)
-                        .arcSurface(SurfaceKind.PLAIN, shape, NuvioTheme.colors.BackgroundElevated.copy(alpha = 0.86f))
+                        .arcSurface(SurfaceKind.PLAIN, shape, NuvioTheme.colors.BackgroundElevated.copy(alpha = if (solid) 1f else 0.86f))
                 }
             )
             .padding(horizontal = NuvioTheme.spacing.md, vertical = NuvioTheme.spacing.xs),

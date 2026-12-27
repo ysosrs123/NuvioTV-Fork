@@ -112,8 +112,9 @@ fun NuvioTheme(
         amoledSurfacesMode = appearance == null && amoledSurfacesMode,
         glassPresentation = appearance != null
     ) }
-    val typography = remember(appFont) { buildNuvioTypography(getFontFamily(appFont)) }
-    val textStyles = remember(typography) { buildNuvioTextStyles(typography) }
+    val arc = appearance != null
+    val typography = remember(appFont, arc) { getFontFamily(appFont).let { if (arc) buildArcTypography(it) else buildNuvioTypography(it) } }
+    val textStyles = remember(typography, arc) { buildNuvioTextStyles(typography, arc) }
 
     val materialColorScheme = darkColorScheme(
         primary = colorScheme.Primary,

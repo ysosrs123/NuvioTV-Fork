@@ -87,6 +87,8 @@ import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.PosterCardStyle
 import com.nuvio.tv.ui.components.rememberPosterCardStyle
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
+import com.nuvio.tv.ui.screens.home.HeroBackdropState
+import com.nuvio.tv.ui.screens.home.rowPosterOpener
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
@@ -155,8 +157,10 @@ fun TmdbEntityBrowseScreen(
         com.nuvio.tv.ui.components.posteroptions.PosterOptionsHost(
             state = posterOptionsState,
             controller = viewModel.posterOptions,
-            onNavigateToDetail = { id, type, addonBaseUrl ->
-                onNavigateToDetail(id, type, addonBaseUrl.takeIf { it.isNotBlank() })
+            onNavigateToDetail = remember(posterOptionsState.target, onNavigateToDetail) {
+                rowPosterOpener(listOfNotNull(posterOptionsState.target)) { id, type, addonBaseUrl ->
+                    onNavigateToDetail(id, type, addonBaseUrl.takeIf { it.isNotBlank() })
+                }
             }
         )
     }
@@ -311,6 +315,7 @@ private fun TmdbEntityBrowseContent(
                                 onItemClick = { item ->
                                     pendingRestoreItemId = item.id
                                     pendingRestoreRailKey = railKey
+                                    HeroBackdropState.updateForPoster(item)
                                     onNavigateToDetail(item.id, item.apiType, null)
                                 },
                                 onItemLongPress = onItemLongPress,

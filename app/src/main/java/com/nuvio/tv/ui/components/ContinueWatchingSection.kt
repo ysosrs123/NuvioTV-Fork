@@ -209,7 +209,7 @@ fun ContinueWatchingSection(
         ) {
             Text(
                 text = title ?: stringResource(R.string.continue_watching),
-                style = MaterialTheme.typography.headlineMedium,
+                style = NuvioTheme.textStyles.rowTitle,
                 color = NuvioTheme.colors.TextPrimary
             )
         }

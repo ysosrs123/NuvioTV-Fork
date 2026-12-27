@@ -639,7 +639,7 @@ enum class VodCacheSizeMode {
 
 /**
  * How a held seek key speeds up and how long a seek waits on the thumbnail while the film plays. CONFIRM glides like
- * BALANCED but only seeks on OK, paused or playing, with or without thumbnails.
+ * GENTLE but only seeks on OK, paused or playing, with or without thumbnails.
  */
 enum class SeekingMode {
     GENTLE, BALANCED, FAST, CONFIRM
@@ -904,6 +904,7 @@ class PlayerSettingsDataStore @Inject constructor(
         private const val AUDIO_AMPLIFICATION_DB_MAX = 10
         private const val CENTER_MIX_LEVEL_DB_MIN = 0
         private const val CENTER_MIX_LEVEL_DB_MAX = 12
+        private const val MAX_BACK_BUFFER_MS = 120_000
     }
 
     private fun store(profileId: Int = profileManager.activeProfileId.value) =
@@ -1684,7 +1685,7 @@ class PlayerSettingsDataStore @Inject constructor(
                 resizeMode = (prefs.typed(resizeModeKey) ?: 0).coerceIn(0, 4),
                 enableHttp2 = prefs.typed(enableHttp2Key) ?: PlayerSettings.DEFAULT_ENABLE_HTTP2,
                 nuvioPerformanceModeEnabled = (prefs.typed(nuvioPerformanceModeEnabledKey) ?: PlayerSettings.DEFAULT_NUVIO_PERFORMANCE_MODE_ENABLED) &&
-                        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O,
+                        com.nuvio.tv.core.player.NativeMemorySupport.available,
                 subtitleStyle = run {
                     val resolvedPreferredLanguage = resolveSubtitlePreferredLanguage(
                         storedSubtitlePreferredLanguage(prefs),
@@ -3060,7 +3061,7 @@ class PlayerSettingsDataStore @Inject constructor(
     internal suspend fun setBufferBackBufferDurationMs(ms: Int, profileId: Int) {
         store(profileId).edit { prefs ->
             val isNativeMemory = isNativeMemoryActive(prefs)
-            val maxLimit = if (isNativeMemory) 240_000 else 120_000
+            val maxLimit = if (isNativeMemory) 240_000 else MAX_BACK_BUFFER_MS
             prefs[backBufferDurationMsKey] = ms.coerceIn(0, maxLimit)
         }
     }
@@ -3222,7 +3223,7 @@ class PlayerSettingsDataStore @Inject constructor(
     val nuvioPerformanceModeEnabled: Flow<Boolean> = profileManager.activeProfileId.flatMapLatest { pid ->
         factory.get(pid, FEATURE).data.map { prefs ->
             (prefs.typed(nuvioPerformanceModeEnabledKey) ?: PlayerSettings.DEFAULT_NUVIO_PERFORMANCE_MODE_ENABLED) &&
-                    android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
+                    com.nuvio.tv.core.player.NativeMemorySupport.available
         }
     }
 
@@ -3244,12 +3245,32 @@ class PlayerSettingsDataStore @Inject constructor(
         }
     }
 
+    /** Off with the numbers kept for the next time by hand, as far as they fit without native memory. */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    suspend fun leaveNuvioPerformanceMode() {
+        store().edit { prefs ->
+            if (prefs.typed(nuvioPerformanceModeEnabledKey) != true) return@edit
+            // Off first: the limits below follow it.
+            prefs[nuvioPerformanceModeEnabledKey] = false
+            prefs[allowLargeTargetBufferKey] = false
+            capStored(prefs, parallelConnectionCountKey, PlayerSettings.maxParallelConnectionCount(nativeMemory = false))
+            capTargetToStandardRange(prefs)
+            capStored(prefs, minBufferMsKey, BufferAhead.limitMs(nativeMemory = false))
+            capStored(prefs, maxBufferMsKey, BufferAhead.limitMs(nativeMemory = false))
+            capStored(prefs, backBufferDurationMsKey, MAX_BACK_BUFFER_MS)
+        }
+    }
+
+    private fun capStored(prefs: MutablePreferences, key: Preferences.Key<Int>, limit: Int) {
+        if ((prefs.typed(key) ?: return) > limit) prefs[key] = limit
+    }
+
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     suspend fun setNuvioPerformanceModeEnabled(enabled: Boolean) = setNuvioPerformanceModeEnabled(enabled, profileManager.activeProfileId.value)
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     internal suspend fun setNuvioPerformanceModeEnabled(enabled: Boolean, profileId: Int) {
-        val actualEnabled = enabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
+        val actualEnabled = enabled && com.nuvio.tv.core.player.NativeMemorySupport.available
         store(profileId).edit { prefs ->
             prefs[nuvioPerformanceModeEnabledKey] = actualEnabled
             if (actualEnabled) {
@@ -3290,7 +3311,7 @@ class PlayerSettingsDataStore @Inject constructor(
 
     private fun isNativeMemoryActive(prefs: androidx.datastore.preferences.core.Preferences): Boolean {
         val isEnabled = prefs.typed(nuvioPerformanceModeEnabledKey) ?: PlayerSettings.DEFAULT_NUVIO_PERFORMANCE_MODE_ENABLED
-        return isEnabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
+        return isEnabled && com.nuvio.tv.core.player.NativeMemorySupport.available
     }
 }
 

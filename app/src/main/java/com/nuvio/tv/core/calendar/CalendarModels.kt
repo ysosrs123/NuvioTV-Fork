@@ -262,7 +262,9 @@ data class CalendarSnapshot(
     @SerialName("eo") val endedShows: Map<String, Long> = emptyMap(),
     /** When TVmaze's list of changed shows was last read. */
     @SerialName("tmu") val tvMazeUpdatesFetchedAtMs: Long = 0L,
-    val updatedAtMs: Long = 0L
+    val updatedAtMs: Long = 0L,
+    /** When TVmaze's full schedule last gave new shows a head start. */
+    @SerialName("hs") val headStartAtMs: Long = 0L
 ) {
     companion object {
         const val CURRENT_VERSION = 1

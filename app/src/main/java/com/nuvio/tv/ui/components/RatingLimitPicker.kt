@@ -38,6 +38,7 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.core.ratinglimit.RatingLimit
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import com.nuvio.tv.ui.v2.components.arcControlFocusContent
 import com.nuvio.tv.ui.v2.components.arcControlSurface
 
@@ -68,7 +69,7 @@ fun RatingLimitPicker(
             text = stringResource(R.string.rating_limit_hint, ownerName),
             modifier = Modifier.fillMaxWidth(),
             color = NuvioTheme.colors.TextSecondary,
-            fontSize = 13.sp,
+            fontSize = smallText(13.sp),
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center
         )
@@ -89,7 +90,7 @@ fun RatingLimitPicker(
             text = stringResource(R.string.rating_limit_note, ownerName) + " " + stringResource(R.string.source_pin_limit_note),
             modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
             color = NuvioTheme.colors.TextTertiary,
-            fontSize = 12.sp,
+            fontSize = smallText(12.sp),
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center
         )
@@ -136,14 +137,14 @@ fun ChoiceOption(
             Text(
                 text = title,
                 color = titleColor,
-                fontSize = 15.sp,
+                fontSize = smallText(15.sp),
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
             )
             if (subtitle != null) {
-                Text(text = subtitle, color = detailColor, fontSize = 12.sp)
+                Text(text = subtitle, color = detailColor, fontSize = smallText(12.sp))
             }
             if (note != null) {
-                Text(text = note, color = NuvioTheme.colors.Warning, fontSize = 12.sp)
+                Text(text = note, color = NuvioTheme.colors.Warning, fontSize = smallText(12.sp))
             }
         }
         Box(

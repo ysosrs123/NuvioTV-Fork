@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Stream choice page -->
-    <string name="stream_choice_title">Stream choice</string>
-    <string name="stream_choice_subtitle">How Arc picks and orders streams for this profile.</string>
+    <string name="stream_choice_title">Source choice</string>
+    <string name="stream_choice_subtitle">How Arc picks and orders sources for this profile.</string>
     <string name="stream_choice_section_style">Your style</string>
     <string name="stream_choice_section_playing">Playing</string>
     <string name="stream_choice_section_addons">Your add-ons</string>
@@ -23,12 +23,12 @@
     <string name="stream_choice_tv_check_subtitle">Runs a speed test. Video formats are tested in the Format check.</string>
     <string name="stream_choice_tv_speed_only_subtitle">Speed tested: about %1$d Mbps. Video formats are tested in the Format check.</string>
     <string name="stream_choice_audio_language">Audio language</string>
-    <string name="stream_choice_audio_language_none">As the stream comes</string>
+    <string name="stream_choice_audio_language_none">As the source comes</string>
     <string name="stream_choice_audio_language_then">%1$s, then %2$s</string>
     <string name="stream_choice_auto_play">Auto play</string>
     <string name="stream_choice_advanced_rules">Advanced rules</string>
     <string name="stream_choice_advanced_rules_subtitle">Preferred, required and hidden lists, release groups and sort order.</string>
-    <string name="stream_choice_sort_custom_subtitle">Order of the stream list. Both sorted options follow the resolution order in your Advanced rules.</string>
+    <string name="stream_choice_sort_custom_subtitle">Order of the source list. Both sorted options follow the resolution order in your Advanced rules.</string>
     <string name="stream_choice_advanced_rules_custom_only">Used by the Custom style.</string>
 
     <!-- Viewing styles -->
@@ -45,7 +45,7 @@
     <string name="stream_style_low_power">Low-power device</string>
     <string name="stream_style_low_power_description">For TVs, sticks and boxes with limited memory: files they play without stutter.</string>
     <string name="stream_style_quick_start">Quick start</string>
-    <string name="stream_style_quick_start_description">Streams that are ready to play first, at 1080p or better.</string>
+    <string name="stream_style_quick_start_description">Sources that are ready to play first, at 1080p or better.</string>
     <string name="stream_style_anime">Anime</string>
     <string name="stream_style_anime_description">Multi-audio releases first, sharp 1080p ahead of 4K.</string>
     <string name="stream_style_custom">Custom</string>

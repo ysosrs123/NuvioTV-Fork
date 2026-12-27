@@ -3,6 +3,14 @@ package com.nuvio.tv.data.floppy
 import java.io.IOException
 import kotlinx.serialization.json.JsonObject
 
+enum class FloppyUnwatchResult {
+    REMOVED,
+    NOTHING_REMOVED,
+
+    /** Too old to know `unwatch`; it has changed nothing. */
+    OLD_SERVER
+}
+
 class FloppyApiClient(
     private val http: FloppyHttpEngine,
     private val auth: FloppyAuthRepository,
@@ -12,13 +20,13 @@ class FloppyApiClient(
         send(scope, FloppyHttpMethod.POST, "/api/v1/scrobble/", body.toString())
     }
 
-    /** False when the server is too old to know `unwatch`; it has changed nothing. */
-    suspend fun unwatch(scope: FloppyAuthScope, body: JsonObject): Boolean = try {
-        scrobble(scope, body)
-        true
+    /** A server that doesn't say what it removed is taken at its word. */
+    suspend fun unwatch(scope: FloppyAuthScope, body: JsonObject): FloppyUnwatchResult = try {
+        val answer = send(scope, FloppyHttpMethod.POST, "/api/v1/scrobble/", body.toString())
+        if (floppyRetracted(answer) == false) FloppyUnwatchResult.NOTHING_REMOVED else FloppyUnwatchResult.REMOVED
     } catch (error: FloppyApiException) {
         if (error.status != 400 || error.detail?.startsWith(UNKNOWN_ACTION_DETAIL) != true) throw error
-        false
+        FloppyUnwatchResult.OLD_SERVER
     }
 
     /** Empty when Floppy isn't tracking the film. */

@@ -10,6 +10,7 @@ import com.nuvio.tv.ui.v2.components.arcControlFocusContent
 import com.nuvio.tv.ui.v2.components.arcInset
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import com.nuvio.tv.ui.screens.settings.isV2Settings
 import com.nuvio.tv.ui.screens.settings.settingsItemColor
 import com.nuvio.tv.ui.util.contentTextDirection
@@ -264,7 +265,7 @@ private fun SyncStatChip(label: String, value: String) {
         )
         Text(
             text = label,
-            fontSize = 9.sp,
+            fontSize = smallText(9.sp),
             color = NuvioTheme.colors.TextTertiary
         )
     }
@@ -309,7 +310,7 @@ private fun ProfileSyncRow(profile: ProfileSyncStats) {
             Text(
                 text = profile.profileName.firstGraphemeOrNull()?.uppercase() ?: "?",
                 color = Color.White,
-                fontSize = 11.sp,
+                fontSize = smallText(11.sp),
                 fontWeight = FontWeight.Bold
             )
         }
@@ -351,13 +352,13 @@ private fun ProfileStatValue(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = count.toString(),
-            fontSize = 12.sp,
+            fontSize = smallText(12.sp),
             color = if (count > 0) valueColor else faintColor,
             fontWeight = FontWeight.Medium
         )
         Text(
             text = label,
-            fontSize = 8.sp,
+            fontSize = smallText(8.sp),
             color = faintColor
         )
     }
@@ -437,7 +438,7 @@ private fun SettingsActionButton(
                 )
                 Text(
                     text = subtitle,
-                    fontSize = 11.sp,
+                    fontSize = smallText(11.sp),
                     color = noteColor
                 )
             }

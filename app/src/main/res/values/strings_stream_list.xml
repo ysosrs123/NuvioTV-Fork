@@ -4,8 +4,8 @@
     <string name="stream_list_play_addon_pick">Play %1$s\'s first pick</string>
     <string name="stream_list_tier_addon_order">In your add-ons\' order</string>
     <plurals name="stream_list_count">
-        <item quantity="one">%d stream</item>
-        <item quantity="other">%d streams</item>
+        <item quantity="one">%d source</item>
+        <item quantity="other">%d sources</item>
     </plurals>
     <string name="stream_list_count_filtered">%1$d of %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
@@ -26,8 +26,8 @@
     <string name="stream_list_source_cinema">Cinema copy</string>
     <string name="stream_list_hide">Hide</string>
     <plurals name="stream_list_also_on">
-        <item quantity="one">also on %d source</item>
-        <item quantity="other">also on %d sources</item>
+        <item quantity="one">%d more copy</item>
+        <item quantity="other">%d more copies</item>
     </plurals>
     <string name="stream_list_filter">Filter</string>
     <string name="stream_list_filter_on">Filter (%d)</string>
@@ -43,8 +43,8 @@
     <string name="stream_list_sort_quickest">Quickest to start</string>
     <string name="stream_list_sort_quickest_desc">Ready-to-play and smaller files first</string>
     <string name="stream_list_filter_title">Filter this list</string>
-    <string name="stream_list_filter_subtitle">For this title only. Showing %1$d of %2$d streams.</string>
-    <string name="stream_list_filter_note">A stream stays if any of its audio tracks is allowed: a remux with DTS-HD MA and Dolby Digital plays the Dolby Digital track.</string>
+    <string name="stream_list_filter_subtitle">For this title only. Showing %1$d of %2$d sources.</string>
+    <string name="stream_list_filter_note">A source stays if any of its audio tracks is allowed: a remux with DTS-HD MA and Dolby Digital plays the Dolby Digital track.</string>
     <string name="stream_list_filter_clear">Clear</string>
     <string name="stream_list_filter_done">Done</string>
     <string name="stream_list_filter_show">Show</string>
@@ -53,7 +53,7 @@
     <string name="stream_list_filter_tv">Hidden for this TV</string>
     <string name="stream_list_group_quick">Quick</string>
     <string name="stream_list_group_picture">Picture</string>
-    <string name="stream_list_group_source">Source</string>
+    <string name="stream_list_group_source">Release type</string>
     <string name="stream_list_group_sound">Sound</string>
     <string name="stream_list_group_video">Video format</string>
     <string name="stream_list_key_ready">Ready to play</string>

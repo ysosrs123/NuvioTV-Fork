@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.account
 
+import com.nuvio.tv.ui.components.dialogButtons
 import com.nuvio.tv.ui.v2.components.arcLook
 import com.nuvio.tv.ui.v2.components.ArcLook
 import com.nuvio.tv.ui.theme.NuvioPrimitives
@@ -50,7 +51,7 @@ internal fun AccountSignOutConfirmationDialog(
         suppressFirstKeyUp = false
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.dialogButtons().fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
             SignOutDialogButton(

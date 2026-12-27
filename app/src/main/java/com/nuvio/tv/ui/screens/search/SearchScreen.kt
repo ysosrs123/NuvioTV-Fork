@@ -1055,10 +1055,11 @@ fun SearchScreen(
                                 onItemClick = { id, type, addonBaseUrl ->
                                     lastFocusedRowKey = catalogKey
                                     saveSearchFocusForDetail(catalogKey)
-                                    val clickedItem = catalogRow.items.firstOrNull { it.id == id }
-                                    val backdrop = viewModel.getCachedBackdrop(id, type)
-                                        ?: clickedItem?.backdropUrl
-                                    HeroBackdropState.update(backdrop)
+                                    val clickedItem = catalogRow.items.firstOrNull { it.id == id && it.apiType == type }
+                                    val loaded = viewModel.getCachedBackdrop(id, type)
+                                    clickedItem?.let { item ->
+                                        HeroBackdropState.updateForPoster(item, enriched = loaded?.let { item.copy(background = it) })
+                                    }
                                     HeroBackdropState.planHeightWith(id, type, clickedItem?.description)
                                     onNavigateToDetail(id, type, addonBaseUrl)
                                 },
@@ -1130,9 +1131,9 @@ fun SearchScreen(
             posterOptionsRowKey = null
             val clickedItem = uiState.catalogRows
                 .flatMap { it.items }
-                .firstOrNull { it.id == id }
-                ?: uiState.discoverResults.firstOrNull { it.id == id }
-            HeroBackdropState.update(clickedItem?.backdropUrl)
+                .firstOrNull { it.id == id && it.apiType == type }
+                ?: uiState.discoverResults.firstOrNull { it.id == id && it.apiType == type }
+            clickedItem?.let { HeroBackdropState.updateForPoster(it) }
             HeroBackdropState.planHeightWith(id, type, clickedItem?.description)
             onNavigateToDetail(id, type, addonBaseUrl)
         }

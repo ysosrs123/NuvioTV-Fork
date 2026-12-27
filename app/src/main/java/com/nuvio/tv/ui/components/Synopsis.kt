@@ -96,7 +96,7 @@ fun SynopsisDescription(
     val highlightInset = 12.dp
     val highlightAbove = 8.dp
     val readMoreLabel = stringResource(R.string.hero_synopsis_read_more)
-    val textStyle = MaterialTheme.typography.bodyMedium.copy(
+    val textStyle = NuvioTheme.textStyles.synopsis.copy(
         textDirection = description.contentTextDirection()
     )
     val textMeasurer = rememberTextMeasurer()

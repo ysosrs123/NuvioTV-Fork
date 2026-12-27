@@ -350,7 +350,9 @@ internal object SoftStill {
             layer.record(density, androidx.compose.ui.unit.LayoutDirection.Ltr, IntSize(PROBE_SIZE, PROBE_SIZE)) {
                 drawRect(androidx.compose.ui.graphics.Color(PROBE_FILL))
             }
-            probeBlank(pixelsOf(layer.toImageBitmap().asAndroidBitmap()))
+            val shot = layer.toImageBitmap().asAndroidBitmap()
+            // Reading a picture back waits for the graphics thread, which a busy box can hold for seconds.
+            withContext(Dispatchers.Default) { probeBlank(pixelsOf(shot)) }
         } catch (e: CancellationException) {
             throw e
         } catch (failure: Throwable) {

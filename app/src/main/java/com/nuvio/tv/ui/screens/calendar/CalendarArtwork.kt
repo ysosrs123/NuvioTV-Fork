@@ -37,6 +37,7 @@ import coil3.request.crossfade
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.components.MonochromePosterPlaceholder
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 
 /**
@@ -119,8 +120,9 @@ internal fun CalendarLogo(
 
 /** Card and text sizes, on the app's own font. */
 internal object CalendarText {
+    @Composable
     private fun TextStyle.sized(size: Int, weight: FontWeight, line: Float = 1.3f) =
-        copy(fontSize = size.sp, fontWeight = weight, lineHeight = (size * line).sp, letterSpacing = 0.1.sp)
+        smallText(size.sp).let { copy(fontSize = it, fontWeight = weight, lineHeight = it * line, letterSpacing = 0.1.sp) }
 
     val heroEpisode: TextStyle @Composable get() = MaterialTheme.typography.titleLarge.sized(17, FontWeight.SemiBold)
     val heroMeta: TextStyle @Composable get() = MaterialTheme.typography.bodyLarge.sized(13, FontWeight.Normal)

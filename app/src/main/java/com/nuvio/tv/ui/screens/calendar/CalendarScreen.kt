@@ -162,7 +162,10 @@ fun CalendarScreen(
     BackHandler(enabled = finding != null) { finding = null }
 
     val open: (CalendarRow) -> Unit = { row ->
-        HeroBackdropState.update(viewModel.focus.value?.takeIf { it.row.titleKey == row.titleKey }?.details?.backdrop ?: row.backdrop)
+        val details = viewModel.focus.value?.takeIf { it.row.titleKey == row.titleKey }?.details
+        row.contentId?.let {
+            HeroBackdropState.updateForTitle(it, row.apiType, details?.backdrop ?: row.backdrop, details?.logo ?: row.logo)
+        }
         viewModel.onTitleOpened()
         onOpenTitle(row)
     }

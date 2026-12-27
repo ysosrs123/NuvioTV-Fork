@@ -32,6 +32,7 @@ import androidx.tv.material3.LocalTextStyle
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import com.nuvio.tv.ui.light.PaintedText
 import com.nuvio.tv.ui.light.paintedFill
 import com.nuvio.tv.ui.v2.components.ArcLook
@@ -94,7 +95,7 @@ private fun ProfileEditorTabItem(
                 text = label,
                 color = if (com.nuvio.tv.ui.v2.components.LocalFilterPillOnPill.current) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText
                     else if (isSelected) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
-                fontSize = 13.sp,
+                fontSize = smallText(13.sp),
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
             )
         }
@@ -122,7 +123,7 @@ private fun ProfileEditorTabItem(
 
     PaintedText(
         text = label,
-        style = LocalTextStyle.current.merge(TextStyle(fontSize = 13.sp, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium)),
+        style = LocalTextStyle.current.merge(TextStyle(fontSize = smallText(13.sp), fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium)),
         color = { textColor.value },
         modifier = Modifier
             .clip(shape)

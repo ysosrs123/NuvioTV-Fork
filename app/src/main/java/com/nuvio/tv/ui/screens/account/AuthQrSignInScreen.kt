@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.geometry.Size
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -450,7 +451,7 @@ internal fun AuthQrLoginPane(
                     },
                     style = MaterialTheme.typography.bodyLarge.copy(
                         color = AuthTextSecondary,
-                        fontSize = 15.sp,
+                        fontSize = smallText(15.sp),
                         lineHeight = 21.sp
                     ),
                     textAlign = TextAlign.Center
@@ -887,7 +888,7 @@ private fun AuthTermsAcknowledgement() {
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium.copy(
                 color = AuthTextSecondary,
-                fontSize = 13.sp,
+                fontSize = smallText(13.sp),
                 lineHeight = 18.sp
             )
         )
@@ -900,7 +901,7 @@ private fun AuthTermsAcknowledgement() {
                 .semantics { role = Role.Button },
             style = MaterialTheme.typography.bodyMedium.copy(
                 color = AuthTextPrimary,
-                fontSize = 13.sp,
+                fontSize = smallText(13.sp),
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 textDecoration = if (focused) TextDecoration.Underline else null

@@ -49,6 +49,13 @@ interface StreamRepository {
     fun builtInUsenetAnswered(type: String, videoId: String, season: Int?, episode: Int?, sinceElapsedMs: Long): Boolean = true
 
     /**
+     * Links from media servers that answered after the search for this title stopped waiting for them, all of them each
+     * time one arrives. Never ends on its own and never starts a search.
+     */
+    fun lateServerStreams(type: String, videoId: String, season: Int?, episode: Int?): Flow<List<AddonStreams>> =
+        kotlinx.coroutines.flow.emptyFlow()
+
+    /**
      * Fetches streams from all installed addons for a given video ID
      * @param type The content type (movie, series, etc.)
      * @param videoId The video ID (for movies: IMDB ID, for series: IMDB_ID:season:episode)

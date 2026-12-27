@@ -119,6 +119,7 @@ import com.nuvio.tv.ui.components.EmptyScreenState
 import com.nuvio.tv.ui.components.GridContentCard
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.screens.home.HeroBackdropState
+import com.nuvio.tv.ui.screens.home.rowPosterOpener
 import com.nuvio.tv.ui.screens.stream.PlayerChoiceDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -610,8 +611,11 @@ fun LibraryScreen(
                     },
                     onClick = {
                         lastFocusedPosterKey = focusKey
-                        val backdrop = viewModel.getCachedBackdrop(item.id, item.type)
-                        HeroBackdropState.update(backdrop)
+                        // The details asked for at focus may have come since the page chose its picture.
+                        val loaded = viewModel.getCachedBackdrop(item.id, item.type)
+                        HeroBackdropState.updateForPoster(
+                            previewForLongPress, enriched = loaded?.let { previewForLongPress.copy(background = it) }
+                        )
                         HeroBackdropState.planHeightWith(item.id, item.type, item.description)
                         onNavigateToDetail(item.id, item.type, item.addonBaseUrl)
                     },
@@ -639,7 +643,9 @@ fun LibraryScreen(
                     val isSeries = item.apiType.equals("series", ignoreCase = true) || item.apiType.equals("tv", ignoreCase = true)
                     if (isSeries) item.id in watchedSeriesIds else item.id in watchedMovieIds
                 },
-                onItemClick = { itemId, itemType, addonBaseUrl -> onNavigateToDetail(itemId, itemType, addonBaseUrl) },
+                onItemClick = { itemId, itemType, addonBaseUrl ->
+                    rowPosterOpener(serverShelves.orEmpty().flatMap { it.row?.items.orEmpty() }, onNavigateToDetail)(itemId, itemType, addonBaseUrl)
+                },
                 onSeeAll = { row -> onNavigateToCatalogSeeAll(row.catalogId, row.addonId, row.apiType) },
                 onItemLongPress = { item, addonBaseUrl -> viewModel.posterOptions.show(item, addonBaseUrl) }
             )
@@ -852,8 +858,10 @@ fun LibraryScreen(
     com.nuvio.tv.ui.components.posteroptions.PosterOptionsHost(
         state = posterOptionsState,
         controller = viewModel.posterOptions,
-        onNavigateToDetail = { id, type, addonBaseUrl ->
-            onNavigateToDetail(id, type, addonBaseUrl.takeIf { it.isNotBlank() })
+        onNavigateToDetail = remember(posterOptionsState.target, onNavigateToDetail) {
+            rowPosterOpener(listOfNotNull(posterOptionsState.target)) { id, type, addonBaseUrl ->
+                onNavigateToDetail(id, type, addonBaseUrl.takeIf { it.isNotBlank() })
+            }
         }
     )
 }

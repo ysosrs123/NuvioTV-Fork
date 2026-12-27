@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,17 +53,43 @@ import com.nuvio.tv.ui.v2.components.arcSurface
 fun StreamsSkeletonList(
     modifier: Modifier = Modifier,
     showAddonLogo: Boolean = true,
-    itemCount: Int = 6
+    itemCount: Int = 6,
+    /** The text room of a tidy source card; null draws the shape of a card with the add-on's own text. */
+    textHeight: Dp? = null
 ) {
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .padding(NuvioTheme.spacing.lg),
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
-        contentPadding = PaddingValues(vertical = NuvioTheme.spacing.sm)
+        contentPadding = if (textHeight != null) PaddingValues(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.md) else PaddingValues(vertical = NuvioTheme.spacing.sm)
     ) {
         items(itemCount) {
-            StreamCardSkeleton(showAddonLogo = showAddonLogo, shimmerBrush = rememberShimmerFill())
+            if (textHeight != null) SourceCardSkeleton(textHeight, showAddonLogo, rememberShimmerFill()) else StreamCardSkeleton(showAddonLogo = showAddonLogo, shimmerBrush = rememberShimmerFill())
+        }
+    }
+}
+
+@Composable
+private fun SourceCardSkeleton(textHeight: Dp, showAddon: Boolean, shimmerBrush: ShimmerFill) {
+    val shape = RoundedCornerShape(if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) 18.dp else NuvioTheme.radii.md)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .arcSurface(SurfaceKind.PLAIN, shape, NuvioTheme.colors.BackgroundElevated)
+            .padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.md)
+            .height(textHeight),
+        horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
+    ) {
+        Column(modifier = Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceEvenly) {
+            SkeletonBar(width = 180.dp, height = NuvioTheme.spacing.lg, brush = shimmerBrush, cornerRadius = NuvioTheme.spacing.sm)
+            SkeletonBar(width = 140.dp, height = NuvioTheme.spacing.md, brush = shimmerBrush, cornerRadius = 6.dp)
+            SkeletonBar(width = 260.dp, height = NuvioTheme.spacing.md, brush = shimmerBrush, cornerRadius = 6.dp)
+        }
+        if (showAddon) Column(modifier = Modifier.fillMaxHeight(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm, Alignment.CenterVertically)) {
+            SkeletonBar(width = 56.dp, height = NuvioTheme.spacing.lg, brush = shimmerBrush, cornerRadius = NuvioTheme.spacing.sm)
+            SkeletonBar(width = 72.dp, height = NuvioTheme.spacing.md, brush = shimmerBrush, cornerRadius = 6.dp)
         }
     }
 }
@@ -194,8 +221,7 @@ private fun MetaHeroSkeleton(
     val typography = androidx.tv.material3.MaterialTheme.typography
     val gap = NuvioTheme.spacing.md
     val factsLine = with(density) { typography.labelLarge.lineHeight.toDp() }
-    val synopsisLine = with(density) { typography.bodyMedium.lineHeight.toDp() }
-    val smallLine = with(density) { typography.labelMedium.lineHeight.toDp() }
+    val synopsisLine = with(density) { NuvioTheme.textStyles.synopsis.lineHeight.toDp() }
     val sourceRow = if (sourceLineEnabled) com.nuvio.tv.ui.screens.detail.rememberHeroSourceRowHeight() else 0.dp
     val textPlan = com.nuvio.tv.ui.screens.detail.rememberHeroTextPlan(
         opening = opening,
@@ -226,12 +252,17 @@ private fun MetaHeroSkeleton(
             }
             Spacer(modifier = Modifier.height(com.nuvio.tv.ui.screens.detail.rememberHeroTitleSpace(textPlan.height)))
 
+            Box(modifier = Modifier.height(com.nuvio.tv.ui.screens.detail.heroFactsHeight(factsLine)), contentAlignment = Alignment.CenterStart) {
+                SkeletonBar(width = 0.5f, height = factsLine * 0.7f, brush = shimmerBrush, cornerRadius = 10.dp)
+            }
+            Spacer(modifier = Modifier.height(gap))
+
             Row(
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (v2) {
-                    SkeletonBar(width = 148.dp, height = buttonHeight, brush = shimmerBrush, cornerRadius = 8.dp)
+                    SkeletonBar(width = 148.dp, height = buttonHeight, brush = shimmerBrush, cornerRadius = 12.dp)
                     repeat(3) {
                         SkeletonBar(width = 120.dp, height = buttonHeight, brush = shimmerBrush, cornerRadius = 12.dp)
                     }
@@ -251,11 +282,7 @@ private fun MetaHeroSkeleton(
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
 
             Column(modifier = Modifier.height(textPlan.height)) {
-                Spacer(modifier = Modifier.height(sourceRow + (30.dp - factsLine * 0.7f) / 2))
-                SkeletonBar(width = 0.35f, height = factsLine * 0.7f, brush = shimmerBrush, cornerRadius = 10.dp)
-                Spacer(modifier = Modifier.height((30.dp - factsLine * 0.7f) / 2 + NuvioTheme.spacing.sm + NuvioTheme.spacing.xs))
-                SkeletonBar(width = 0.3f, height = smallLine, brush = shimmerBrush, cornerRadius = 10.dp)
-                Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs + gap))
+                Spacer(modifier = Modifier.height(sourceRow + synopsisLine * 0.15f))
                 repeat(textPlan.lines) { line ->
                     SkeletonBar(
                         width = if (line == textPlan.lines - 1) 0.45f else 0.6f,

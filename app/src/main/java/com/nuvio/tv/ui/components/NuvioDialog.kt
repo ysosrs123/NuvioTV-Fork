@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.components
 
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -13,16 +14,16 @@ import android.os.SystemClock
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -34,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -114,6 +116,9 @@ fun NuvioDialog(
             } else {
                 Modifier.background(containerBrush, containerShape)
             }
+            val longText = rememberScrollState()
+            val focusManager = LocalFocusManager.current
+            val textStep = with(LocalDensity.current) { 72.dp.toPx() }
             Box(
                 modifier = Modifier
                     .width(width)
@@ -139,14 +144,15 @@ fun NuvioDialog(
                         }
                         false
                     }
+                    .onKeyEvent { scrollDialogText(it, longText, textStep, focusManager) }
             ) {
                 backgroundContent()
-                Column(
+                DialogBody(
+                    spacing = contentSpacing,
                     modifier = Modifier
                         .softWhenCovered(covered)
                         .fillMaxWidth()
-                        .padding(contentPadding),
-                    verticalArrangement = Arrangement.spacedBy(contentSpacing)
+                        .padding(contentPadding)
                 ) {
                     if (title.isNotBlank()) {
                         Text(
@@ -164,7 +170,8 @@ fun NuvioDialog(
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.bodyMedium.copy(textDirection = subtitle.contentTextDirection()),
-                            color = NuvioTheme.colors.TextSecondary
+                            color = NuvioTheme.colors.TextSecondary,
+                            modifier = Modifier.dialogLongText().softTextEdges(longText).verticalScroll(longText)
                         )
                     }
 

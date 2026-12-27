@@ -1,6 +1,7 @@
 package com.nuvio.tv.data.floppy
 
 import android.content.Context
+import kotlin.math.abs
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -21,6 +22,15 @@ class FloppyPlayLedger(private val persistence: FloppyAuthPersistence) {
     }
 
     fun stamps(profileId: Int, tmdb: Long): List<Long> = synchronized(lock) { read(profileId)[tmdb].orEmpty() }
+
+    fun forgetPlay(profileId: Int, tmdb: Long, endedAtMs: Long) = synchronized(lock) {
+        val plays = read(profileId)
+        val stamps = plays[tmdb] ?: return@synchronized
+        val nearest = stamps.minByOrNull { abs(it - endedAtMs) }?.takeIf { abs(it - endedAtMs) <= FLOPPY_PLAY_MATCH_MS }
+            ?: return@synchronized
+        val left = stamps - nearest
+        write(profileId, if (left.isEmpty()) plays - tmdb else plays + (tmdb to left))
+    }
 
     fun forget(profileId: Int, tmdb: Long) = synchronized(lock) { write(profileId, read(profileId) - tmdb) }
 

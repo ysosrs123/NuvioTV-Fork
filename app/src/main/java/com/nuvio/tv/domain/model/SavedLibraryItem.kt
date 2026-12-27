@@ -35,7 +35,8 @@ data class SavedLibraryItem(
             description = description,
             releaseInfo = releaseInfo,
             imdbRating = imdbRating,
-            genres = genres
+            genres = genres,
+            scoreSource = ScoreSource.OTHER
         )
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -34,9 +35,10 @@ import kotlinx.coroutines.withContext
  * until it is ready, and for text with few emoji, it is ordinary text. The layout is the same either way.
  */
 @Composable
-fun EmojiHeavyText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+fun EmojiHeavyText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) {
+    val overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis
     if (EmojiPicture.flagCount(text) < EmojiPicture.MIN_FLAGS) {
-        Text(text = text, modifier = modifier, style = style, color = color)
+        Text(text = text, modifier = modifier, style = style, color = color, maxLines = maxLines, overflow = overflow)
         return
     }
     val measurer = rememberTextMeasurer(cacheSize = 0)
@@ -44,12 +46,12 @@ fun EmojiHeavyText(text: String, style: TextStyle, color: Color, modifier: Modif
     val direction = LocalLayoutDirection.current
     BoxWithConstraints(modifier) {
         if (!constraints.hasBoundedWidth) {
-            Text(text = text, style = style, color = color)
+            Text(text = text, style = style, color = color, maxLines = maxLines, overflow = overflow)
             return@BoxWithConstraints
         }
         val width = constraints.maxWidth
-        val key = remember(text, width, style, color, density.density, density.fontScale, direction) {
-            EmojiPicture.Key(text, width, style, color, density.density, density.fontScale, direction)
+        val key = remember(text, width, style, color, density.density, density.fontScale, direction, maxLines) {
+            EmojiPicture.Key(text, width, style, color, density.density, density.fontScale, direction, maxLines)
         }
         val context = androidx.compose.ui.platform.LocalContext.current
         var picture by remember(key) { mutableStateOf(EmojiPicture.cached(key)) }
@@ -58,7 +60,7 @@ fun EmojiHeavyText(text: String, style: TextStyle, color: Color, modifier: Modif
                 EmojiPicture.watchMemory(context)
                 // Measuring stays on the main thread (TextMeasurer is not thread safe); only the drawing moves off it.
                 val layout = measurer.measure(
-                    text = key.text, style = key.style.copy(color = key.color),
+                    text = key.text, style = key.style.copy(color = key.color), maxLines = key.maxLines, overflow = overflow,
                     constraints = Constraints(maxWidth = key.width), layoutDirection = direction, density = density
                 )
                 picture = withContext(Dispatchers.Default) {
@@ -68,7 +70,7 @@ fun EmojiHeavyText(text: String, style: TextStyle, color: Color, modifier: Modif
         }
         val ready = picture
         if (ready == null) {
-            Text(text = text, style = style, color = color)
+            Text(text = text, style = style, color = color, maxLines = maxLines, overflow = overflow)
         } else {
             Image(
                 bitmap = ready,
@@ -107,7 +109,7 @@ internal object EmojiPicture {
 
     data class Key(
         val text: String, val width: Int, val style: TextStyle, val color: Color,
-        val density: Float, val fontScale: Float, val direction: LayoutDirection
+        val density: Float, val fontScale: Float, val direction: LayoutDirection, val maxLines: Int = Int.MAX_VALUE
     )
 
     private val cache = object : LinkedHashMap<Key, ImageBitmap>(16, .75f, true) {}

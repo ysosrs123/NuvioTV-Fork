@@ -590,7 +590,8 @@ class TrailerService(
             val response = tmdbApi.getMovieVideos(
                 movieId = tmdbId,
                 apiKey = tmdbService.apiKey(),
-                language = language
+                language = language,
+                alsoLanguages = TrailerRegions.asked(language)
             )
             if (!response.isSuccessful) {
                 Log.w(TAG, "TMDB movie videos request failed ($tmdbId/$language): ${response.code()}")
@@ -611,7 +612,8 @@ class TrailerService(
             val response = tmdbApi.getTvVideos(
                 tvId = tmdbId,
                 apiKey = tmdbService.apiKey(),
-                language = language
+                language = language,
+                alsoLanguages = TrailerRegions.asked(language)
             )
             if (!response.isSuccessful) {
                 Log.w(TAG, "TMDB tv videos request failed ($tmdbId/$language): ${response.code()}")
@@ -734,7 +736,8 @@ internal fun normalizeTmdbMediaType(type: String?): String? {
 /**
  * Ranks candidates for the user's chosen TMDB trailer language first (e.g. "en-US",
  * "fr-FR"), falling back to English as a safety net when nothing matches that
- * language, and only then to whatever else is available.
+ * language, and only then to whatever else is available. For a language with more
+ * than one region the viewer's own comes first, see [TrailerRegions].
  */
 internal fun rankTmdbVideoCandidates(
     results: List<TmdbVideoResult>,
@@ -768,6 +771,7 @@ internal fun rankTmdbVideoCandidates(
                 .thenByDescending { parsePublishedAtEpoch(it.publishedAt) }
         )
         .toList()
+        .let { TrailerRegions.ownFirst(it, preferredLanguageCode) }
 }
 
 private fun videoTypePriority(type: String?): Int {

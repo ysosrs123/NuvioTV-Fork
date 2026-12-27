@@ -50,7 +50,8 @@ internal enum class RecorderEvent(val label: String) {
     HELD_UP("held_up"),
     LONG_GC("long_gc"),
     MEMORY_RECLAIM("memory_reclaim"),
-    UNEVEN_FRAME("uneven_frame")
+    UNEVEN_FRAME("uneven_frame"),
+    SYNC_GAP("sync_gap")
 }
 
 /** Columns run oldest to newest. Every Int column uses [RECORDER_UNKNOWN] for a value that was not measured. */

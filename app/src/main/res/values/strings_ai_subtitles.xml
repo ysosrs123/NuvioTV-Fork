@@ -50,12 +50,12 @@
     <string name="ai_subs_bg_half">Half black</string>
 
     <string name="ai_subs_no_english">No English subtitle to translate from</string>
-    <string name="ai_subs_needs_key">Add an AI key first: Settings, Playback, AI keys</string>
+    <string name="ai_subs_needs_key">Add an AI key first: Settings, AI keys</string>
     <string name="ai_subs_second_failed">Could not load that subtitle</string>
     <string name="ai_subs_stop_bad_key">AI translation stopped: the service refused the key</string>
     <string name="ai_subs_stop_allowance">AI translation stopped: the key\'s free allowance or credit is used up</string>
     <string name="ai_subs_stop_openrouter_credit">AI translation paused: OpenRouter credit is low. Add credit on openrouter.ai, then turn the translation on again.</string>
-    <string name="ai_subs_stop_daily_limit">AI translation paused: this profile reached its daily limit of %1$s. Change it in Settings, Playback, AI daily limit.</string>
+    <string name="ai_subs_stop_daily_limit">AI translation paused: this profile reached its daily limit of %1$s. Change it in Settings, AI daily limit.</string>
     <string name="ai_subs_auto_notice">Translating into %1$s with AI (%2$s)</string>
     <string name="ai_subs_stop_models">AI translation stopped: the service refused its models</string>
     <string name="ai_subs_stop_rejected">AI translation stopped: the service refused the request</string>

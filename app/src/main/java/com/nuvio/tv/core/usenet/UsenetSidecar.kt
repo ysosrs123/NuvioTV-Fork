@@ -478,7 +478,8 @@ class UsenetSidecar private constructor(private val context: Context) {
     private fun countsEngineMemory(): Boolean = runCatching {
         val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
         val memory = android.app.ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
-        com.nuvio.tv.core.player.BufferSizing.isSmallBox(memory.totalMem)
+        com.nuvio.tv.core.player.BufferSizing.isSmallBox(memory.totalMem) ||
+            com.nuvio.tv.core.player.BufferSizing.swapSizesStart(memory.totalMem)
     }.getOrDefault(true)
 
     /** Off the main thread only: /proc reads. */

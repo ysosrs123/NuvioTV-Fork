@@ -124,13 +124,13 @@
     <string name="formats_unknown_groups">Unknown groups</string>
     <string name="formats_unknown_groups_sub">No group name in the file</string>
     <string name="formats_add_group">Add a group</string>
-    <string name="formats_add_group_sub">Pick from groups in your recent stream lists</string>
+    <string name="formats_add_group_sub">Pick from groups in your recent source lists</string>
     <string name="formats_add_group_title">Add a group</string>
-    <string name="formats_add_group_dialog_sub">Groups seen in your recent stream lists. It starts as Prefer; press OK on its line to change that.</string>
-    <string name="formats_add_group_empty">Open a title\'s stream list first, then its groups show up here.</string>
+    <string name="formats_add_group_dialog_sub">Groups seen in your recent source lists. It starts as Prefer; press OK on its line to change that.</string>
+    <string name="formats_add_group_empty">Open a title\'s source list first, then its groups show up here.</string>
     <plurals name="formats_group_seen">
-        <item quantity="one">In %1$d stream lately</item>
-        <item quantity="other">In %1$d streams lately</item>
+        <item quantity="one">In %1$d source lately</item>
+        <item quantity="other">In %1$d sources lately</item>
     </plurals>
     <string name="formats_group_own_sub">Your choice</string>
     <string name="formats_remove">Remove</string>
@@ -145,8 +145,8 @@
     <string name="formats_add_word_placeholder">For example: Remastered</string>
     <string name="formats_add_word_invalid">Type one to three plain words.</string>
     <string name="formats_add_word_save">Add</string>
-    <string name="formats_word_matches">Matches %1$d of %2$d streams</string>
-    <string name="formats_word_no_list">Open a stream list to see how many match</string>
+    <string name="formats_word_matches">Matches %1$d of %2$d sources</string>
+    <string name="formats_word_no_list">Open a source list to see how many match</string>
     <string name="formats_word_repack">REPACK, PROPER</string>
     <string name="formats_word_repack_sub">Fixed re-releases</string>
     <string name="formats_word_dubbed">DUBBED</string>
@@ -163,9 +163,9 @@
     <string name="formats_word_lq_sub">Releases marked low quality</string>
     <string name="formats_expert">Expert patterns (regex)</string>
     <string name="formats_expert_sub">For experts, edited on your phone</string>
-    <string name="formats_expert_web_intro">One pattern per line. Patterns are regular expressions matched against each stream\'s name and description, ignoring capitals.</string>
-    <string name="formats_expert_web_prefer">Prefer streams that match</string>
-    <string name="formats_expert_web_never">Never show streams that match</string>
+    <string name="formats_expert_web_intro">One pattern per line. Patterns are regular expressions matched against each source\'s name and description, ignoring capitals.</string>
+    <string name="formats_expert_web_prefer">Prefer sources that match</string>
+    <string name="formats_expert_web_never">Never show sources that match</string>
     <string name="formats_expert_web_saved">Saved on your TV.</string>
     <string name="formats_expert_web_failed">Couldn\'t reach your TV. Check it is still on this page.</string>
     <string name="formats_expert_web_invalid">This pattern can\'t be used, it is too long or too slow: %1$s</string>
@@ -176,40 +176,40 @@
     <!-- Start -->
     <string name="start_row">Start</string>
     <string name="start_fast">Fast</string>
-    <string name="start_fast_sub">Plays the first good stream after about a second. Slow add-ons are left out.</string>
+    <string name="start_fast_sub">Plays the first good source after about a second. Slow add-ons are left out.</string>
     <string name="start_balanced">Balanced</string>
-    <string name="start_balanced_sub">Waits up to 3 seconds for a better stream.</string>
+    <string name="start_balanced_sub">Waits up to 3 seconds for a better source.</string>
     <string name="start_wait">Wait for the best</string>
-    <string name="start_wait_sub">Waits for every add-on to answer, so the best stream always wins.</string>
+    <string name="start_wait_sub">Waits for every add-on to answer, so the best source always wins.</string>
     <string name="start_custom">Custom</string>
     <string name="start_custom_sub">You set the timings by hand in Advanced rules.</string>
     <string name="start_title">Start</string>
-    <string name="start_dialog_sub">How long Arc waits for streams before it plays one.</string>
+    <string name="start_dialog_sub">How long Arc waits for sources before it plays one.</string>
     <string name="start_exact_timings">Exact timings</string>
     <string name="start_exact_timings_sub">Start sets these three together; now: %1$s.</string>
 
     <!-- Add-on modes -->
-    <string name="addon_mode_dialog_sub">%1$s already sorts its streams. Choose how Arc treats them.</string>
+    <string name="addon_mode_dialog_sub">%1$s already sorts its sources. Choose how Arc treats them.</string>
     <string name="addon_mode_addon">Let my add-on decide</string>
     <string name="addon_mode_addon_sub">Keeps its order. Arc hides what this TV can\'t play and what you set to Never.</string>
     <string name="addon_mode_blend">Blend</string>
     <string name="addon_mode_blend_sub">Keeps its order inside Arc\'s groups: Best match, Also good and so on.</string>
     <string name="addon_mode_arc">Arc decides</string>
-    <string name="addon_mode_arc_sub">Ranks its streams with your viewing style, like any other source.</string>
+    <string name="addon_mode_arc_sub">Ranks its sources with your viewing style, like those of any other add-on.</string>
 
     <!-- Source priority -->
-    <string name="source_priority_row">Source priority</string>
-    <string name="source_priority_row_sub">Which source plays first when more than one has a good match.</string>
+    <string name="source_priority_row">What plays first</string>
+    <string name="source_priority_row_sub">Which add-on or service plays first when more than one has a good match.</string>
     <string name="source_priority_today">Your add-ons\' order</string>
     <string name="source_priority_first">%1$s first</string>
-    <string name="source_priority_title">Source priority</string>
-    <string name="source_priority_sub">The first source with a stream that matches your style plays. If it has none, the next one is tried.</string>
+    <string name="source_priority_title">What plays first</string>
+    <string name="source_priority_sub">Arc plays from the first add-on or service here that has a good match for your style. If it has none, the next one is tried.</string>
     <string name="source_priority_order">Order</string>
     <string name="source_priority_each">Each add-on and service</string>
     <string name="source_priority_by_kind">By kind</string>
-    <string name="source_priority_move_hint">Press OK to pick a source up, then move it with up and down.</string>
+    <string name="source_priority_move_hint">Press OK to pick one up, then move it with up and down.</string>
     <string name="source_priority_moving_hint">Move it with up and down, then press OK to put it down.</string>
-    <string name="source_priority_wait">Wait for a better match from a lower source</string>
+    <string name="source_priority_wait">Wait for a better match from lower in the list</string>
     <string name="source_priority_wait_never">Never</string>
     <string name="source_priority_wait_2">Up to 2 s</string>
     <string name="source_priority_wait_5">Up to 5 s</string>
@@ -227,18 +227,18 @@
     <string name="source_priority_position">Priority %1$d</string>
 
     <!-- Stream card long-press menu -->
-    <string name="card_rules_title">Streams like this</string>
+    <string name="card_rules_title">Sources like this</string>
     <string name="card_rules_prefer_group">Prefer %1$s</string>
     <string name="card_rules_never_group">Never %1$s</string>
-    <string name="card_rules_prefer_group_sub">Streams from this release group go first.</string>
-    <string name="card_rules_never_group_sub">Streams from this release group are hidden.</string>
+    <string name="card_rules_prefer_group_sub">Sources from this release group go first.</string>
+    <string name="card_rules_never_group_sub">Sources from this release group are hidden.</string>
     <string name="card_rules_more">More like this</string>
     <string name="card_rules_more_sub">Pick what you like about it; those go first from now on.</string>
     <string name="card_rules_less">Less like this</string>
-    <string name="card_rules_less_sub">Pick what you don\'t want; streams with it are hidden.</string>
+    <string name="card_rules_less_sub">Pick what you don\'t want; sources with it are hidden.</string>
     <string name="card_rules_pick_more">More like this</string>
     <string name="card_rules_pick_less">Less like this</string>
-    <string name="card_rules_pick_sub">Your choices also show under Settings, Stream choice, Formats.</string>
+    <string name="card_rules_pick_sub">Your choices also show under Settings, Source choice, Formats.</string>
     <string name="card_rules_group">Release group %1$s</string>
     <string name="card_rules_saved">Saved. The list follows it from now on.</string>
 </resources>

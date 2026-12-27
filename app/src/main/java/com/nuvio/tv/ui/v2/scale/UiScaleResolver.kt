@@ -29,10 +29,7 @@ class UiScaleResolver(
             return UiScaleDecision(preferences.manualUiScalePercent.coerceIn(75, 115), "Manual")
         }
         if (!canvas.hasValidGeometry) return UiScaleDecision(100, "Waiting for valid window geometry")
-        val raw = minOf(
-            canvas.logicalWidthDp!! / referenceWidthDp,
-            canvas.logicalHeightDp!! / referenceHeightDp
-        ).coerceIn(0.75f, 1.15f)
+        val raw = canvasScale(canvas.logicalWidthDp!!, canvas.logicalHeightDp!!)
         val fineTune = 1f + preferences.autoScaleFineTunePercent.coerceIn(-10, 10) / 100f
         return UiScaleDecision(
             (raw * fineTune * 100).roundToInt().coerceIn(72, 120),
@@ -40,4 +37,10 @@ class UiScaleResolver(
             calibrationPercent = (raw * 100).roundToInt()
         )
     }
+
+    /** The size Arc takes by itself on a window this large, without the viewer's own correction. */
+    fun automaticPercent(widthDp: Float, heightDp: Float): Int = (canvasScale(widthDp, heightDp) * 100).roundToInt()
+
+    private fun canvasScale(widthDp: Float, heightDp: Float): Float =
+        minOf(widthDp / referenceWidthDp, heightDp / referenceHeightDp).coerceIn(0.75f, 1.15f)
 }

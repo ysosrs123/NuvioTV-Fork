@@ -5,6 +5,7 @@ import com.nuvio.tv.ui.light.PaintedText
 import com.nuvio.tv.ui.light.paintedFill
 import com.nuvio.tv.ui.light.paintedLine
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.smallText
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.tv.material3.LocalTextStyle
@@ -241,7 +242,7 @@ private fun CategoryTab(
                 text = label,
                 color = if (com.nuvio.tv.ui.v2.components.LocalFilterPillOnPill.current) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText
                     else if (isSelected) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
-                fontSize = 13.sp,
+                fontSize = smallText(13.sp),
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
             )
         }
@@ -316,7 +317,7 @@ private fun CategoryTab(
     ) {
         PaintedText(
             text = label,
-            style = LocalTextStyle.current.merge(TextStyle(fontSize = 13.sp, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium)),
+            style = LocalTextStyle.current.merge(TextStyle(fontSize = smallText(13.sp), fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium)),
             color = { textColor.value }
         )
     }

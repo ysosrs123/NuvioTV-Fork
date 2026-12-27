@@ -313,7 +313,7 @@ internal fun DiscoverSection(
                     isLoadingMore = uiState.discoverLoadingMore,
                     onLoadMore = onLoadMore,
                     onItemClick = { _, item ->
-                        HeroBackdropState.update(item.backdropUrl)
+                        HeroBackdropState.updateForPoster(item)
                         HeroBackdropState.planHeightWith(item.id, item.apiType, item.description)
                         onNavigateToDetail(
                             item.id,

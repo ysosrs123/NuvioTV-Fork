@@ -12,6 +12,8 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import retrofit2.Response
 
 class CalendarFetchException(message: String) : IOException(message)
@@ -70,6 +72,14 @@ class TvMazeCalendarClient internal constructor(
         return buildMap(body.size) {
             body.forEach { (id, seconds) -> id.toIntOrNull()?.let { put(it, seconds * 1000L) } }
         }
+    }
+
+    /** The shows of TVmaze's full schedule that match [wanted]; see [readTvMazeSchedule]. */
+    suspend fun schedule(wanted: Set<String>, keepReading: () -> Boolean): List<CalendarScheduledShow> {
+        val response = call { api.getFullSchedule() }
+        if (!response.isSuccessful) throw CalendarFetchException("TVmaze schedule ${response.code()}")
+        val body = response.body() ?: throw CalendarFetchException("TVmaze schedule without a list")
+        return withContext(Dispatchers.IO) { body.use { readTvMazeSchedule(it.source(), wanted, keepReading) } }
     }
 
     private suspend fun <T> call(permits: Int = 1, block: suspend () -> Response<T>): Response<T> {

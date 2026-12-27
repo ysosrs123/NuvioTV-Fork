@@ -38,9 +38,9 @@
     <string name="servers_quick_connect_disabled">Quick Connect is switched off on this server. Sign in with your username and password, or ask the server\'s owner to switch it on (Dashboard, General, Quick Connect).</string>
     <string name="servers_quick_connect_expired">This code has expired.</string>
     <string name="servers_libraries">Libraries</string>
-    <string name="servers_libraries_description">Selected libraries appear in home rows, search, and stream results.</string>
-    <string name="servers_libraries_home_description">Ticked libraries get a row on Home. Search and stream results always use all libraries.</string>
-    <string name="servers_no_libraries">No movie or series libraries are available to this user.</string>
+    <string name="servers_libraries_description">Selected libraries appear in home rows, search, and source results.</string>
+    <string name="servers_libraries_home_description">Ticked libraries get a row on Home. Search and source results always use all libraries.</string>
+    <string name="servers_no_libraries">No film or series libraries are available to this user.</string>
     <string name="servers_refresh_libraries">Refresh libraries</string>
     <string name="servers_display_name">Display name</string>
     <string name="servers_display_name_description">The name Nuvio Arc shows for this server on Home, in Settings and on sources.</string>
@@ -48,7 +48,7 @@
     <string name="servers_display_name_dialog_description">Choose the name Nuvio Arc shows for this server. Leave it empty to use the server\'s own name.</string>
     <string name="servers_display_name_reset">Reset to server name</string>
     <string name="servers_enabled">Enabled</string>
-    <string name="servers_enabled_description">Show this server in Home, search, and stream results.</string>
+    <string name="servers_enabled_description">Show this server in Home, search, and source results.</string>
     <string name="servers_catalog_metadata">Use addon metadata</string>
     <string name="servers_catalog_metadata_description">Titles open with your addons\' details and sync like any other catalog title, with playback and watched marks still sent to %1$s. Some titles may not match or play if your addons number or identify them differently. Turn this off to play from %1$s only, with no addon search.</string>
     <string name="servers_autoplay_first">Auto-play picks this server first</string>
@@ -124,7 +124,7 @@
     <string name="library_server_title_unsupported">Titles from your media server can\'t be added to this library. Turn on Use addon metadata for the server to save them here.</string>
     <string name="library_source_servers">Servers</string>
     <string name="library_servers_empty_title">No libraries selected</string>
-    <string name="library_servers_empty_message">Choose which libraries to show in Settings, under Content &amp; Discovery, then Media servers.</string>
+    <string name="library_servers_empty_message">Choose which libraries to show in Settings, Media servers.</string>
     <string name="library_server_load_failed">Couldn\'t load %1$s</string>
     <string name="servers_add_silo_description">Sign in with a code on your phone, or with your Silo password.</string>
     <string name="silo_setup_title">Add Silo</string>

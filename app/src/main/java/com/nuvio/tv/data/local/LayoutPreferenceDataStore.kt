@@ -11,6 +11,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.sync.LocalHomeCatalogSettingsState
+import com.nuvio.tv.core.sync.SyncCatalogItem
 import com.nuvio.tv.core.sync.SyncHomeCatalogPayload
 import com.nuvio.tv.core.sync.buildHomeCatalogSyncPayload
 import com.nuvio.tv.core.sync.homeCatalogKey
@@ -1099,12 +1100,14 @@ class LayoutPreferenceDataStore @Inject constructor(
 
     internal suspend fun exportCatalogSettingsToSyncPayload(
         addons: List<Addon>,
-        collections: List<Collection>
+        collections: List<Collection>,
+        absentRows: List<SyncCatalogItem> = emptyList()
     ): SyncHomeCatalogPayload {
         return buildHomeCatalogSyncPayload(
             addons = addons,
             collections = collections,
-            localState = getHomeCatalogSettingsState()
+            localState = getHomeCatalogSettingsState(),
+            absentRows = absentRows
         )
     }
 

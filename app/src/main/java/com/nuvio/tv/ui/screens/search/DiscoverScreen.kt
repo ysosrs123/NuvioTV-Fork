@@ -146,8 +146,8 @@ fun DiscoverScreen(
             controller = viewModel.posterOptions,
             onNavigateToDetail = { id, type, addonBaseUrl ->
                 pendingDiscoverRestoreOnResume = true
-                val clickedItem = uiState.discoverResults.firstOrNull { it.id == id }
-                HeroBackdropState.update(clickedItem?.backdropUrl)
+                val clickedItem = uiState.discoverResults.firstOrNull { it.id == id && it.apiType == type }
+                clickedItem?.let { HeroBackdropState.updateForPoster(it) }
                 HeroBackdropState.planHeightWith(id, type, clickedItem?.description)
                 onNavigateToDetail(id, type, addonBaseUrl)
             }

@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.components
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.ScrollState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -227,4 +229,27 @@ private fun EllipsizedText(
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
     )
+}
+
+private val SoftEdge = 24.dp
+
+/** Fades the edge where a long explanation goes on, more the further it goes. A text that fits is drawn as it is. */
+internal fun Modifier.softTextEdges(text: ScrollState): Modifier {
+    fun scrolls() = text.maxValue in 1 until Int.MAX_VALUE
+    return graphicsLayer {
+        compositingStrategy = if (scrolls()) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+    }.drawWithCache {
+        val fadeHeight = SoftEdge.toPx().coerceIn(1f, (size.height / 2).coerceAtLeast(1f))
+        val topFade = Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = 0f, endY = fadeHeight)
+        val bottomFade = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = size.height - fadeHeight, endY = size.height)
+        val fadeSize = Size(size.width, fadeHeight)
+        onDrawWithContent {
+            drawContent()
+            if (!scrolls()) return@onDrawWithContent
+            val above = min(text.value.toFloat(), fadeHeight) / fadeHeight
+            val below = min((text.maxValue - text.value).toFloat(), fadeHeight) / fadeHeight
+            if (above > 0f) drawRect(topFade, size = fadeSize, alpha = above, blendMode = BlendMode.DstOut)
+            if (below > 0f) drawRect(bottomFade, Offset(0f, size.height - fadeHeight), fadeSize, below, blendMode = BlendMode.DstOut)
+        }
+    }
 }

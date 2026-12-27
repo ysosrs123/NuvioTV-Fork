@@ -14,6 +14,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
@@ -60,11 +61,18 @@ internal fun floppyManualMarkBody(item: TrackingHistoryItem): JsonObject? = buil
 /** A new id for each unmark: Floppy answers a repeated id from its first result, so mark, unmark, mark, unmark must not share one. */
 internal fun floppyUnwatchBody(
     media: TrackingMediaReference,
+    playedAtMs: Long? = null,
     eventId: () -> String = { UUID.randomUUID().toString() }
 ): JsonObject? = buildJsonObject {
     put("action", "unwatch")
     if (!putMedia(media)) return null
+    playedAtMs?.let { put("played_at", Instant.ofEpochMilli(it).toString()) }
     put("client_event_id", "arc-unmark-${eventId()}")
+}
+
+internal fun floppyRetracted(body: String): Boolean? {
+    val root = runCatching { Json.parseToJsonElement(body) }.getOrNull() as? JsonObject ?: return null
+    return (root["retracted"] as? JsonPrimitive)?.booleanOrNull
 }
 
 internal fun floppyErrorDetail(body: String): String? {
@@ -123,6 +131,10 @@ internal fun floppyPlaysMadeHere(plays: List<FloppyPlay>, stamps: List<Long>): L
     stamps.any { abs(it - ended) <= FLOPPY_PLAY_MATCH_MS }
 }
 
-private const val FLOPPY_PLAY_MATCH_MS = 120_000L
+/** The viewing an unmark takes back: the last one made here, else the last one there is. */
+internal fun floppyViewingToRemove(plays: List<FloppyPlay>, stamps: List<Long>): Long? =
+    (floppyPlaysMadeHere(plays, stamps).ifEmpty { plays }).mapNotNull(FloppyPlay::endedAtMs).maxOrNull()
+
+internal const val FLOPPY_PLAY_MATCH_MS = 120_000L
 
 private val IMDB_ID = Regex("tt[0-9]+")

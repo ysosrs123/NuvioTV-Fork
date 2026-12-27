@@ -40,7 +40,9 @@ data class MetaPreview(
     val mdbListRatingOrder: List<String> = MDBListSettings.DEFAULT_RATING_ORDER,
     val scoutReason: String? = null,
     val originalLanguage: String? = null,
-    val tmdbGenreIds: List<Int>? = null
+    val tmdbGenreIds: List<Int>? = null,
+    /** Whose score [imdbRating] is. Add-ons send IMDb's. */
+    val scoreSource: ScoreSource = ScoreSource.IMDB
 ) {
     val apiType: String
         get() = type.toApiString(rawType)

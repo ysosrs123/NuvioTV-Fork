@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.repository
 
+import com.nuvio.tv.domain.model.ScoreSource
 import android.content.Context
 import android.util.Log
 import com.nuvio.tv.core.network.NetworkResult
@@ -355,6 +356,7 @@ class CatalogRepositoryImpl @Inject constructor(
                     description = prior.description ?: item.description,
                     releaseInfo = prior.releaseInfo ?: item.releaseInfo,
                     imdbRating = prior.imdbRating ?: item.imdbRating,
+                    scoreSource = if (prior.imdbRating != null) prior.scoreSource else item.scoreSource,
                     landscapePoster = prior.landscapePoster ?: item.landscapePoster,
                     behaviorHints = prior.behaviorHints ?: item.behaviorHints
                 )

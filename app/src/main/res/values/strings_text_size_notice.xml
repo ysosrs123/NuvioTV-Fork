@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_size_notice_title">Text in Arc is larger now</string>
+    <string name="text_size_notice_message">Names, descriptions and buttons are easier to read. You had made Arc larger yourself, so everything may look too big now. You can change this any time in Settings, under %1$s.</string>
+    <string name="text_size_notice_keep">Keep my size</string>
+    <string name="text_size_notice_normal">Use the normal size</string>
+</resources>

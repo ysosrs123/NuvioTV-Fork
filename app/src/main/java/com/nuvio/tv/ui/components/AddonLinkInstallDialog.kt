@@ -32,7 +32,7 @@ fun AddonLinkInstallDialog(
     ) {
         LaunchedEffect(Unit) { cancelFocusRequester.requestFocusAfterFrames() }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.dialogButtons().fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
             SettingsDialogActionButton(
