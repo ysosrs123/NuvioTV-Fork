@@ -772,6 +772,56 @@ class DolbyIecTest {
         assertEquals(Iec61937Packer.EAC3_BURST_BYTES, factory.tracks.single().contentBytes)
     }
 
+    @Test
+    fun theLastSoundPlaysOut_onAnOutputThatStopsWithSomeLeft() {
+        for (depthMs in listOf(160, 300)) {
+            val track = DeepTrack(depthMs)
+            val sink = deepSink(track, mutableListOf())
+            playFor(sink, track, 3_000)
+            sink.playToEndOfStream()
+            val underruns = track.underruns
+            val endedMs = msUntilEnded(sink, track)
+            assertTrue("depth=$depthMs ended after $endedMs ms", endedMs in 200..600)
+            assertEquals("depth=$depthMs", underruns, track.underruns)
+        }
+    }
+
+    @Test
+    fun anOutputThatStopsForGoodAtTheEnd_doesNotHoldTheFilm() {
+        val track = DeepTrack(160)
+        val events = mutableListOf<String>()
+        val sink = deepSink(track, events)
+        playFor(sink, track, 3_000)
+        sink.playToEndOfStream()
+        track.depthMs = 5_000
+        val endedMs = msUntilEnded(sink, track)
+        assertTrue("ended after $endedMs ms", endedMs in 1_000..1_400)
+        assertEquals(1, events.count { it.startsWith("iec_end_still ") })
+    }
+
+    @Test
+    fun pausedAtTheEnd_theFilmWaits() {
+        val track = DeepTrack(160)
+        val sink = deepSink(track, mutableListOf())
+        playFor(sink, track, 3_000)
+        sink.playToEndOfStream()
+        sink.pause()
+        assertEquals(-1, msUntilEnded(sink, track))
+        sink.play()
+        assertTrue(msUntilEnded(sink, track) >= 0)
+    }
+
+    /** As the player asks at the end, every 10 ms; -1 when it has not ended after 3 s. */
+    private fun msUntilEnded(sink: IecPassthroughAudioSink, track: DeepTrack): Int {
+        repeat(300) { n ->
+            if (sink.isEnded()) return n * 10
+            clock[0] += 10_000_000L
+            track.advance(10)
+            sink.keepAliveTick()
+        }
+        return -1
+    }
+
     private fun deepSink(
         track: DeepTrack,
         events: MutableList<String>,

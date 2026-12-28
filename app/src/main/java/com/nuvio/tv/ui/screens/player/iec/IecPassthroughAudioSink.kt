@@ -8,6 +8,7 @@ import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import androidx.media3.extractor.DtsUtil
 import com.nuvio.tv.core.player.dvmkv.DtsStreamType
 import com.nuvio.tv.ui.screens.player.PassthroughWaterLevelPacer
+import com.nuvio.tv.ui.screens.player.StartSteps
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.ArrayDeque
@@ -81,7 +82,11 @@ internal class IecPassthroughAudioSink(
     private var writtenBytes: Long = 0L
     private var headAnchorFrames: Long = 0L
     private var playing: Boolean = false
+    @Volatile
     private var handledEndOfStream: Boolean = false
+    private var endHeadFrames: Long = HEAD_NOT_MOVED
+    private var endHeadMovedNanos: Long = NEVER
+    private var endStillLogged: Boolean = false
     @Volatile private var queueLowMs: Int = QUEUE_NOT_MEASURED
     private var queueCheckedNanos: Long = 0L
     private var shortEndStartedNanos: Long = NEVER
@@ -185,6 +190,10 @@ internal class IecPassthroughAudioSink(
     private var prerollStartedNanos: Long = NEVER
     private var prerollTried: Boolean = false
     private var playRequested: Boolean = false
+        set(value) {
+            if (field != value) StartSteps.soundLeadIn(value)
+            field = value
+        }
     private var loggedClockSource = IecAudioTimestampClock.SOURCE_NONE
     // An audio track change mid-film: play came before the new track's first sound, so the pre-roll runs first.
     private var switchHold: Boolean = false
@@ -707,7 +716,31 @@ internal class IecPassthroughAudioSink(
         }
         if (!isIecActive) return forwardIsEnded()
         if (handledEndOfStream) finishShortStream()
-        return handledEndOfStream && !hasPendingData()
+        return handledEndOfStream && (!hasPendingData() || endStandsStill())
+    }
+
+    /** Everything is written and the output has stopped short of it: the last bit will not play any more. */
+    private fun endStandsStill(): Boolean {
+        val track = iecTrack ?: return false
+        if (!playing || pendingFrames.isNotEmpty() || leftover.isNotEmpty() || track.isPlayHeld()) {
+            endHeadFrames = HEAD_NOT_MOVED
+            return false
+        }
+        val head = track.playbackHeadFrames()
+        val now = nanoTime()
+        if (head != endHeadFrames) {
+            endHeadFrames = head
+            endHeadMovedNanos = now
+            return false
+        }
+        if (head <= 0L || now - endHeadMovedNanos < END_STILL_NANOS) return false
+        if (!endStillLogged) {
+            endStillLogged = true
+            val line = "iec_end_still leftMs=${(realEndFrames - head) * 1000L / track.sampleRate} ${keepAliveState()}"
+            android.util.Log.i("IecPassthrough", line)
+            onDiagnosticEvent?.invoke(line)
+        }
+        return true
     }
 
     override fun hasPendingData(): Boolean {
@@ -2017,7 +2050,12 @@ internal class IecPassthroughAudioSink(
     // Held: the low-water mark, or what an output that stops with more than that queued needs to keep going.
     private fun keepAliveTopUpFrames(track: IecAudioTrack, queued: Long): Long {
         val lowWater = keepAliveLowWaterFrames(track)
-        if (playing) return lowWater
+        if (playing) {
+            // An output that needs more than the low-water mark queued stops short of the film's last sound, so filler
+            // follows it at the level the film had.
+            val endWaits = handledEndOfStream && realEndFrames > writtenFrames - queued
+            return if (endWaits) keepAliveCapFrames(track) else lowWater
+        }
         val ac3 = mode == Mode.DOLBY && dolbyBursts?.eac3 == false
         if (ac3 && contentOnTrack && outputStall.stalled(nanoTime())) {
             noteAc3HoldStopped(track)
@@ -2365,6 +2403,8 @@ internal class IecPassthroughAudioSink(
             }
         }
         handledEndOfStream = false
+        endHeadFrames = HEAD_NOT_MOVED
+        endStillLogged = false
         shortEndStartedNanos = NEVER
         writeStallStartedNanos = WRITE_STALL_NOT_STARTED
         timestampClock.reset()
@@ -2645,6 +2685,7 @@ internal class IecPassthroughAudioSink(
         private const val CLOCK_NOT_READ = -1
         private const val QUEUE_CHECK_NANOS = 250_000_000L
         private const val SHORT_END_MARGIN_NANOS = 200_000_000L
+        internal const val END_STILL_NANOS = 1_000_000_000L
         private const val ROUTE_RECHECK_NANOS = 1_000_000_000L
         private const val HEALTH_INTERVAL_NANOS = 5_000_000_000L
         private const val FRAME_POOL_LIMIT = 8
