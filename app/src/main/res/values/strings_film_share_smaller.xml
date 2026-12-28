@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Smaller file</string>
+    <string name="film_share_other_file">Other file</string>
+    <string name="film_share_smaller_title">Smaller file for the other device</string>
+    <string name="film_share_smaller_subtitle">The TV keeps its own file.</string>
+    <string name="film_share_same_file">Same file as the TV</string>
+    <string name="film_share_gets">The other device gets %1$s.</string>
+    <string name="film_share_copy_failed">This file couldn\'t be opened. Choose another one.</string>
+    <string name="film_share_page_subtitles">Subtitles: %1$s, as on the TV</string>
+    <string name="film_share_page_subtitles_chapter">To show the TV\'s subtitles, VLC starts at the beginning of the chapter, at %1$s.</string>
+    <string name="film_share_page_subtitles_start">VLC shows the TV\'s subtitles only from the beginning of the film. Infuse shows them from where the TV is now.</string>
+    <string name="film_share_page_subtitles_not_here">The TV\'s subtitles come from an add-on. VLC can\'t show them here.</string>
+</resources>

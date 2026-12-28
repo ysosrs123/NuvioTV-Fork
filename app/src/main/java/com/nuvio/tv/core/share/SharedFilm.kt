@@ -1,5 +1,8 @@
 package com.nuvio.tv.core.share
 
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
+
 /** The film as the panel and the phone page show it. [startSeconds] is null when it plays from the beginning. */
 data class SharedFilm(
     val title: String,
@@ -11,6 +14,9 @@ data class SharedFilm(
     val extension: String?,
     /** Behind an address inside the box (Usenet, torrent), which only lasts as long as the player keeps it. */
     val insideBox: Boolean,
+    val tracks: ShareTracks = ShareTracks(),
+    /** The one [startSeconds] lies in, for a player that can start at a chapter only. Null in the first, or without any. */
+    val chapter: ShareChapter? = null,
 ) {
     companion object {
         const val MIN_START_MILLIS = 60_000L
@@ -26,6 +32,16 @@ data class SharedFilm(
             val uri = url?.let { runCatching { java.net.URI(it.trim()) }.getOrNull() } ?: return null
             return url.trim().takeIf { uri.scheme == "https" && uri.host?.lowercase() in PICTURE_HOSTS && uri.userInfo == null && uri.rawQuery == null }
         }
+    }
+}
+
+/** [index] counts every chapter of the file from 0, intros included. */
+data class ShareChapter(val index: Int, val startMillis: Long) {
+    companion object {
+        /** Null in the first chapter or one that starts within the first minute: that is the beginning of the film. */
+        fun at(positionMillis: Long, startsMillis: List<Long>): ShareChapter? =
+            startsMillis.indexOfLast { it <= positionMillis }.takeIf { it > 0 && startsMillis[it] >= SharedFilm.MIN_START_MILLIS }
+                ?.let { ShareChapter(it, startsMillis[it]) }
     }
 }
 
@@ -62,6 +78,62 @@ interface ShareAddress {
     fun current(): ShareSource?
     /** [source] turned out to hold another file: it isn't handed out again. */
     fun refuse(source: ShareSource)
+    /** [source] could not be read: the address to try now, the same one when there is no other. May take a while. */
+    fun insteadOf(source: ShareSource): ShareSource? = current()
+}
+
+/** Another copy of the film, picked for the other device only. */
+class SharePick(val key: String, val name: String, val details: String, val sizeBytes: Long?, val extension: String?) {
+    fun on(film: SharedFilm): SharedFilm =
+        film.copy(details = details, sizeBytes = sizeBytes, extension = extension, insideBox = false, tracks = film.tracks.forOtherCopy(), chapter = null)
+
+    override fun toString() = "SharePick(withheld)"
+}
+
+/**
+ * The address of a picked copy. The player knows nothing of it, so it is renewed by [renew], once for everybody who reads
+ * it. Nobody waits for that who hasn't found the address broken.
+ */
+class PickedCopy(first: ShareSource, private val now: () -> Long = System::nanoTime, private val renew: () -> ShareSource?) : ShareAddress {
+    private var last = first
+    private var renewal: CompletableFuture<Unit>? = null
+    private var nextAt: Long? = null
+    private val refused = HashSet<ShareSource>()
+
+    @Synchronized override fun current(): ShareSource = last
+
+    @Synchronized override fun refuse(source: ShareSource) {
+        refused += source
+    }
+
+    override fun insteadOf(source: ShareSource): ShareSource {
+        val own = CompletableFuture<Unit>()
+        val running = synchronized(this) {
+            if (source != last || nextAt?.let { now() - it < 0 } == true) return last
+            renewal ?: null.also { renewal = own }
+        }
+        if (running != null) {
+            runCatching { running.get(WAIT_SECONDS, TimeUnit.SECONDS) }
+            return current()
+        }
+        val found = runCatching(renew).getOrNull()
+        synchronized(this) {
+            if (found != null && found !in refused) last = found
+            nextAt = if (last == source) now() + PAUSE_NANOS else null
+            renewal = null
+        }
+        own.complete(Unit)
+        return current()
+    }
+
+    override fun toString() = "PickedCopy(withheld)"
+
+    private companion object {
+        /** For a device whose own read has failed as well: a little patience saves its film. */
+        const val WAIT_SECONDS = 15L
+        /** A service that had nothing to give isn't asked again at once. */
+        const val PAUSE_NANOS = 10_000_000_000L
+    }
 }
 
 /**

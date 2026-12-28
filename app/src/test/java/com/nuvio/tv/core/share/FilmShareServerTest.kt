@@ -452,6 +452,155 @@ class FilmShareServerTest {
         assertFalse(lines.any { it.startsWith("#EXTVLCOPT") })
     }
 
+    private fun picked(path: String, renew: () -> ShareSource? = { null }) = PickedCopy(ShareSource(source.url(path).toString(), emptyMap()), renew = renew)
+
+    /** Answers any range out of [bytes], as the source does with [file]. */
+    private fun answerWith(bytes: ByteArray): () -> MockResponse = {
+        val range = seen.last().getHeader("Range")?.removePrefix("bytes=") ?: "0-"
+        val first = range.substringBefore('-').toInt()
+        val last = minOf(range.substringAfter('-').toIntOrNull() ?: Int.MAX_VALUE, bytes.size - 1)
+        MockResponse().setResponseCode(206).setBody(Buffer().write(bytes, first, last - first + 1)).addHeader("Content-Range", "bytes $first-$last/${bytes.size}")
+    }
+
+    @Test fun `a smaller copy goes out under the same addresses, and a device on the old one keeps it`() {
+        val small = ByteArray(5_000) { (it % 13).toByte() }
+        special["/small.mkv"] = answerWith(small)
+        val share = start()
+        val short = share.shortAddress
+        val page = share.pageUrl
+        val old = filmLink(share)
+        assertTrue(share.offer(testFilm().copy(extension = "mp4"), testLook, picked("/small.mkv")))
+        assertEquals(short, share.shortAddress)
+        assertEquals(page, share.pageUrl)
+        val new = filmLink(share)
+        assertTrue(new, new.contains("/film1.mp4?"))
+        get(new).use { assertTrue(small.contentEquals(requireNotNull(it.body).bytes())) }
+        get(old, "bytes=100-199").use { assertTrue(file.copyOfRange(100, 200).contentEquals(requireNotNull(it.body).bytes())) }
+        assertEquals("one copy's signature is no use for another", 403, code(get(new.replace("film1.mp4", "film.mkv"))))
+        assertEquals(404, code(get(new.replace("film1", "film2"))))
+        assertNothingHeld(share)
+    }
+
+    @Test fun `the TV's own file can be taken back`() {
+        special["/small.mkv"] = answerWith(ByteArray(5_000))
+        val tv = FollowedFilm(requireNotNull(playing), false) { playing }
+        val share = requireNotNull(FilmShareServer.start("127.0.0.1", testFilm(), testLook, tv, origin, 3_600_000, { now }, { logged += it }, firstPort = 18260, onHomeNetwork = { true })).also { server = it }
+        val first = filmLink(share)
+        val small = picked("/small.mkv")
+        assertTrue(share.offer(testFilm(), testLook, small))
+        val second = filmLink(share)
+        assertTrue(share.offer(testFilm(), testLook, tv))
+        assertEquals(first, filmLink(share))
+        assertTrue(share.offer(testFilm(), testLook, small))
+        assertEquals("the same copy keeps its link", second, filmLink(share))
+    }
+
+    @Test fun `a copy that can't be read changes nothing`() {
+        special["/gone.mkv"] = { MockResponse().setResponseCode(404) }
+        special["/page.mkv"] = { MockResponse().setBody("<html>sorry</html>").addHeader("Content-Type", "text/html") }
+        val share = start()
+        val before = filmLink(share)
+        assertFalse(share.offer(testFilm(), testLook, picked("/gone.mkv")))
+        assertFalse(share.offer(testFilm(), testLook, picked("/page.mkv")))
+        assertEquals(before, filmLink(share))
+        assertFalse(share.ended)
+        assertNothingHeld(share)
+    }
+
+    @Test fun `a smaller copy's link is renewed when it runs out`() {
+        special["/small.mkv"] = answerWith(ByteArray(5_000))
+        special["/again.mkv"] = answerWith(ByteArray(5_000))
+        val asked = AtomicInteger()
+        val share = start()
+        assertTrue(share.offer(testFilm(), testLook, picked("/small.mkv") { asked.incrementAndGet(); ShareSource(source.url("/again.mkv").toString(), emptyMap()) }))
+        val link = filmLink(share)
+        assertEquals("not before it is needed", 0, asked.get())
+        special["/small.mkv"] = { MockResponse().setResponseCode(410) }
+        repeat(2) { assertEquals(206, code(get(link, "bytes=0-9"))) }
+        assertEquals(1, asked.get())
+    }
+
+    @Test fun `a slow renewal holds up neither the TV's file nor the check on the player`() {
+        special["/small.mkv"] = answerWith(ByteArray(5_000))
+        val share = start()
+        val old = filmLink(share)
+        val answer = java.util.concurrent.CountDownLatch(1)
+        val begun = java.util.concurrent.CountDownLatch(1)
+        assertTrue(share.offer(testFilm(), testLook, picked("/small.mkv") { begun.countDown(); answer.await(8, TimeUnit.SECONDS); null }))
+        val new = filmLink(share)
+        special["/small.mkv"] = { MockResponse().setResponseCode(410) }
+        val waiting = AtomicInteger()
+        val reader = Thread { waiting.set(code(get(new, "bytes=0-9"))) }.apply { start() }
+        try {
+            assertTrue(begun.await(5, TimeUnit.SECONDS))
+            val from = System.nanoTime()
+            share.recheckFilm()
+            assertEquals(206, code(get(old, "bytes=0-9")))
+            assertTrue((System.nanoTime() - from) / 1_000_000 < 3_000)
+        } finally {
+            answer.countDown()
+            reader.join(10_000)
+        }
+        assertEquals(503, waiting.get())
+        assertFalse(share.ended)
+        assertNothingHeld(share)
+    }
+
+    @Test fun `a copy that arrives as the share ends leaves no address behind`() {
+        special["/small.mkv"] = answerWith(ByteArray(5_000))
+        lateinit var share: FilmShareServer
+        // The copy has been read and gives its connection back; the end comes right then, before it is in the list.
+        val ending = object : ShareOrigin {
+            override fun client(source: ShareSource) = origin.client(source)
+            override fun slot(url: String) = object : ShareSlot {
+                override fun moveTo(url: String) = Unit
+                override fun refused() = Unit
+                override fun close() = share.end(FilmShareServer.End.STOPPED)
+            }
+        }
+        val tv = FollowedFilm(requireNotNull(playing), false) { playing }
+        share = requireNotNull(FilmShareServer.start("127.0.0.1", testFilm(), testLook, tv, ending, 3_600_000, { now }, { logged += it }, firstPort = 18260, onHomeNetwork = { true })).also { server = it }
+        assertEquals(1, share.heldAddresses)
+        assertFalse(share.offer(testFilm(), testLook, picked("/small.mkv")))
+        assertTrue(share.ended)
+        assertEquals("the copy was read", listOf("/small.mkv"), seen.map { it.path })
+        assertEquals(0, share.heldAddresses)
+    }
+
+    @Test fun `a smaller copy goes on when the film inside the box is gone`() {
+        special["/small.mkv"] = answerWith(ByteArray(5_000))
+        val share = start(testFilm(insideBox = true))
+        val old = filmLink(share)
+        assertTrue(share.offer(testFilm(), testLook, picked("/small.mkv")))
+        val new = filmLink(share)
+        play("/secret/next.mkv", home.copy(titleId = "tt2"))
+        share.recheckFilm()
+        assertEquals(503, code(get(old, "bytes=0-9")))
+        assertFalse(share.ended)
+        assertEquals(206, code(get(new, "bytes=0-9")))
+    }
+
+    @Test fun `the playlists carry subtitles and sound, one of them from the start`() {
+        val share = start(testFilm().copy(tracks = ShareTracks(ShareSubtitle.Track(2, "de"), "en-GB")))
+        val here = get("http://" + share.shortAddress).text().lines()
+        assertEquals(listOf("#EXTVLCOPT:start-time=4320", "#EXTVLCOPT:sub-track=2", "#EXTVLCOPT:audio-language=en"), here.filter { it.startsWith("#EXTVLCOPT") })
+        val start = Regex("vlc://(http[^\"]*start\\.m3u[^\"]*)").find(browse(share.pageUrl).text())!!.groupValues[1].replace("&amp;", "&")
+        assertEquals(here - "#EXTVLCOPT:start-time=4320", get(start).text().lines())
+        assertEquals(403, code(get(start.substringBefore('?'))))
+    }
+
+    @Test fun `an add-on's subtitles go out as a file, only while they are on`() {
+        val text = "1\n00:00:01,000 --> 00:00:02,000\nGrüße, مرحبا\n"
+        val share = start(testFilm().copy(tracks = ShareTracks(ShareSubtitle.Text(text, "srt"))))
+        assertFalse(get("http://" + share.shortAddress).text().contains("sub-"))
+        val link = java.net.URLDecoder.decode(Regex("sub=([^&\"]*)").find(browse(share.pageUrl).text())!!.groupValues[1], "UTF-8")
+        assertTrue(link, link.contains("/subtitles.srt?"))
+        get(link).use { assertEquals(text, String(requireNotNull(it.body).bytes())) }
+        assertEquals(403, code(get(link.substringBefore('?'))))
+        share.show(testFilm(), testLook)
+        assertEquals(404, code(get(link)))
+    }
+
     @Test fun `wrong codes are limited, the page link still works`() {
         val share = start()
         val wrong = "http://" + share.shortAddress.substringBefore("/w/") + "/w/AAAAA1"

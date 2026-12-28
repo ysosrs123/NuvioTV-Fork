@@ -11,7 +11,10 @@ class FilmSharePageTest {
     private val list = "http://192.168.1.60:8160/f/aa/play.m3u?e=1&t=2"
     private val filmEncoded = "http%3A%2F%2F192.168.1.60%3A8160%2Ff%2Faa%2Ffilm.mkv%3Fe%3D1%26t%3D2"
 
-    private fun page(shared: SharedFilm = testFilm()) = FilmSharePage.html(shared, testLook, film, list, "abc")
+    private val fromStart = "http://192.168.1.60:8160/f/aa/start.m3u?e=1&t=2"
+    private val links = SharePageLinks(film, list, fromStart)
+
+    private fun page(shared: SharedFilm = testFilm(), links: SharePageLinks = this.links) = FilmSharePage.html(shared, testLook, links, "abc")
     private fun group(page: String, device: String) = page.substringAfter("data-device=\"$device\"").substringBefore("</section>")
     private fun links(group: String) = Regex("href=\"([^\"]*)\">([^<]*)").findAll(group).map { it.groupValues[2] to it.groupValues[1].replace("&amp;", "&") }.toList()
 
@@ -20,7 +23,7 @@ class FilmSharePageTest {
             listOf(
                 "Continue in VLC" to "vlc-x-callback://x-callback-url/stream?url=" + filmEncoded.replace("film.mkv", "play.m3u"),
                 "Continue in Infuse" to "infuse://x-callback-url/play?url=$filmEncoded&position=4320&filename=Arrival.mkv",
-                "From the beginning in VLC" to "vlc-x-callback://x-callback-url/stream?url=$filmEncoded"
+                "From the beginning in VLC" to "vlc-x-callback://x-callback-url/stream?url=" + filmEncoded.replace("film.mkv", "start.m3u")
             ), links(group(page(), "ios"))
         )
     }
@@ -38,7 +41,7 @@ class FilmSharePageTest {
     }
 
     @Test fun computer() {
-        assertEquals(listOf("Continue in VLC" to "vlc://$list", "From the beginning in VLC" to "vlc://$film"), links(group(page(), "computer")))
+        assertEquals(listOf("Continue in VLC" to "vlc://$list", "From the beginning in VLC" to "vlc://$fromStart"), links(group(page(), "computer")))
     }
 
     @Test fun `in the first minute there is one VLC button`() {
@@ -72,7 +75,7 @@ class FilmSharePageTest {
 
     @Test fun `the page takes language and direction from the TV`() {
         val arabic = testLook.copy(words = testWords.copy(htmlAttributes = "lang=\"ar\" dir=\"rtl\"", copied = "\" onclick=\"x"))
-        val page = FilmSharePage.html(testFilm(), arabic, film, list, "abc")
+        val page = FilmSharePage.html(testFilm(), arabic, links, "abc")
         assertTrue(page.startsWith("<!doctype html><html lang=\"ar\" dir=\"rtl\">"))
         assertTrue(page.contains("data-done=\"&quot; onclick=&quot;x\""))
     }
@@ -84,6 +87,64 @@ class FilmSharePageTest {
             "https://image.tmdb.org/a.jpg?token=1", "https://user@image.tmdb.org/a.jpg", "not a link").forEach {
             assertNull(it, SharedFilm.publicArtwork(it))
         }
+    }
+
+    @Test fun `the film's own subtitles are named only where the player can be told`() {
+        val track = page(testFilm().copy(tracks = ShareTracks(ShareSubtitle.Track(1, "en"))))
+        assertTrue(group(track, "computer").contains("Subtitles: English, as on the TV"))
+        // Tried on an iPhone: VLC there takes the place and the sound from a playlist, not the subtitles.
+        listOf("ios", "android").forEach { assertFalse(it, group(track, it).contains("Subtitles")) }
+        listOf(ShareSubtitle.Off, ShareSubtitle.Unknown).forEach {
+            assertFalse(page(testFilm().copy(tracks = ShareTracks(it))).contains("Subtitles: English"))
+        }
+    }
+
+    private val addon = "http://192.168.1.60:8160/f/aa/subtitles.srt?e=1&t=2"
+    private val sub = "&sub=http%3A%2F%2F192.168.1.60%3A8160%2Ff%2Faa%2Fsubtitles.srt%3Fe%3D1%26t%3D2"
+    private val withAddon = testFilm().copy(tracks = ShareTracks(ShareSubtitle.Text("1", "srt")))
+
+    @Test fun `with an add-on's subtitles VLC on the iPhone starts at the chapter`() {
+        val ios = group(page(withAddon.copy(chapter = ShareChapter(5, 4_000_000)), links.copy(subtitles = addon)), "ios")
+        assertEquals(
+            listOf(
+                "Continue in VLC" to "vlc-x-callback://x-callback-url/stream?url=$filmEncoded%230%3A5$sub",
+                "Continue in Infuse" to "infuse://x-callback-url/play?url=$filmEncoded$sub&position=4320&filename=Arrival.mkv",
+                "From the beginning in VLC" to "vlc-x-callback://x-callback-url/stream?url=$filmEncoded$sub"
+            ), links(ios)
+        )
+        assertTrue(ios.contains("VLC starts at the chapter"))
+        assertFalse(ios.contains("VLC only from the beginning"))
+    }
+
+    @Test fun `without a chapter it keeps the place and says where the subtitles are`() {
+        val ios = group(page(withAddon, links.copy(subtitles = addon)), "ios")
+        val made = links(ios).toMap()
+        assertEquals("no subtitle is promised by the link", "vlc-x-callback://x-callback-url/stream?url=" + filmEncoded.replace("film.mkv", "play.m3u"), made["Continue in VLC"])
+        assertTrue(made.getValue("From the beginning in VLC").endsWith(sub))
+        assertTrue(ios.contains("VLC only from the beginning"))
+        val fromStart = group(page(withAddon.copy(startSeconds = null), links.copy(subtitles = addon)), "ios")
+        assertTrue(links(fromStart).all { it.second.contains(sub) })
+        assertFalse("nothing to explain", fromStart.contains("VLC only from the beginning"))
+    }
+
+    @Test fun `elsewhere the page says that an add-on's subtitles can't be shown`() {
+        val page = page(withAddon.copy(chapter = ShareChapter(5, 4_000_000)), links.copy(subtitles = addon))
+        listOf("android", "computer").forEach {
+            assertTrue(it, group(page, it).contains("VLC can&#39;t show them here"))
+            assertFalse(it, group(page, it).contains("subtitles.srt") || group(page, it).contains("#0:"))
+        }
+        assertFalse(page.contains("Subtitles: English"))
+    }
+
+    @Test fun `chapters count from 0, and the first one is the beginning`() {
+        val starts = listOf(0L, 60_000L, 120_000L)
+        assertNull(ShareChapter.at(59_999, starts))
+        assertEquals(ShareChapter(1, 60_000), ShareChapter.at(60_000, starts))
+        assertEquals(ShareChapter(2, 120_000), ShareChapter.at(9_000_000, starts))
+        assertNull(ShareChapter.at(9_000_000, emptyList()))
+        assertNull("within the first minute", ShareChapter.at(90_000, listOf(0L, 40_000L, 600_000L)))
+        assertNull("before the first one", ShareChapter.at(500, listOf(1_000L, 2_000L)))
+        assertNull("another copy may have other chapters", SharePick("k", "", "", 1, "mp4").on(testFilm().copy(chapter = ShareChapter(2, 1))).chapter)
     }
 
     @Test fun `file endings`() {

@@ -46,7 +46,7 @@ class FilmShareTest {
             every { limitFor(any()) } answers { this@FilmShareTest.limits.value[firstArg()] }
             every { limits } returns this@FilmShareTest.limits
         },
-        FilmShare.Box({ home }, { started.incrementAndGet() }, { now }, { true })
+        FilmShare.Box({ home }, { started.incrementAndGet() }, { now }, { true }, firstPort = 18360)
     )
 
     private fun profile(id: Int) = UserProfile(id = id, name = "P$id", avatarColorHex = "#FFFFFF")
@@ -64,6 +64,7 @@ class FilmShareTest {
     @After fun tearDown() {
         shares.stop()
         assertOver()
+        shares.close()
     }
 
     @Test fun `the same film takes the running share up again and asks for the service again`() {
@@ -147,6 +148,55 @@ class FilmShareTest {
         } finally {
             source.shutdown()
         }
+    }
+
+    @Test fun `a picked copy stays when the panel opens again and when the player leaves`() = runBlocking {
+        val source = okhttp3.mockwebserver.MockWebServer()
+        source.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+            override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest) =
+                if (request.path == "/gone.mkv") okhttp3.mockwebserver.MockResponse().setResponseCode(404)
+                else okhttp3.mockwebserver.MockResponse().setBody(okio.Buffer().write(ByteArray(2000)))
+        }
+        source.start()
+        try {
+            val player = player()
+            val film = testFilm().copy(tracks = ShareTracks(ShareSubtitle.Track(3, "de")))
+            val first = requireNotNull(begin(player, film = film))
+            val pick = SharePick("small", "1080p, 6.2 GB", "2016 · 6.2 GB", 6, "mp4")
+            assertFalse("a copy that can't be read", shares.offer(film, testLook, SharePick("gone", "", "", 1, null), ShareSource(source.url("/gone.mkv").toString(), emptyMap())))
+            assertNull(shares.share.value?.pick)
+            assertTrue(shares.offer(film, testLook, pick, ShareSource(source.url("/small.mkv").toString(), emptyMap())))
+            assertTrue(shares.hasOffered("small") && !shares.hasOffered("gone"))
+            val again = requireNotNull(begin(player, film = film.copy(startSeconds = 5000)))
+            assertEquals(first.pageUrl, again.pageUrl)
+            assertEquals("small", again.pick?.key)
+            assertEquals(5000L, again.film.startSeconds)
+            assertEquals("2016 · 6.2 GB", again.film.details)
+            assertEquals("mp4", again.film.extension)
+            assertEquals("by language, not by number", ShareSubtitle.Language("de"), again.film.tracks.subtitle)
+            assertTrue(shares.offer(film, testLook, null, null))
+            assertNull(shares.share.value?.pick)
+            assertEquals(film.details, shares.share.value?.film?.details)
+            assertTrue("without asking again", shares.offer(film, testLook, pick, null))
+            shares.playerLeft(player, debrid)
+            Thread.sleep(200)
+            assertEquals("small", shares.share.value?.pick?.key)
+        } finally {
+            source.shutdown()
+        }
+    }
+
+    @Test fun `a subtitle that comes later is told to the running share and starts none`() = runBlocking {
+        val player = player()
+        val link = requireNotNull(begin(player))
+        val text = testFilm().copy(tracks = ShareTracks(ShareSubtitle.Text("1", "srt")))
+        shares.retell(text, testLook, player)
+        assertEquals(text, shares.share.value?.film)
+        assertEquals(link.pageUrl, shares.share.value?.pageUrl)
+        shares.stop()
+        assertOver()
+        shares.retell(text, testLook, player)
+        assertNull(shares.share.value)
     }
 
     @Test fun `without a home network there is no share`() {

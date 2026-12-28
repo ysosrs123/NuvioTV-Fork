@@ -6,6 +6,7 @@ import java.io.InputStream
 import java.net.Socket
 import java.security.SecureRandom
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
@@ -54,7 +55,18 @@ class FilmShareServer private constructor(
 ) : NanoHTTPD(host, port) {
     enum class End { STOPPED, TIME, UNUSED, GONE, OWNER }
 
-    private class Shown(val film: SharedFilm, val look: FilmShareLook)
+    private class Shown(val film: SharedFilm, val look: FilmShareLook, val copy: Copy)
+
+    /**
+     * One file of the film. A device that reads one goes on with it when another is offered, so each has links of its own
+     * and nothing changes in the middle of a film.
+     */
+    private class Copy(val number: Int, @Volatile var address: ShareAddress?) {
+        val size = AtomicLong(-1)
+        /** The source whose start has been looked at and is a film. */
+        @Volatile var checked: ShareSource? = null
+        val id: String get() = "$ID$number"
+    }
 
     private val random = SecureRandom()
     private val token = secret(12)
@@ -68,12 +80,9 @@ class FilmShareServer private constructor(
     private val lastByDevice = ConcurrentHashMap<String, Long>()
     private val highest = AtomicInteger(0)
     private val turnedAway = AtomicInteger(0)
-    private val size = AtomicLong(-1)
-    /** The source whose start has been looked at and is a film. */
-    @Volatile private var checked: ShareSource? = null
+    private val copies = CopyOnWriteArrayList(listOf(Copy(0, address)))
 
-    @Volatile private var shown = Shown(film, look)
-    @Volatile private var address: ShareAddress? = address
+    @Volatile private var shown = Shown(film, look, copies.first())
     private val latestEnd = now() + LONGEST_MILLIS
     @Volatile private var endsAt = now() + lifeMillis
     @Volatile private var lastUse = now()
@@ -87,6 +96,7 @@ class FilmShareServer private constructor(
     val ended: Boolean get() = over.get()
     val openTransfers: Int get() = MAX_TRANSFERS - places.availablePermits()
     internal val openConnections: Int get() = runner.open
+    internal val heldAddresses: Int get() = copies.count { it.address != null }
 
     /** Called once, from any thread. */
     @Volatile var onEnd: () -> Unit = {}
@@ -94,14 +104,47 @@ class FilmShareServer private constructor(
     private val base: String get() = "http://$host:$listeningPort"
     val pageUrl: String get() = "$base/f/$token/"
     val shortAddress: String get() = "$host:$listeningPort/w/${short.code}"
-    private fun signed(name: String): String = "$pageUrl$name?" + signer.query(ID, (latestEnd + 999) / 1000)
+    private fun signed(name: String, id: String = ID): String = "$pageUrl$name?" + signer.query(id, (latestEnd + 999) / 1000)
 
     init { setAsyncRunner(runner) }
 
     /** The running share with the film's place of now. */
     fun show(film: SharedFilm, look: FilmShareLook) {
-        shown = Shown(film, look)
+        shown = Shown(film, look, shown.copy)
         lastUse = now()
+    }
+
+    /**
+     * Hands out the file behind [address] from now on, under the same page and short address. False, and everything as
+     * before, when it can't be read. Asks the source, so not for the main thread.
+     */
+    @Synchronized fun offer(film: SharedFilm, look: FilmShareLook, address: ShareAddress): Boolean {
+        if (ended) return false
+        val known = copies.firstOrNull { it.address === address }
+        val copy = known ?: Copy(copies.last().number + 1, address)
+        if (known == null && !canBeRead(copy)) return false
+        if (known == null) copies += copy
+        if (ended) {
+            // The end may have come before the copy was in the list.
+            copy.address = null
+            return false
+        }
+        shown = Shown(film, look, copy)
+        lastUse = now()
+        return !ended
+    }
+
+    private fun canBeRead(copy: Copy): Boolean {
+        if (!places.tryAcquire()) return false
+        val transfer = Transfer("")
+        transfers += transfer
+        return try {
+            open(transfer, copy, "bytes=0-${ShareContent.LOOK_BYTES - 1}")?.let(::isFound) == true
+        } catch (_: Exception) {
+            false
+        } finally {
+            transfer.close()
+        }
     }
 
     fun lastsFor(millis: Long): Boolean = !ended && endsAt - now() >= millis
@@ -130,13 +173,13 @@ class FilmShareServer private constructor(
 
     /** The player went on to something else or closed. */
     fun recheckFilm() {
-        if (!ended && address?.current() == null) end(End.GONE)
+        if (!ended && shown.copy.address?.current() == null) end(End.GONE)
     }
 
     fun end(reason: End) {
         if (!over.compareAndSet(false, true)) return
         closesAt = now() + LINGER_MILLIS
-        address = null
+        copies.forEach { it.address = null }
         transfers.toList().forEach { it.cancel() }
         runner.closeStreams()
         currentUse.value = ShareUse()
@@ -181,10 +224,16 @@ class FilmShareServer private constructor(
             lastUse = now()
             return page()
         }
-        if (name != PLAYLIST && !FILE.matches(name)) return text(Response.Status.NOT_FOUND, "Not found")
-        if (!signer.verify(ID, session.parameters["e"]?.singleOrNull(), session.parameters["t"]?.singleOrNull(), now() / 1000)) return hasEnded(browser)
+        val number = FILE.matchEntire(name)?.groupValues?.get(1)
+        if (number == null && name !in LISTS && !SUBTITLES.matches(name)) return text(Response.Status.NOT_FOUND, "Not found")
+        val copy = number?.let { asked -> copies.firstOrNull { it.number.toString() == asked.ifEmpty { "0" } } ?: return text(Response.Status.NOT_FOUND, "Not found") }
+        if (!signer.verify(copy?.id ?: ID, session.parameters["e"]?.singleOrNull(), session.parameters["t"]?.singleOrNull(), now() / 1000)) return hasEnded(browser)
         lastUse = now()
-        return if (name == PLAYLIST) playlist() else transfer(session.headers["range"]?.trim()?.takeIf(RANGE::matches), device, head, browser)
+        return when {
+            copy != null -> transfer(copy, session.headers["range"]?.trim()?.takeIf(RANGE::matches), device, head, browser)
+            name in LISTS -> playlist(fromHere = name == PLAYLIST)
+            else -> subtitles()
+        }
     }
 
     private fun typed(code: String, device: String, browser: Boolean): Response {
@@ -205,20 +254,34 @@ class FilmShareServer private constructor(
     private fun message(status: Response.Status, browser: Boolean, title: String, words: String): Response =
         if (browser) html(status) { FilmSharePage.message(shown.look, title, words, it) } else text(status, title)
 
-    private fun fileName(film: SharedFilm): String = "film" + film.extension?.let { ".$it" }.orEmpty()
-
-    private fun page(): Response = shown.let { current ->
-        html(Response.Status.OK) { FilmSharePage.html(current.film, current.look, signed(fileName(current.film)), signed(PLAYLIST), it) }
+    private fun filmLink(shown: Shown): String {
+        val number = shown.copy.number.takeIf { it > 0 }?.toString().orEmpty()
+        return signed("film$number" + shown.film.extension?.let { ".$it" }.orEmpty(), shown.copy.id)
     }
 
-    private fun playlist(): Response {
-        val film = shown.film
+    private fun page(): Response = shown.let { current ->
+        val links = SharePageLinks(
+            film = filmLink(current), playlist = signed(PLAYLIST), fromStart = signed(FROM_START),
+            subtitles = (current.film.tracks.subtitle as? ShareSubtitle.Text)?.let { signed("subtitles." + it.extension) }
+        )
+        html(Response.Status.OK) { FilmSharePage.html(current.film, current.look, links, it) }
+    }
+
+    private fun playlist(fromHere: Boolean = true): Response {
+        val current = shown
         val body = buildString {
-            append("#EXTM3U\n#EXTINF:-1,").append(film.title.replace(LINE_BREAKS, " ")).append('\n')
-            film.startSeconds?.let { append("#EXTVLCOPT:start-time=").append(it).append('\n') }
-            append(signed(fileName(film))).append('\n')
+            append("#EXTM3U\n#EXTINF:-1,").append(current.film.title.replace(LINE_BREAKS, " ")).append('\n')
+            current.film.startSeconds?.takeIf { fromHere }?.let { append("#EXTVLCOPT:start-time=").append(it).append('\n') }
+            current.film.tracks.vlcOptions().forEach { append("#EXTVLCOPT:").append(it).append('\n') }
+            append(filmLink(current)).append('\n')
         }
         return newFixedLengthResponse(Response.Status.OK, "audio/x-mpegurl; charset=utf-8", body).guarded()
+    }
+
+    private fun subtitles(): Response {
+        val subtitle = shown.film.tracks.subtitle as? ShareSubtitle.Text ?: return text(Response.Status.NOT_FOUND, "Not found")
+        val bytes = subtitle.text.toByteArray()
+        return newFixedLengthResponse(Response.Status.OK, "application/octet-stream", bytes.inputStream(), bytes.size.toLong()).guarded()
     }
 
     /** One request to the source on behalf of a device. Closing it gives back everything it holds, once. */
@@ -272,7 +335,7 @@ class FilmShareServer private constructor(
         }
     }
 
-    private fun transfer(range: String?, device: String, head: Boolean, browser: Boolean): Response {
+    private fun transfer(copy: Copy, range: String?, device: String, head: Boolean, browser: Boolean): Response {
         if (!places.tryAcquire()) {
             log("transfer turned away, ${turnedAway.incrementAndGet()} so far")
             return text(Response.Status.SERVICE_UNAVAILABLE, "Busy").last().also { it.addHeader("Retry-After", "15") }
@@ -284,7 +347,7 @@ class FilmShareServer private constructor(
         var handedOver = false
         try {
             runner.allow(OPENING_MILLIS, transfer::cancel)
-            val reply = open(transfer, range)
+            val reply = open(transfer, copy, range)
             if (ended) return hasEnded(browser).last()
             if (reply == null) return text(Response.Status.SERVICE_UNAVAILABLE, "The film could not be opened. Open it on the TV again.").last()
             val response = answer(reply, transfer, head)
@@ -307,17 +370,17 @@ class FilmShareServer private constructor(
     }
 
     /** Asks for the address again, once, when the link has run out, the source can't be reached or it is another file. */
-    private fun open(transfer: Transfer, range: String?): Reply? {
-        val film = address ?: return null
-        val asked = film.current() ?: return null.also { end(End.GONE) }
-        var reply = fetch(transfer, asked, range)
-        val other = reply != null && isOtherFile(reply, transfer)
+    private fun open(transfer: Transfer, copy: Copy, range: String?): Reply? {
+        val film = copy.address ?: return null
+        val asked = film.current() ?: return null.also { gone(copy) }
+        var reply = fetch(transfer, copy, asked, range)
+        val other = reply != null && isOtherFile(reply, transfer, copy)
         if (reply == null || reply.code in RUN_OUT || transfer.notOneFile || other) {
             if (other) film.refuse(asked)
-            val next = film.current() ?: return null.also { end(End.GONE) }
+            val next = film.insteadOf(asked) ?: return null.also { gone(copy) }
             if (next != asked && !ended) {
-                reply = fetch(transfer, next, range)
-                if (reply != null && isOtherFile(reply, transfer)) {
+                reply = fetch(transfer, copy, next, range)
+                if (reply != null && isOtherFile(reply, transfer, copy)) {
                     film.refuse(next)
                     return null
                 }
@@ -336,16 +399,16 @@ class FilmShareServer private constructor(
      * film's name and type, and some services answer an old link with a web page. A device that asks for a later part
      * makes the start be fetched first.
      */
-    private fun fetch(transfer: Transfer, source: ShareSource, range: String?): Reply? {
+    private fun fetch(transfer: Transfer, copy: Copy, source: ShareSource, range: String?): Reply? {
         val reply = transfer.ask(source, range) ?: return null
         transfer.notOneFile = !hasFileType(reply)
-        if (transfer.notOneFile || !isFound(reply) || source == checked) return reply
+        if (transfer.notOneFile || !isFound(reply) || source == copy.checked) return reply
         return try {
             val start = reply.peekBody(ShareContent.LOOK_BYTES).bytes()
             val fromStart = reply.code == 200 || reply.header("Content-Range")?.startsWith("bytes 0-") == true
             val enough = fromStart && (reply.code == 200 || start.size >= ShareContent.ENOUGH_BYTES || totalOf(reply) == start.size.toLong())
             val film = if (enough) ShareContent.startIsFile(start) else startsAsFile(transfer, source)
-            if (film == true) checked = source
+            if (film == true) copy.checked = source
             when {
                 film == null -> null
                 enough -> reply.also { transfer.notOneFile = !film }
@@ -355,6 +418,11 @@ class FilmShareServer private constructor(
         } catch (_: IOException) {
             null
         }
+    }
+
+    /** The film on the TV is gone. A smaller copy that is handed out now goes on without it. */
+    private fun gone(copy: Copy) {
+        if (copy === shown.copy) end(End.GONE)
     }
 
     /** Null when the start can't be read. */
@@ -379,10 +447,10 @@ class FilmShareServer private constructor(
         else -> null
     }
 
-    private fun isOtherFile(reply: Reply, transfer: Transfer): Boolean {
+    private fun isOtherFile(reply: Reply, transfer: Transfer, copy: Copy): Boolean {
         if (transfer.notOneFile) return false
         val total = totalOf(reply) ?: return false
-        return !size.compareAndSet(-1, total) && size.get() != total
+        return !copy.size.compareAndSet(-1, total) && copy.size.get() != total
     }
 
     private fun answer(reply: Reply, transfer: Transfer, head: Boolean): Response {
@@ -464,6 +532,7 @@ class FilmShareServer private constructor(
     private fun Response.last(): Response = apply { closeConnection(true) }
 
     companion object {
+        const val FIRST_PORT = 8160
         const val MAX_TRANSFERS = 4
         const val UNUSED_MILLIS = 15 * 60_000L
         const val LINGER_MILLIS = 60 * 60_000L
@@ -481,11 +550,14 @@ class FilmShareServer private constructor(
         private const val TICK_MILLIS = 15_000L
         private const val ID = "film"
         private const val PLAYLIST = "play.m3u"
+        private const val FROM_START = "start.m3u"
+        private val LISTS = setOf(PLAYLIST, FROM_START)
+        private val SUBTITLES = Regex("subtitles\\.(srt|ass|vtt)")
         private val RUN_OUT = setOf(401, 403, 404, 410)
         private val TOO_MANY = setOf(429, 458, 509)
         private val PATH = Regex("/f/([0-9a-f]{24})/(.*)")
         private val SHORT = Regex("/w/([A-Za-z0-9]{1,16})/?")
-        private val FILE = Regex("film(\\.[a-z0-9]{2,4})?")
+        private val FILE = Regex("film(\\d{0,3})(?:\\.[a-z0-9]{2,4})?")
         private val RANGE = Regex("bytes=(\\d{1,18}-\\d{0,18}|-\\d{1,18})")
         private val LINE_BREAKS = Regex("[\\r\\n]+")
 
@@ -503,7 +575,7 @@ class FilmShareServer private constructor(
         /** Null when [host] isn't on the home network or none of the ports is free. */
         fun start(
             host: String, film: SharedFilm, look: FilmShareLook, address: ShareAddress, origin: ShareOrigin, lifeMillis: Long,
-            now: () -> Long, log: (String) -> Unit, firstPort: Int = 8160, ports: Int = 10,
+            now: () -> Long, log: (String) -> Unit, firstPort: Int = FIRST_PORT, ports: Int = 10,
             onHomeNetwork: (String?) -> Boolean = HomeNetwork::isHomeAddress, stallCheckMillis: Long = STALL_CHECK_MILLIS,
         ): FilmShareServer? {
             if (!onHomeNetwork(host)) return null

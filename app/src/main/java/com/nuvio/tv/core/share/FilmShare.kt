@@ -18,6 +18,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -35,7 +36,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Call
 
-data class FilmShareLink(val film: SharedFilm, val pageUrl: String, val shortAddress: String, val use: StateFlow<ShareUse>) {
+data class FilmShareLink(
+    val film: SharedFilm, val pageUrl: String, val shortAddress: String, val use: StateFlow<ShareUse>,
+    /** Null while the other device gets the file of the TV. */
+    val pick: SharePick? = null,
+) {
     override fun toString() = "FilmShareLink(withheld)"
 }
 
@@ -62,6 +67,7 @@ class FilmShare internal constructor(
         val stayAwake: () -> Unit,
         val now: () -> Long = SystemClock::elapsedRealtime,
         val onHomeNetwork: (String?) -> Boolean = HomeNetwork::isHomeAddress,
+        val firstPort: Int = FilmShareServer.FIRST_PORT,
     )
 
     @Inject constructor(
@@ -71,7 +77,10 @@ class FilmShare internal constructor(
         limits: RatingLimitGate,
     ) : this(profiles, accounts, limits, Box({ HomeNetwork.address(context) }, { startService(context) }))
 
-    private class Running(val server: FilmShareServer, val film: FollowedFilm, val host: String, val watch: Job, var player: SharePlayer)
+    private class Running(val server: FilmShareServer, val film: FollowedFilm, val host: String, val watch: Job, var player: SharePlayer) {
+        @Volatile var pick: SharePick? = null
+        val picked = ConcurrentHashMap<String, PickedCopy>()
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var running: Running? = null
@@ -83,9 +92,47 @@ class FilmShare internal constructor(
     suspend fun start(film: SharedFilm, playing: NowPlaying, look: FilmShareLook, player: SharePlayer): FilmShareLink? =
         withContext(Dispatchers.IO) { begin(film, playing, look, player) }
 
+    /**
+     * Hands [pick] to the other device instead of the TV's own file, which [film] describes, or that one again for null.
+     * The addresses stay as they are. False when the copy can't be read; the share then goes on as before.
+     */
+    suspend fun offer(film: SharedFilm, look: FilmShareLook, pick: SharePick?, source: ShareSource?, renew: () -> ShareSource? = { null }): Boolean =
+        withContext(Dispatchers.IO) {
+            val share = running ?: return@withContext false
+            val address = if (pick == null) share.film else share.picked[pick.key] ?: PickedCopy(source ?: return@withContext false, renew = renew)
+            val shown = pick?.on(film) ?: film
+            if (!share.server.offer(shown, look, address)) return@withContext false
+            if (pick != null && address is PickedCopy) share.picked[pick.key] = address
+            share.pick = pick
+            publishAgain(share, shown)
+        }
+
+    /** What the TV shows has become known only now, such as a subtitle that had to be loaded. Starts nothing. */
+    suspend fun retell(film: SharedFilm, look: FilmShareLook, player: SharePlayer) = withContext(Dispatchers.IO) {
+        val share = ofPlayer(player) ?: return@withContext
+        val shown = share.pick?.on(film) ?: film
+        share.server.show(shown, look)
+        publishAgain(share, shown)
+        Unit
+    }
+
+    @Synchronized private fun publishAgain(share: Running, film: SharedFilm): Boolean {
+        if (running !== share) return false
+        publish(film, share.server, share.pick)
+        return true
+    }
+
+    fun hasOffered(key: String): Boolean = running?.picked?.containsKey(key) == true
+
     fun stop() {
         val server = running?.server ?: return
         scope.launch { server.end(FilmShareServer.End.STOPPED) }
+    }
+
+    /** Gives the port back at once, without the hour in which an ended share still says so. */
+    @Synchronized internal fun close() {
+        lastServer?.stop()
+        lastServer = null
     }
 
     /** [player] may be on another film now. */
@@ -119,16 +166,16 @@ class FilmShare internal constructor(
             if (!it.server.lastsFor(needed)) it.server.lastAtLeast(FilmShareServer.lifeMillis(needed, limit != null))
             it.player = player
             it.film.follow(ask)
-            it.server.show(film, look)
+            val shown = it.pick?.on(film) ?: film
+            it.server.show(shown, look)
             box.stayAwake()
-            return publish(film, it.server)
+            return publish(shown, it.server, it.pick)
         }
-        lastServer?.stop()
-        lastServer = null
+        close()
         val followed = FollowedFilm(playing, film.insideBox, ask)
         val server = FilmShareServer.start(
             host, film, look, followed, SourceOrigin(), FilmShareServer.lifeMillis(film.durationMillis, limit != null),
-            now = box.now, log = { Log.i(TAG, it) }, onHomeNetwork = box.onHomeNetwork
+            now = box.now, log = { Log.i(TAG, it) }, firstPort = box.firstPort, onHomeNetwork = box.onHomeNetwork
         ) ?: return null
         val pick = profiles.profileSelectionRevision.value
         val watch = scope.launch {
@@ -150,8 +197,8 @@ class FilmShare internal constructor(
         return publish(film, server).also { box.stayAwake() }
     }
 
-    private fun publish(film: SharedFilm, server: FilmShareServer): FilmShareLink =
-        FilmShareLink(film, server.pageUrl, server.shortAddress, server.use).also { current.value = it }
+    private fun publish(film: SharedFilm, server: FilmShareServer, pick: SharePick? = null): FilmShareLink =
+        FilmShareLink(film, server.pageUrl, server.shortAddress, server.use, pick).also { current.value = it }
 
     @Synchronized private fun ended(server: FilmShareServer) {
         WorkAfterLeaving.ends(server)

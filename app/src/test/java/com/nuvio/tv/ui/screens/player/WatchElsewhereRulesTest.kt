@@ -46,6 +46,8 @@ class WatchElsewhereRulesTest {
         assertEquals(WatchElsewhereNote.WATCHING, watchElsewhereNote(ShareUse(1), insideBox = false, large = true))
         assertEquals(WatchElsewhereNote.LARGE, watchElsewhereNote(ShareUse(), insideBox = false, large = true))
         assertNull(watchElsewhereNote(ShareUse(), insideBox = false, large = false))
+        assertEquals("the picked file is what matters", WatchElsewhereNote.PICKED, watchElsewhereNote(ShareUse(1), insideBox = false, large = true, picked = true))
+        assertEquals(WatchElsewhereNote.REFUSED, watchElsewhereNote(ShareUse(1, refused = true), insideBox = false, large = true, picked = true))
     }
 
     private class Chain(private val asked: Request, private val answer: () -> okhttp3.Response) : okhttp3.Interceptor.Chain {
@@ -84,7 +86,7 @@ class WatchElsewhereRulesTest {
     @Test fun `ending a transfer reaches the request a fallback has started`() {
         cancelReaches("http") { PlayerPlaybackNetworking.sharedFilmClientFor(it.url.toString(), emptyMap()).newCall(it).execute().close() }
         cancelReaches("http") { request ->
-            PlayerPlaybackNetworking.sharedFilmSslFallback.intercept(Chain(request) { throw javax.net.ssl.SSLException("self-signed") }).close()
+            PlayerPlaybackNetworking.sharedFilmTlsRepeat.intercept(Chain(request) { throw javax.net.ssl.SSLException("broken") }).close()
         }
         cancelReaches("https") { request ->
             val http2 = PlayerPlaybackNetworking.sharedFilmClientFor(request.url.toString(), emptyMap()).interceptors.last()

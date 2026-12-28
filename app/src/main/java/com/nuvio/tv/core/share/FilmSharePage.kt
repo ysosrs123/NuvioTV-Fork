@@ -28,7 +28,19 @@ data class FilmShareWords(
     val wrongTitle: String,
     val wrongText: String,
     val blockedText: String,
+    /** The film's own subtitles it starts with, where the player can be told. Null when their language isn't known. */
+    val subtitles: String?,
+    /** The TV's subtitles are from an add-on. On the iPhone VLC shows them from the chapter's start, or from the film's only. */
+    val subtitlesFromChapter: String,
+    val subtitlesFromStart: String,
+    /** No player here takes them. */
+    val subtitlesNotHere: String,
 )
+
+/** Addresses on the box. The two playlists carry what a plain film address can't: the place, the subtitles, the sound. */
+data class SharePageLinks(val film: String, val playlist: String, val fromStart: String, val subtitles: String? = null) {
+    override fun toString() = "SharePageLinks(withheld)"
+}
 
 data class FilmShareLook(val colors: FilmShareColors, val words: FilmShareWords)
 
@@ -39,10 +51,15 @@ object FilmShareLinks {
 
     fun encode(text: String): String = URLEncoder.encode(text, "UTF-8").replace("+", "%20").replace("*", "%2A")
 
-    fun appleVlc(address: String): String = "vlc-x-callback://x-callback-url/stream?url=" + encode(address)
+    fun appleVlc(address: String, subtitles: String? = null): String =
+        "vlc-x-callback://x-callback-url/stream?url=" + encode(address) + subtitles?.let { "&sub=" + encode(it) }.orEmpty()
 
-    fun infuse(film: String, startSeconds: Long?, fileName: String): String =
-        "infuse://x-callback-url/play?url=" + encode(film) + startSeconds?.let { "&position=$it" }.orEmpty() + "&filename=" + encode(fileName)
+    /** VLC counts a film's chapters from 0. */
+    fun atChapter(film: String, index: Int): String = "$film#0:$index"
+
+    fun infuse(film: String, startSeconds: Long?, fileName: String, subtitles: String? = null): String =
+        "infuse://x-callback-url/play?url=" + encode(film) + subtitles?.let { "&sub=" + encode(it) }.orEmpty() +
+            startSeconds?.let { "&position=$it" }.orEmpty() + "&filename=" + encode(fileName)
 
     fun androidVlc(film: String, startSeconds: Long?, title: String): String =
         intent(film, "package=$VLC_PACKAGE;", startSeconds, title, "S.browser_fallback_url=${encode(VLC_STORE)};")
@@ -64,10 +81,13 @@ object FilmSharePage {
     fun policy(nonce: String): String = "default-src 'none'; img-src https:; style-src 'nonce-$nonce'; script-src 'nonce-$nonce'; " +
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
-    fun html(film: SharedFilm, look: FilmShareLook, filmLink: String, playlistLink: String, nonce: String): String {
+    fun html(film: SharedFilm, look: FilmShareLook, links: SharePageLinks, nonce: String): String {
         val words = look.words
+        val filmLink = links.film
         val start = film.startSeconds
         val fileName = film.title + "." + (film.extension ?: "mkv")
+        val inFilm = words.subtitles?.takeIf { film.tracks.subtitle is ShareSubtitle.Track || film.tracks.subtitle is ShareSubtitle.Language }
+        val fromAddon = links.subtitles != null
         return buildString {
             head(look, film.title, nonce)
             SharedFilm.publicArtwork(film.artworkUrl)?.let { append("<img class=\"art\" alt=\"\" src=\"").append(esc(it)).append("\">") }
@@ -76,13 +96,19 @@ object FilmSharePage {
             append("<p class=\"at\">").append(esc(words.at)).append("</p>")
 
             group("ios", words.apple) {
+                // VLC keeps an extra subtitle only with the film's own address, which knows chapters but no time. From a
+                // playlist it takes the place and the sound, and leaves the film's subtitles to the viewer.
+                val whole = if (fromAddon) FilmShareLinks.appleVlc(filmLink, links.subtitles) else FilmShareLinks.appleVlc(links.fromStart)
                 if (start != null) {
-                    button(FilmShareLinks.appleVlc(playlistLink), words.continueVlc, true)
-                    button(FilmShareLinks.infuse(filmLink, start, fileName), words.continueInfuse)
-                    button(FilmShareLinks.appleVlc(filmLink), words.fromBeginning)
+                    val chapter = film.chapter?.takeIf { fromAddon }
+                    val here = chapter?.let { FilmShareLinks.appleVlc(FilmShareLinks.atChapter(filmLink, it.index), links.subtitles) } ?: FilmShareLinks.appleVlc(links.playlist)
+                    button(here, words.continueVlc, true)
+                    button(FilmShareLinks.infuse(filmLink, start, fileName, links.subtitles), words.continueInfuse)
+                    button(whole, words.fromBeginning)
+                    if (fromAddon) note(if (chapter != null) words.subtitlesFromChapter else words.subtitlesFromStart)
                 } else {
-                    button(FilmShareLinks.appleVlc(filmLink), words.openVlc, true)
-                    button(FilmShareLinks.infuse(filmLink, null, fileName), words.openInfuse)
+                    button(whole, words.openVlc, true)
+                    button(FilmShareLinks.infuse(filmLink, null, fileName, links.subtitles), words.openInfuse)
                 }
                 note(words.vlcAppStore)
             }
@@ -94,15 +120,18 @@ object FilmSharePage {
                     button(FilmShareLinks.androidVlc(filmLink, null, film.title), words.openVlc, true)
                 }
                 button(FilmShareLinks.androidOther(filmLink, start, film.title), words.otherPlayer)
+                if (fromAddon) note(words.subtitlesNotHere)
                 note(words.vlcPlayStore)
             }
             group("computer", words.computer) {
+                inFilm?.let { plain(it) }
                 if (start != null) {
-                    button(FilmShareLinks.computerVlc(playlistLink), words.continueVlc, true)
-                    button(FilmShareLinks.computerVlc(filmLink), words.fromBeginning)
+                    button(FilmShareLinks.computerVlc(links.playlist), words.continueVlc, true)
+                    button(FilmShareLinks.computerVlc(links.fromStart), words.fromBeginning)
                 } else {
-                    button(FilmShareLinks.computerVlc(filmLink), words.openVlc, true)
+                    button(FilmShareLinks.computerVlc(links.fromStart), words.openVlc, true)
                 }
+                if (fromAddon) note(words.subtitlesNotHere)
             }
             append("<a class=\"copy\" id=\"copy\" href=\"").append(esc(filmLink)).append("\" data-done=\"").append(esc(words.copied)).append("\">")
             append(esc(words.copyLink)).append("</a>")
@@ -136,6 +165,10 @@ object FilmSharePage {
         append("<a class=\"b").append(if (main) " main" else "").append("\" href=\"").append(esc(link)).append("\">").append(esc(text)).append("</a>")
     }
 
+    private fun StringBuilder.plain(text: String) {
+        append("<p class=\"subs\">").append(esc(text)).append("</p>")
+    }
+
     private fun StringBuilder.note(text: String) {
         append("<p class=\"note\">").append(esc(text)).append("</p>")
     }
@@ -154,7 +187,7 @@ object FilmSharePage {
     private const val STYLE = "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:-apple-system,Roboto,'Segoe UI',sans-serif}" +
         ".art{display:block;width:100%;height:210px;object-fit:cover;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}" +
         "main{max-width:560px;margin:0 auto;padding:18px 18px 32px}.alone{padding-top:30vh}h1{font-size:25px;font-weight:600;margin:0;overflow-wrap:anywhere}" +
-        "p{margin:2px 0 0}.sub{font-size:15px;line-height:22px;color:#c6ccd2}.at{font-size:14px;color:var(--link)}" +
+        "p{margin:2px 0 0}.sub{font-size:15px;line-height:22px;color:#c6ccd2}.at{font-size:14px;color:var(--link)}.subs{font-size:14px;color:#c6ccd2;margin-bottom:14px}.js .subs{margin-top:-12px}" +
         "h2{font-size:14px;font-weight:500;color:#9aa2aa;margin:18px 0 0}.js h2{display:none}section{margin-top:14px}[hidden]{display:none}" +
         "a{color:inherit;text-decoration:none}.b{min-height:48px;border-radius:14px;margin-top:9px;padding:12px 16px;display:flex;align-items:center;font-size:16px;font-weight:500;background:rgba(255,255,255,.09)}" +
         ".main{background:var(--accent);color:var(--on);font-weight:600}.copy{display:inline-block;padding:12px 0;font-size:15px;color:var(--link);margin-top:6px}" +

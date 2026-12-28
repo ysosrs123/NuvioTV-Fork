@@ -56,17 +56,19 @@ import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
 import com.nuvio.tv.ui.screens.settings.SettingsDialogActionRow
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.keepLtr
+import com.nuvio.tv.ui.util.languageCodeToName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private const val QR_PIXELS = 480
 
-internal enum class WatchElsewhereNote { REFUSED, STAY_OPEN, WATCHING, LARGE }
+internal enum class WatchElsewhereNote { REFUSED, STAY_OPEN, PICKED, WATCHING, LARGE }
 
 /** One note at most, the one the viewer needs first. */
-internal fun watchElsewhereNote(use: ShareUse, insideBox: Boolean, large: Boolean): WatchElsewhereNote? = when {
+internal fun watchElsewhereNote(use: ShareUse, insideBox: Boolean, large: Boolean, picked: Boolean = false): WatchElsewhereNote? = when {
     use.refused -> WatchElsewhereNote.REFUSED
     insideBox -> WatchElsewhereNote.STAY_OPEN
+    picked -> WatchElsewhereNote.PICKED
     use.watching > 0 -> WatchElsewhereNote.WATCHING
     large -> WatchElsewhereNote.LARGE
     else -> null
@@ -79,16 +81,19 @@ internal fun WatchElsewhereHost(controller: PlayerRuntimeController) {
     when (val shown = panel) {
         null -> Unit
         is WatchElsewherePanel.Starting -> {
-            val film = shown.film.copy(details = filmDetails(shown))
-            val look = filmShareLook(film)
-            LaunchedEffect(shown) { controller.startWatchElsewhere(film, look) }
+            val film = shown.film.copy(details = filmDetails(shown, shown.film.sizeBytes))
+            val look = filmShareLook(film, controller.shownSubtitleLanguage())
+            LaunchedEffect(shown) { controller.startWatchElsewhere(shown, film, look) }
         }
         is WatchElsewherePanel.Open -> WatchElsewhereDialog(
             link = shown.link,
             large = shown.large,
+            hasSmaller = shown.copies.isNotEmpty(),
             onKeep = { controller.closeWatchElsewhere() },
+            onSmaller = { controller.showSmallerCopies() },
             onStop = { controller.closeWatchElsewhere(stopSharing = true) }
         )
+        is WatchElsewherePanel.Copies -> SmallerCopiesDialog(shown, onPick = controller::pickCopy, onBack = { controller.leaveSmallerCopies() })
         WatchElsewherePanel.Unavailable -> WatchElsewhereMessage(
             stringResource(R.string.film_share_unavailable_title), stringResource(R.string.film_share_unavailable)
         ) { controller.closeWatchElsewhere() }
@@ -99,17 +104,21 @@ internal fun WatchElsewhereHost(controller: PlayerRuntimeController) {
 }
 
 @Composable
-private fun WatchElsewhereDialog(link: FilmShareLink, large: Boolean, onKeep: () -> Unit, onStop: () -> Unit) {
+private fun WatchElsewhereDialog(
+    link: FilmShareLink, large: Boolean, hasSmaller: Boolean, onKeep: () -> Unit, onSmaller: () -> Unit, onStop: () -> Unit
+) {
     val keep = remember { FocusRequester() }
-    LaunchedEffect(Unit) { keep.requestFocusAfterFrames() }
+    val smaller = remember { FocusRequester() }
     val film = link.film
     NuvioDialog(
         onDismiss = onKeep,
         title = stringResource(R.string.film_share_title),
         subtitle = placeOf(film)?.let { stringResource(R.string.film_share_from, film.title, it) } ?: film.title,
-        width = 660.dp,
+        width = 740.dp,
         usePlatformDefaultWidth = false
     ) {
+        // In the pop-up's own window: from outside, the request comes before there is a button to take it.
+        LaunchedEffect(Unit) { (if (large && hasSmaller && link.pick == null) smaller else keep).requestFocusAfterFrames() }
         Row(
             modifier = Modifier.weight(1f, fill = false),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xl),
@@ -134,6 +143,11 @@ private fun WatchElsewhereDialog(link: FilmShareLink, large: Boolean, onKeep: ()
                 primary = true,
                 modifier = Modifier.focusRequester(keep)
             )
+            if (hasSmaller) SettingsDialogActionButton(
+                text = stringResource(if (link.pick == null) R.string.film_share_smaller else R.string.film_share_other_file),
+                onClick = onSmaller,
+                modifier = Modifier.focusRequester(smaller)
+            )
             SettingsDialogActionButton(text = stringResource(R.string.film_share_stop), onClick = onStop)
         }
     }
@@ -152,10 +166,13 @@ private fun ShareCode(link: String) {
 @Composable
 private fun ColumnScope.ShareNote(link: FilmShareLink, large: Boolean) {
     val use by link.use.collectAsState()
-    when (watchElsewhereNote(use, link.film.insideBox, large)) {
+    when (watchElsewhereNote(use, link.film.insideBox, large, link.pick != null)) {
         null -> Unit
         WatchElsewhereNote.REFUSED -> NoteLine(Icons.Default.Warning, NuvioTheme.colors.Warning, stringResource(R.string.film_share_refused), NuvioTheme.colors.Warning)
         WatchElsewhereNote.STAY_OPEN -> NoteLine(null, Color.Unspecified, stringResource(R.string.film_share_stay_open), NuvioTheme.colors.TextPrimary)
+        WatchElsewhereNote.PICKED -> NoteLine(
+            Icons.Default.Devices, NuvioTheme.colors.FocusRing, stringResource(R.string.film_share_gets, link.pick?.name.orEmpty().keepLtr()), NuvioTheme.colors.TextPrimary
+        )
         WatchElsewhereNote.WATCHING -> NoteLine(
             Icons.Default.Devices, NuvioTheme.colors.FocusRing,
             pluralStringResource(R.plurals.film_share_watching, use.watching, use.watching), NuvioTheme.colors.TextPrimary
@@ -186,26 +203,28 @@ private fun WatchElsewhereMessage(title: String, text: String, onClose: () -> Un
     }
 }
 
-private fun placeOf(film: SharedFilm): String? = film.startSeconds?.let { formatRuntimeMinutes((it / 60).toInt()) }
+private fun placeOf(film: SharedFilm): String? = film.startSeconds?.let(::placeAt)
+
+private fun placeAt(seconds: Long): String? = formatRuntimeMinutes((seconds / 60).toInt())
 
 @Composable
-private fun fileSize(bytes: Long): String =
+internal fun fileSize(bytes: Long): String =
     if (bytes >= 1_073_741_824L) stringResource(R.string.unit_size_gb, "%.1f".format(bytes / 1_073_741_824.0))
     else stringResource(R.string.unit_size_mb, "%.1f".format(bytes / 1_048_576.0))
 
 @Composable
-private fun filmDetails(shown: WatchElsewherePanel.Starting): String = listOfNotNull(
+internal fun filmDetails(shown: WatchElsewherePanel.Starting, sizeBytes: Long?): String = listOfNotNull(
     shown.year?.takeIf { it.isNotBlank() },
     shown.episodeTitle?.takeIf { it.isNotBlank() }?.localizeEpisodeTitle(LocalContext.current),
     formatRuntimeMinutes((shown.film.durationMillis / 60_000).toInt()),
-    shown.film.sizeBytes?.let { fileSize(it) }
+    sizeBytes?.let { fileSize(it) }
 ).joinToString(" · ")
 
 private fun Color.hex(): String = "#%06X".format(java.util.Locale.ROOT, toArgb() and 0xFFFFFF)
 
 /** The phone page takes the viewer's colours and language from the TV. */
 @Composable
-private fun filmShareLook(film: SharedFilm): FilmShareLook {
+private fun filmShareLook(film: SharedFilm, subtitleLanguage: String?): FilmShareLook {
     val context = LocalContext.current
     val colors = NuvioTheme.colors
     return FilmShareLook(
@@ -231,7 +250,11 @@ private fun filmShareLook(film: SharedFilm): FilmShareLook {
             endedText = stringResource(R.string.film_share_page_ended_text),
             wrongTitle = stringResource(R.string.film_share_page_wrong),
             wrongText = stringResource(R.string.film_share_page_wrong_text),
-            blockedText = stringResource(R.string.film_share_page_blocked)
+            blockedText = stringResource(R.string.film_share_page_blocked),
+            subtitles = subtitleLanguage?.let { stringResource(R.string.film_share_page_subtitles, languageCodeToName(it)) },
+            subtitlesFromChapter = stringResource(R.string.film_share_page_subtitles_chapter, film.chapter?.let { placeAt(it.startMillis / 1000) }.orEmpty()),
+            subtitlesFromStart = stringResource(R.string.film_share_page_subtitles_start),
+            subtitlesNotHere = stringResource(R.string.film_share_page_subtitles_not_here)
         )
     )
 }

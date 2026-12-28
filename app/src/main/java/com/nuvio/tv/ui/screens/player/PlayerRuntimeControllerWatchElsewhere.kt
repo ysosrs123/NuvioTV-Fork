@@ -1,19 +1,27 @@
 package com.nuvio.tv.ui.screens.player
 
 import androidx.media3.common.MimeTypes
+import com.nuvio.tv.core.debrid.DirectDebridResolver
 import com.nuvio.tv.core.share.FilmShare
 import com.nuvio.tv.core.share.FilmShareLink
 import com.nuvio.tv.core.share.FilmShareLook
 import com.nuvio.tv.core.share.HomeNetwork
 import com.nuvio.tv.core.share.NowPlaying
 import com.nuvio.tv.core.share.ShareCapacity
+import com.nuvio.tv.core.share.ShareChapter
+import com.nuvio.tv.core.share.ShareConnection
+import com.nuvio.tv.core.share.SharePick
 import com.nuvio.tv.core.share.SharePlayer
 import com.nuvio.tv.core.share.ShareSource
+import com.nuvio.tv.core.share.ShareSubtitle
 import com.nuvio.tv.core.share.SharedFile
 import com.nuvio.tv.core.share.SharedFilm
+import com.nuvio.tv.domain.model.Stream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
@@ -26,8 +34,12 @@ import kotlinx.coroutines.withTimeout
 
 internal sealed interface WatchElsewherePanel {
     data class Starting(val film: SharedFilm, val year: String?, val episodeTitle: String?) : WatchElsewherePanel
-    /** [large]: too much for this box's Wi-Fi while the TV plays too. */
-    data class Open(val link: FilmShareLink, val large: Boolean) : WatchElsewherePanel
+    /** [large]: too much for this box's Wi-Fi while the TV plays too. [copies]: smaller ones for the other device. */
+    data class Open(
+        val shown: Starting, val link: FilmShareLink, val large: Boolean, val connection: ShareConnection, val copies: List<SmallerCopy> = emptyList()
+    ) : WatchElsewherePanel
+    /** The list of [Open.copies]. [opening] is the key of the one that is being opened, "" the TV's own file. */
+    data class Copies(val open: Open, val opening: String? = null, val failed: Boolean = false) : WatchElsewherePanel
     data object Unavailable : WatchElsewherePanel
     data object Over : WatchElsewherePanel
 }
@@ -37,9 +49,14 @@ internal class WatchElsewhereState {
     val panel = MutableStateFlow<WatchElsewherePanel?>(null)
     var resumeOnClose = false
     var opening: Job? = null
+    var picking: Job? = null
+    var subtitles: Job? = null
     var following: Job? = null
     var player: SharePlayer? = null
     var shares: FilmShare? = null
+    /** The TV's own film and the words of the phone page, for a copy picked later. */
+    var film: SharedFilm? = null
+    var look: FilmShareLook? = null
 }
 
 private const val PLAYER_ANSWER_MS = 1_000L
@@ -84,15 +101,17 @@ internal fun PlayerRuntimeController.openWatchElsewhere() {
     val state = watchElsewhere
     if (state.panel.value != null || !canWatchElsewhere()) return
     val episode = if (currentSeason != null && currentEpisode != null) " S$currentSeason E$currentEpisode" else ""
+    val position = currentPlaybackPositionMs() ?: _playbackTimeline.value.currentPosition
     val film = SharedFilm(
         title = (contentName?.takeIf { it.isNotBlank() } ?: title) + episode,
         details = "",
         artworkUrl = _uiState.value.backdrop,
-        startSeconds = SharedFilm.startSeconds(currentPlaybackPositionMs() ?: _playbackTimeline.value.currentPosition),
+        startSeconds = SharedFilm.startSeconds(position),
         durationMillis = _playbackTimeline.value.duration,
         sizeBytes = currentVideoSize?.takeIf { it > 0 },
         extension = SharedFilm.extensionOf(currentFilename ?: streamFilenameFromUrl(currentStreamUrl)),
-        insideBox = PlayerMediaSourceFactory.isLoopbackUrl(currentStreamUrl)
+        insideBox = PlayerMediaSourceFactory.isLoopbackUrl(currentStreamUrl),
+        chapter = ShareChapter.at(position, fileChapterStarts())
     )
     cancelPauseOverlay()
     // A pause here would stop everyone's film in a party.
@@ -103,26 +122,111 @@ internal fun PlayerRuntimeController.openWatchElsewhere() {
 }
 
 /** Starts the share, or shows the running one with the film's place of now. */
-internal fun PlayerRuntimeController.startWatchElsewhere(film: SharedFilm, look: FilmShareLook) {
+internal fun PlayerRuntimeController.startWatchElsewhere(shown: WatchElsewherePanel.Starting, asked: SharedFilm, look: FilmShareLook) {
     val state = watchElsewhere
+    state.look = look
     val playing = nowPlaying()
     val player = state.player ?: SharePlayer(profileId) { askNowPlaying() }.also { state.player = it }
     state.opening?.cancel()
+    state.subtitles?.cancel()
     state.opening = scope.launch {
         val shares = withContext(Dispatchers.IO) { FilmShare.of(context) }
         state.shares = shares
+        val film = asked.copy(tracks = tracksToShare())
+        state.film = film
         val link = playing?.let { shares.start(film, it, look, player) }
-        val large = withContext(Dispatchers.IO) { ShareCapacity.strained(film.sizeBytes, film.durationMillis, HomeNetwork.connection(context)) }
+        val connection = withContext(Dispatchers.IO) { HomeNetwork.connection(context) }
         if (link == null) {
             state.panel.value = WatchElsewherePanel.Unavailable
             return@launch
         }
-        state.panel.value = WatchElsewherePanel.Open(link, large)
+        val large = ShareCapacity.strained(film.sizeBytes, film.durationMillis, connection)
+        state.panel.value = WatchElsewherePanel.Open(shown, link, large, connection, smallerCopies(_uiState.value.sourceAllStreams))
         if (film.insideBox) followForShare(shares, player)
-        shares.share.first { it == null }
+        launch { offerSmallerCopies() }
+        if (film.tracks.subtitle == ShareSubtitle.Unknown) loadSubtitleForShare(film, look, shares, player)
+        shares.share.first { now ->
+            if (now != null) state.panel.update { it.withLink(now) }
+            now == null
+        }
+        state.picking?.cancel()
         state.panel.value = WatchElsewherePanel.Over
+        coroutineContext.cancelChildren()
     }
 }
+
+/** Goes on when the panel closes, since a phone may already be on its way. */
+private fun PlayerRuntimeController.loadSubtitleForShare(film: SharedFilm, look: FilmShareLook, shares: FilmShare, player: SharePlayer) {
+    val addon = addonSubtitleToShare() ?: return
+    val state = watchElsewhere
+    state.subtitles = scope.launch {
+        val text = loadSubtitleToShare(addon)?.takeIf { addonSubtitleToShare()?.url == addon.url } ?: return@launch
+        val told = film.copy(tracks = film.tracks.copy(subtitle = text))
+        if (state.film === film) state.film = told
+        shares.retell(told, look, player)
+    }
+}
+
+private fun WatchElsewherePanel?.withLink(link: FilmShareLink): WatchElsewherePanel? = when (this) {
+    is WatchElsewherePanel.Open -> copy(link = link)
+    is WatchElsewherePanel.Copies -> copy(open = open.copy(link = link))
+    else -> this
+}
+
+/** Keeps the smaller copies up to date while more sources come in. The open list itself stands still. */
+private suspend fun PlayerRuntimeController.offerSmallerCopies() {
+    _uiState.map { it.sourceAllStreams }.distinctUntilChanged { a, b -> a === b }.collectLatest { streams ->
+        val copies = smallerCopies(streams)
+        watchElsewhere.panel.update { if (it is WatchElsewherePanel.Open) it.copy(copies = copies) else it }
+    }
+}
+
+private suspend fun PlayerRuntimeController.smallerCopies(streams: List<Stream>): List<SmallerCopy> {
+    val heard = _uiState.value.let { it.audioTracks.getOrNull(it.selectedAudioTrackIndex)?.language }
+    val tvBytes = watchElsewhere.film?.sizeBytes
+    return withContext(Dispatchers.Default) { SmallerCopies.among(streams, tvBytes, heard) }
+}
+
+internal fun PlayerRuntimeController.showSmallerCopies() =
+    watchElsewhere.panel.update { if (it is WatchElsewherePanel.Open) WatchElsewherePanel.Copies(it) else it }
+
+internal fun PlayerRuntimeController.leaveSmallerCopies() {
+    watchElsewhere.picking?.cancel()
+    watchElsewhere.panel.update { if (it is WatchElsewherePanel.Copies) it.open else it }
+}
+
+/** [copy] for the other device from now on, or the TV's own file for null. [pick] is how the panel and the phone page name it. */
+internal fun PlayerRuntimeController.pickCopy(copy: SmallerCopy?, pick: SharePick?) {
+    val state = watchElsewhere
+    val open = (state.panel.value as? WatchElsewherePanel.Copies)?.takeIf { it.opening == null }?.open ?: return
+    val film = state.film ?: return
+    val look = state.look ?: return
+    val shares = state.shares ?: return
+    if (pick?.key == open.link.pick?.key) return leaveSmallerCopies()
+    val season = currentSeason
+    val episode = currentEpisode
+    val resolver = directDebridResolver
+    state.panel.value = WatchElsewherePanel.Copies(open, opening = pick?.key.orEmpty())
+    state.picking?.cancel()
+    state.picking = scope.launch {
+        val known = pick == null || shares.hasOffered(pick.key)
+        val source = if (known) null else SmallerCopies.open(requireNotNull(copy).stream, season, episode, resolver)
+        val taken = (known || source != null) &&
+            shares.offer(film, look, pick, source, copy?.let { renewalOf(it.stream, season, episode, resolver) } ?: { null })
+        state.panel.update { shown ->
+            when {
+                shown !is WatchElsewherePanel.Copies -> shown
+                taken -> shown.open.copy(link = shares.share.value ?: shown.open.link)
+                else -> shown.copy(opening = null, failed = true)
+            }
+        }
+    }
+}
+
+/** Holds nothing of the player, which may be long gone. A web address stays the same, so there is nothing to ask for. */
+private fun renewalOf(stream: Stream, season: Int?, episode: Int?, resolver: DirectDebridResolver): () -> ShareSource? =
+    if (!stream.getStreamUrl().isNullOrBlank()) ({ null })
+    else ({ runBlocking { SmallerCopies.open(stream, season, episode, resolver, again = true) } })
 
 /** A film inside the box ends for the other device as soon as the player goes on to something else. */
 private fun PlayerRuntimeController.followForShare(shares: FilmShare, player: SharePlayer) {
@@ -137,7 +241,11 @@ internal fun PlayerRuntimeController.closeWatchElsewhere(stopSharing: Boolean = 
     val state = watchElsewhere
     if (state.panel.value == null) return
     state.opening?.cancel()
-    if (stopSharing) state.shares?.stop()
+    state.picking?.cancel()
+    if (stopSharing) {
+        state.subtitles?.cancel()
+        state.shares?.stop()
+    }
     state.panel.value = null
     val resume = state.resumeOnClose
     state.resumeOnClose = false
@@ -148,6 +256,8 @@ internal fun PlayerRuntimeController.closeWatchElsewhere(stopSharing: Boolean = 
 internal fun PlayerRuntimeController.leaveWatchElsewhere() {
     val state = watchElsewhere
     state.opening?.cancel()
+    state.picking?.cancel()
+    state.subtitles?.cancel()
     state.following?.cancel()
     state.panel.value = null
     val player = state.player ?: return

@@ -11,7 +11,7 @@
         <item quantity="one">%d device is watching</item>
         <item quantity="other">%d devices are watching</item>
     </plurals>
-    <string name="film_share_large">This file is large for Wi-Fi: %1$s. It may stop to load on the other device.</string>
+    <string name="film_share_large">This file is large for Wi-Fi: %1$s. It may buffer on the other device.</string>
     <string name="film_share_stay_open">This film must stay open on the TV.</string>
     <string name="film_share_refused">The service refused a second connection. Close the film on the TV and try again.</string>
     <string name="film_share_keep">Keep sharing</string>
