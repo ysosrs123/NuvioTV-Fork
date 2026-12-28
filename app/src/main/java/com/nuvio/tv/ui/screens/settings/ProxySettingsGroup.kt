@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -35,7 +36,9 @@ import com.nuvio.tv.core.network.ProxyInputProblem
 import com.nuvio.tv.core.network.ProxyKind
 import com.nuvio.tv.core.network.ProxyProblem
 import com.nuvio.tv.core.network.ProxySettings
+import com.nuvio.tv.core.network.canSaveProxy
 import com.nuvio.tv.core.network.proxyInputProblem
+import com.nuvio.tv.core.network.removesProxy
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.account.InputField
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -116,6 +119,12 @@ private fun ProxyServerDialog(current: ProxySettings, onDismiss: () -> Unit) {
 
     val save = save@{
         if (checking) return@save
+        if (removesProxy(host, current)) {
+            ArcProxy.remove()
+            password = ""
+            onDismiss()
+            return@save
+        }
         when (proxyInputProblem(host, port)) {
             ProxyInputProblem.HOST -> { problem = R.string.proxy_invalid_host; return@save }
             ProxyInputProblem.PORT -> { problem = R.string.proxy_invalid_port; return@save }
@@ -154,7 +163,7 @@ private fun ProxyServerDialog(current: ProxySettings, onDismiss: () -> Unit) {
         width = 680.dp
     ) {
         Column(
-            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = NuvioTheme.spacing.xs),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
         ) {
             SettingsActionRow(
@@ -218,7 +227,8 @@ private fun ProxyServerDialog(current: ProxySettings, onDismiss: () -> Unit) {
                         keyboardType = KeyboardType.Password,
                         isPassword = true,
                         imeAction = ImeAction.Done,
-                        onImeAction = { save() },
+                        // Only the button takes the proxy away: whoever empties the address to type another one may press Done here first.
+                        onImeAction = { if (removesProxy(host, current)) problem = R.string.proxy_invalid_host else save() },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -243,7 +253,7 @@ private fun ProxyServerDialog(current: ProxySettings, onDismiss: () -> Unit) {
                 ),
                 onClick = { save() },
                 primary = true,
-                enabled = !checking && host.isNotBlank() && port.isNotBlank()
+                enabled = !checking && canSaveProxy(host, port, current)
             )
         }
     }

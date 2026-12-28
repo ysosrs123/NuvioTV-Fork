@@ -16,9 +16,9 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
-/** Applies the stream proxy to a client: its route choice and, for an HTTP proxy, its sign-in. */
+/** Applies the stream proxy to a client: its route choice, its look-ups and, for an HTTP proxy, its sign-in. Its sockets have to come from one of Arc's own factories. */
 fun OkHttpClient.Builder.withStreamProxy(): OkHttpClient.Builder =
-    proxySelector(ArcProxy.selector).proxyAuthenticator(ArcProxy.authenticator)
+    proxySelector(ArcProxy.selector).proxyAuthenticator(ArcProxy.authenticator).dns(ArcProxy.dnsOver(IPv4FirstDns()))
 
 sealed interface ProxyCheckResult {
     data class Works(val ms: Long) : ProxyCheckResult
@@ -133,6 +133,9 @@ object ArcProxy {
         Log.i(TAG, "proxy=${if (cleaned.active) cleaned.kind.id else "off"}")
     }
 
+    /** Address, port and sign-in go together, and Arc is as it was before the first set-up. Empty values are saved, so that a backup knows of it. */
+    fun remove() = set(ProxySettings(), newPassword = "")
+
     fun setEnabled(enabled: Boolean) = set(_settings.value.copy(enabled = enabled), newPassword = null)
 
     /** The proxy problem seen at or after [sinceElapsedMs], for the player's error card. */
@@ -143,10 +146,21 @@ object ArcProxy {
     }
 
     /** Whether a request to [url] goes through the proxy now; home addresses and media servers go direct. */
-    fun routes(url: String): Boolean {
-        if (!_settings.value.active) return false
-        val host = runCatching { java.net.URI(url).host }.getOrNull() ?: return false
-        return !ProxyRoutes.goesDirect(host, ServerTrust::isServerHost)
+    fun routes(url: String): Boolean = ProxyRoutes.usesProxy(url, _settings.value, ServerTrust::isServerHost)
+
+    private val tunnel = ProxyTunnel(1, settings = { _settings.value }, password = ::savedPassword, onFailure = ::noteFailure, onReached = ::answered)
+
+    /** See [ProxyTunnel.dns]. Never without a socket factory of Arc's own: any other would really ask for the made-up address. */
+    internal fun dnsOver(usual: okhttp3.Dns): okhttp3.Dns = tunnel.dns(usual, ServerTrust::isServerHost)
+
+    /** For whoever watches the player's connections: OkHttp doesn't tell its proxy chooser when the proxy turns an https address down. */
+    fun connectFailed(error: IOException) {
+        if (_settings.value.active && ProxyFailures.classify(error) == ProxyProblem.NOT_OPENED) note(ProxyProblem.NOT_OPENED)
+    }
+
+    /** A connection through the proxy stands, so it can be reached after all. */
+    fun answered() {
+        if (lastProblem?.first == ProxyProblem.UNREACHABLE) lastProblem = null
     }
 
     fun note(problem: ProxyProblem) {

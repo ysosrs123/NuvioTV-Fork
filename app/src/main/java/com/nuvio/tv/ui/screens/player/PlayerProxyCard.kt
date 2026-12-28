@@ -31,6 +31,8 @@ internal fun proxyFailedCard(
             context.getString(R.string.player_error_card_proxy_unreachable, address)
         ProxyProblem.REJECTED -> R.string.player_error_card_proxy_rejected_title to
             context.getString(R.string.player_error_card_proxy_rejected, address)
+        ProxyProblem.NOT_OPENED -> R.string.player_error_card_proxy_rejected_title to
+            context.getString(R.string.player_error_stream_blocked).trim()
         ProxyProblem.MPV_SOCKS -> R.string.player_error_card_proxy_mpv_title to
             context.getString(R.string.player_error_card_proxy_mpv)
     }

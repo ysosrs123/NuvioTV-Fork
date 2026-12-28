@@ -69,6 +69,12 @@ fun proxyInputProblem(host: String, port: String): ProxyInputProblem? {
     return null
 }
 
+/** Saving an emptied address takes the proxy away. Without one there is nothing to take away: the field is only not filled in yet. */
+fun removesProxy(host: String, current: ProxySettings): Boolean = host.isBlank() && current.host.isNotEmpty()
+
+fun canSaveProxy(host: String, port: String, current: ProxySettings): Boolean =
+    removesProxy(host, current) || host.isNotBlank() && port.isNotBlank()
+
 /** Accepts a pasted address such as "socks5://nl.socks.example.net" or "[::1]" and keeps only the host. */
 fun normalisedProxyHost(raw: String): String =
     raw.trim().substringAfter("://").substringBefore('/').let { host ->
@@ -78,6 +84,18 @@ fun normalisedProxyHost(raw: String): String =
 /** Which hosts skip the proxy: this box, the home network and the viewer's own media servers. */
 object ProxyRoutes {
     private val LOCAL_SUFFIXES = listOf(".localhost", ".local", ".lan", ".home.arpa", ".internal", ".localdomain")
+
+    /**
+     * The one answer to "direct or through the proxy" for an address, whoever asks: the network client, MPV, the stats
+     * panel or an error card. The host is read as OkHttp reads it, because Java finds none in some that work all the
+     * same, such as one with an underscore. A web address nobody can read is never sent past the proxy.
+     */
+    fun usesProxy(url: String, settings: ProxySettings, isServerHost: (String) -> Boolean = { false }): Boolean {
+        if (!settings.active) return false
+        val address = url.trim()
+        address.toHttpUrlOrNull()?.let { return !goesDirect(it.host, isServerHost) }
+        return address.startsWith("http://", ignoreCase = true) || address.startsWith("https://", ignoreCase = true)
+    }
 
     fun goesDirect(rawHost: String?, isServerHost: (String) -> Boolean = { false }): Boolean {
         val host = rawHost?.trim()?.trimEnd('.')?.removePrefix("[")?.removeSuffix("]")?.lowercase(Locale.ROOT)
@@ -134,9 +152,24 @@ object ProxyCredentialScope {
         a.trim().removePrefix("[").removeSuffix("]").equals(b.trim().removePrefix("[").removeSuffix("]"), ignoreCase = true)
 }
 
-enum class ProxyProblem { UNREACHABLE, REJECTED, MPV_SOCKS }
+/** [NOT_OPENED]: the proxy is there, but doesn't open this address for anybody. */
+enum class ProxyProblem { UNREACHABLE, REJECTED, NOT_OPENED, MPV_SOCKS }
 
 object ProxyFailures {
+    internal const val NOT_OPENED = "the stream proxy doesn't open this address"
+
+    /** 5xx is the proxy speaking for the server behind it. */
+    private val REFUSED_CONNECT = Regex("unexpected response code for connect: 4\\d\\d")
+
+    /**
+     * A connection that was given up, not one that failed: the film was stopped or moved, or OkHttp tried two addresses
+     * side by side and the other one was quicker. A SOCKS proxy that waits for a silent server isn't at fault either.
+     */
+    fun endedOnPurpose(error: IOException): Boolean {
+        val text = error.message.orEmpty().lowercase(Locale.ROOT)
+        return "socket closed" in text || "socket is closed" in text || "canceled" in text || "read timed out" in text
+    }
+
     /**
      * What a failed connection says about the proxy, or null when the proxy answered and the source behind it
      * failed (the source's own card covers that).
@@ -144,6 +177,7 @@ object ProxyFailures {
     fun classify(error: Throwable): ProxyProblem? {
         val message = error.message.orEmpty().lowercase(Locale.ROOT)
         if ("authenticat" in message) return ProxyProblem.REJECTED
+        if (NOT_OPENED in message || REFUSED_CONNECT in message) return ProxyProblem.NOT_OPENED
         if (message.startsWith("socks") || "unexpected response code for connect" in message) return null
         return when (error) {
             is ConnectException, is SocketTimeoutException, is NoRouteToHostException, is UnknownHostException -> ProxyProblem.UNREACHABLE
@@ -162,8 +196,7 @@ internal class ArcProxySelector(
 ) : ProxySelector() {
     override fun select(uri: URI?): List<Proxy> {
         val proxy = settings().proxy() ?: return systemChoice(uri)
-        if (ProxyRoutes.goesDirect(uri?.host, isServerHost)) return DIRECT
-        return listOf(proxy)
+        return if (uri != null && ProxyRoutes.usesProxy(uri.toString(), settings(), isServerHost)) listOf(proxy) else DIRECT
     }
 
     private fun systemChoice(uri: URI?): List<Proxy> {
@@ -176,7 +209,7 @@ internal class ArcProxySelector(
             if (uri != null && sa != null && ioe != null) fallback?.takeIf { it !== this }?.connectFailed(uri, sa, ioe)
             return
         }
-        if (ioe != null) onFailure(ioe)
+        if (ioe != null && !ProxyFailures.endedOnPurpose(ioe)) onFailure(ioe)
     }
 
     private companion object {
@@ -208,11 +241,7 @@ internal class ArcProxyAuthenticator(
  * proxy a remote load is pointed at a closed local port, so it fails at once instead of going around the proxy.
  */
 fun mpvHttpProxyValue(settings: ProxySettings, password: String, url: String, isServerHost: (String) -> Boolean = { false }): String {
-    if (!settings.active) return ""
-    val scheme = url.trim().substringBefore("://", "").lowercase(Locale.ROOT)
-    if (scheme != "http" && scheme != "https") return ""
-    val host = url.trim().toHttpUrlOrNull()?.host
-    if (host != null && ProxyRoutes.goesDirect(host, isServerHost)) return ""
+    if (!ProxyRoutes.usesProxy(url, settings, isServerHost)) return ""
     if (settings.kind == ProxyKind.SOCKS5) return MPV_BLOCKED_PROXY
     val user = if (settings.hasUsername) "${encode(settings.username)}:${encode(password)}@" else ""
     return "http://$user${settings.address}"
