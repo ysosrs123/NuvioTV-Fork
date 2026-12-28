@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">The certificate of this subtitle\'s server isn\'t right, so Arc didn\'t load it.</string>
+    <string name="certificate_card_title">This server\'s certificate isn\'t right</string>
+    <string name="certificate_card_expired">It is out of date, so Arc didn\'t play from this server. Try another source.</string>
+    <string name="certificate_card_other_name">It belongs to another address, so Arc didn\'t play from this server. Try another source.</string>
+    <string name="certificate_card_unknown_issuer">Nobody your box knows has issued it, so Arc didn\'t play from this server. Try another source.</string>
+    <string name="certificate_card_needs_libmpv">You allowed this server, but this file needs the Libmpv player, and that one can\'t play from it. Try another source.</string>
+    <string name="certificate_card_clock_title">The clock of this box is wrong</string>
+    <string name="certificate_card_clock">It says %1$s, so Arc can\'t tell whether a server is the right one. Set the date and time in the settings of your box, then try again.</string>
+    <string name="certificate_question_source">Source</string>
+    <string name="certificate_question_expired">It is out of date.</string>
+    <string name="certificate_question_other_name">It belongs to another address.</string>
+    <string name="certificate_question_unknown_issuer">Nobody your box knows has issued it.</string>
+    <string name="certificate_question_risk">Arc can still play it. But then someone on the way could look in, or send you something else.</string>
+    <string name="certificate_question_remembers">Arc remembers your answer for %1$s. It asks again if the certificate changes, or if another server shows it.</string>
+    <string name="certificate_question_decline">Don\'t play</string>
+    <string name="certificate_question_play">Play anyway</string>
+    <string name="certificate_question_details">Details</string>
+    <string name="certificate_details_hint">For checking with the server\'s owner</string>
+    <string name="certificate_details_server">Server</string>
+    <string name="certificate_details_issued_to">Issued to</string>
+    <string name="certificate_details_issued_by">Issued by</string>
+    <string name="certificate_details_valid">Valid</string>
+    <string name="certificate_details_from_to">%1$s to %2$s</string>
+    <string name="certificate_details_fingerprint">Fingerprint</string>
+    <string name="certificate_details_back">Back</string>
+    <string name="certificate_pin_heading">%1$s\'s PIN is needed to play from this server</string>
+    <string name="certificate_allowed_title">Allowed servers</string>
+    <string name="certificate_allowed_hint">Arc plays from these although their certificate isn\'t right</string>
+    <string name="certificate_allowed_expired">Allowed on %1$s, certificate out of date</string>
+    <string name="certificate_allowed_other_name">Allowed on %1$s, certificate of another address</string>
+    <string name="certificate_allowed_unknown_issuer">Allowed on %1$s, issuer unknown</string>
+    <string name="certificate_allowed_forget">Forget</string>
+    <string name="licenses_attributions_issuers_title">Mozilla\'s list of certificate issuers</string>
+    <string name="licenses_attributions_issuers_body">Arc uses it to check the servers films come from when your box doesn\'t know an issuer. The list comes from Mozilla, converted by the curl project, and is licensed under the Mozilla Public License 2.0.</string>
+</resources>
