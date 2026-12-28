@@ -1,5 +1,6 @@
 package com.nuvio.tv
 
+import androidx.navigation.navOptions
 import com.nuvio.tv.ui.navigation.Screen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -111,5 +112,17 @@ class MainScreenHandoverTest {
     @Test
     fun `the same id of another type is a different page`() {
         assertFalse(detailLinkAlreadyShown(Screen.Detail.route, "tt0133093", "series", "tt0133093", "movie"))
+    }
+
+    @Test
+    fun `a link over an open film closes its player`() {
+        val options = navOptions { closePlayer(open = true) }
+        assertEquals(Screen.Player.route, options.popUpToRoute)
+        assertTrue(options.isPopUpToInclusive())
+    }
+
+    @Test
+    fun `a link without a film open closes nothing`() {
+        assertEquals(null, navOptions { closePlayer(open = false) }.popUpToRoute)
     }
 }

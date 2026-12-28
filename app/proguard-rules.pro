@@ -40,6 +40,9 @@
 -keepclassmembers class com.nuvio.tv.core.network.ServerTrust$PinningTrustManager {
     public java.util.List checkServerTrusted(java.security.cert.X509Certificate[], java.lang.String, java.lang.String);
 }
+-keepclassmembers class com.nuvio.tv.core.network.StreamTrustManager {
+    public java.util.List checkServerTrusted(java.security.cert.X509Certificate[], java.lang.String, java.lang.String);
+}
 
 # ── Data classes (DTOs) ────────────────────────────────────────────────────────
 # Keep all DTO classes used with Moshi/Retrofit

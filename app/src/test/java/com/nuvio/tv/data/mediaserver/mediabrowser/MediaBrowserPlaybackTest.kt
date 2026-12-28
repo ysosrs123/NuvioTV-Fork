@@ -5,6 +5,7 @@ import com.nuvio.tv.data.mediaserver.emby.EmbyProvider
 import com.nuvio.tv.data.mediaserver.jellyfin.JellyfinProvider
 import com.nuvio.tv.data.mediaserver.ServerException
 import com.nuvio.tv.data.mediaserver.ServerFailure
+import com.nuvio.tv.data.mediaserver.forLog
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.data.mediaserver.ServerPlayMethod
 import com.nuvio.tv.data.mediaserver.ServerPlaybackRequest
@@ -136,6 +137,7 @@ class MediaBrowserPlaybackTest {
             jellyfin.playbackSession(session, request, info("""{"Id": "ms1"}"""), "d1")
         }
         assertEquals(ServerFailure.UNSUPPORTED, unsupported.failure)
+        assertEquals("no file or converted stream offered", unsupported.code)
     }
 
     @Test
@@ -149,6 +151,14 @@ class MediaBrowserPlaybackTest {
             assertEquals(ServerFailure.UNSUPPORTED, refusal(provider, "NoCompatibleStream"))
             assertEquals(ServerFailure.FORBIDDEN, refusal(provider, "NotAllowed"))
         }
+    }
+
+    @Test
+    fun keepsTheServersReasonForARefusal() {
+        val refused = assertThrows(ServerException::class.java) {
+            emby.playbackSession(session, request, json.decodeFromString(PlaybackInfoResult.serializer(), """{"ErrorCode": "NoCompatibleStream"}"""), "d1")
+        }
+        assertEquals("UNSUPPORTED NoCompatibleStream", refused.forLog())
     }
 
     private val embySession = ServerSession(

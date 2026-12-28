@@ -1,5 +1,14 @@
 package com.nuvio.tv.core.party
 
+import com.nuvio.tv.ui.screens.player.PartyPlayerBridge
+import com.nuvio.tv.ui.screens.player.PlayerRuntimeController
+import com.nuvio.tv.ui.screens.player.PlayerViewModel
+import com.nuvio.tv.ui.screens.player.PostPlayRecommendationController
+import com.nuvio.tv.ui.screens.player.leaveNowReleaseAfterReturn
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -766,6 +775,127 @@ class PartySessionTest {
         sim.advance(3_000)
         assertEquals(friend.session.roomKey, typed.transport!!.access.key)
         assertEquals(friend.id, typed.state.members.single { it.isHost }.id)
+    }
+
+    /** Back in the player, through the app's own way out: it is stopped at once, and its page goes only after a fade. [mpv] is released in place. */
+    private fun Device.pressesBack(told: Boolean = true, mpv: Boolean = false) {
+        val closing = player!!
+        val controller = mockk<PlayerRuntimeController>(relaxed = true)
+        val bridge = PartyPlayerBridge(controller, mockk(relaxed = true)).also { it.onLeaving = { session.detachPlayer(closing) } }
+        PlayerRuntimeController::class.java.getDeclaredField("partyBridge").apply { isAccessible = true }.set(controller, bridge.takeIf { told })
+        mockkStatic("com.nuvio.tv.ui.screens.player.PlayerExitAfterReturnKt")
+        try {
+            every { controller.leaveNowReleaseAfterReturn() } answers { if (!mpv) closing.pause(); !mpv }
+            every { controller.stopAndRelease() } answers { closing.pause() }
+            every { controller.stopAndReleaseAfterReturn() } answers { callOriginal() }
+            controller.stopAndReleaseAfterReturn()
+        } finally {
+            unmockkStatic("com.nuvio.tv.ui.screens.player.PlayerExitAfterReturnKt")
+        }
+        assertFalse(closing.wantsToPlay)
+        repeat(2) { sim.advance(100) }
+        session.detachPlayer(closing)
+        player = null
+    }
+
+    @Test
+    fun `a guest who closes the player stops nobody`() {
+        for (mpv in listOf(false, true)) {
+            val sim = Sim()
+            val (host, guest, _) = party(sim)
+            sim.advance(20_000)
+            val hostPlayer = host.player!!
+            assertTrue(hostPlayer.wantsToPlay)
+            val before = hostPlayer.positionMs
+            guest.pressesBack(mpv = mpv)
+            repeat(100) { sim.advance(100); assertTrue("mpv=$mpv", hostPlayer.wantsToPlay) }
+            assertTrue(hostPlayer.positionMs - before >= 10_000)
+            assertNull(host.state.hold)
+        }
+    }
+
+    @Test
+    fun `unless the party is told first the stop counts as a pause for everybody`() {
+        val sim = Sim()
+        val (host, guest, _) = party(sim)
+        sim.advance(20_000)
+        guest.pressesBack(told = false)
+        sim.advance(2_000)
+        assertFalse(host.player!!.wantsToPlay)
+    }
+
+    /** The film is over here and the next one follows, through the app's own way there. */
+    private fun Device.goesOnToTheNext(told: Boolean = true) {
+        val ending = player!!
+        val bridge = PartyPlayerBridge(mockk(relaxed = true), mockk(relaxed = true)).also { it.onLeaving = { session.detachPlayer(ending) } }
+        val controller = mockk<PlayerRuntimeController>(relaxed = true) {
+            every { partyBridge } returns bridge.takeIf { told }
+            every { stopAndRelease() } answers { ending.pause() }
+        }
+        val page = mockk<PlayerViewModel>(relaxed = true) { every { stopAndRelease() } answers { callOriginal() } }
+        for ((name, value) in listOf("controller" to controller, "postPlayRecommendationController" to mockk<PostPlayRecommendationController>(relaxed = true)))
+            PlayerViewModel::class.java.getDeclaredField(name).apply { isAccessible = true }.set(page, value)
+        page.stopAndRelease()
+        assertFalse(ending.wantsToPlay)
+        repeat(2) { sim.advance(100) }
+        session.detachPlayer(ending)
+        player = null
+    }
+
+    /** The guest's copy is 3 s shorter than the host's. */
+    private fun endsEarlier(told: Boolean): FakePlayer {
+        val sim = Sim()
+        val (host, guest, guestPlayer) = party(sim)
+        sim.advance(20_000)
+        val hostPlayer = host.player!!
+        hostPlayer.durationMs = hostPlayer.positionMs + 60_000
+        guestPlayer.durationMs = hostPlayer.durationMs - 3_000
+        sim.advance(57_000)
+        assertTrue(hostPlayer.wantsToPlay)
+        guest.goesOnToTheNext(told)
+        sim.advance(2_000)
+        return hostPlayer
+    }
+
+    @Test
+    fun `a guest whose episode ends first leaves the others their last seconds`() {
+        assertTrue(endsEarlier(told = true).wantsToPlay)
+    }
+
+    @Test
+    fun `unless the party is told first the end of a guest's episode pauses everybody`() {
+        assertFalse(endsEarlier(told = false).wantsToPlay)
+    }
+
+    @Test
+    fun `a guest who goes on in another app is away before his player stops`() {
+        val launch = java.io.File("src/main/java/com/nuvio/tv/ui/screens/player/PlayerViewModel.kt").readText().substringAfter("fun launchInExternalPlayer(")
+        val away = launch.indexOf("hostsParty == false) controller.pausedFromOutside = true")
+        assertTrue(away in 0 until launch.indexOf("controller.stopAndRelease()"))
+    }
+
+    @Test
+    fun `a guest's own press on pause is still everybody's`() {
+        val sim = Sim()
+        val (host, _, guestPlayer) = party(sim)
+        sim.advance(20_000)
+        guestPlayer.pause()
+        sim.advance(2_000)
+        assertFalse(host.player!!.wantsToPlay)
+    }
+
+    @Test
+    fun `a host who closes a film stops it for everybody, as before`() {
+        for (told in listOf(true, false)) {
+            val sim = Sim()
+            val (host, _, guestPlayer) = party(sim)
+            sim.advance(20_000)
+            assertTrue(guestPlayer.wantsToPlay)
+            host.pressesBack(told = told)
+            sim.advance(5_000)
+            assertFalse("told=$told", guestPlayer.wantsToPlay)
+            assertEquals(PartyRole.HOST, host.state.role)
+        }
     }
 
     @Test

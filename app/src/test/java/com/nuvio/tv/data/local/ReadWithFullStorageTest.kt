@@ -127,7 +127,7 @@ class ReadWithFullStorageTest {
         val state = mockk<ProfileSettingsSyncStateStore> { every { accountReads } returns MutableStateFlow(0) }
         val choice = StreamChoiceSettingsDataStore(factory, profiles)
         val rules = tracked(
-            StreamRulesRepository(choice, playerSettings(), DebridSettingsDataStore(factory, profiles), device, profiles, account, state, mockk()), "scope"
+            StreamRulesRepository(choice, playerSettings(), DebridSettingsDataStore(factory, profiles), device, profiles, account, state, mockk(), mockk()), "scope"
         )
         kotlinx.coroutines.delay(300)
         problem = null

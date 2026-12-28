@@ -71,6 +71,8 @@ class DeviceUiMigrationTest {
     }
 
     @Test fun `the quality hold key decodes and is absent by default`() {
+        assertEquals(false, DeviceUiPreferenceCodec.decode(emptyPreferences()).smallerText)
+        assertEquals(true, DeviceUiPreferenceCodec.decode(mutablePreferencesOf(DeviceUiPreferenceCodec.smallerText to true)).smallerText)
         assertEquals(null, DeviceUiPreferenceCodec.decode(emptyPreferences()).qualityHoldKey)
         val p = mutablePreferencesOf(DeviceUiPreferenceCodec.qualityHold to "2:1697:box")
         assertEquals("2:1697:box", DeviceUiPreferenceCodec.decode(p).qualityHoldKey)

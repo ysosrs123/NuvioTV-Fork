@@ -38,6 +38,28 @@ class FormatCheckClipLoopTest {
     }
 
     @Test
+    fun `a clip that stands at its end without reporting it goes back to its start`() {
+        val hold = FormatCheckClipLoop.EndHold()
+        assertFalse(hold.restarts(true, true, remainingMs = 0, pictureShown = true, nowMs = 1_000))
+        assertFalse(hold.restarts(true, true, remainingMs = 0, pictureShown = true, nowMs = 1_500))
+        assertTrue(hold.restarts(true, true, remainingMs = 0, pictureShown = true, nowMs = 1_700))
+        assertFalse(hold.restarts(true, true, remainingMs = 0, pictureShown = true, nowMs = 1_800))
+    }
+
+    @Test
+    fun `a film, a paused clip and a clip in the middle are never sent back`() {
+        val hold = FormatCheckClipLoop.EndHold()
+        for (now in 0L..5_000L step 500L) {
+            assertFalse(hold.restarts(false, true, remainingMs = 0, pictureShown = true, nowMs = now))
+            assertFalse(hold.restarts(true, false, remainingMs = 0, pictureShown = true, nowMs = now))
+            assertFalse(hold.restarts(true, true, remainingMs = 20_000, pictureShown = true, nowMs = now))
+        }
+        assertFalse(hold.restarts(true, true, remainingMs = 100, pictureShown = true, nowMs = 6_000))
+        assertFalse(hold.restarts(true, true, remainingMs = 60_000, pictureShown = true, nowMs = 6_900))
+        assertFalse(hold.restarts(true, true, remainingMs = 100, pictureShown = true, nowMs = 7_000))
+    }
+
+    @Test
     fun `a server whose own thread cannot start says so`() {
         val folder = java.nio.file.Files.createTempDirectory("clips").toFile()
         val server = LocalClipServer(folder) { _, _ -> throw OutOfMemoryError("pthread_create failed") }
