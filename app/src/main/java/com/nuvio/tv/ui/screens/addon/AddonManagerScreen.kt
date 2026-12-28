@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.addon
 
+import android.view.KeyEvent
 import com.nuvio.tv.ui.components.dialogButtons
 import com.nuvio.tv.ui.v2.components.arcInset
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
@@ -62,6 +63,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -78,6 +81,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
@@ -86,6 +90,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -196,6 +201,22 @@ internal fun resolveSurvivingPostDeleteAddonUrl(
     return surviving[fallbackIndex].baseUrl
 }
 
+internal enum class AddressFieldExit { FIELD, DOWN, INSTALL }
+
+/**
+ * Where an arrow key leaves the address field to. While the keyboard is open it takes the arrows itself, so one that
+ * arrives here means it was closed, and the viewer wants to go on. Install stands after the field, so to its left where the
+ * page is [mirrored]. While the cursor can still move that way
+ * ([cursorMoves]), the arrow is its own.
+ */
+internal fun addressFieldLeaves(keyCode: Int, action: Int, cursorMoves: Boolean, mirrored: Boolean): AddressFieldExit? = when {
+    action != KeyEvent.ACTION_DOWN -> null
+    keyCode == KeyEvent.KEYCODE_DPAD_UP -> AddressFieldExit.FIELD
+    keyCode == KeyEvent.KEYCODE_DPAD_DOWN -> AddressFieldExit.DOWN
+    keyCode == (if (mirrored) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT) && !cursorMoves -> AddressFieldExit.INSTALL
+    else -> null
+}
+
 @OptIn(ExperimentalTvMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun AddonManagerScreen(
@@ -232,6 +253,7 @@ fun AddonManagerScreen(
     val webConfigMode = viewModel.webConfigMode(experienceMode ?: ExperienceMode.ADVANCED)
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
     val lifecycleOwner = LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
     val surfaceFocusRequester = remember { FocusRequester() }
@@ -540,11 +562,17 @@ fun AddonManagerScreen(
                                     shape = ClickableSurfaceDefaults.shape(settingsItemShape(NuvioTheme.radii.md)),
                                     scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
                                 ) {
+                                    val url = uiState.installUrl
+                                    var typed by remember { mutableStateOf(TextFieldValue(url, TextRange(url.length))) }
+                                    val address = typed.copy(text = url)
                                     Box(modifier = Modifier.padding(NuvioTheme.spacing.md)) {
                                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                             BasicTextField(
-                                                value = uiState.installUrl,
-                                                onValueChange = viewModel::onInstallUrlChange,
+                                                value = address,
+                                                onValueChange = { next ->
+                                                    typed = next
+                                                    if (next.text != url) viewModel.onInstallUrlChange(next.text)
+                                                },
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .focusRequester(textFieldFocusRequester)
@@ -552,6 +580,15 @@ fun AddonManagerScreen(
                                                         if (!it.isFocused && isEditing) {
                                                             isEditing = false
                                                             keyboardController?.hide()
+                                                        }
+                                                    }
+                                                    .onPreviewKeyEvent { event ->
+                                                        val native = event.nativeKeyEvent
+                                                        when (addressFieldLeaves(native.keyCode, native.action, com.nuvio.tv.ui.screens.account.cursorMoves(native, address), mirrored)) {
+                                                            AddressFieldExit.FIELD -> { surfaceFocusRequester.requestFocus(); true }
+                                                            AddressFieldExit.DOWN -> focusManager.moveFocus(FocusDirection.Down)
+                                                            AddressFieldExit.INSTALL -> { installButtonFocusRequester.requestFocus(); true }
+                                                            null -> false
                                                         }
                                                     },
                                                 singleLine = true,
@@ -868,15 +905,15 @@ fun AddonManagerScreen(
                     modifier = Modifier.dialogButtons().fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md, Alignment.End)
                 ) {
-                    Button(
+                    SettingsDialogActionButton(
+                        text = stringResource(R.string.addon_delete_no),
                         onClick = dismissDeleteDialog,
                         modifier = Modifier
                             .focusRequester(deleteDialogFocusRequester)
                             .semantics { role = Role.Button }
-                    ) {
-                        Text(stringResource(R.string.addon_delete_no))
-                    }
-                    Button(
+                    )
+                    SettingsDialogActionButton(
+                        text = stringResource(R.string.addon_delete_yes),
                         onClick = {
                             val currentAddons = uiState.installedAddons
                             val deletedIndex = currentAddons.indexOfFirst { it.baseUrl == addonUrl }
@@ -889,10 +926,9 @@ fun AddonManagerScreen(
                             viewModel.removeAddon(addonUrl)
                             addonUrlPendingDeletion = null
                         },
-                        modifier = Modifier.semantics { role = Role.Button }
-                    ) {
-                        Text(stringResource(R.string.addon_delete_yes))
-                    }
+                        modifier = Modifier.semantics { role = Role.Button },
+                        destructive = true
+                    )
                 }
             }
         }
@@ -1604,7 +1640,7 @@ private fun AddonCardContent(
                     Button(
                         onClick = onRemove,
                         enabled = actionsEnabled && !isMoving,
-                        modifier = removeButtonModifier.semantics { role = Role.Button }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(settingsItemShape(NuvioTheme.radii.md), focusedScale = 1.1f) }),
+                        modifier = removeButtonModifier.semantics { role = Role.Button }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(settingsItemShape(NuvioTheme.radii.md), focusedScale = if (actionsEnabled && !isMoving) 1.1f else 1f) }),
                         colors = ButtonDefaults.colors(
                             containerColor = settingsItemColor(NuvioTheme.colors.BackgroundCard),
                             contentColor = NuvioTheme.colors.TextSecondary,
@@ -1706,7 +1742,7 @@ private fun AddonReorderButton(
     Button(
         onClick = if (isMoving) onConfirmMove else onStartMove,
         enabled = isMoving || canMove,
-        modifier = Modifier.semantics { role = Role.Button }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(settingsItemShape(NuvioTheme.radii.md), focusedScale = 1.1f) }),
+        modifier = Modifier.semantics { role = Role.Button }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(settingsItemShape(NuvioTheme.radii.md), focusedScale = if (isMoving || canMove) 1.1f else 1f) }),
         colors = ButtonDefaults.colors(
             containerColor = if (isMoving) NuvioTheme.colors.Secondary else settingsItemColor(NuvioTheme.colors.BackgroundCard),
             contentColor = if (isMoving) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextSecondary,

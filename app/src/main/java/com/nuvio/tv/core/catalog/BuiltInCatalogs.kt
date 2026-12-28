@@ -120,6 +120,9 @@ class BuiltInCatalogs @Inject constructor(
         )
         private const val ASK_KEY_PREFIX = AskCatalogProvider.ADDON_ID + "_"
 
+        /** Rows that keep the place the viewer gave them while add-on rows follow the add-on's order. */
+        fun movesFreely(key: String): Boolean = key.startsWith("collection_") || isBuiltInKey(key)
+
         fun isBuiltInKey(key: String): Boolean =
             key.startsWith(ADDON_ID_PREFIX) || key.startsWith(BASE_PREFIX) || key.startsWith(ASK_KEY_PREFIX) || key in ownKeys
 

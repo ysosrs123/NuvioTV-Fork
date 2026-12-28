@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.collection
 
 import com.nuvio.tv.ui.components.dialogButtons
+import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
 import com.nuvio.tv.ui.v2.components.ArcOwnSurface
 import com.nuvio.tv.ui.v2.components.ArcOwnButton
 import androidx.activity.compose.BackHandler
@@ -62,7 +63,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Border
-import com.nuvio.tv.ui.light.Button
 import com.nuvio.tv.ui.light.ButtonDefaults
 import com.nuvio.tv.ui.light.Card
 import com.nuvio.tv.ui.light.CardDefaults
@@ -293,24 +293,23 @@ internal fun UnsavedChangesDialog(
             modifier = Modifier.dialogButtons().fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md, Alignment.End)
         ) {
-            Button(
+            SettingsDialogActionButton(
+                text = stringResource(R.string.collections_cancel),
                 onClick = onDiscard,
                 enabled = !isSaving,
                 modifier = (if (canSave) Modifier else Modifier.focusRequester(primaryFocusRequester))
                     .semantics { role = Role.Button }
-            ) {
-                Text(stringResource(R.string.collections_cancel))
-            }
+            )
             if (canSave) {
-                Button(
+                SettingsDialogActionButton(
+                    text = stringResource(R.string.collections_editor_save),
                     onClick = onSave,
                     enabled = !isSaving,
                     modifier = Modifier
                         .focusRequester(primaryFocusRequester)
-                        .semantics { role = Role.Button }
-                ) {
-                    Text(stringResource(R.string.collections_editor_save))
-                }
+                        .semantics { role = Role.Button },
+                    primary = true
+                )
             }
         }
     }

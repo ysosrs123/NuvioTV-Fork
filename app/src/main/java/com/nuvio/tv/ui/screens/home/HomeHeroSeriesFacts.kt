@@ -130,14 +130,17 @@ internal fun HeroPreview.withSeriesFacts(facts: HeroSeriesFacts?): HeroPreview {
 private const val HERO_SERIES_FACTS_MAX = 48
 private const val HERO_SERIES_FACTS_TIMEOUT_MS = 6_000L
 
-private fun HomeViewModel.cachedHeroSeriesFacts(ref: HeroSeriesRef): HeroSeriesFacts? {
-    val types = listOf(ref.contentType, "series", "tv").distinct()
-    synchronized(cwMetaCache) {
-        types.firstNotNullOfOrNull { cwMetaCache["$it:${ref.contentId}"] }
-    }?.let { return it.toHeroSeriesFacts(ref.season, ref.episode) }
-    return types.firstNotNullOfOrNull { type -> metaRepository.getCachedMeta(type, ref.contentId) }
-        ?.toHeroSeriesFacts(ref.season, ref.episode)
-}
+/** Off the main thread: building Continue watching holds the same lock. */
+private suspend fun HomeViewModel.cachedHeroSeriesFacts(ref: HeroSeriesRef): HeroSeriesFacts? =
+    withContext(Dispatchers.Default) {
+        val types = listOf(ref.contentType, "series", "tv").distinct()
+        val saved = synchronized(cwMetaCache) {
+            types.firstNotNullOfOrNull { cwMetaCache["$it:${ref.contentId}"] }
+        }
+        saved?.toHeroSeriesFacts(ref.season, ref.episode)
+            ?: types.firstNotNullOfOrNull { type -> metaRepository.getCachedMeta(type, ref.contentId) }
+                ?.toHeroSeriesFacts(ref.season, ref.episode)
+    }
 
 private fun HomeViewModel.publishHeroSeriesFacts(ref: HeroSeriesRef, facts: HeroSeriesFacts) {
     _heroSeriesFacts.update { current ->
@@ -189,11 +192,10 @@ private const val HERO_SERIES_FACTS_WARM_DELAY_MS = 1_500L
  */
 internal fun HomeViewModel.onSeriesHeroSettledPipeline(ref: HeroSeriesRef) {
     if (ref.key in _heroSeriesFacts.value) return
-    cachedHeroSeriesFacts(ref)?.let {
-        publishHeroSeriesFacts(ref, it)
-        return
+    viewModelScope.launch {
+        val cached = cachedHeroSeriesFacts(ref)
+        if (cached != null) publishHeroSeriesFacts(ref, cached) else requestHeroSeriesFacts(ref, gate = null)
     }
-    requestHeroSeriesFacts(ref, gate = null)
 }
 
 /**

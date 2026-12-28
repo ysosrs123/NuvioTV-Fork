@@ -580,6 +580,7 @@ internal fun HeroContentSection(
     heroLogoUrl: String? = null,
     detailButtonLabels: DetailButtonLabels = DetailButtonLabels.ALWAYS,
     textHeld: Boolean = false,
+    textMayGrow: Boolean = false,
     ratingsExpected: Boolean = false,
     opening: HeroOpening = remember(meta.id, meta.apiType) { HeroOpening() },
     atPageTop: () -> Boolean = { true },
@@ -733,7 +734,7 @@ internal fun HeroContentSection(
     val textPlan = rememberHeroTextPlan(
         opening = opening,
         description = meta.description ?: heightText.orEmpty(),
-        textHeld = textHeld,
+        textHeld = textHeld || textMayGrow,
         // A logo can still take the place of a short text title.
         titleHeight = when {
             shouldShowLogo -> HERO_LOGO_HEIGHT
@@ -1540,7 +1541,7 @@ internal fun PlayButton(
                 false
             }
             .focusProperties { up = FocusRequester.Cancel }
-            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(RoundedCornerShape(NuvioTheme.spacing.xxl)) })
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(RoundedCornerShape(NuvioTheme.spacing.xxl), focusedScale = if (enabled) 1.1f else 1f) })
             .then(
                 if (text == null) {
                     Modifier.semantics { this.contentDescription = playFallbackLabel }
@@ -1696,7 +1697,7 @@ private fun ActionIconButtonPainter(
                 if (state.isFocused) onFocused()
             }
             .focusProperties { up = FocusRequester.Cancel }
-            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(CircleShape) }),
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(CircleShape, focusedScale = if (enabled) 1.1f else 1f) }),
         scale = if (isV2) IconButtonDefaults.scale(focusedScale = 1f) else IconButtonDefaults.scale(),
         colors = originalActionColours(),
         border = originalActionBorder(CircleShape),
@@ -1800,7 +1801,7 @@ private fun ActionIconButton(
                 false
             }
             .focusProperties { up = FocusRequester.Cancel }
-            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(CircleShape) })
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(CircleShape, focusedScale = if (enabled) 1.1f else 1f) })
             .semantics {
                 if (toggleable) {
                     role = Role.Checkbox
@@ -2260,7 +2261,9 @@ private fun V2RatingIconAction(rating: Double?, onClick: () -> Unit, onFocused: 
         label, onClick, onFocused, true, null,
         iconOnly = true,
         description = "${stringResource(R.string.rating_your_rating)}, $value",
-        modifier = Modifier.focusProperties { up = FocusRequester.Cancel }
+        modifier = Modifier.focusProperties { up = FocusRequester.Cancel },
+        selectedFill = if (rating != null) NuvioTheme.colors.Secondary else null,
+        selectedContent = NuvioTheme.colors.OnSecondary
     ) {
         Icon(
             imageVector = if (rating != null) Icons.Rounded.Star else Icons.Rounded.StarOutline,

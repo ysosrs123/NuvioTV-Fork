@@ -389,7 +389,7 @@ class MetaDetailsViewModel @Inject constructor(
             val capMs = playerSettingsDataStore.playerSettings.first().eagerReadyCapMs()
             prefetchSelectionSupplier.prepareFor(
                 com.nuvio.tv.core.streamrules.TitleRef.of(type, contentId, videoId, season, episode,
-                    _uiState.value.meta?.genres, _uiState.value.meta?.resolveContentLanguage())
+                    _uiState.value.meta?.genres, _uiState.value.meta?.resolveContentLanguage(), _uiState.value.meta?.name)
             )
             val rankHero: suspend (List<com.nuvio.tv.domain.model.AddonStreams>, Boolean) -> com.nuvio.tv.core.player.PrefetchedSelection? =
                 { groups, keep ->
@@ -405,7 +405,8 @@ class MetaDetailsViewModel @Inject constructor(
                         originalLanguage = _uiState.value.meta?.resolveContentLanguage(),
                         genres = _uiState.value.meta?.genres,
                         episodes = _uiState.value.meta?.videos,
-                        keepLine = keep
+                        keepLine = keep,
+                        name = _uiState.value.meta?.name
                     )
                 }
             var rankedWithoutPlugins = keepLine
@@ -662,8 +663,8 @@ class MetaDetailsViewModel @Inject constructor(
             val known = facts.copy(released = facts.released ?: saved?.released, imdbId = facts.imdbId ?: saved?.imdbId)
                 .toMeta(itemId, itemType, homeDescription, logo = null)
             val tmdbSettings = tmdbSettingsDataStore.settings.first()
-            val shown = cachedEnrichmentFor(known, tmdbSettings)
-                ?.let { mergeEnrichment(known, it, tmdbSettings, isSeriesLikeType(known.apiType)) } ?: known
+            val inMemory = cachedEnrichmentFor(known, tmdbSettings)
+            val shown = inMemory?.let { mergeEnrichment(known, it, tmdbSettings, isSeriesLikeType(known.apiType)) } ?: known
             val inLibrary = kotlinx.coroutines.withTimeoutOrNull(OPENING_LIBRARY_WAIT_MS) {
                 libraryRepository.isInLibraryOrAlias(itemId, itemType, navigationAlias()).first()
             }
@@ -671,6 +672,7 @@ class MetaDetailsViewModel @Inject constructor(
                 it.whileOpening {
                     copy(
                         opening = shown,
+                        openingTextMayGrow = tmdbSettings.enabled && tmdbSettings.useBasicInfo && inMemory == null && !isServerItem,
                         heroSourceRow = sourceRow,
                         detailButtonLabels = labels,
                         showFullReleaseDate = fullDate,

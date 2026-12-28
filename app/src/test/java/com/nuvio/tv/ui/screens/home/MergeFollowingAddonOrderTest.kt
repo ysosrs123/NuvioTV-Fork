@@ -20,6 +20,14 @@ class MergeFollowingAddonOrderTest {
     }
 
     @Test
+    fun scoutRowsStayOnTopWhileAddonRowsKeepManifestOrder() {
+        val scout = listOf("builtin.scout_movie_picked", "builtin.scout_movie_new")
+        assertTrue(scout.all(com.nuvio.tv.core.catalog.BuiltInCatalogs::movesFreely))
+        val merged = mergeFollowingAddonOrder(listOf(scout[0], "b1", "a1"), listOf("a1", "a2", "b1"), scout)
+        assertEquals(listOf(scout[0], "a1", "a2", "b1", scout[1]), merged)
+    }
+
+    @Test
     fun thousandsOfCataloguesStayQuick() {
         val defaultOrder = List(5_000) { "addon_$it" }
         val saved = defaultOrder.reversed()

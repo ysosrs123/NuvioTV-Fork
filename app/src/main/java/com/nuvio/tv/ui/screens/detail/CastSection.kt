@@ -6,6 +6,8 @@ import com.nuvio.tv.ui.components.LocalCardDepthStyle
 import com.nuvio.tv.ui.components.nuvioCardDepth
 import com.nuvio.tv.ui.util.contentTextDirection
 import com.nuvio.tv.ui.util.toAbsoluteAlignment
+import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -470,6 +472,7 @@ private fun CastMemberItem(
     }
 
     var isFocused by remember { mutableStateOf(false) }
+    val isV2 = LocalV2Appearance.current != null
     val cardDepthStyle = LocalCardDepthStyle.current
     val labelAreaHeight = remember(density, nameStyle, characterStyle) {
         with(density) {
@@ -496,6 +499,7 @@ private fun CastMemberItem(
             modifier = modifier
                 .size(cardSize)
                 .align(Alignment.Start)
+                .nuvioV2Focus(isFocused, CircleShape)
                 .onFocusChanged { state ->
                     isFocused = state.isFocused
                     if (state.isFocused) onFocused()
@@ -512,11 +516,12 @@ private fun CastMemberItem(
                 focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent
             ),
             border = CardDefaults.border(
-                focusedBorder = Border(
+                focusedBorder = if (isV2) Border.None else Border(
                     border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                     shape = CircleShape
                 )
-            )
+            ),
+            scale = CardDefaults.scale(focusedScale = if (isV2) 1f else 1.1f)
         ) {
             Box(
                 modifier = Modifier

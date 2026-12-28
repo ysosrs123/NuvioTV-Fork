@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.collection
 
 import com.nuvio.tv.ui.components.dialogButtons
+import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
 import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.ui.v2.components.ArcOwnButton
 import android.os.Build
@@ -401,7 +402,8 @@ fun CollectionManagementScreen(
                 modifier = Modifier.dialogButtons().fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md, Alignment.End)
             ) {
-                Button(
+                SettingsDialogActionButton(
+                    text = stringResource(R.string.collections_cancel),
                     onClick = {
                         collectionToDelete = null
                         pendingFocusTarget = "delete:${collection.id}"
@@ -409,10 +411,9 @@ fun CollectionManagementScreen(
                     modifier = Modifier
                         .focusRequester(deleteDialogFocusRequester)
                         .semantics { role = Role.Button }
-                ) {
-                    Text(stringResource(R.string.collections_cancel))
-                }
-                Button(
+                )
+                SettingsDialogActionButton(
+                    text = stringResource(R.string.collections_delete_confirm),
                     onClick = {
                         val currentIndex = uiState.collections.indexOfFirst { it.id == collection.id }
                         val nextTargetId = uiState.collections
@@ -427,10 +428,9 @@ fun CollectionManagementScreen(
                         lastFocusedTarget = nextTarget
                         pendingFocusTarget = nextTarget
                     },
-                    modifier = Modifier.semantics { role = Role.Button }
-                ) {
-                    Text(stringResource(R.string.collections_delete_confirm))
-                }
+                    modifier = Modifier.semantics { role = Role.Button },
+                    destructive = true
+                )
             }
         }
     }

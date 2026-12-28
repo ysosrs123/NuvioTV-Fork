@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.collection
 
 import com.nuvio.tv.ui.components.dialogButtons
+import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
 import com.nuvio.tv.ui.v2.components.ArcOwnCard
 import com.nuvio.tv.ui.v2.components.ArcOwnButton
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -656,7 +657,8 @@ fun CollectionEditorScreen(
                 modifier = Modifier.dialogButtons().fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md, Alignment.End)
             ) {
-                Button(
+                SettingsDialogActionButton(
+                    text = stringResource(R.string.collections_cancel),
                     onClick = {
                         folderToDelete = null
                         pendingFocusTarget = "folder_delete:${folder.id}"
@@ -664,10 +666,9 @@ fun CollectionEditorScreen(
                     modifier = Modifier
                         .focusRequester(deleteDialogFocusRequester)
                         .semantics { role = Role.Button }
-                ) {
-                    Text(stringResource(R.string.collections_cancel))
-                }
-                Button(
+                )
+                SettingsDialogActionButton(
+                    text = stringResource(R.string.cd_delete),
                     onClick = {
                         val currentIndex = uiState.folders.indexOfFirst { it.id == folder.id }
                         val nextTargetId = uiState.folders
@@ -682,10 +683,9 @@ fun CollectionEditorScreen(
                         lastFocusedFolderTarget = nextTarget
                         pendingFocusTarget = nextTarget
                     },
-                    modifier = Modifier.semantics { role = Role.Button }
-                ) {
-                    Text(stringResource(R.string.cd_delete))
-                }
+                    modifier = Modifier.semantics { role = Role.Button },
+                    destructive = true
+                )
             }
         }
     }

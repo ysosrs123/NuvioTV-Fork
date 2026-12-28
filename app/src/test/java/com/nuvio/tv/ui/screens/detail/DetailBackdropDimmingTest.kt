@@ -6,7 +6,7 @@ import org.junit.Test
 class DetailBackdropDimmingTest {
     @Test
     fun `from Home to an episode the picture starts bright and dims at once`() {
-        assertEquals(1f, detailBackdropStart(hidden = false, pastHero = true, fromHomePicture = true), 0f)
+        assertEquals(0.5f, detailBackdropStart(hidden = false, pastHero = true, fromHomePicture = true), 0f)
         assertEquals(0.15f, detailBackdropAlpha(hidden = false, pastHero = true), 0f)
     }
 

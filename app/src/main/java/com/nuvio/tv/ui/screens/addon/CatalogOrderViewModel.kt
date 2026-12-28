@@ -4,6 +4,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.core.catalog.BuiltInCatalogs
 import com.nuvio.tv.core.sync.HomeCatalogSettingsSyncService
 import com.nuvio.tv.core.sync.homeCatalogKey
 import com.nuvio.tv.core.sync.homeLegacyDisabledCatalogKey
@@ -211,7 +212,7 @@ class CatalogOrderViewModel @Inject constructor(
         firstUnpinnedIndex: Int,
         followAddonsOrder: Boolean,
     ): CatalogOrderItem {
-        val isCollection = key.startsWith("collection_")
+        val isCollection = BuiltInCatalogs.movesFreely(key)
         val canMoveUp: Boolean
         val canMoveDown: Boolean
         if (isPinnedToTop) {
@@ -269,7 +270,7 @@ class CatalogOrderViewModel @Inject constructor(
         key: String,
         direction: Int,
     ): List<String>? {
-        if (!key.startsWith("collection_")) return null
+        if (!BuiltInCatalogs.movesFreely(key)) return null
         val pinnedKeys = pinnedItemKeys()
         if (key in pinnedKeys) return null
         val addonIdByKey = moveAddonIdByKey ?: _uiState.value.items.associate { it.key to it.addonId }
@@ -279,13 +280,13 @@ class CatalogOrderViewModel @Inject constructor(
         val newIndex: Int
         if (direction < 0) {
             var scanIdx = currentIndex - 1
-            while (scanIdx >= 0 && draft[scanIdx].startsWith("collection_")) {
+            while (scanIdx >= 0 && BuiltInCatalogs.movesFreely(draft[scanIdx])) {
                 scanIdx--
             }
             if (scanIdx < 0) return null
             val targetAddonId = addonIdByKey[draft[scanIdx]]
                 ?: return null
-            while (scanIdx > 0 && !draft[scanIdx - 1].startsWith("collection_") &&
+            while (scanIdx > 0 && !BuiltInCatalogs.movesFreely(draft[scanIdx - 1]) &&
                 addonIdByKey[draft[scanIdx - 1]] == targetAddonId
             ) {
                 scanIdx--
@@ -293,13 +294,13 @@ class CatalogOrderViewModel @Inject constructor(
             newIndex = scanIdx
         } else {
             var scanIdx = currentIndex + 1
-            while (scanIdx < draft.size && draft[scanIdx].startsWith("collection_")) {
+            while (scanIdx < draft.size && BuiltInCatalogs.movesFreely(draft[scanIdx])) {
                 scanIdx++
             }
             if (scanIdx >= draft.size) return null
             val targetAddonId = addonIdByKey[draft[scanIdx]]
                 ?: return null
-            while (scanIdx < draft.lastIndex && !draft[scanIdx + 1].startsWith("collection_") &&
+            while (scanIdx < draft.lastIndex && !BuiltInCatalogs.movesFreely(draft[scanIdx + 1]) &&
                 addonIdByKey[draft[scanIdx + 1]] == targetAddonId
             ) {
                 scanIdx++
@@ -349,7 +350,7 @@ class CatalogOrderViewModel @Inject constructor(
         if (addonKeys.isEmpty()) return pinnedItems + unpinnedItems
         val collectionKeys = unpinnedItems.asSequence()
             .map { it.key }
-            .filter { it.startsWith("collection_") }
+            .filter { BuiltInCatalogs.movesFreely(it) }
             .toSet()
         val orderedKeys = computeFollowAddonsOrderKeys(
             addonKeys = addonKeys,
@@ -490,7 +491,7 @@ class CatalogOrderViewModel @Inject constructor(
         val unpinnedEffectiveOrder: List<String>
         if (followAddonsOrder) {
             val addonKeys = defaultEntries.map { it.key }
-            val unpinnedCollectionKeys = unpinnedCollectionEntries.map { it.key }.toSet()
+            val unpinnedCollectionKeys = (addonKeys.filter(BuiltInCatalogs::isBuiltInKey) + unpinnedCollectionEntries.map { it.key }).toSet()
             val savedValidUnpinned = savedOrderKeys
                 .asSequence()
                 .filter { it in unpinnedKeySet }
@@ -519,7 +520,7 @@ class CatalogOrderViewModel @Inject constructor(
         return effectiveOrder.mapIndexedNotNull { index, key ->
             val entry = availableMap[key] ?: return@mapIndexedNotNull null
             val displayName = customTitles[key]?.takeIf { it.isNotBlank() } ?: entry.catalogName
-            val isCollection = key.startsWith("collection_")
+            val isCollection = BuiltInCatalogs.movesFreely(key)
 
             val canMoveUp: Boolean
             val canMoveDown: Boolean
@@ -619,7 +620,7 @@ class CatalogOrderViewModel @Inject constructor(
             var i = 0
             while (i < result.size) {
                 val key = result[i]
-                if (!key.startsWith("collection_")) {
+                if (!BuiltInCatalogs.movesFreely(key)) {
                     i++
                     continue
                 }
@@ -629,7 +630,7 @@ class CatalogOrderViewModel @Inject constructor(
                     result.removeAt(i)
                     var insertPos = i
                     while (insertPos < result.size &&
-                        !result[insertPos].startsWith("collection_") &&
+                        !BuiltInCatalogs.movesFreely(result[insertPos]) &&
                         addonIdForKey(result[insertPos]) == prevAddonId
                     ) {
                         insertPos++
@@ -651,7 +652,7 @@ class CatalogOrderViewModel @Inject constructor(
         addonIdForKey: (String) -> String?
     ): String? {
         for (j in index - 1 downTo 0) {
-            if (!order[j].startsWith("collection_")) {
+            if (!BuiltInCatalogs.movesFreely(order[j])) {
                 return addonIdForKey(order[j])
             }
         }
@@ -664,7 +665,7 @@ class CatalogOrderViewModel @Inject constructor(
         addonIdForKey: (String) -> String?
     ): String? {
         for (j in index + 1 until order.size) {
-            if (!order[j].startsWith("collection_")) {
+            if (!BuiltInCatalogs.movesFreely(order[j])) {
                 return addonIdForKey(order[j])
             }
         }

@@ -4195,6 +4195,7 @@ private fun OpeningHero(
             sourceRow = state.heroSourceRow,
             detailButtonLabels = state.detailButtonLabels,
             textHeld = textHeld,
+            textMayGrow = state.openingTextMayGrow,
             ratingsExpected = ratingsExpected,
             opening = opening,
             beforeDetails = true,
@@ -4342,9 +4343,12 @@ private fun PlayManualOverrideDialog(
 
 internal fun detailBackdropAlpha(hidden: Boolean, pastHero: Boolean): Float = if (hidden) 0f else if (pastHero) 0.15f else 1f
 
-/** Coming from Home's bright picture the page starts with it and dims; from the player it starts dimmed. */
+/**
+ * Coming from Home's bright picture the page starts half way and dims; from the player it starts dimmed. At full
+ * strength a white picture flashed, since the page has none of Home's shade over it yet.
+ */
 internal fun detailBackdropStart(hidden: Boolean, pastHero: Boolean, fromHomePicture: Boolean): Float =
-    detailBackdropAlpha(hidden, pastHero && !fromHomePicture)
+    if (!hidden && pastHero && fromHomePicture) 0.5f else detailBackdropAlpha(hidden, pastHero)
 
 @Composable
 private fun PersistentDetailBackdrop(

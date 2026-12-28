@@ -203,7 +203,8 @@ class HomeViewModel @Inject constructor(
         /** Needed to read the binge-group cache the stream screen reads. */
         val contentId: String?,
         /** What the stream screen is told on a press; without it the title's cached details say, as they do there. */
-        val savedMinutes: Int? = null
+        val savedMinutes: Int? = null,
+        val name: String? = null
     )
 
     private fun CwPrefetchTarget.runtimeMs(): Long? = TitleKind.lengthMs(
@@ -219,14 +220,16 @@ class HomeViewModel @Inject constructor(
             item.progress.season,
             item.progress.episode,
             item.progress.contentId,
-            savedRuntimeMinutes(item.progress.duration)
+            savedRuntimeMinutes(item.progress.duration),
+            item.progress.name
         )
         is ContinueWatchingItem.NextUp -> CwPrefetchTarget(
             item.info.contentType,
             item.info.videoId,
             item.info.season,
             item.info.episode,
-            item.info.contentId
+            item.info.contentId,
+            name = item.info.name
         )
         null -> null
     }
@@ -261,7 +264,8 @@ class HomeViewModel @Inject constructor(
                             episode = target.episode,
                             runtimeMs = target.runtimeMs(),
                             type = target.type,
-                            videoId = target.videoId
+                            videoId = target.videoId,
+                            name = target.name
                         )
                     }
                 )
@@ -299,7 +303,8 @@ class HomeViewModel @Inject constructor(
                     episode = target.episode,
                     runtimeMs = target.runtimeMs(),
                     type = target.type,
-                    videoId = target.videoId
+                    videoId = target.videoId,
+                    name = target.name
                 )
             }
         )
