@@ -1,6 +1,5 @@
 package com.nuvio.tv.ui.light
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -79,7 +78,7 @@ open class ButtonParts internal constructor() {
         ButtonColors(PerState(rest, focused, pressed, disabled, disabled), PerState(ink, focusedInk, pressedInk, disabledInk, disabledInk))
 }
 
-/** The same defaults as the TV library's `ButtonDefaults`. */
+/** The TV library's defaults, but for a disabled button: see [LikeFocused] and [disabledBody]; its text is brighter. */
 object ButtonDefaults : ButtonParts() {
     val ContentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
     val ButtonWithIconContentPadding = PaddingValues(start = 12.dp, top = 10.dp, end = 16.dp, bottom = 10.dp)
@@ -95,8 +94,8 @@ object ButtonDefaults : ButtonParts() {
         focusedContentColor: Color = MaterialTheme.colorScheme.inverseOnSurface,
         pressedContainerColor: Color = focusedContainerColor,
         pressedContentColor: Color = focusedContentColor,
-        disabledContainerColor: Color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+        disabledContainerColor: Color = disabledBody(containerColor),
+        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
     ) = colorsOf(
         containerColor, contentColor, focusedContainerColor, focusedContentColor,
         pressedContainerColor, pressedContentColor, disabledContainerColor, disabledContentColor
@@ -109,14 +108,11 @@ object ButtonDefaults : ButtonParts() {
         focusedBorder: Border = border,
         pressedBorder: Border = focusedBorder,
         disabledBorder: Border = border,
-        focusedDisabledBorder: Border = Border(
-            BorderStroke(1.5.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)),
-            shape = CircleShape
-        )
+        focusedDisabledBorder: Border = LikeFocused
     ) = ButtonBorder(PerState(border, focusedBorder, pressedBorder, disabledBorder, focusedDisabledBorder))
 }
 
-/** The same defaults as the TV library's `IconButtonDefaults`. */
+/** The TV library's defaults, but for a disabled button: see [LikeFocused] and [disabledBody]. */
 object IconButtonDefaults : ButtonParts() {
     val SmallIconSize = 16.dp
     val MediumIconSize = 20.dp
@@ -134,7 +130,7 @@ object IconButtonDefaults : ButtonParts() {
         focusedContentColor: Color = MaterialTheme.colorScheme.inverseOnSurface,
         pressedContainerColor: Color = focusedContainerColor,
         pressedContentColor: Color = focusedContentColor,
-        disabledContainerColor: Color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+        disabledContainerColor: Color = disabledBody(containerColor),
         disabledContentColor: Color = contentColor
     ) = colorsOf(
         containerColor, contentColor, focusedContainerColor, focusedContentColor,
@@ -148,10 +144,7 @@ object IconButtonDefaults : ButtonParts() {
         focusedBorder: Border = border,
         pressedBorder: Border = focusedBorder,
         disabledBorder: Border = border,
-        focusedDisabledBorder: Border = Border(
-            BorderStroke(2.dp, MaterialTheme.colorScheme.border.copy(alpha = 0.2f)),
-            shape = CircleShape
-        )
+        focusedDisabledBorder: Border = LikeFocused
     ) = ButtonBorder(PerState(border, focusedBorder, pressedBorder, disabledBorder, focusedDisabledBorder))
 }
 

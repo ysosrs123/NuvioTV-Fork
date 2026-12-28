@@ -467,7 +467,7 @@ fun rememberShimmerFill(backdropAware: Boolean = false): ShimmerFill {
     val look = arcLook()
     val plain = look == ArcLook.STANDARD || look == ArcLook.FROSTED_GLASS
     val shimmerColors = if (look == ArcLook.LIQUID_GLASS && !backdropAware) {
-        val glass = LiquidTint.playerSmoke(arcGlassTint(), SHIMMER_GLASS_ALPHA)
+        val glass = LiquidTint.playerSmoke(arcGlassTint() ?: LiquidTint.NeutralSmoke, SHIMMER_GLASS_ALPHA)
         val lit = NuvioTheme.colors.TextPrimary.copy(alpha = 0.14f).compositeOver(glass)
         listOf(glass, lit, glass)
     } else if (backdropAware || !plain) {

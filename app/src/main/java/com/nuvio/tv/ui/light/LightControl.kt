@@ -57,6 +57,7 @@ import androidx.tv.material3.Glow
 import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.surfaceColorAtElevation
+import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.launch
 
 /** One value for each state of a control. */
@@ -93,10 +94,10 @@ internal data class ControlLook(
 /** True around a control that takes the place of a focused one: it looks focused from its first frame. */
 internal val LocalStartsFocused = staticCompositionLocalOf { false }
 
-private const val FOCUS_AWAITED_FRAMES = 20
+internal const val FOCUS_AWAITED_FRAMES = 20
 
 @Stable
-private class ControlState(startsFocused: Boolean) {
+internal class ControlState(startsFocused: Boolean) {
     var focused by mutableStateOf(startsFocused)
         private set
     private var focusSeen = !startsFocused
@@ -118,6 +119,14 @@ private class ControlState(startsFocused: Boolean) {
         repeat(FOCUS_AWAITED_FRAMES) { withFrameNanos { } }
         if (focusSeen) return
         focused = false
+        onChange()
+    }
+
+    /** The highlight can be there before [follow] listens, and its interaction isn't told again. */
+    fun arrived(onChange: () -> Unit) {
+        focusSeen = true
+        if (focused) return
+        focused = true
         onChange()
     }
 
@@ -169,11 +178,17 @@ internal fun LightControl(
 
     val press = remember { PressInteraction.Press(Offset.Zero) }
     val ok = remember { OkPress() }
+    val shown = if (enabled) look else {
+        val ring = Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs))
+        val edge = disabledFocusBorder(look.border, modifier.hasOwnFocus(), ring)
+        look.copy(border = look.border.copy(focusedDisabled = edge))
+    }
     val fill = look.fill.onSurface()
     val glowColors = look.glow.glowColors()
 
     Box(
         modifier = modifier
+            .onFocusChanged { if (it.isFocused) state.arrived(rezoom) }
             .then(
                 if (!enabled) Modifier else Modifier
                     .onFocusChanged {
@@ -222,7 +237,7 @@ internal fun LightControl(
                     placeable.place(0, 0, zIndex = if (state.focused) 0.5f else 0f)
                 }
             }
-            .then(ControlBodyElement(look, fill, glowColors, enabled, state))
+            .then(ControlBodyElement(shown, fill, glowColors, enabled, state))
             .graphicsLayer {
                 alpha = if (enabled) 1f else if (state.focused) 0.8f else 0.6f
                 shape = look.shape.pick(enabled, state.focused, state.pressed)

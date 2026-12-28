@@ -1,6 +1,5 @@
 package com.nuvio.tv.ui.light
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
@@ -10,11 +9,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.Glow
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.ShapeDefaults
 import androidx.tv.material3.contentColorFor
 
 @Immutable
@@ -37,7 +34,7 @@ data class ClickableSurfaceBorder internal constructor(internal val states: PerS
 @ConsistentCopyVisibility
 data class ClickableSurfaceGlow internal constructor(internal val states: PerState<Glow>)
 
-/** The same defaults as the TV library's `ClickableSurfaceDefaults`. */
+/** The TV library's defaults, but for a disabled surface: see [LikeFocused] and [disabledBody]. */
 object ClickableSurfaceDefaults {
     @Composable
     @ReadOnlyComposable
@@ -58,7 +55,7 @@ object ClickableSurfaceDefaults {
         focusedContentColor: Color = contentColorFor(focusedContainerColor),
         pressedContainerColor: Color = focusedContainerColor,
         pressedContentColor: Color = contentColorFor(pressedContainerColor),
-        disabledContainerColor: Color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+        disabledContainerColor: Color = disabledBody(containerColor),
         disabledContentColor: Color = MaterialTheme.colorScheme.onSurface
     ) = ClickableSurfaceColors(
         PerState(containerColor, focusedContainerColor, pressedContainerColor, disabledContainerColor, disabledContainerColor),
@@ -80,11 +77,7 @@ object ClickableSurfaceDefaults {
         focusedBorder: Border = border,
         pressedBorder: Border = focusedBorder,
         disabledBorder: Border = border,
-        focusedDisabledBorder: Border = Border(
-            BorderStroke(2.dp, MaterialTheme.colorScheme.border),
-            inset = 0.dp,
-            shape = ShapeDefaults.Small
-        )
+        focusedDisabledBorder: Border = LikeFocused
     ) = ClickableSurfaceBorder(PerState(border, focusedBorder, pressedBorder, disabledBorder, focusedDisabledBorder))
 
     fun glow(glow: Glow = Glow.None, focusedGlow: Glow = glow, pressedGlow: Glow = glow) =

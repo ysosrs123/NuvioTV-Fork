@@ -13,16 +13,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -37,10 +44,12 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.core.ratinglimit.RatingLimit
+import com.nuvio.tv.ui.screens.settings.SettingsVerticalScrollIndicators
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.theme.smallText
 import com.nuvio.tv.ui.v2.components.arcControlFocusContent
 import com.nuvio.tv.ui.v2.components.arcControlSurface
+import kotlinx.coroutines.launch
 
 @Composable
 fun ratingLimitDescription(limit: RatingLimit?): String = stringResource(
@@ -53,12 +62,52 @@ fun ratingLimitDescription(limit: RatingLimit?): String = stringResource(
     }
 )
 
+private val RatingLimitChoices = listOf<RatingLimit?>(null) + RatingLimit.entries
+
+/** The picker in a page that may be too low for it: it scrolls, up to the first line and down to the last one. */
+@Composable
+internal fun ScrollingRatingLimitPicker(
+    selected: RatingLimit?,
+    ownerName: String,
+    onSelected: (RatingLimit?) -> Unit,
+    entryFocusRequester: FocusRequester,
+    leftFocusRequester: FocusRequester,
+    modifier: Modifier = Modifier
+) {
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    Box(modifier = modifier) {
+        RatingLimitPicker(
+            selected = selected,
+            ownerName = ownerName,
+            onSelected = onSelected,
+            modifier = Modifier
+                .softTextEdges(scroll)
+                .verticalScroll(scroll)
+                .padding(horizontal = 6.dp),
+            entryFocusRequester = entryFocusRequester,
+            leftFocusRequester = leftFocusRequester,
+            onChoiceFocused = { index, last ->
+                if (index == 0 || index == last) scope.launch {
+                    // After the choice itself was brought into view, so its line above or below comes with it.
+                    withFrameNanos { }
+                    scroll.animateScrollTo(if (index == 0) 0 else scroll.maxValue)
+                }
+            }
+        )
+        SettingsVerticalScrollIndicators(state = scroll, suppressBackward = true)
+    }
+}
+
 @Composable
 fun RatingLimitPicker(
     selected: RatingLimit?,
     ownerName: String,
     onSelected: (RatingLimit?) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    entryFocusRequester: FocusRequester? = null,
+    leftFocusRequester: FocusRequester? = null,
+    onChoiceFocused: (index: Int, last: Int) -> Unit = { _, _ -> }
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -77,17 +126,26 @@ fun RatingLimitPicker(
             modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
         ) {
-            (listOf<RatingLimit?>(null) + RatingLimit.entries).forEach { limit ->
+            RatingLimitChoices.forEachIndexed { index, limit ->
                 ChoiceOption(
                     title = limit?.label ?: ratingLimitDescription(null),
                     subtitle = limit?.let { ratingLimitDescription(it) },
                     isSelected = selected == limit,
-                    onClick = { onSelected(limit) }
+                    onClick = { onSelected(limit) },
+                    modifier = Modifier
+                        .then(if (selected == limit && entryFocusRequester != null) Modifier.focusRequester(entryFocusRequester) else Modifier)
+                        .focusProperties {
+                            if (leftFocusRequester != null) start = leftFocusRequester
+                            // Below the last one is only the note; the nearest thing down there is the name field.
+                            if (leftFocusRequester != null && index == RatingLimitChoices.lastIndex) down = FocusRequester.Cancel
+                        }
+                        .onFocusChanged { if (it.isFocused) onChoiceFocused(index, RatingLimitChoices.lastIndex) }
                 )
             }
         }
         Text(
-            text = stringResource(R.string.rating_limit_note, ownerName) + " " + stringResource(R.string.source_pin_limit_note),
+            text = stringResource(R.string.rating_limit_note, ownerName) + " " + stringResource(R.string.source_pin_limit_note) + " " +
+                stringResource(R.string.rating_limit_this_box),
             modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
             color = NuvioTheme.colors.TextTertiary,
             fontSize = smallText(12.sp),

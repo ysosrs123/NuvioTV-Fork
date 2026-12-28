@@ -103,6 +103,7 @@ fun NuvioDialog(
         // consistent with the activity; Original retains its existing dialog behavior.
         CompositionLocalProvider(
             LocalDensity provides if (v2) dialogDensity else LocalDensity.current,
+            com.nuvio.tv.ui.v2.components.LocalPageRimStill provides null,
             com.nuvio.tv.ui.v2.components.LocalGlassBackdrop provides
                 (com.nuvio.tv.ui.v2.components.LocalPopupGlassBackdrop.current?.state
                     ?: com.nuvio.tv.ui.v2.components.LocalGlassBackdrop.current)
@@ -112,7 +113,7 @@ fun NuvioDialog(
             val backgroundModifier = if (v2) {
                 Modifier.nuvioGlass(GlassRole.MODAL, shape = containerShape, neutralBackdrop = solid)
             } else if (containerBrush == null) {
-                Modifier.arcSurface(SurfaceKind.POPUP, containerShape, Color.Black.copy(alpha = 0.85f))
+                Modifier.arcSurface(SurfaceKind.POPUP, containerShape, NuvioTheme.colors.BackgroundElevated.copy(alpha = 0.97f))
             } else {
                 Modifier.background(containerBrush, containerShape)
             }

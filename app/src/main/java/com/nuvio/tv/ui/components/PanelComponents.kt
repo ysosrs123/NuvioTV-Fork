@@ -98,7 +98,7 @@ internal fun PanelActionRow(
             .fillMaxWidth()
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused?.invoke() }
-            .then(if (v2) Modifier.nuvioV2Focus(focused, actionShape)
+            .then(if (v2) Modifier.nuvioV2Focus(focused, actionShape, stationary = true)
                 .nuvioGlass(GlassRole.CONTROL, focused, actionShape) else Modifier),
         colors = CardDefaults.colors(
             containerColor = if (v2) Color.Transparent else com.nuvio.tv.ui.v2.components.arcControlRestFill(Color.White.copy(alpha = 0.08f)),
