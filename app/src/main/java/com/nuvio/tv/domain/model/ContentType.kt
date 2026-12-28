@@ -39,3 +39,9 @@ fun isSeriesLikeType(apiType: String?, includeAnime: Boolean = true): Boolean =
         "anime" -> includeAnime
         else -> false
     }
+
+/** Types that can be marked watched as a single item, like a movie. */
+fun canMarkSingleVideoType(apiType: String?): Boolean = when (val type = apiType?.trim()?.lowercase()) {
+    null, "", "channel", "tvmix" -> false
+    else -> !isSeriesLikeType(type)
+}

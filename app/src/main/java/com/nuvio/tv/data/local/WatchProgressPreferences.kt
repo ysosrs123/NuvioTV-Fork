@@ -83,6 +83,18 @@ class WatchProgressPreferences @Inject constructor(
     private val lastSuccessfulPushMsKey = longPreferencesKey("last_successful_push_ms")
     private val deltaCursorKey = longPreferencesKey("watch_progress_delta_cursor")
     private val deltaInitializedKey = booleanPreferencesKey("watch_progress_delta_initialized")
+
+    // Device-only play receipts backing Live TV device undo; never synced or sent to a tracker.
+    private val deviceProgressKey = androidx.datastore.preferences.core.stringPreferencesKey("recent_device_progress")
+
+    private fun deviceReceipts(raw: String?): Map<String, RecentDeviceProgress> =
+        raw?.let { gson.fromJson<Map<String, RecentDeviceProgress>>(it,
+            object : TypeToken<Map<String, RecentDeviceProgress>>() {}.type) }.orEmpty()
+
+    /** Proven device plays, including receipts already confirmed by the selected tracker.
+     * Used only to correlate an explicit undo from pre-journal installations. */
+    internal suspend fun devicePlayReceipts(profileId: Int): List<RecentDeviceProgress> =
+        deviceReceipts(metadataStore(profileId).data.first()[deviceProgressKey]).values.toList()
     private val storageMutex = Mutex()
     private val remoteMerges = MutableSharedFlow<Int>(extraBufferCapacity = 8)
 

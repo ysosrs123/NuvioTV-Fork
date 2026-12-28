@@ -14,20 +14,30 @@ import java.util.Locale
  */
 internal data class UsenetReleaseLabels(
     val service: String?,
-    /** The best audio track it names, with its channels and Atmos: "TrueHD 7.1 Atmos". */
-    val audio: String?,
+    /** Audio codecs and Atmos apart from the channels: "DD+", "Atmos". */
+    val audioTags: List<String>,
+    /** The channel layout of its best track, as 7.1; null when the name does not say. */
+    val audioChannels: String?,
     /** Language codes, upper case: EN, DE, MULTI. */
     val languages: List<String>,
     /** The release group, without what a repost or an obfuscated upload adds after it. */
     val group: String?
 ) {
+    /** The best audio track it names, with its channels and Atmos: "TrueHD 7.1 Atmos". */
+    val audio: String? get() = (audioTags.filterNot { it == "Atmos" } + listOfNotNull(audioChannels) +
+        audioTags.filter { it == "Atmos" })
+        .joinToString(" ").ifEmpty { null }
     companion object {
         fun parse(title: String): UsenetReleaseLabels {
             val tags = tags(title.take(2048))
             // Case matters for iTunes: "iT" is its tag, "IT" or "ITA" Italian.
             val service = ITUNES_SOURCE_TAG.find(tags)?.let { "iTunes" }
                 ?: SERVICES.firstNotNullOfOrNull { (name, pattern) -> name.takeIf { pattern.containsMatchIn(tags) } }
-            return UsenetReleaseLabels(service, audio(tags),
+            val found = CODECS.firstNotNullOfOrNull { (name, pattern) -> pattern.find(tags)?.let { name to it } }
+            val channels = found?.second?.let { match -> match.groupValues[1].takeIf { it.isNotEmpty() }?.let { "$it.${match.groupValues[2]}" } }
+                ?: CHANNELS.findAll(tags).map { "${it.groupValues[1]}.${it.groupValues[2]}" }.firstOrNull { it in KNOWN_CHANNELS }
+                ?: CHANNEL_COUNT.find(tags)?.let { SPEAKERS[it.groupValues[1]] }
+            return UsenetReleaseLabels(service, listOfNotNull(found?.first, "Atmos".takeIf { ATMOS.containsMatchIn(tags) }), channels,
                 StreamRankingFacts.languagesOf(tags).map { it.uppercase(Locale.ROOT) },
                 ReleaseNameValues.releaseGroup(title))
         }
@@ -124,15 +134,6 @@ internal data class UsenetReleaseLabels(
             "AI" to token("ai"), "Upscaled" to token("upscal(?:e|ed)"), "H-OU" to token("h[ ._-]?ou"),
             "H-SBS" to token("h[ ._-]?sbs")
         )
-
-        private fun audio(tags: String): String? {
-            val found = CODECS.firstNotNullOfOrNull { (name, pattern) -> pattern.find(tags)?.let { name to it } }
-            val channels = found?.second?.let { match -> match.groupValues[1].takeIf { it.isNotEmpty() }?.let { "$it.${match.groupValues[2]}" } }
-                ?: CHANNELS.findAll(tags).map { "${it.groupValues[1]}.${it.groupValues[2]}" }.firstOrNull { it in KNOWN_CHANNELS }
-                ?: CHANNEL_COUNT.find(tags)?.let { SPEAKERS[it.groupValues[1]] }
-            return listOfNotNull(found?.first, channels, "Atmos".takeIf { ATMOS.containsMatchIn(tags) })
-                .joinToString(" ").ifEmpty { null }
-        }
 
         private fun token(value: String) = Regex("(?i)(?<![a-z0-9])(?:$value)(?![a-z0-9])")
         private val YEAR = Regex("(?<![0-9a-zA-Z])(?:19|20)[0-9]{2}(?![0-9a-zA-Z])")

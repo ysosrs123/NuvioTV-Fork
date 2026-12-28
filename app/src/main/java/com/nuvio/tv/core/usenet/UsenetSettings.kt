@@ -27,6 +27,7 @@ internal const val USER_AGENT = "User-Agent"
 /** An HTTP header value: printable ASCII on one line. */
 internal fun isValidUserAgent(value: String) = value.length <= 256 && value.all { it in ' '..'~' }
 
+@kotlinx.serialization.Serializable
 data class UsenetConfiguration(
     val profile: String = "balanced",
     val readAhead: Int = 0,
@@ -60,19 +61,24 @@ class UsenetSettings @Inject constructor(@ApplicationContext private val context
     private val state = MutableStateFlow(read(context))
     val settings = state.asStateFlow()
 
-    fun update(configuration: UsenetConfiguration) {
-        require(isValidUserAgent(configuration.searchUserAgent.trim()))
-        require(isValidUserAgent(configuration.downloadUserAgent.trim()))
-        // Saving the default User-Agent stores nothing, so a later default still applies.
-        val value = configuration.copy(
-            searchUserAgent = customAgent(configuration.searchUserAgent, USENET_USER_AGENT),
-            downloadUserAgent = customAgent(configuration.downloadUserAgent, USENET_DOWNLOAD_AGENT)
-        )
+    /** Range checks shared by [update] and remote-sync restores. */
+    internal fun validate(value: UsenetConfiguration) {
+        require(isValidUserAgent(value.searchUserAgent.trim()))
+        require(isValidUserAgent(value.downloadUserAgent.trim()))
         require(value.profile in listOf("low-memory", "balanced", "throughput"))
         require(value.readAhead in 0..512 && value.maxConnections in 0..4096)
         require(value.fallbackMaxAttempts in 1..50)
         require(value.maxMissingArticles in 1..50)
         require(value.maxConsecutiveMissing in 1..10 && value.maxConsecutiveMissing <= value.maxMissingArticles)
+    }
+
+    fun update(configuration: UsenetConfiguration) {
+        // Saving the default User-Agent stores nothing, so a later default still applies.
+        val value = configuration.copy(
+            searchUserAgent = customAgent(configuration.searchUserAgent, USENET_USER_AGENT),
+            downloadUserAgent = customAgent(configuration.downloadUserAgent, USENET_DOWNLOAD_AGENT)
+        )
+        validate(value)
         preferences.edit().putString("profile", value.profile)
             .putInt("readAhead", value.readAhead).putInt("maxConnections", value.maxConnections)
             .putBoolean("prewarmOnLaunch", value.prewarmOnLaunch)

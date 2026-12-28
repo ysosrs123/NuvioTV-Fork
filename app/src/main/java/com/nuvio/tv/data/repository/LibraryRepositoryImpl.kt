@@ -124,6 +124,28 @@ class LibraryRepositoryImpl @Inject constructor(
         }
         .distinctUntilChanged()
 
+    private fun localLibraryItems(): Flow<List<LibraryEntry>> = libraryPreferences.libraryItems.map { items ->
+        items.map { saved ->
+            LibraryEntry(
+                id = saved.id,
+                type = saved.type,
+                name = saved.name,
+                poster = saved.poster,
+                posterShape = saved.posterShape,
+                background = saved.background,
+                logo = saved.logo,
+                description = saved.description,
+                releaseInfo = saved.releaseInfo,
+                imdbRating = saved.imdbRating,
+                genres = saved.genres,
+                addonBaseUrl = saved.addonBaseUrl,
+                listKeys = setOf(LOCAL_LIBRARY_ALL_KEY, localLibraryStatusKey(saved.effectiveStatus)),
+                listedAt = saved.addedAt,
+                rawPosterUrl = saved.poster
+            )
+        }
+    }
+
     override val libraryItems: Flow<List<LibraryEntry>> = sourceMode
         .flatMapLatest { mode ->
             val provider = mode.providerId?.let(trackingProviders::provider)
@@ -132,30 +154,15 @@ class LibraryRepositoryImpl @Inject constructor(
                     if (provider.providerId == TrackingProviderId.TRAKT) provider.items else genreFill.fill(provider.items)
                 )
             } else {
-                libraryPreferences.libraryItems.map { items ->
-                    items.map { saved ->
-                        LibraryEntry(
-                            id = saved.id,
-                            type = saved.type,
-                            name = saved.name,
-                            poster = saved.poster,
-                            posterShape = saved.posterShape,
-                            background = saved.background,
-                            logo = saved.logo,
-                            description = saved.description,
-                            releaseInfo = saved.releaseInfo,
-                            imdbRating = saved.imdbRating,
-                            genres = saved.genres,
-                            addonBaseUrl = saved.addonBaseUrl,
-                            listKeys = setOf(LOCAL_LIBRARY_ALL_KEY, localLibraryStatusKey(saved.effectiveStatus)),
-                            listedAt = saved.addedAt,
-                            rawPosterUrl = saved.poster
-                        )
-                    }
-                }
+                localLibraryItems()
             }
         }
         .distinctUntilChanged()
+
+    override suspend fun cachedLibraryItems(profileId: Int): List<LibraryEntry>? {
+        val provider = sourceMode.first().providerId?.let(trackingProviders::provider)
+        return if (provider == null) localLibraryItems().first() else provider.cachedItems(profileId)
+    }
 
     override val listTabs: Flow<List<LibraryListTab>> = sourceMode
         .flatMapLatest { mode ->

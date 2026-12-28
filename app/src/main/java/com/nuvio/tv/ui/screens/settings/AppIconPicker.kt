@@ -461,3 +461,24 @@ private fun rememberBannerThumbnail(choice: AppIconChoice, widthPx: Int): ImageB
     }
     return thumbnail
 }
+
+/** Launcher banner artwork for each icon colour, shared with the Live TV home feeds. */
+internal val AppIconOption.bannerResource: Int
+    get() = when (this) {
+        AppIconOption.ORIGINAL -> R.mipmap.banner
+        AppIconOption.ARCTIC_BLUE -> R.mipmap.banner_arctic_blue
+        AppIconOption.EMERALD -> R.mipmap.banner_emerald
+        AppIconOption.ROSE_GOLD -> R.mipmap.banner_rose_gold
+        AppIconOption.COPPER -> R.mipmap.banner_copper
+        AppIconOption.GRAPHITE -> R.mipmap.banner_graphite
+        AppIconOption.GOLD -> R.mipmap.banner_gold
+        AppIconOption.JADE -> R.mipmap.banner_jade
+        AppIconOption.GLASS -> R.mipmap.banner_glass
+        AppIconOption.CRIMSON -> R.mipmap.banner_crimson
+        AppIconOption.OCEAN -> R.mipmap.banner_ocean
+        AppIconOption.VIOLET -> R.mipmap.banner_violet
+        AppIconOption.EMERALD_GREEN -> R.mipmap.banner_emerald_green
+        AppIconOption.AMBER -> R.mipmap.banner_amber
+        AppIconOption.ROSE -> R.mipmap.banner_rose
+        AppIconOption.WHITE -> R.mipmap.banner_white
+    }

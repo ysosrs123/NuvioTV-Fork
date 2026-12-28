@@ -41,4 +41,12 @@ interface MetaRepository {
 
     /** Drops cached meta already past its freshness limit; returns how many entries went. */
     fun dropStaleCaches(): Int = 0
+
+    /** Newly cached catalogue IDs, including loads initiated by Details. */
+    val cachedCatalogueUpdates: Flow<String> get() = kotlinx.coroutines.flow.emptyFlow()
+
+    fun getProviderMeta(type: String, id: String): Flow<NetworkResult<Meta>> = getMetaFromAllAddons(type, id)
+
+    suspend fun getPlaybackMeta(profileId: Int, type: String, id: String,
+        context: com.nuvio.tv.domain.model.TvdbPlaybackContext): Meta? = null
 }

@@ -93,6 +93,7 @@ data class HomeUiState(
 @Immutable
 sealed class ContinueWatchingItem {
     abstract val shufflePlayback: Boolean
+    abstract val chooseEpisode: Boolean
     @Immutable
     data class InProgress(
         val progress: WatchProgress,
@@ -106,7 +107,8 @@ sealed class ContinueWatchingItem {
         val originalPoster: String? = null,
         val customLandscapePoster: String? = null,
         val mdbListRatings: com.nuvio.tv.domain.model.MDBListRatings? = null,
-        val episodesLeft: Int? = null
+        val episodesLeft: Int? = null,
+        override val chooseEpisode: Boolean = false
     ) : ContinueWatchingItem()
 
     @Immutable
@@ -115,7 +117,8 @@ sealed class ContinueWatchingItem {
         override val shufflePlayback: Boolean = false,
         val originalPoster: String? = null,
         val customLandscapePoster: String? = null,
-        val episodesLeft: Int? = null
+        val episodesLeft: Int? = null,
+        override val chooseEpisode: Boolean = false
     ) : ContinueWatchingItem()
 }
 
@@ -165,7 +168,14 @@ data class NextUpInfo(
     /** A Coming up card for a show only the Upcoming row knows, so removing it from Home works like there. */
     val upcomingOnly: Boolean = false,
     /** The Calendar's key for a Coming up card's title, used to hide it from the row. */
-    val comingUpKey: String? = null
+    val comingUpKey: String? = null,
+    val isPremiere: Boolean = false,
+    val displaySeason: Int? = null,
+    val displayEpisode: Int? = null,
+    val tvdbEpisodeId: Long? = null,
+    val tvdbContext: com.nuvio.tv.domain.model.TvdbPlaybackContext? = null,
+    val latestSeriesActivity: Long? = null,
+    val offeredEpisodeWatchedAt: Long? = null
 )
 
 @Immutable

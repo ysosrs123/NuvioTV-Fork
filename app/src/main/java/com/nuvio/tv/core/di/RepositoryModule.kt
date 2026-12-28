@@ -43,6 +43,10 @@ abstract class RepositoryModule {
     abstract fun bindMetaRepository(impl: MetaRepositoryImpl): MetaRepository
 
     @Binds
+    @ProviderMetadata
+    abstract fun bindProviderMetadata(impl: MetaRepositoryImpl): MetaRepository
+
+    @Binds
     @Singleton
     abstract fun bindStreamRepository(impl: StreamRepositoryImpl): StreamRepository
 

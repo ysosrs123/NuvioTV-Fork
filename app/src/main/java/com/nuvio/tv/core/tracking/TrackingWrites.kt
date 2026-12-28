@@ -123,7 +123,13 @@ data class TrackingScrobbleEvent(
      * when the same playback ends again after a pause, without suppressing a later, separate viewing.
      * Zero means the caller has no playback identity (an external player), and nothing is collapsed.
      */
-    val playbackId: Long = 0L
+    val playbackId: Long = 0L,
+
+    /**
+     * Whether a tracker is allowed to book this write as fully completed. Live TV device undo uses
+     * false so a partial pause never completes the item on Trakt/Simkl/etc.
+     */
+    val allowCompletion: Boolean = true
 )
 
 data class TrackingMutationResult(

@@ -270,7 +270,8 @@ interface TraktApi {
         @Header("Authorization") authorization: String,
         @Path("id_type") idType: String,
         @Path("id") id: String,
-        @Query("type") type: String
+        @Query("type") type: String,
+        @Query("extended") extended: String? = null
     ): Response<List<TraktSearchResultDto>>
 
     @GET("search/list")
@@ -327,6 +328,12 @@ interface TraktApi {
     suspend fun removeHistory(
         @Header("Authorization") authorization: String,
         @Body body: TraktHistoryRemoveRequestDto
+    ): Response<TraktHistoryRemoveResponseDto>
+
+    @POST("sync/history/remove")
+    suspend fun removeHistoryPlay(
+        @Header("Authorization") authorization: String,
+        @Body body: com.nuvio.tv.data.remote.dto.trakt.TraktHistoryPlayRemoval
     ): Response<TraktHistoryRemoveResponseDto>
 
     @GET("users/{id}/lists")

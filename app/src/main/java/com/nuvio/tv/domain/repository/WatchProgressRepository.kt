@@ -36,6 +36,8 @@ interface WatchProgressRepository {
 
     fun getProgress(contentId: String, profileId: Int): Flow<WatchProgress?> =
         getProgress(contentId)
+
+    suspend fun cachedWatchedShowIds(profileId: Int, watchedDuring: LongRange? = null): Set<String> = emptySet()
     
     /**
      * Get watch progress for a specific episode
@@ -75,6 +77,12 @@ interface WatchProgressRepository {
      */
     val progressProviderResolved: StateFlow<Boolean>
         get() = MutableStateFlow(true)
+
+    /**
+     * Commits any staged device receipts into durable progress for the active provider.
+     * No-op by default; providers with device receipt staging override this.
+     */
+    suspend fun confirmSelectedDeviceProgress() {}
 
     /**
      * Emits true when the remote progress source has completed its initial load.

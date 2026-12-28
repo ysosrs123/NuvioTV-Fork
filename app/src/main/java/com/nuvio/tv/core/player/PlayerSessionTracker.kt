@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -30,11 +31,35 @@ object PlayerSessionTracker {
     /** A stream that never shows a frame does not hold [settled] back for longer than this. */
     const val NO_FRAME_SETTLE_MS = 120_000L
 
-    private val openSessions = MutableStateFlow(0)
+    private data class Counts(val players: Int = 0, val trailers: Int = 0) {
+        val hasPlayback: Boolean get() = players > 0 || trailers > 0
+    }
 
-    val isSessionOpen: Flow<Boolean> = openSessions.map { it > 0 }.distinctUntilChanged()
+    private val openSessions = MutableStateFlow(Counts())
+    val livePlayback = MutableStateFlow(false)
 
-    val isOpenNow: Boolean get() = openSessions.value > 0
+    /** Full players and Live TV hold bulk imports. Home trailers may share first loads. */
+    val bulkPlaybackActive: Flow<Boolean> = combine(openSessions, livePlayback) { sessions, live ->
+        sessions.players > 0 || live
+    }.distinctUntilChanged()
+
+    val hasBulkPlayback: Boolean get() = hasOpenSession || livePlayback.value
+
+    /** Synchronous worker checkpoints must not wait for a UI collector to observe the session. */
+    val hasOpenSession: Boolean get() = openSessions.value.players > 0
+
+    val hasOpenTrailer: Boolean get() = openSessions.value.trailers > 0
+
+    // Background work yields to previews too. Watch-progress refresh still follows full players.
+    val hasPlayback: Boolean get() = openSessions.value.hasPlayback
+    val playbackActive: Flow<Boolean> = openSessions.map { it.hasPlayback }.distinctUntilChanged()
+
+    private val pressure = java.util.concurrent.ConcurrentHashMap<Any, () -> Boolean>()
+    val playbackUnstable: Boolean get() = pressure.values.any { it() }
+
+    val isSessionOpen: Flow<Boolean> = openSessions.map { it.players > 0 }.distinctUntilChanged()
+
+    val isOpenNow: Boolean get() = openSessions.value.hasPlayback
 
     private val settledState = MutableStateFlow(true)
 
@@ -58,8 +83,14 @@ object PlayerSessionTracker {
     private var generation = 0L
 
     fun open(): Session {
-        openSessions.update { it + 1 }
+        openSessions.update { it.copy(players = it.players + 1) }
         return Session().also { it.streamStarting() }
+    }
+
+    fun openTrailer(unstable: () -> Boolean = { true }): Session {
+        val key = Any(); pressure[key] = unstable
+        openSessions.update { it.copy(trailers = it.trailers + 1) }
+        return Session(isTrailer = true, releasePressure = { pressure.remove(key) }).also { it.streamStarting() }
     }
 
     private fun unsettle(session: Session, ms: Long) = synchronized(lock) {
@@ -75,7 +106,7 @@ object PlayerSessionTracker {
     }
 
     private fun settle(session: Session) = synchronized(lock) {
-        if (current === session || openSessions.value == 0) {
+        if (current === session || !openSessions.value.hasPlayback) {
             current = null
             firstFrameShown = false
             timer?.cancel()
@@ -89,7 +120,10 @@ object PlayerSessionTracker {
         if (current === session) unsettle(session, SETTLE_MS)
     }
 
-    class Session internal constructor() {
+    class Session internal constructor(
+        private val isTrailer: Boolean = false,
+        private val releasePressure: () -> Unit = {}
+    ) {
         private val closed = AtomicBoolean(false)
         private val starting = AtomicBoolean(false)
 
@@ -115,8 +149,13 @@ object PlayerSessionTracker {
         fun close(done: ((spentMs: Long, ranOnMain: Boolean) -> Unit)? = null): Boolean {
             if (!closed.compareAndSet(false, true)) return false
             closeHandOff(Runnable {
+                releasePressure()
                 val startedAt = System.nanoTime()
-                openSessions.update { (it - 1).coerceAtLeast(0) }
+                if (isTrailer) {
+                    openSessions.update { it.copy(trailers = (it.trailers - 1).coerceAtLeast(0)) }
+                } else {
+                    openSessions.update { it.copy(players = (it.players - 1).coerceAtLeast(0)) }
+                }
                 settle(this)
                 done?.invoke((System.nanoTime() - startedAt) / 1_000_000L, onMainThread())
             })

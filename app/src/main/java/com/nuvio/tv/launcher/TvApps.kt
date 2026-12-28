@@ -91,11 +91,22 @@ internal data class TvTile(
     val label: String,
     val pkg: String,
     val target: Intent,
+    val art: String? = null,
+    val imdb: String? = null,
+    val kind: String? = null,
     val aliases: Set<String> = emptySet()
 ) {
     fun matches(key: String) = key == id || key in aliases
     fun keys() = aliases + id
 }
+
+internal data class TvFeed(
+    val key: String,
+    val title: String,
+    val tiles: List<TvTile>,
+    val preferNuvio: Boolean = false,
+    val placementKey: String = key
+)
 
 /**
  * One app can expose a leanback TV activity and a standard phone activity with the same

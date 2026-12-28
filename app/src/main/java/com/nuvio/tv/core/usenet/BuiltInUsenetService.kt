@@ -988,6 +988,9 @@ class BuiltInUsenetService @Inject constructor(
 
     companion object {
         const val GROUP_NAME = "Built-in Usenet"
+
+        /** Stable id under which the native usenet service appears in stream-source lists. */
+        const val SOURCE_KEY = "addon:70ddde22c114769cc00547794e3fc369dfe88cd3d5cd27f5e406a78465e191cb"
         private val WAIT_OVER = Any()
         private val SEASON_COUNTED = Any()
         private val SERIES_KNOWN = Any()

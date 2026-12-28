@@ -132,6 +132,28 @@ private fun PlaybackNavHost(
     val v2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     // Keep destination overlap short: both populated screens otherwise draw through the whole transition.
     val transitionMs = if (v2) 180 else NuvioMotion.tokens.durations.medium
+
+    // ---- Live TV & Sports Hub (ported from Nuvio-ReSeq) ----
+    val returnToGuide = androidx.compose.runtime.remember {
+        com.nuvio.tv.livetv.multiview.MultiviewRecovery.takeGuideReturn(context)
+    }
+    androidx.compose.runtime.LaunchedEffect(returnToGuide) {
+        if (returnToGuide) {
+            navController.navigate(Screen.LiveTv.route) { launchSingleTop = true }
+        }
+    }
+    com.nuvio.tv.livetv.sports.SportsHost(navController)
+    com.nuvio.tv.livetv.reminders.LiveTvReminderHost(navController)
+
+    fun findGuideTitle(listing: com.nuvio.tv.livetv.ui.GuideLookup) {
+        navController.navigate(Screen.Search.route)
+        navController.currentBackStackEntry?.savedStateHandle?.set("guideLookup", listing.toBundle())
+    }
+    fun openMultiview(channelKey: String?) {
+        com.nuvio.tv.livetv.multiview.MultiviewRouteAccess.request(channelKey)
+        navController.navigate(Screen.Multiview.route) { launchSingleTop = true }
+    }
+
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -1498,6 +1520,123 @@ private fun PlaybackNavHost(
                     navController.navigate(Screen.Detail.createRoute(itemId, row.apiType))
                 },
                 onWatch = { target -> navController.openCalendarWatchTarget(target) }
+            )
+        }
+
+        rootComposable(Screen.LiveTv.route) { entry ->
+            // Reuse Home's live state so its selected channel/group survives opening the guide.
+            // Live TV can also be the start destination, with no Home entry on the back stack.
+            val liveTvOwner = androidx.compose.runtime.remember(entry) {
+                runCatching { navController.getBackStackEntry(Screen.Home.route) }.getOrNull() ?: entry
+            }
+            val vm: com.nuvio.tv.livetv.ui.LiveTvViewModel = androidx.hilt.navigation.compose.hiltViewModel(liveTvOwner)
+            com.nuvio.tv.livetv.ui.LiveTvGuideScreen(
+                viewModel = vm,
+                onOpenFullscreen = { com.nuvio.tv.livetv.ui.LiveTvFullscreen.request() },
+                onOpenSettings = { /* Live TV settings screen not ported yet */ },
+                onMultiview = ::openMultiview,
+                onReturnToSports = {
+                    if (!navController.popBackStack(Screen.Sports.route, inclusive = false)) {
+                        navController.navigate(Screen.Sports.route) {
+                            popUpTo(Screen.LiveTv.route) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                },
+                onFindInNuvio = ::findGuideTitle
+            )
+        }
+        composable(Screen.Multiview.route) { entry ->
+            val request = androidx.compose.runtime.remember(entry) {
+                com.nuvio.tv.livetv.multiview.MultiviewRouteAccess.takeRequest()
+            }
+            if (request != null) {
+                com.nuvio.tv.livetv.multiview.MultiviewScreen(
+                    onBack = { navController.popBackStack() },
+                    initialChannelKey = request.channelKey
+                )
+            } else {
+                androidx.compose.runtime.LaunchedEffect(entry) {
+                    navController.navigate(Screen.LiveTv.route) {
+                        popUpTo(Screen.Multiview.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            }
+        }
+        for (sportsRoute in listOf(Screen.Sports.route, Screen.CalendarGame.route)) rootComposable(sportsRoute) { entry ->
+            com.nuvio.tv.livetv.sports.SportsScreen(
+                initialEventId = entry.arguments?.getString("eventId"),
+                onCloseInitialEvent = if (sportsRoute == Screen.CalendarGame.route) ({ navController.popBackStack(); Unit }) else null,
+                onChannelMultiview = ::openMultiview,
+                onOpenLive = {
+                    com.nuvio.tv.livetv.ui.LiveTvFullscreen.request()
+                    navController.navigate(Screen.LiveTv.route) { launchSingleTop = true }
+                },
+                onOpenGuide = {
+                    com.nuvio.tv.livetv.sports.SportsLaunch.clearReturn()
+                    navController.navigate(Screen.LiveTv.route) { launchSingleTop = true }
+                },
+                onOpenSettings = { /* Live TV settings screen not ported yet */ },
+                onFindInNuvio = ::findGuideTitle
+            )
+        }
+        composable(Screen.OnDemand.route) {
+            val vm: com.nuvio.tv.livetv.ondemand.OnDemandViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+            val homeEntry = androidx.compose.runtime.remember {
+                runCatching { navController.getBackStackEntry(Screen.Home.route) }.getOrNull()
+            }
+            val homeSettings = homeEntry?.let {
+                val homeVm: com.nuvio.tv.ui.screens.home.HomeViewModel = androidx.hilt.navigation.compose.hiltViewModel(it)
+                homeVm.uiState.collectAsStateWithLifecycle().value
+            }
+            val selectedUid = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+            val providerItemState = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<com.nuvio.tv.livetv.ondemand.VodItem?>(null) }
+            androidx.compose.runtime.LaunchedEffect(selectedUid.value) {
+                providerItemState.value = selectedUid.value?.let { com.nuvio.tv.livetv.ondemand.onDemandRepository(context).itemByUid(it) }
+            }
+            val play: (String, String, String, String?) -> Unit = { url, title, type, poster ->
+                selectedUid.value = null
+                navController.navigate(Screen.Player.createRoute(
+                    streamUrl = url,
+                    title = title,
+                    contentType = type,
+                    contentName = title,
+                    poster = poster,
+                    addonName = com.nuvio.tv.livetv.ondemand.OnDemandStreams.GROUP_NAME
+                ))
+            }
+            com.nuvio.tv.livetv.ondemand.OnDemandHomeScreen(
+                onBack = { navController.popBackStack() },
+                homeSettings = homeSettings,
+                onOpenDetail = { _, _, _, uid -> selectedUid.value = uid },
+                onPlay = play,
+                onOpenSearch = { navController.navigate(Screen.OnDemandSearch.route) { launchSingleTop = true } },
+                viewModel = vm
+            )
+            providerItemState.value?.let { item ->
+                com.nuvio.tv.livetv.ondemand.ProviderDetailDialog(
+                    item = item,
+                    viewModel = vm,
+                    onDismiss = { selectedUid.value = null },
+                    onPlay = { url, title, poster -> play(url, title,
+                        if (item.kind == com.nuvio.tv.livetv.ondemand.VodKind.SERIES) "series" else "movie", poster) }
+                )
+            }
+        }
+        composable(Screen.OnDemandSearch.route) {
+            com.nuvio.tv.livetv.ondemand.OnDemandLibrarySearchScreen(
+                onBack = { navController.popBackStack() },
+                onPlay = { url, title, type, poster ->
+                    navController.navigate(Screen.Player.createRoute(
+                        streamUrl = url,
+                        title = title,
+                        contentType = type,
+                        contentName = title,
+                        poster = poster,
+                        addonName = com.nuvio.tv.livetv.ondemand.OnDemandStreams.GROUP_NAME
+                    ))
+                }
             )
         }
 

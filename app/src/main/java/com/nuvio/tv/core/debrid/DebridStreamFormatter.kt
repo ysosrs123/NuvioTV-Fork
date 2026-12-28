@@ -193,8 +193,11 @@ class DebridStreamFormatter @Inject constructor(
     private fun <T> List<T>.labelsExcludingUnknown(label: (T) -> String): List<String> =
         map(label).filterNot { it.equals("Unknown", ignoreCase = true) }
 
-    internal fun languageEmoji(language: String): String {
-        return when (language.lowercase()) {
+    internal fun languageEmoji(language: String): String = streamLanguageEmoji(language)
+}
+
+internal fun streamLanguageEmoji(language: String): String {
+    return when (language.lowercase()) {
             "en", "eng", "english" -> "🇬🇧"
             "hi", "hin", "hindi" -> "🇮🇳"
             "ml", "mal", "malayalam" -> "🇮🇳"
@@ -207,8 +210,7 @@ class DebridStreamFormatter @Inject constructor(
             "de", "ger", "deu", "german" -> "🇩🇪"
             "it", "ita", "italian" -> "🇮🇹"
             "he", "heb", "hbo", "iw", "hebrew" -> "🇮🇱"
-            "multi" -> "Multi"
-            else -> language
-        }
+        "multi" -> "Multi"
+        else -> language
     }
 }

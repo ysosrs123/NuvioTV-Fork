@@ -7,6 +7,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -3284,6 +3289,107 @@ class PlayerSettingsDataStore @Inject constructor(
         val isEnabled = prefs.typed(nuvioPerformanceModeEnabledKey) ?: PlayerSettings.DEFAULT_NUVIO_PERFORMANCE_MODE_ENABLED
         return isEnabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
     }
+
+    // ---- Usenet backup (ported from ReSeq Live TV sync) ----
+    private val streamAutoPlayAddonsEnabledKey = booleanPreferencesKey("stream_auto_play_addons_enabled")
+    private val streamAutoPlayPluginsEnabledKey = booleanPreferencesKey("stream_auto_play_plugins_enabled")
+    private val streamAutoPlayPlaylistsEnabledKey = booleanPreferencesKey("stream_auto_play_playlists_enabled")
+    private val directUsenetAutoPlayKey = stringPreferencesKey("stream_auto_play_direct_usenet")
+    private val streamAutoPlayImmediateEnabledKey = booleanPreferencesKey("stream_auto_play_immediate_enabled")
+    private val streamAutoPlayImmediateAddonsKey = stringSetPreferencesKey("stream_auto_play_immediate_addons")
+    private val streamAutoPlayAnySourceFallbackEnabledKey = booleanPreferencesKey("stream_auto_play_any_source_fallback_enabled")
+    private val streamAutoPlayAnySourceFallbackSecondsKey = intPreferencesKey("stream_auto_play_any_source_fallback_seconds")
+
+    private val usenetBackupAutoplayKeys by lazy {
+        listOf(
+            streamAutoPlayModeKey,
+            streamAutoPlayAddonsEnabledKey,
+            streamAutoPlayPluginsEnabledKey,
+            streamAutoPlayPlaylistsEnabledKey,
+            directUsenetAutoPlayKey,
+            streamAutoPlaySourceKey,
+            streamAutoPlaySelectedAddonsKey,
+            streamAutoPlaySelectedPluginsKey,
+            streamAutoPlayRegexKey,
+            streamAutoPlayNextEpisodeEnabledKey,
+            streamAutoPlayNextEpisodeFallbackEnabledKey,
+            streamAutoPlayPreferBingeGroupForNextEpisodeKey,
+            streamAutoPlayReuseBingeGroupKey,
+            streamAutoPlayTimeoutSecondsKey,
+            streamAutoPlayImmediateEnabledKey,
+            streamAutoPlayImmediateAddonsKey,
+            streamAutoPlayAnySourceFallbackEnabledKey,
+            streamAutoPlayAnySourceFallbackSecondsKey,
+            preloadNextEpisodeSourcesKey,
+            streamReuseLastLinkEnabledKey,
+            streamReuseLastLinkCacheHoursKey
+        ).associateBy { it.name }
+    }
+
+    internal suspend fun exportUsenetAutoplay(profileId: Int): Map<String, kotlinx.serialization.json.JsonElement> =
+        store(profileId).data.first().asMap().filterKeys { it.name in usenetBackupAutoplayKeys }.mapKeys { it.key.name }
+            .mapValues { (_, value) ->
+                when (value) {
+                    is Boolean -> kotlinx.serialization.json.JsonPrimitive(value)
+                    is Int -> kotlinx.serialization.json.JsonPrimitive(value)
+                    is String -> kotlinx.serialization.json.JsonPrimitive(value)
+                    is Set<*> -> kotlinx.serialization.json.JsonArray(value.filterIsInstance<String>().sorted().map(::JsonPrimitive))
+                    else -> error("Invalid autoplay preference")
+                }
+            }
+
+    internal fun decodeUsenetAutoplay(values: Map<String, kotlinx.serialization.json.JsonElement>): Map<Preferences.Key<*>, Any> =
+        values.mapNotNull { (name, value) ->
+            val key = usenetBackupAutoplayKeys[name] ?: return@mapNotNull null
+            val decoded: Any = when (key.name) {
+                streamAutoPlayAddonsEnabledKey.name,
+                streamAutoPlayPluginsEnabledKey.name,
+                streamAutoPlayPlaylistsEnabledKey.name,
+                streamAutoPlayNextEpisodeEnabledKey.name,
+                streamAutoPlayNextEpisodeFallbackEnabledKey.name,
+                streamAutoPlayPreferBingeGroupForNextEpisodeKey.name,
+                streamAutoPlayReuseBingeGroupKey.name,
+                streamAutoPlayImmediateEnabledKey.name,
+                streamAutoPlayAnySourceFallbackEnabledKey.name,
+                preloadNextEpisodeSourcesKey.name,
+                streamReuseLastLinkEnabledKey.name -> requireNotNull((value as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull)
+                streamAutoPlayTimeoutSecondsKey.name,
+                streamAutoPlayAnySourceFallbackSecondsKey.name,
+                streamReuseLastLinkCacheHoursKey.name -> requireNotNull((value as? kotlinx.serialization.json.JsonPrimitive)?.intOrNull)
+                streamAutoPlaySelectedAddonsKey.name,
+                streamAutoPlaySelectedPluginsKey.name,
+                streamAutoPlayImmediateAddonsKey.name -> (value as kotlinx.serialization.json.JsonArray).map { (it as kotlinx.serialization.json.JsonPrimitive).also { item -> require(item.isString) }.content }.toSet()
+                streamAutoPlayModeKey.name,
+                directUsenetAutoPlayKey.name,
+                streamAutoPlaySourceKey.name,
+                streamAutoPlayRegexKey.name -> (value as kotlinx.serialization.json.JsonPrimitive).also { require(it.isString) }.content
+                else -> error("Invalid autoplay preference")
+            }
+            if (key == directUsenetAutoPlayKey) {
+                val preference = kotlinx.serialization.json.Json.decodeFromString<com.nuvio.tv.core.player.DirectUsenetAutoPlay>(decoded as String)
+                require(listOf(preference.immediateOrder, preference.approvedOrder, preference.fallbackOrder)
+                    .all { it.size <= 1000 && it.distinct().size == it.size && it.none(String::isBlank) })
+            }
+            key to decoded
+        }.toMap()
+
+    internal suspend fun restoreUsenetAutoplay(profileId: Int, values: Map<Preferences.Key<*>, Any>) {
+        store(profileId).edit { preferences ->
+            usenetBackupAutoplayKeys.values.forEach { preferences.remove(it) }
+            values.forEach { (key, value) ->
+                @Suppress("UNCHECKED_CAST")
+                preferences[key as Preferences.Key<Any>] = value
+            }
+        }
+    }
+
+    suspend fun setDirectUsenetAutoPlay(value: com.nuvio.tv.core.player.DirectUsenetAutoPlay) {
+        store().edit {
+            it[directUsenetAutoPlayKey] = kotlinx.serialization.json.Json.encodeToString(
+                com.nuvio.tv.core.player.DirectUsenetAutoPlay.serializer(), value)
+        }
+    }
+
 }
 
 private inline fun <reified T : Any> Preferences.typed(key: Preferences.Key<T>): T? = asMap()[key] as? T

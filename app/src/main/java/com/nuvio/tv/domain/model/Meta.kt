@@ -53,7 +53,9 @@ data class Meta(
     val hasLogo: Boolean? = null,
     val hasLinks: Boolean? = null,
     val hasVideos: Boolean? = null,
-    val seasonPosters: Map<Int, String> = emptyMap()
+    val seasonPosters: Map<Int, String> = emptyMap(),
+    /** TVDB order applied to this catalogue's episodes when one was selected. */
+    val episodeOrder: EpisodeOrderStatus? = null
 ) {
     val apiType: String
         get() = type.toApiString(rawType)
@@ -105,7 +107,19 @@ private class WatchableEpisodesMemo(val episodes: List<Video>, val validUntil: I
  * has no episode list.
  */
 fun Meta.isWatchedAsOneItem(): Boolean =
-    apiType.equals("movie", ignoreCase = true) || (!isSeriesLikeType(apiType) && videos.isEmpty())
+    apiType.equals("movie", ignoreCase = true) || (canMarkSingleVideoType(apiType) && videos.isEmpty())
+
+/** Bulk history writes need one unambiguous catalogue episode per coordinate. */
+internal fun Meta.supportsSeriesWatchAction(episodes: List<Video>): Boolean {
+    if (apiType !in setOf("series", "tv") || episodes.isEmpty() || episodeOrder != null) return false
+    val coordinates = mutableSetOf<Pair<Int, Int>>()
+    return episodes.all { video ->
+        val season = video.season
+        val number = video.episode
+        video.episodeIdentity == null && video.id.isNotBlank() && season != null && number != null &&
+            coordinates.add(season to number)
+    }
+}
 
 fun Meta.isSeriesWithWatchableEpisodes(): Boolean =
     isSeriesLikeType(apiType) &&
@@ -262,7 +276,11 @@ data class Video(
      */
     val imdbId: String? = null,
     val imdbSeason: Int? = null,
-    val imdbEpisode: Int? = null
+    val imdbEpisode: Int? = null,
+    /** TVDB identity for this episode once resolved against the selected order. */
+    val episodeIdentity: EpisodeIdentity? = null,
+    /** The provider's own TVDB episode id, before selected-order translation. */
+    val providerTvdbEpisodeId: Long? = null
 )
 
 @Immutable

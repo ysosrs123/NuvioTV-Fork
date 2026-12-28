@@ -134,6 +134,21 @@ class UsenetSourceSettings @Inject constructor(
         writer.execute { write(value, profileId) }
     }
 
+    /**
+     * Toggles the native usenet source from a stream-source list. The nzbIndex variant is accepted
+     * for call-site compatibility but ignored: that integration was not ported.
+     */
+    @Synchronized
+    internal fun setEnabled(enabled: Boolean, nzbIndex: Boolean = false) {
+        if (nzbIndex || !available) return
+        val id = profiles.get().activeProfileId.value
+        val current = read(id)
+        val next = current.copy(enabled = enabled)
+        if (next != current && (!enabled || current.firstUseAccepted)) {
+            update(next, id)
+        }
+    }
+
     private fun write(value: UsenetSourceConfiguration, profileId: Int) {
         val saved = runCatching {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")

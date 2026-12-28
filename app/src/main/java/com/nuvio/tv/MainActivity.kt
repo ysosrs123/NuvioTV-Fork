@@ -257,6 +257,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 val LocalSidebarExpanded = compositionLocalOf { false }
+val LocalOpenSidebar = compositionLocalOf<() -> Unit> { {} }
 val LocalRootContentInset = compositionLocalOf { 0.dp }
 val LocalRootRoutes = compositionLocalOf<Set<String>> { emptySet() }
 val LocalContentFocusRequester = compositionLocalOf { FocusRequester.Default }
@@ -2576,6 +2577,7 @@ private fun LegacySidebarScaffold(
         ) {
             CompositionLocalProvider(
                 LocalSidebarExpanded provides (drawerState.currentValue == DrawerValue.Open),
+                LocalOpenSidebar provides { drawerState.setValue(DrawerValue.Open) },
                 LocalRootContentInset provides rootContentInset,
                 LocalRootRoutes provides rootRoutes,
                 LocalContentFocusRequester provides contentFocusRequester
@@ -3148,6 +3150,7 @@ private fun ModernSidebarScaffold(
                 com.nuvio.tv.ui.v2.components.LocalSidebarPageLayout provides
                     sidebarPageLayout,
                 LocalSidebarExpanded provides isSidebarExpanded,
+                LocalOpenSidebar provides { isSidebarExpanded = true },
                 LocalContentFocusRequester provides contentFocusRequester,
                 com.nuvio.tv.ui.v2.components.LocalMainMenuBackdrop provides mainMenuBackdrop.takeIf { menuOnPicture }
             ) {

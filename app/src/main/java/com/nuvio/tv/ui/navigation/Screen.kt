@@ -16,6 +16,19 @@ data class DetailEntryEpisodeFocus(val videoId: String, val season: Int, val epi
 }
 
 sealed class Screen(val route: String) {
+    // Live TV / Sports Hub (ported from Nuvio-ReSeq)
+    data object LiveTv : Screen("livetv")
+    data object LiveTvPlayer : Screen("livetv/player")
+    data object Multiview : Screen("livetv/multiview")
+    data object LiveTvSettings : Screen("livetv/settings")
+    data object Sports : Screen("livetv/sports")
+    data object CalendarTeams : Screen("calendar/teams")
+    data object CalendarGame : Screen("calendar/game/{eventId}") {
+        fun createRoute(eventId: String) = "calendar/game/" + URLEncoder.encode(eventId, "UTF-8").replace("+", "%20")
+    }
+    data object OnDemand : Screen("livetv/ondemand")
+    data object OnDemandSearch : Screen("livetv/ondemand/search")
+
     data object Home : Screen("home")
     data object Detail : Screen("detail/{itemId}/{itemType}?addonBaseUrl={addonBaseUrl}&returnFocusSeason={returnFocusSeason}&returnFocusEpisode={returnFocusEpisode}&returnFocusAllowSeasonAdvance={returnFocusAllowSeasonAdvance}&returnToHomeOnBack={returnToHomeOnBack}&heroBackdropUrl={heroBackdropUrl}&playOnLoad={playOnLoad}&manualSelection={manualSelection}&heroLogoUrl={heroLogoUrl}&entryVideoId={entryVideoId}&entrySeason={entrySeason}&entryEpisode={entryEpisode}") {
         private fun encode(value: String): String =

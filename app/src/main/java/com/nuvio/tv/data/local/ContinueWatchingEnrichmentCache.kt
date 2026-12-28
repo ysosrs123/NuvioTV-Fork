@@ -43,7 +43,13 @@ data class CachedNextUpItem(
     @SerializedName("seedEpisode", alternate = ["y"]) val seedEpisode: Int? = null,
     @SerializedName("contentLanguage", alternate = ["z"]) val contentLanguage: String? = null,
     /** Null in snapshots from before this field: Gson skips Kotlin defaults, and those showed the rating. */
-    @SerializedName("ratingVisible", alternate = ["A"]) val ratingVisible: Boolean? = null
+    @SerializedName("ratingVisible", alternate = ["A"]) val ratingVisible: Boolean? = null,
+    @SerializedName("tvdbEpisodeId", alternate = ["AA"]) val tvdbEpisodeId: Long? = null,
+    @SerializedName("tvdbContext", alternate = ["AB"]) val tvdbContext: com.nuvio.tv.domain.model.TvdbPlaybackContext? = null,
+    @SerializedName("latestSeriesActivity", alternate = ["AC"]) val latestSeriesActivity: Long? = null,
+    @SerializedName("chooseEpisode", alternate = ["AD"]) val chooseEpisode: Boolean = false,
+    /** The shared Details resolver selected this episode with this earlier watch in its input. */
+    @SerializedName("offeredEpisodeWatchedAt", alternate = ["AE"]) val offeredEpisodeWatchedAt: Long? = null
 )
 
 @androidx.annotation.Keep
@@ -69,7 +75,9 @@ data class CachedInProgressItem(
     @SerializedName("releaseInfo", alternate = ["s"]) val releaseInfo: String? = null,
     @SerializedName("contentLanguage", alternate = ["t"]) val contentLanguage: String? = null,
     /** Null in snapshots from before this field: Gson skips Kotlin defaults, and those showed the rating. */
-    @SerializedName("ratingVisible", alternate = ["u"]) val ratingVisible: Boolean? = null
+    @SerializedName("ratingVisible", alternate = ["u"]) val ratingVisible: Boolean? = null,
+    @SerializedName("tvdbContext", alternate = ["v"]) val tvdbContext: com.nuvio.tv.domain.model.TvdbPlaybackContext? = null,
+    @SerializedName("chooseEpisode", alternate = ["w"]) val chooseEpisode: Boolean = false
 )
 
 @Singleton

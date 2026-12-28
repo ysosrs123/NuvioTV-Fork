@@ -35,23 +35,36 @@ data class WatchProgress(
     override val trackingSourceUrl: String? = null,
     val completionThresholdOverride: Float? = null,
     val excludedNextUpSeasons: Set<Int> = emptySet(),
-    /**
-     * True for a row that is a position a provider keeps open, not a watch it recorded.
-     *
-     * Where such a playback ends is the credits marker of the release being played, and a row the
-     * provider publishes does not carry it, so its percentage alone cannot say the watch is over.
-     * Reading it as completed drops the position out of Continue Watching, which is why this row never
-     * completes on a percentage or a position. A watch the provider really recorded arrives as history
-     * instead, and that row supersedes this one.
-     *
-     * A Simkl playback row and a Simkl watch recorded into history share [SOURCE_SIMKL_PLAYBACK], so
-     * the flag is carried by the row the playback projection builds rather than derived from the
-     * source.
-     */
-    val isProviderPlaybackPosition: Boolean = false
+    val tvdbEpisodeId: Long? = null,
+    val tvdbEpisodeIds: List<Long>? = null,
+    val tvdbCompletedEpisodeIds: List<Long>? = null,
+    val tvdbContext: TvdbPlaybackContext? = null,
+    val providerDefaultPlayback: Boolean = false,
+    val tvdbCoverageVerified: Boolean? = null,
+    /** Show activity for Home's history window when the chosen next-up seed is an older episode. */
+    @Transient val latestSeriesActivity: Long? = null,
+    /** Original Trakt history coordinates before matching the addon's episode catalogue. */
+    val traktHistoryEpisode: EpisodeCoordinates? = null,
+    /** Local undo identity, never included in tracker scrobble/history payloads. */
+    val deviceWatchEventId: String? = null,
+    /** Read-only native timeline percentage for CW's pre-translation minimum. */
+    val nativeProgressPercent: Float? = null,
+    /** A provider's open playback position is distinct from its verified history. */
+    val isProviderPlaybackPosition: Boolean = false,
+    @Transient val rewatchRun: com.nuvio.tv.core.tracking.RewatchRunPosition? = null,
+    @Transient val confirmedProviderReplay: Boolean = false,
+    /** The playback row before addon or TVDB episode numbering was applied. */
+    val nativePause: NativeEpisodePause? = null,
+    /** Native MDBList completions verified to cover this selected-order episode. */
+    @Transient val mdbListHistoryEpisodes: Set<EpisodeCoordinates>? = null
 ) : TrackingAttributedItem {
+    val isReplayAnchor: Boolean get() = rewatchRun != null || confirmedProviderReplay
     override val trackingContentId: String
         get() = contentId
+
+    val tvdbContentIds: Set<Long> get() = (tvdbContext?.episodeIds ?: tvdbEpisodeIds ?: listOfNotNull(tvdbEpisodeId)).toSet()
+    val tvdbWatchedIds: Set<Long> get() = if (tvdbCoverageVerified == false) emptySet() else tvdbCompletedEpisodeIds?.toSet()
+        ?: if (isCompleted()) tvdbContentIds else emptySet()
 
     companion object {
         const val SOURCE_LOCAL = "local"
@@ -61,6 +74,8 @@ data class WatchProgress(
         const val SOURCE_SIMKL_PLAYBACK = "simkl_playback"
         const val SOURCE_REMOTE_PLAYBACK = "remote_playback"
         const val SOURCE_REMOTE_HISTORY = "remote_history"
+        const val SOURCE_NUVIO_WATCHED = "nuvio_watched"
+        const val STARTED_THRESHOLD = 0.02f
         const val COMPLETED_THRESHOLD = 0.90f
         const val SIMKL_COMPLETED_THRESHOLD = 0.80f
     }
@@ -78,20 +93,52 @@ data class WatchProgress(
 
     /**
      * Returns true if the content has been watched past the threshold (default 90%). A row a provider
-     * keeps open never completes on its percentage, whatever threshold it is read with, because where
-     * such a playback ends is the credits marker and the row does not carry one. Only a watch the
-     * provider really recorded, which arrives as history, completes such a row.
+     * keeps open never completes on its percentage, whatever threshold it is read with. Only a watch
+     * the provider really recorded, which arrives as history, completes such a row. Unverified TVDB
+     * coverage also holds completion back so a missing catalogue does not silently complete episodes.
      */
     fun isCompleted(threshold: Float = completionThreshold()): Boolean =
-        !isProviderPlaybackPosition && progressPercentage >= threshold
+        !isProviderPlaybackPosition && tvdbCoverageVerified != false && progressPercentage >= threshold
 
     /**
-     * Returns true if any progress was saved and the content is not completed.
-     * No start threshold, same as NuvioMobile.
+     * Returns true if the content has been started but not completed. The default zero start
+     * threshold keeps the fork/NuvioMobile rule "any saved progress counts"; callers that want a
+     * minimum-start cutoff pass one in explicitly.
      */
-    fun isInProgress(): Boolean = !isCompleted() && (position > 0L || progressPercentage > 0f)
+    fun isInProgress(startThreshold: Float = 0f, endThreshold: Float = completionThreshold()): Boolean {
+        if (isCompleted(endThreshold)) return false
+        if (startThreshold <= 0f) return position > 0L || progressPercentage > 0f
+        return progressPercentage >= startThreshold && position > 0L
+    }
 
-    private fun completionThreshold(): Float =
+    fun hasRemovableEpisodePause(): Boolean = season != null && episode != null &&
+        progressPercentage > 0f && progressPercentage < 1f && !isCompleted()
+
+    fun isResumableForContinueWatching(): Boolean {
+        if (isCompleted() || isBelowCwMinimum()) return false
+        if (progressPercentage >= 0.01f) return true
+        return (position > 0 || (progressPercent ?: 0f) > 0f) &&
+            source != SOURCE_TRAKT_HISTORY && source != SOURCE_TRAKT_SHOW_PROGRESS
+    }
+
+    fun hasRemovableTraktWatch(): Boolean = season != null && episode != null && lastWatched > 0 && when (source) {
+        SOURCE_TRAKT_PLAYBACK -> traktPlaybackId != null && traktEpisodeId != null
+        SOURCE_TRAKT_HISTORY, SOURCE_TRAKT_SHOW_PROGRESS ->
+            traktEpisodeId != null || (traktShowId != null && traktHistoryEpisode != null)
+        else -> false
+    }
+
+    fun hasRemovableWatchEvent(): Boolean = hasRemovableTraktWatch() ||
+        (deviceWatchEventId != null && season != null && episode != null && lastWatched > 0 && progressPercentage >= .01f)
+
+    /** CW_RULES 2.1, before selected-order translation. Unknown duration is not proof of <1%. */
+    fun isBelowCwMinimum(): Boolean {
+        val percent = nativeProgressPercent ?: progressPercent
+        return if (percent != null) percent > 0f && percent < 1f
+            else duration > 0 && progressPercentage > 0f && progressPercentage < .01f
+    }
+
+    internal fun completionThreshold(): Float =
         completionThresholdOverride?.takeIf { it.isFinite() && it > 0f && it <= 1f }
             ?: if (source == SOURCE_SIMKL_PLAYBACK) SIMKL_COMPLETED_THRESHOLD else COMPLETED_THRESHOLD
 
@@ -117,6 +164,14 @@ data class WatchProgress(
     }
 }
 
+data class NativeEpisodePause(val contentId: String, val season: Int, val episode: Int, val tvdbId: Long?)
+
+internal fun WatchProgress.originalEpisodePause(): NativeEpisodePause? = nativePause ?:
+    if (hasRemovableEpisodePause() && tvdbContext == null && source in setOf(
+            WatchProgress.SOURCE_TRAKT_PLAYBACK, WatchProgress.SOURCE_SIMKL_PLAYBACK, WatchProgress.SOURCE_REMOTE_PLAYBACK))
+        NativeEpisodePause(contentId, requireNotNull(season), requireNotNull(episode), tvdbEpisodeId)
+    else null
+
 /**
  * Represents the next item to watch for a series or a movie to resume.
  */
@@ -127,7 +182,8 @@ data class NextToWatch(
     val nextVideoId: String?,           // Video ID to play next
     val nextSeason: Int?,               // Next season number
     val nextEpisode: Int?,              // Next episode number
-    val displayText: String,             // Text to show on button (e.g., "Resume S1E2", "Play S1E3")
+    val displayText: String,            // Text to show on button (e.g., "Resume S1E2", "Play S1E3")
+    val completedFinalEpisode: WatchProgress? = null,
     /**
      * Fork: true when every available episode of a series is
      * watched and none is resumable - e.g. the newest aired episode was just

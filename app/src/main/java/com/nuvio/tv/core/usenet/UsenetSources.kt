@@ -210,6 +210,9 @@ data class UsenetSourceConfiguration(
     val audioRules get() = audioLanguageFilters ?: UsenetFilterRules(preferred = listOfNotNull(preferredAudioLanguage))
     val subtitleRules get() = subtitleLanguageFilters ?: UsenetFilterRules(preferred = listOfNotNull(preferredSubtitleLanguage))
 
+    /** The NZBIndex search integration from the ReSeq line was not ported; native sources stay dormant. */
+    val nzbIndexReady: Boolean get() = false
+
     fun rules(key: UsenetCriterion): UsenetFilterRules = when (key) {
         UsenetCriterion.AUDIO_LANGUAGE -> audioRules
         UsenetCriterion.SUBTITLE_LANGUAGE -> subtitleRules

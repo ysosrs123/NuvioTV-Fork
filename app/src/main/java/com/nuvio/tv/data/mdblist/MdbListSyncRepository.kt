@@ -49,6 +49,7 @@ class MdbListSyncRepository(
     private val mutableProjection = MutableStateFlow(MdbListProgressState())
     val state = mutableState.asStateFlow()
     internal val progressState = mutableProjection.asStateFlow()
+    internal val episodeCatalogue = MdbListEpisodeCatalogue(api, ::currentScope, now)
 
     init {
         coroutineScope.launch {

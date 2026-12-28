@@ -53,6 +53,21 @@ class StreamLinkCacheDataStore @Inject constructor(
     private fun store(profileId: Int = profileManager.activeProfileId.value) =
         factory.get(profileId, FEATURE)
 
+    /** Trims the cache on every known profile: newest 2000 links and nothing older than a month. */
+    suspend fun pruneAllProfiles() {
+        (profileManager.profiles.value.map { it.id } + profileManager.activeProfileId.value).distinct().forEach { id ->
+            store(id).edit { prefs -> pruneEntries(prefs) }
+        }
+    }
+
+    private fun pruneEntries(prefs: androidx.datastore.preferences.core.MutablePreferences) {
+        val cutoff = System.currentTimeMillis() - 30L * 24 * 60 * 60_000L
+        val entries = prefs.asMap().filterKeys { it.name.startsWith("stream_link_") }.map { (key, value) ->
+            key to runCatching { JSONObject(value as String).optLong("cachedAtMs", 0L) }.getOrDefault(0L)
+        }.sortedByDescending { it.second }
+        entries.forEachIndexed { index, (key, stamp) -> if (index >= 2000 || stamp < cutoff) prefs.remove(key) }
+    }
+
     private val replayed = java.util.concurrent.ConcurrentHashMap<String, CachedStreamLink>()
 
     /** The saved link is being played again as is, without asking the add-ons. */

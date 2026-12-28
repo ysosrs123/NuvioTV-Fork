@@ -157,6 +157,8 @@ android {
         buildConfigField("String", "TRAKT_CLIENT_SECRET", "\"${localProperties.getProperty("TRAKT_CLIENT_SECRET", "")}\"")
         buildConfigField("String", "VOICE_RELAY_URL", "\"${localProperties.getProperty("VOICE_RELAY_URL", "")}\"")
         buildConfigField("String", "VOICE_RELAY_TOKEN", "\"${localProperties.getProperty("VOICE_RELAY_TOKEN", "")}\"")
+        buildConfigField("boolean", "STABILITY_FIXTURES", "false")
+        buildConfigField("String", "SPORTS_BASE_FEED_URL", "\"${localProperties.getProperty("SPORTS_BASE_FEED_URL", "https://abbaskip.github.io/Nuvio-ReSeq/sports-base.json")}\"")
         buildConfigField("String", "TRAKT_API_URL", "\"${localProperties.getProperty("TRAKT_API_URL", "https://api.trakt.tv/")}\"")
         buildConfigField("String", "TRAKT_REDIRECT_URI", "\"${localProperties.getProperty("TRAKT_REDIRECT_URI", "urn:ietf:wg:oauth:2.0:oob")}\"")
         buildConfigField("String", "SIMKL_CLIENT_ID", buildConfigString(resolveProperty(devProperties, localProperties, "SIMKL_CLIENT_ID")))
@@ -200,6 +202,10 @@ android {
         buildConfigField("String", "REPORTS_SIGNING_KEY", buildConfigString(localProperties.getProperty("REPORTS_SIGNING_KEY", "")))
         buildConfigField("String", "PREMIUMIZE_CLIENT_ID", "\"${localProperties.getProperty("PREMIUMIZE_CLIENT_ID", "")}\"")
         buildConfigField("String", "SPONSOR_NAMES", buildConfigString(sponsorNames))
+
+        // Google Drive sync (Live TV settings export/import)
+        buildConfigField("String", "GOOGLE_DRIVE_CLIENT_ID", buildConfigString(resolveProperty(devProperties, localProperties, "GOOGLE_DRIVE_CLIENT_ID", System.getenv("GOOGLE_DRIVE_CLIENT_ID") ?: "")))
+        buildConfigField("String", "GOOGLE_DRIVE_CLIENT_SECRET", buildConfigString(resolveProperty(devProperties, localProperties, "GOOGLE_DRIVE_CLIENT_SECRET", System.getenv("GOOGLE_DRIVE_CLIENT_SECRET") ?: "")))
 
         // One beta stream for this fork, including GitHub prereleases.
         buildConfigField("String", "GITHUB_OWNER", "\"ysosrs123\"")
@@ -599,6 +605,8 @@ dependencies {
     // Local nextlib-mediainfo fork (static FFmpeg; no libav*.so in final AAR)
     implementation(files("libs/nextlib-mediainfo-local.aar"))
     implementation("io.github.abdallahmehiz:mpv-android-lib:0.2.2")
+    // Seekr sprite-sheet seek previews for Live TV thumbnails.
+    implementation("tv.seekr:seekr-core:0.2.0")
     implementation("dev.chrisbanes.haze:haze-android:1.7.2") {
         exclude(group = "org.jetbrains.compose.ui")
         exclude(group = "org.jetbrains.compose.foundation")

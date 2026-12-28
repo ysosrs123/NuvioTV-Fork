@@ -148,6 +148,12 @@ class TraktSettingsDataStore @Inject constructor(
             WatchProgressSource.fromStorage(prefs[watchProgressSourceKey])
         }.distinctUntilChanged()
 
+    /** Alias of [observeWatchProgressSource] used by the TV calendar sync path. */
+    fun resolvedWatchProgressSource(profileId: Int): Flow<WatchProgressSource> =
+        store(profileId).data.map { prefs ->
+            WatchProgressSource.fromStorage(prefs[watchProgressSourceKey])
+        }.distinctUntilChanged()
+
     suspend fun getLibrarySourceMode(profileId: Int): LibrarySourceMode {
         val stored = store(profileId).data.first()[librarySourceModeKey]
         return LibrarySourceMode.entries.firstOrNull { it.name == stored } ?: DEFAULT_LIBRARY_SOURCE_MODE

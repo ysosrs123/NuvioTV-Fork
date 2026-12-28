@@ -49,6 +49,9 @@ interface TrackingLibraryProvider {
         destructiveRemovalConfirmed: Boolean = false
     )
     suspend fun refresh(intent: TrackingRefreshIntent)
+
+    /** Library entries already cached for [profileId], without asking the tracker. Null when none are held. */
+    suspend fun cachedItems(profileId: Int): List<LibraryEntry>? = null
 }
 
 @Singleton

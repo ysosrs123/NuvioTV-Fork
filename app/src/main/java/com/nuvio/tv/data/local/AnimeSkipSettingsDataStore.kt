@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nuvio.tv.core.profile.ProfileManager
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -46,7 +47,16 @@ class AnimeSkipSettingsDataStore @Inject constructor(
         store().edit { it[enabledKey] = enabled }
     }
 
+    internal fun clientIdForProfile(profileId: Int) =
+        factory.get(profileId, FEATURE).data.map { it[clientIdKey].orEmpty() }.distinctUntilChanged()
+
     suspend fun setClientId(clientId: String, profileId: Int = profileManager.activeProfileId.value) {
-        factory.get(profileId, FEATURE).edit { it[clientIdKey] = clientId.trim() }
+        setClientId(clientId = clientId, profileId = profileId, expected = null)
+    }
+
+    internal suspend fun setClientId(clientId: String, profileId: Int, expected: String? = null) {
+        factory.get(profileId, FEATURE).edit { prefs ->
+            if (expected == null || prefs[clientIdKey].orEmpty() == expected) prefs[clientIdKey] = clientId.trim()
+        }
     }
 }

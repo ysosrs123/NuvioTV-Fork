@@ -8,6 +8,7 @@ import com.nuvio.tv.core.tracking.TrackingRefreshIntent
 import com.nuvio.tv.data.local.TraktAuthDataStore
 import com.nuvio.tv.domain.model.LibraryEntryInput
 import com.nuvio.tv.domain.model.LibraryListPrivacy
+import com.nuvio.tv.domain.model.LibraryEntry
 import com.nuvio.tv.domain.model.ListMembershipChanges
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -46,6 +47,9 @@ class TraktTrackingLibraryProvider @Inject constructor(
     override val isAuthenticated = authDataStore.isEffectivelyAuthenticated
     override val isRefreshing = service.observeIsRefreshing()
     override val items = service.observeAllItems()
+
+    /** The watchlist and list entries already loaded for this profile, without asking Trakt. */
+    override suspend fun cachedItems(profileId: Int): List<LibraryEntry>? = service.currentItemsOrNull()
     override val tabs = service.observeListTabs().map { tabs ->
         tabs.map { tab -> tab.copy(trackingProviderId = providerId.storageId) }
     }

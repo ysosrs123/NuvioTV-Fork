@@ -257,3 +257,6 @@ data class TraktHiddenItemDto(
     @Json(name = "show") val show: TraktShowDto? = null,
     @Json(name = "movie") val movie: TraktMovieDto? = null
 )
+
+@JsonClass(generateAdapter = true)
+data class TraktHistoryPlayRemoval(@Json(name = "ids") val ids: List<Long>)

@@ -5,15 +5,36 @@ import com.nuvio.tv.domain.model.WatchedItem
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+
+/** Keep the latest actual completion across aliases and duplicate history rows.
+ * An unknown date still supports a watched badge, but gives CW no removal evidence. */
+internal fun <T> movieCompletionIndex(rows: Sequence<T>, ids: (T) -> Iterable<String>,
+    watchedAt: (T) -> Long?): Map<String, Long?> = buildMap {
+    for (row in rows) {
+        val at = watchedAt(row)?.takeIf { it > 0 }
+        for (id in ids(row)) {
+            val previous = get(id)
+            if (previous == null || (at != null && at > previous)) put(id, at)
+        }
+    }
+}
 
 interface TrackingProgressProvider {
     val providerId: TrackingProviderId
     val isAuthenticated: Flow<Boolean>
+    suspend fun pauseRemovalAccount(): String? = null
     val allProgress: Flow<List<WatchProgress>>
     val remoteProgressLoaded: Flow<Boolean>
     val nextUpSeeds: Flow<List<WatchProgress>>
     val watchedMovieIds: Flow<Set<String>>
+    /** Completed episodes in the same numbering as nextUpSeeds, before selecting one per series. */
+    suspend fun completedNextUpHistory(contentId: String): List<WatchProgress> =
+        episodeProgress(contentId).first().values.filter { it.isCompleted() }
+    /** Actual watch times, in epoch milliseconds, indexed by movie identity for this profile. */
+    fun movieCompletionTimes(profileId: Int): Flow<Map<String, Long?>> = flowOf(emptyMap())
+    fun confirmsRemovedWatch(profileId: Int, event: WatchProgress): Boolean = false
 
     /**
      * The ids in [watchedMovieIds] that the provider itself reports or has accepted, without
@@ -34,6 +55,8 @@ interface TrackingProgressProvider {
 
     fun episodeProgress(contentId: String): Flow<Map<Pair<Int, Int>, WatchProgress>>
     fun loadedEpisodeProgress(contentId: String): Map<Pair<Int, Int>, WatchProgress>? = null
+    /** Native records for a selected TVDB order, before any addon renumbering or slot merging. */
+    fun nativeEpisodeRecords(contentId: String): Flow<List<WatchProgress>>? = null
     fun airedEpisodeOrder(contentId: String): Flow<List<Pair<Int, Int>>>
     fun isWatched(
         contentId: String,
@@ -42,9 +65,30 @@ interface TrackingProgressProvider {
         episode: Int?
     ): Flow<Boolean>
     suspend fun watchedShowEpisodes(): Map<String, Set<Pair<Int, Int>>>
+    /** Series identities with episode history already on this device. Never initiates a tracker sync. */
+    suspend fun cachedWatchedShowIds(profileId: Int, watchedDuring: LongRange? = null): Set<String> = emptySet()
     suspend fun showIdSiblings(): Map<String, Set<String>>
     fun isWatchedByVideoId(videoId: String, episode: Int): Boolean? = null
     suspend fun refresh(intent: TrackingRefreshIntent)
+    /** Returns after the selected source's playback AND history refresh have completed. */
+    suspend fun refreshForContinueWatching(intent: TrackingRefreshIntent) = refresh(intent)
+    /** Confirmation excludes locally optimistic echoes of the same device write. */
+    suspend fun confirmedContinueWatchingProgress(): List<WatchProgress> = allProgress.first() + nextUpSeeds.first()
+    /** Includes episode-level confirmation for outstanding device pauses when the provider supports it. */
+    suspend fun confirmedContinueWatchingProgress(pausedShows: Set<String>): List<WatchProgress> =
+        confirmedContinueWatchingProgress()
+    suspend fun watchBaseline(target: TrackingMediaReference): TrackingWatchBaseline {
+        val episode = requireNotNull(target.episode)
+        val prior = watchedItems.first().filter { it.contentId == target.catalog?.contentId &&
+            it.season == episode.season && it.episode == episode.number }.maxByOrNull { it.watchedAt }
+        return TrackingWatchBaseline(target, true, prior?.watchedAt)
+    }
+    /** True only after this dated play was removed. Never fall back to unwatch-all. */
+    suspend fun removeWatchEvent(target: TrackingMediaReference, event: TrackingWatchEvent): Boolean =
+        throw UnsupportedOperationException("Individual watch removal unavailable")
+    suspend fun removeEpisodePause(target: TrackingMediaReference, resume: WatchProgress, guard: EpisodePauseGuard? = null) {
+        throw UnsupportedOperationException("Episode pause removal unavailable")
+    }
     suspend fun removeProgress(contentId: String, season: Int?, episode: Int?)
     fun applyOptimisticProgress(progress: WatchProgress, quiet: Boolean)
     fun applyOptimisticProgressBatch(progressList: List<WatchProgress>, quiet: Boolean) {
@@ -88,6 +132,18 @@ internal fun localCompletionThresholdFor(sourceThresholdPercent: Double?): Float
         ?: return null
     if (fraction <= WatchProgress.COMPLETED_THRESHOLD) return null
     return fraction.coerceAtMost(1f)
+}
+
+/** A delayed removal may only clear a session present at the time of the action and in the selected part. */
+data class EpisodePauseGuard(val profileId: Int, val through: Long,
+    val partRanges: List<ClosedFloatingPointRange<Double>> = emptyList(),
+    val exactTime: Boolean = false) {
+    fun accepts(at: Long?, percent: Number?): Boolean {
+        if (at == null || at <= 0 || at > through || exactTime && at != through) return false
+        if (partRanges.isEmpty()) return true
+        val fraction = percent?.toDouble()?.div(100) ?: return false
+        return partRanges.any { fraction > it.start && fraction <= it.endInclusive }
+    }
 }
 
 @Singleton

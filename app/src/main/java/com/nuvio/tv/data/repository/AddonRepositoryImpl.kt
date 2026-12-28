@@ -478,11 +478,16 @@ class AddonRepositoryImpl(
     override suspend fun removeAddon(url: String) {
         val cleanUrl = canonicalizeUrl(url)
         if (!preferences.removeAddon(cleanUrl)) return
+        invalidateCachedManifest(cleanUrl)
+        triggerRemoteSync()
+    }
+
+    /** Drops a cached manifest and persists the cache change, e.g. after an addon config edit elsewhere. */
+    internal fun invalidateCachedManifest(cleanUrl: String) {
         if (removeCachedManifest(cleanUrl)) {
             persistManifestCacheToDisk()
             bumpManifestCacheRevision()
         }
-        triggerRemoteSync()
     }
 
     override suspend fun setAddonOrder(urls: List<String>) {

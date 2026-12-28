@@ -36,7 +36,10 @@ import com.nuvio.tv.domain.model.LandscapePosterScope
 import com.nuvio.tv.domain.model.DetailImdbRatingsVisibility
 import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.domain.model.HomeImdbRatingsVisibility
+import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.domain.model.WatchedTitlesMode
+import com.nuvio.tv.launcher.isPortableLauncherRow
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +48,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -89,6 +93,43 @@ class LayoutPreferenceDataStore @Inject constructor(
         factory.get(profileId, FEATURE)
 
     private val gson = Gson()
+    private val tvLayoutKey = stringPreferencesKey("tv_layout_customization")
+    private val tvLayoutJson = Json { ignoreUnknownKeys = true }
+
+    private fun readTvLayout(prefs: Preferences): TvLayoutPreferences? =
+        prefs[tvLayoutKey]?.let { runCatching { tvLayoutJson.decodeFromString<TvLayoutPreferences>(it) }.getOrNull() }
+
+    internal val tvLayoutPreferences = profileFlow { readTvLayout(it) ?: TvLayoutPreferences() }
+        .distinctUntilChanged()
+
+    internal fun tvLayoutBackup(profileId: Int): Flow<TvLayoutPreferences?> =
+        store(profileId).data.map { readTvLayout(it)?.portableAppRows() }.distinctUntilChanged()
+
+    internal suspend fun updateTvLayout(transform: (TvLayoutPreferences) -> TvLayoutPreferences) {
+        store().edit { prefs ->
+            val current = readTvLayout(prefs) ?: TvLayoutPreferences()
+            val updated = transform(current)
+            if (current != updated) prefs[tvLayoutKey] = tvLayoutJson.encodeToString(TvLayoutPreferences.serializer(), updated)
+        }
+    }
+
+    internal suspend fun restoreTvLayout(profileId: Int, expected: TvLayoutPreferences?, saved: TvLayoutPreferences) {
+        store(profileId).edit { prefs ->
+            val current = readTvLayout(prefs)
+            check(current?.portableAppRows() == expected)
+            val portable = saved.portableAppRows()
+            val restored = portable.copy(
+                appRowsOrder = portable.appRowsOrder + current?.appRowsOrder.orEmpty().filterNot(String::isPortableLauncherRow),
+                hiddenAppRows = portable.hiddenAppRows + current?.hiddenAppRows.orEmpty().filterNot(String::isPortableLauncherRow)
+            )
+            prefs[tvLayoutKey] = tvLayoutJson.encodeToString(TvLayoutPreferences.serializer(), restored)
+        }
+    }
+
+    private fun TvLayoutPreferences.portableAppRows() = copy(
+        appRowsOrder = appRowsOrder.filter(String::isPortableLauncherRow),
+        hiddenAppRows = hiddenAppRows.filterTo(mutableSetOf(), String::isPortableLauncherRow)
+    )
 
     private val layoutKey = stringPreferencesKey("selected_layout")
     private val hasChosenKey = booleanPreferencesKey("has_chosen_layout")
@@ -133,6 +174,12 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val cardDepthTrailersEnabledKey = booleanPreferencesKey("card_depth_trailers_enabled")
     private val blurUnwatchedEpisodesKey = booleanPreferencesKey("blur_unwatched_episodes")
     private val detailSeasonPostersEnabledKey = booleanPreferencesKey("detail_season_posters_enabled")
+    internal suspend fun showRestoredShuffleIfUnset(profileId: Int) {
+        factory.get(profileId, FEATURE).edit { prefs ->
+            if (randomEpisodeEnabledKey !in prefs) prefs[randomEpisodeEnabledKey] = true
+        }
+    }
+
     private val randomEpisodeEnabledKey = booleanPreferencesKey("random_episode_enabled")
     private val startupSplashEnabledKey = booleanPreferencesKey("startup_splash_enabled")
     private val alwaysShowLandscapeClearlogoKey = booleanPreferencesKey("always_show_landscape_clearlogo")
@@ -529,6 +576,24 @@ class LayoutPreferenceDataStore @Inject constructor(
     val followAddonsOrder: Flow<Boolean> = profileFlow { prefs ->
         prefs[followAddonsOrderKey] ?: false
     }
+
+    internal fun homeRowPlacement(profileId: Int): Flow<HomeRowPlacement> =
+        store(profileId).data.map(::readHomeRowPlacement).distinctUntilChanged()
+
+    internal suspend fun restoreHomeRowPlacement(profileId: Int, expected: HomeRowPlacement, saved: HomeRowPlacement) {
+        store(profileId).edit { prefs ->
+            check(readHomeRowPlacement(prefs) == expected)
+            if (saved.order.isEmpty()) prefs.remove(homeCatalogOrderKeysKey)
+            else prefs[homeCatalogOrderKeysKey] = gson.toJson(saved.order)
+            if (saved.followAddonsOrder) prefs[followAddonsOrderKey] = true
+            else prefs.remove(followAddonsOrderKey)
+        }
+    }
+
+    private fun readHomeRowPlacement(prefs: Preferences) = HomeRowPlacement(
+        parseCatalogKeys(prefs.getStringOrMigrateSet(homeCatalogOrderKeysKey)),
+        prefs[followAddonsOrderKey] ?: false
+    )
 
     val composeHighlighterEnabled: Flow<Boolean> = profileFlow { prefs ->
         prefs[composeHighlighterEnabledKey] ?: false
@@ -1155,6 +1220,12 @@ class LayoutPreferenceDataStore @Inject constructor(
         )
     }
 }
+
+@kotlinx.serialization.Serializable
+internal data class HomeRowPlacement(
+    val order: List<String> = emptyList(),
+    val followAddonsOrder: Boolean = false
+)
 
 internal val legacySearchDiscoverEnabledKey = booleanPreferencesKey("search_discover_enabled")
 internal val discoverLocationKey = stringPreferencesKey("discover_location")
