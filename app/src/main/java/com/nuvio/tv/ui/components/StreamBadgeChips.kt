@@ -108,7 +108,9 @@ fun StreamBadgeChips(
     decimalFileSize: Boolean = false,
     animate: Boolean = false,
     focused: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** False: only as wide as the badges. */
+    fillWidth: Boolean = true
 ) {
     val imageBadges = remember(badges) { badges.filter { it.imageURL.isNotBlank() } }
     val labelBadges = remember(badges) {
@@ -130,7 +132,7 @@ fun StreamBadgeChips(
 
     Row(
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
             .then(
                 if (fade != null) Modifier.graphicsLayer {
                     alpha = fade.value

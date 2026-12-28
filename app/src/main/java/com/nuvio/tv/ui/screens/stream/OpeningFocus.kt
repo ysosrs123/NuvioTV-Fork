@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.stream
 
 import com.nuvio.tv.domain.model.Stream
+import com.nuvio.tv.ui.navigation.sourceSelectionRestoreTarget
 
 /** Stands for the Play best row where links go by their list key. */
 internal const val PLAY_BEST_ROW = "play_best"
@@ -59,4 +60,13 @@ internal class RowFocus {
 internal fun openedLinkIndex(streams: List<Stream>, opened: Stream): Int {
     val same = streams.indexOf(opened)
     return if (same >= 0) same else streams.indexOfFirst { it.stableKey(0) == opened.stableKey(0) }
+}
+
+/** The row that gets the highlight back after the player. */
+internal data class ReturnRow(val index: Int, val playBest: Boolean)
+
+/** Play best if that was pressed and is still there, else the source left; null with nothing to go to. */
+internal fun returnRow(leftOnPlayBest: Boolean, hasPlayBest: Boolean, leftIndex: Int, links: Int): ReturnRow? {
+    val index = sourceSelectionRestoreTarget(leftIndex, links) ?: return null
+    return if (leftOnPlayBest && hasPlayBest) ReturnRow(0, playBest = true) else ReturnRow(index, playBest = false)
 }

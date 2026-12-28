@@ -37,7 +37,8 @@ data class StreamScreenUiState(
     val autoPlayStream: Stream? = null,
     val autoPlayPlaybackInfo: StreamPlaybackInfo? = null,
     val error: String? = null,
-    val playbackErrorMessage: String? = null
+    val playbackErrorMessage: String? = null,
+    val wayToPlayer: WayToPlayer = WayToPlayer.NONE
 ) {
     val isEpisode: Boolean get() = season != null && episode != null
 }

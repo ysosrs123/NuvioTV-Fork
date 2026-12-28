@@ -114,6 +114,30 @@ class SourceCardTest {
     }
 
     @Test
+    fun `the block on the left says only what the button and the card leave out`() {
+        val stream = link("x", "y")
+        val reasons = listOf(
+            Reason(ReasonKind.SOURCE_PRIORITY, "Silo"), Reason(ReasonKind.RESOLUTION, "2160"), Reason(ReasonKind.PLAYS_AS_HDR10), Reason(ReasonKind.CORE_TRACK),
+            Reason(ReasonKind.READY_TO_PLAY), Reason(ReasonKind.FITS_SPEED, "203"), Reason(ReasonKind.TRUSTED_GROUP, "FraMeSToR|REMUX|1")
+        )
+        fun kinds(source: HighlightedSource) = source.reasons().map { it.kind }
+        assertEquals(listOf(ReasonKind.FITS_SPEED, ReasonKind.TRUSTED_GROUP), kinds(playBestSource(PlayBest(stream, reasons, null), null)))
+        assertEquals(
+            listOf(ReasonKind.SOURCE_PRIORITY, ReasonKind.PLAYS_AS_HDR10, ReasonKind.CORE_TRACK, ReasonKind.FITS_SPEED, ReasonKind.TRUSTED_GROUP),
+            kinds(HighlightedSource(stream, StreamRowInfo(Tier.BEST, reasons)))
+        )
+        assertTrue("only the first group says why", kinds(HighlightedSource(stream, StreamRowInfo(Tier.MAY_BUFFER, reasons))).isEmpty())
+    }
+
+    @Test
+    fun `an add-on's text leaves room for the logo only beside its first lines`() {
+        assertEquals("a\nb\nc" to "d\ne", textAround("a\nb\nc\nd\ne", 3))
+        assertEquals("a\nb" to null, textAround("a\nb", 3))
+        assertEquals("a" to null, textAround("a\n", 1))
+        assertEquals("a\nb" to null, textAround("a\nb", Int.MAX_VALUE))
+    }
+
+    @Test
     fun `tidy cards are on until the viewer chooses`() {
         val untouched = com.nuvio.tv.core.streams.StreamBadgeSettings()
         assertNull(untouched.tidyCards)

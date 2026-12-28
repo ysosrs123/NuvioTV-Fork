@@ -4,6 +4,7 @@ import android.view.KeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +33,11 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
@@ -122,33 +127,51 @@ internal fun StreamTierHeading(title: String, end: String?, modifier: Modifier =
 internal fun StreamReasonLine(info: StreamRowInfo?, focused: Boolean) {
     info ?: return
     val res = LocalContext.current.resources
-    when (info.tier) {
-        Tier.BEST -> {
-            val words = remember(info.reasons, res) { ReasonText.line(res, info.reasons.filter { it.kind != ReasonKind.MAY_BUFFER }) }
-            if (words.isNotBlank()) Text(
-                text = "${ReasonText.whyLabel(res)} · $words",
-                style = MaterialTheme.typography.bodySmall,
-                color = NuvioTheme.extendedColors.textSecondary,
-                maxLines = if (focused) 3 else 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        Tier.HIDDEN_BY_STYLE, Tier.HIDDEN_FOR_TV -> {
-            val words = remember(info.reasons, res) { ReasonText.line(res, info.reasons) }
-            if (words.isNotBlank()) Text(
-                text = words,
-                style = MaterialTheme.typography.bodySmall,
-                color = NuvioTheme.extendedColors.textSecondary
-            )
-        }
-        else -> Unit
-    }
+    val words = remember(info, res) { rowReason(res, info) }
+    val hidden = info.tier == Tier.HIDDEN_BY_STYLE || info.tier == Tier.HIDDEN_FOR_TV
+    if (words != null) Text(
+        text = words,
+        style = MaterialTheme.typography.bodySmall,
+        color = NuvioTheme.extendedColors.textSecondary,
+        maxLines = if (hidden) Int.MAX_VALUE else if (focused) 3 else 1,
+        overflow = TextOverflow.Ellipsis
+    )
     if (info.warnsOfSpeed) WarningLine(mayBufferText())
     if (info.alsoOn > 0) Text(
         text = pluralStringResource(R.plurals.stream_list_also_on, info.alsoOn, info.alsoOn),
         style = MaterialTheme.typography.labelSmall,
         color = NuvioTheme.extendedColors.textTertiary
     )
+}
+
+/** The first of [facts], longest first, that fits on one line; where none does, the longest on two. */
+@Composable
+private fun PlayBestFacts(setIn: String?, facts: List<String>) {
+    val style = MaterialTheme.typography.bodySmall
+    val strong = NuvioTheme.colors.TextPrimary
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val lines = remember(setIn, facts, strong) {
+        facts.map { fact ->
+            buildAnnotatedString {
+                if (setIn != null) withStyle(SpanStyle(color = strong, fontWeight = FontWeight.SemiBold)) { append(setIn) }
+                if (setIn != null && fact.isNotEmpty()) append(" · ")
+                append(fact)
+            }
+        }
+    }
+    BoxWithConstraints {
+        val width = constraints.maxWidth
+        val text = remember(lines, style, width) {
+            lines.firstOrNull { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width <= width } ?: lines.first()
+        }
+        if (text.isNotEmpty()) Text(
+            text = text,
+            style = style,
+            color = NuvioTheme.extendedColors.textSecondary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
 
 @Composable
@@ -164,14 +187,24 @@ internal fun PlayBestRow(
 ) {
     var focused by remember { mutableStateOf(false) }
     val res = LocalContext.current.resources
-    val title = best.addonFirstPick?.let { stringResource(R.string.stream_list_play_addon_pick, it) }
-        ?: stringResource(R.string.stream_list_play_best)
-    val reasons = remember(best, showSize, res) {
-        val size = best.stream.behaviorHints?.videoSize?.takeIf { showSize && it > 0 }?.let {
+    val words = remember(best) { PlayBestWords.of(best.reasons) }
+    val byOrder = words.byOrder && best.addonFirstPick == null
+    val title = when {
+        best.addonFirstPick != null -> stringResource(R.string.stream_list_play_addon_pick, best.addonFirstPick)
+        byOrder -> stringResource(R.string.stream_list_play_from, best.stream.addonName)
+        else -> stringResource(R.string.stream_list_play_best)
+    }
+    val setIn = if (byOrder) stringResource(R.string.stream_list_set_in, stringResource(R.string.source_priority_title)) else null
+    val size = remember(best, showSize, res) {
+        best.stream.behaviorHints?.videoSize?.takeIf { showSize && it > 0 }?.let {
             val (number, inGb) = fileSizeBadgeNumber(it, com.nuvio.tv.core.debrid.StreamTextSizeParser.writesDecimalSize(best.stream, it))
             res.getString(if (inGb) R.string.unit_size_gb else R.string.unit_size_mb).format(number)
         }
-        listOfNotNull(ReasonText.line(res, best.reasons).ifBlank { null }, size).joinToString(" · ")
+    }
+    // Without the block beside the list the button is the only place for the rest.
+    val lines = remember(best, res, nameAddon, size) {
+        val rest = if (nameAddon) null else ReasonText.line(res, words.beside)
+        (0..PlayBestWords.SHORTEST).map { shorter -> listOfNotNull(words.facts(res, shorter), rest, size).filter { it.isNotBlank() }.joinToString(" · ") }
     }
     // Said once: not when the title or the reasons name the add-on already.
     val addon = best.stream.addonName.takeIf {
@@ -212,13 +245,7 @@ internal fun PlayBestRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (reasons.isNotBlank()) Text(
-                    text = reasons,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = NuvioTheme.extendedColors.textSecondary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
+                PlayBestFacts(setIn, lines)
             }
             if (addon != null) Text(
                 text = addon,
@@ -370,14 +397,18 @@ internal fun StreamSortDialog(
     )
 }
 
-/** The panel's reason line for a row: why the top one won, a buffering warning, or why a stream is hidden. */
+/** Why a stream is hidden or belongs to another title, else why the top one won. */
+private fun rowReason(res: android.content.res.Resources, info: StreamRowInfo): String? {
+    val own = info.ownReasons
+    if (own.isNotEmpty()) return ReasonText.line(res, own).ifBlank { null }
+    if (info.tier != Tier.BEST) return null
+    return ReasonText.line(res, info.reasons.filter { it.kind != ReasonKind.MAY_BUFFER }).ifBlank { null }?.let { "${ReasonText.whyLabel(res)} · $it" }
+}
+
+/** The panel's reason line for a row, with a buffering warning and the other add-ons that have it. */
 internal fun streamReasonText(res: android.content.res.Resources, info: StreamRowInfo?): String? {
     info ?: return null
-    val text = when (info.tier) {
-        Tier.BEST -> ReasonText.line(res, info.reasons.filter { it.kind != ReasonKind.MAY_BUFFER }).takeIf { it.isNotBlank() }?.let { "${ReasonText.whyLabel(res)} · $it" }
-        Tier.HIDDEN_BY_STYLE, Tier.HIDDEN_FOR_TV -> ReasonText.line(res, info.reasons).takeIf { it.isNotBlank() }
-        else -> null
-    }
+    val text = rowReason(res, info)
     val also = if (info.alsoOn > 0) res.getQuantityString(R.plurals.stream_list_also_on, info.alsoOn, info.alsoOn) else null
     val slow = if (info.warnsOfSpeed) ReasonText.reason(res, com.nuvio.tv.core.streamrules.Reason(ReasonKind.MAY_BUFFER)) else null
     return listOfNotNull(text, slow, also).joinToString(" · ").ifBlank { null }

@@ -20,6 +20,7 @@ import com.nuvio.tv.core.streamrules.StreamRulesFixtures.stream
 import com.nuvio.tv.core.streamrules.SourcePriority
 import com.nuvio.tv.core.streamrules.SourceType
 import com.nuvio.tv.core.streamrules.StylePresets
+import com.nuvio.tv.core.streamrules.TitleNames
 import com.nuvio.tv.core.streamrules.Tier
 import com.nuvio.tv.core.streamrules.TitleKind
 import com.nuvio.tv.core.streamrules.VideoCodec
@@ -284,6 +285,20 @@ class StreamListViewTest {
         assertTrue(compiled.isCustom && compiled.plainList)
         assertFalse(AutoPlaySelection.rulesFor(AutoPlayRules(), null, rules).plainList)
         assertFalse(AutoPlaySelection.rulesFor(AutoPlayRules(), null, null).plainList)
+    }
+
+    @Test
+    fun `a file of another title carries its reason to its row, under the viewer's own rules too`() {
+        val names = TitleNames(setOf("Super Why!"), originalKnown = true, othersKnown = false)
+        val wrong = stream("[TB] AIOS 1080p", addon = "AIOS", filename = "Key and Peele S01E01 Bitch BluRay 1080p AVC TrueHD 5 1 REMUX-FraMeSToR.mkv", sizeBytes = 5 * GB)
+        val right = stream("[TB] Eagle 1080p", addon = "Eagle", filename = "Super WHY! (2007) - S01E01 - The Three Little Pigs.mkv", sizeBytes = GB)
+        val style = ViewingStyle.HOME_CINEMA
+        for (rules in listOf(custom(StreamListSort.SOURCE_ORDER), StreamRules(style = style, choices = StylePresets.defaultChoices(style)))) {
+            val shown = cut(rank(listOf(wrong, right), rules.copy(titles = names)), listOf(wrong, right))
+            val rows = shown.streams.zip(shown.view.rows).toMap()
+            assertEquals(rules.style.name, listOf(Reason(ReasonKind.ANOTHER_TITLE, "Key and Peele")), rows.getValue(wrong).ownReasons)
+            assertEquals(rules.style.name, emptyList<Reason>(), rows.getValue(right).ownReasons)
+        }
     }
 
     @Test

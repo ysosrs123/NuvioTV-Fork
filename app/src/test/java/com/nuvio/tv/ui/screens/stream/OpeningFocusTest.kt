@@ -117,4 +117,17 @@ class OpeningFocusTest {
         rows.onFocus(PLAY_BEST_ROW, true)
         assertEquals(PLAY_BEST_ROW, rows.row)
     }
+
+    @Test
+    fun `after the player the highlight goes back to what was pressed`() {
+        assertEquals(ReturnRow(0, playBest = true), returnRow(leftOnPlayBest = true, hasPlayBest = true, leftIndex = 3, links = 10))
+        assertEquals(ReturnRow(3, playBest = false), returnRow(leftOnPlayBest = false, hasPlayBest = true, leftIndex = 3, links = 10))
+    }
+
+    @Test
+    fun `without Play best or with fewer links the source left counts, as far as there is one`() {
+        assertEquals(ReturnRow(3, playBest = false), returnRow(leftOnPlayBest = true, hasPlayBest = false, leftIndex = 3, links = 10))
+        assertEquals(ReturnRow(1, playBest = false), returnRow(leftOnPlayBest = false, hasPlayBest = true, leftIndex = 3, links = 2))
+        assertNull(returnRow(leftOnPlayBest = true, hasPlayBest = true, leftIndex = 0, links = 0))
+    }
 }

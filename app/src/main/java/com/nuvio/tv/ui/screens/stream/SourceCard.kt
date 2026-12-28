@@ -108,6 +108,8 @@ internal data class SourceCardText(val facts: String, val kind: String) {
                 listOfNotNull(languages(card.languages, locale))).joinToString(" · ")
         )
 
+        fun resolutionName(res: Resources, card: SourceCard): String? = resolution(res, card.resolution)
+
         private fun resolution(res: Resources, value: Int?): String? = when (value) {
             null -> null
             2160 -> res.getString(R.string.stream_list_res_4k)
@@ -187,14 +189,36 @@ internal data class HighlightedSource(
     val stream: Stream,
     val info: StreamRowInfo?,
     val formatWarning: Boolean = false,
-    val largeFile: LargeFileKind? = null
-)
+    val largeFile: LargeFileKind? = null,
+    /** The highlight is on the Play button, which has said its share of the reasons. */
+    val onPlayButton: Boolean = false
+) {
+    /** What the block still has to say: neither the button nor the card says it. */
+    fun reasons(): List<Reason> = info?.takeIf { it.tier == Tier.BEST && !it.ofAnotherTitle }?.reasons.orEmpty().filter { it.kind != ReasonKind.MAY_BUFFER && (onPlayButton || it.kind !in ON_CARD) }
 
-/** Why Play best picked it, for the block on the left, with what the source's own [row] in the list warns of. */
+    /** The first thing said is a release group, whose name is written as the group writes it: playBD, iFT. */
+    val beginsWithName: Boolean get() = reasons().firstOrNull()?.let { it.kind == ReasonKind.TRUSTED_GROUP || it.kind == ReasonKind.LOW_QUALITY_GROUP && !it.arg.isNullOrBlank() } == true
+
+    companion object {
+        /** A group's rank, a picture that plays differently here and a cut sound track are on no card. */
+        private val ON_CARD = setOf(
+            ReasonKind.RESOLUTION, ReasonKind.REMUX, ReasonKind.DOLBY_VISION, ReasonKind.HDR10_PLUS, ReasonKind.HDR10,
+            ReasonKind.ATMOS, ReasonKind.LOSSLESS, ReasonKind.STEREO, ReasonKind.READY_TO_PLAY, ReasonKind.NEEDS_DOWNLOAD
+        )
+    }
+}
+
+/** An add-on's text around a block at its end: the first [lines] stand beside the block, the rest has the whole width. */
+internal fun textAround(text: String, lines: Int): Pair<String, String?> {
+    val all = text.lines()
+    return if (all.size <= lines) text to null else all.take(lines).joinToString("\n") to all.drop(lines).joinToString("\n").ifBlank { null }
+}
+
+/** What the Play button leaves to the block on the left, with what the source's own [row] in the list warns of. */
 internal fun playBestSource(best: PlayBest, row: HighlightedSource?): HighlightedSource {
     val slow = if (row?.info?.warnsOfSpeed == true && best.reasons.none { it.kind == ReasonKind.MAY_BUFFER }) listOf(Reason(ReasonKind.MAY_BUFFER)) else emptyList()
-    val info = StreamRowInfo(Tier.BEST, best.reasons + slow, alsoOn = row?.info?.alsoOn ?: 0)
-    return HighlightedSource(best.stream, info, row?.formatWarning == true, row?.largeFile)
+    val info = StreamRowInfo(Tier.BEST, PlayBestWords.of(best.reasons).beside + slow, alsoOn = row?.info?.alsoOn ?: 0)
+    return HighlightedSource(best.stream, info, row?.formatWarning == true, row?.largeFile, onPlayButton = true)
 }
 
 /** The add-on's own words for a source, name first, without saying the same thing twice. */

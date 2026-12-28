@@ -84,6 +84,14 @@ data class StreamRowInfo(
 ) {
     val warnsOfSpeed: Boolean get() = tier != Tier.HIDDEN_BY_STYLE && tier != Tier.HIDDEN_FOR_TV &&
         (tier == Tier.MAY_BUFFER || reasons.any { it.kind == ReasonKind.MAY_BUFFER })
+
+    val ofAnotherTitle: Boolean get() = reasons.any { it.kind == ReasonKind.ANOTHER_TITLE }
+
+    /** What the row says of itself in any group: why it is hidden, or that its file belongs to another title. */
+    val ownReasons: List<Reason> get() = when (tier) {
+        Tier.HIDDEN_BY_STYLE, Tier.HIDDEN_FOR_TV -> reasons
+        else -> reasons.filter { it.kind == ReasonKind.ANOTHER_TITLE }
+    }
 }
 
 data class PlayBest(val stream: Stream, val reasons: List<Reason>, val addonFirstPick: String?)
