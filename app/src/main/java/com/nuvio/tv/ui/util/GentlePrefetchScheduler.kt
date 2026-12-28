@@ -38,7 +38,8 @@ internal class PrefetchQueue<T : Any>(
     private val high = ArrayDeque<T>()
     private val low = ArrayDeque<T>()
     private var deadline = 0L
-    private var grownFor: T? = null
+    internal var grownFor: T? = null
+        private set
     var stalls = 0
         private set
 
@@ -75,6 +76,8 @@ internal class PrefetchQueue<T : Any>(
             val start = clock()
             if (!runOne(request, scope)) {
                 if (!high.remove(request)) low.remove(request)
+                // A finished request still knows its whole page, which must be free to go once it is closed.
+                if (request === grownFor) grownFor = null
                 continue
             }
             val quick = clock() - start < PREFETCH_IDLE_SLICE_NS / 4

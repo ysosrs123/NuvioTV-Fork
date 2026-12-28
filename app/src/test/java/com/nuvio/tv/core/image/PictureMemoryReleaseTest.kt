@@ -39,6 +39,7 @@ class PictureMemoryReleaseTest {
     fun `a forced collection only before playback, on the last warning, and during a film with little in swap`() {
         val noSwapRead: () -> Long? = { throw AssertionError("swap is read only during a film") }
         assertTrue(PictureMemoryRelease.forcesCollection(PictureMemoryRelease.Reason.BEFORE_PLAYBACK, noSwapRead))
+        assertTrue(PictureMemoryRelease.forcesCollection(PictureMemoryRelease.Reason.BETWEEN_FILMS, noSwapRead))
         assertTrue(PictureMemoryRelease.forcesCollection(PictureMemoryRelease.Reason.ON_LOW_MEMORY, noSwapRead))
         assertTrue(PictureMemoryRelease.forcesCollection(PictureMemoryRelease.Reason.ADDRESS_SPACE, noSwapRead))
         assertFalse(PictureMemoryRelease.forcesCollection(PictureMemoryRelease.Reason.ON_WARNING, noSwapRead))
@@ -56,6 +57,7 @@ class PictureMemoryReleaseTest {
         assertTrue(PictureMemoryRelease.worthwhile(0L, manyOpenFiles = true, reason = before))
         assertFalse(PictureMemoryRelease.worthwhile(0L, manyOpenFiles = false, reason = before))
         assertTrue(PictureMemoryRelease.worthwhile(1L, manyOpenFiles = false, reason = before))
+        assertTrue(PictureMemoryRelease.worthwhile(0L, manyOpenFiles = false, reason = PictureMemoryRelease.Reason.BETWEEN_FILMS))
         assertFalse(PictureMemoryRelease.worthwhile(0L, manyOpenFiles = true, reason = PictureMemoryRelease.Reason.DURING_FILM))
         assertFalse(PictureMemoryRelease.worthwhile(0L, manyOpenFiles = true, reason = PictureMemoryRelease.Reason.ON_WARNING))
     }

@@ -12,10 +12,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
 /**
@@ -29,6 +27,8 @@ object PictureMemoryRelease {
     private const val WAIT_MS = 500L
     /** Home's pictures go a little after the first frame, once the start of the film has settled. */
     private const val DURING_FILM_DELAY_MS = 5_000L
+    /** The posters and stills a player page shows of its own; Android collects those by itself. */
+    internal const val FEW_PICTURES_BYTES = 16L * MB
     /** Boxes sold as 3 GB or less; 4 GB boxes report well above this. */
     private const val THREE_GB_BOX_RAM_BYTES = 3_072L * MB
     /** With this much of Arc in swap a full collection reads it all back first and can hold the screen for seconds. */
@@ -41,8 +41,58 @@ object PictureMemoryRelease {
     suspend fun releaseBeforePlayback(context: Context, totalRamBytes: Long) {
         if (!releasesBeforePlayback(totalRamBytes)) return
         val app = context.applicationContext
-        val work = scope.async { release(app, Reason.BEFORE_PLAYBACK) }
-        withTimeoutOrNull(WAIT_MS) { work.await() }
+        val from = android.os.SystemClock.elapsedRealtime()
+        val early = earlyClearing(app).finish(WAIT_MS)
+        Log.i(TAG, "MEMORY_RELEASE: buffer sized now early=$early " +
+            "waitedMs=${android.os.SystemClock.elapsedRealtime() - from} availMb=${BufferSizing.read(app)?.availMb ?: -1}")
+    }
+
+    /** For measuring: with `adb shell setprop debug.arc.pictures.early 0` the clearing waits for the player's build. */
+    private const val EARLY_PROPERTY = "debug.arc.pictures.early"
+
+    private fun earlySwitch(): String = runCatching {
+        Class.forName("android.os.SystemProperties").getMethod("get", String::class.java)
+            .invoke(null, EARLY_PROPERTY) as? String
+    }.getOrNull().orEmpty()
+
+    @Volatile private var early: EarlyPictureClearing? = null
+
+    @Synchronized
+    private fun earlyClearing(app: Context): EarlyPictureClearing = early ?: EarlyPictureClearing(
+        scope = scope,
+        now = android.os.SystemClock::elapsedRealtime,
+        clearAll = { keep -> release(app, Reason.BEFORE_PLAYBACK, keep) },
+        clearBetweenFilms = { keep -> release(app, Reason.BETWEEN_FILMS, keep) },
+        clearRest = { keep -> dropPictures(app, keep) },
+        heldBesides = { keep -> runCatching { SingletonImageLoader.get(app).memoryCache?.bytesBesides(keep) }.getOrNull() ?: 0L },
+        manyOpenFiles = OpenFilesGuard::isHigh,
+    ).also { early = it }
+
+    /** Back while the player page loads: Home is loading its pictures again, so a build still under way leaves them. */
+    fun playerLeftBeforeBuild() {
+        early?.leave()
+    }
+
+    /**
+     * The player is about to open, its link found. [backdrop] and [logo] are on the loading screen right then, so they
+     * stay in memory; they go with the release during the film.
+     */
+    fun releaseAsPlayerOpens(context: Context, totalRamBytes: Long, backdrop: String?, logo: String?) {
+        if (!releasesBeforePlayback(totalRamBytes)) return
+        val switch = earlySwitch()
+        Log.i(TAG, "MEMORY_RELEASE: player opens $EARLY_PROPERTY=${switch.ifEmpty { "unset" }}")
+        if (switch == "0") return
+        earlyClearing(context.applicationContext).start(listOfNotNull(backdrop, logo).filterTo(HashSet()) { it.isNotBlank() })
+    }
+
+    /**
+     * The next episode is about to load and the last film was just stopped. The collection for its buffer runs beside
+     * the loading, so the new buffer finds that memory free and the player's build has little left to wait for.
+     */
+    fun releaseBetweenFilms(context: Context, totalRamBytes: Long, backdrop: String?, logo: String?, bufferBytes: () -> Long) {
+        if (!releasesBeforePlayback(totalRamBytes)) return
+        earlyClearing(context.applicationContext)
+            .startBetweenFilms(listOfNotNull(backdrop, logo).filterTo(HashSet()) { it.isNotBlank() }, bufferBytes)
     }
 
     /** Once a film plays, boxes of 3 GB or less, and any box Android has warned, keep none of Home's pictures in memory. */
@@ -98,6 +148,7 @@ object PictureMemoryRelease {
 
     internal enum class Reason(val label: String) {
         BEFORE_PLAYBACK("before playback"),
+        BETWEEN_FILMS("between films"),
         DURING_FILM("during film"),
         ON_WARNING("on memory warning"),
         ON_LOW_MEMORY("on low memory"),
@@ -109,14 +160,14 @@ object PictureMemoryRelease {
      * Android's last warning needs it back now. Otherwise ART collects the bitmaps on its own within seconds.
      */
     internal fun forcesCollection(reason: Reason, swapKb: () -> Long?): Boolean = when (reason) {
-        Reason.BEFORE_PLAYBACK, Reason.ON_LOW_MEMORY, Reason.ADDRESS_SPACE -> true
+        Reason.BEFORE_PLAYBACK, Reason.BETWEEN_FILMS, Reason.ON_LOW_MEMORY, Reason.ADDRESS_SPACE -> true
         Reason.ON_WARNING -> false
         Reason.DURING_FILM -> (swapKb() ?: 0L) <= SWAPPED_SKIP_GC_KB
     }
 
     /** An empty cache is not proof the pictures are gone: ones dropped earlier keep their open handles until a collection. */
     internal fun worthwhile(heldBytes: Long, manyOpenFiles: Boolean, reason: Reason): Boolean =
-        heldBytes > 0L || (manyOpenFiles && reason != Reason.ON_WARNING && reason != Reason.DURING_FILM)
+        reason == Reason.BETWEEN_FILMS || heldBytes > 0L || (manyOpenFiles && reason != Reason.ON_WARNING && reason != Reason.DURING_FILM)
 
     /** Long enough for a collection's finishers to close the pictures it found. */
     private const val COUNT_AGAIN_MS = 3_000L
@@ -140,16 +191,22 @@ object PictureMemoryRelease {
         File("/proc/self/status").useLines { lines -> lines.firstOrNull { it.startsWith("VmSwap:") } }
     }.getOrNull()?.let { PlaybackRuntimeCounters.procStatusKb(it, "VmSwap") }
 
-    private fun release(context: Context, reason: Reason) {
-        val before = BufferSizing.read(context)
+    /** Lets the pictures go but those of [keep]; the bytes the cache held before, kept ones included. */
+    private fun dropPictures(context: Context, keep: Set<String>): Long {
         val held = runCatching {
             val cache = SingletonImageLoader.get(context).memoryCache
             val size = cache?.size ?: 0L
-            cache?.clear()
+            cache?.clearBut(keep)
             size
         }.getOrDefault(0L)
         runCatching { releaseBadgeImageMemory() }
         runCatching { ArcBrandArt.release() }
+        return held
+    }
+
+    private fun release(context: Context, reason: Reason, keep: Set<String> = emptySet()) {
+        val before = BufferSizing.read(context)
+        val held = dropPictures(context, keep)
         val openFiles = OpenFilesGuard.count()
         if (!worthwhile(held, openFiles >= OpenFilesGuard.HIGH, reason)) return
         var swapKb: Long? = null

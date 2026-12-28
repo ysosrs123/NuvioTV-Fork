@@ -22,9 +22,11 @@ import kotlinx.coroutines.launch
 private const val TAG = "TvChannelSync"
 private const val JOB_ID_PERIODIC = 10_010
 private const val JOB_ID_IMMEDIATE = 10_011
-private const val PERIODIC_INTERVAL_MS = 15 * 60_000L  // 15 minutes (JobScheduler OS minimum)
-// Runs in the last minutes of each interval, so the first run is ten minutes after it was scheduled, never at once.
-private const val PERIODIC_FLEX_MS = 5 * 60_000L
+// Each run starts Arc's whole process when it is not running. What the row is made from only changes while Arc runs, and
+// leaving Arc refreshes the row at once; this run is for a new episode's air date and a row the launcher lost.
+internal const val PERIODIC_INTERVAL_MS = 6 * 60 * 60_000L
+// Runs in the last hours of each interval, never soon after it was scheduled.
+internal const val PERIODIC_FLEX_MS = 2 * 60 * 60_000L
 
 internal const val IMMEDIATE_DEADLINE_MS = 5_000L
 
@@ -111,7 +113,7 @@ class TvChannelRefreshJobService : JobService() {
         /** Not kept over a restart of the box: the boot receiver starts Arc's process, which schedules it again. */
         fun schedulePeriodic(context: Context) {
             val scheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
-            if (scheduler.hasPendingJobForThisBoot(JOB_ID_PERIODIC)) return
+            if (scheduler.hasPendingJobForThisBoot(JOB_ID_PERIODIC, PERIODIC_INTERVAL_MS)) return
             val job = JobInfo.Builder(
                 JOB_ID_PERIODIC,
                 ComponentName(context, TvChannelRefreshJobService::class.java)
@@ -120,7 +122,7 @@ class TvChannelRefreshJobService : JobService() {
                 .setPeriodic(PERIODIC_INTERVAL_MS, PERIODIC_FLEX_MS)
                 .build()
             if (!scheduler.scheduleSafely(job)) return
-            Log.d(TAG, "Scheduled periodic TV channel refresh every ${PERIODIC_INTERVAL_MS / 60_000}min")
+            Log.d(TAG, "Scheduled periodic TV channel refresh every ${PERIODIC_INTERVAL_MS / 3_600_000}h")
         }
 
         /** [afterAppStart] for refreshes asked for by a reboot or an update, which can arrive during a cold start. */

@@ -3,6 +3,8 @@ package com.nuvio.tv.ui.util
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.layout.PrefetchRequestScope
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -152,5 +154,14 @@ class PrefetchQueueTest {
         queue.addLow(parent)
         while (runStill() != PrefetchNext.Done) Unit
         assertEquals(listOf("parent", "parent", "parent", "child"), order)
+    }
+
+    @Test fun finishedWorkIsLetGo() {
+        val big = Work("big", left = 20 * ms, step = 10 * ms)
+        queue.addLow(big)
+        runStill()
+        assertSame(big, queue.grownFor)
+        while (runStill() != PrefetchNext.Done) Unit
+        assertNull(queue.grownFor)
     }
 }

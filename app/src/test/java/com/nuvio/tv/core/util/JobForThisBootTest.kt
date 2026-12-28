@@ -22,6 +22,14 @@ class JobForThisBootTest {
     }
 
     @Test
+    fun `a repeating job from before an update is scheduled again when its interval changed`() {
+        val quarterHourly = mockk<JobInfo> { every { isPersisted } returns false; every { intervalMillis } returns 900_000L }
+        assertFalse(scheduler(quarterHourly).hasPendingJobForThisBoot(7, intervalMs = 21_600_000L))
+        assertTrue(scheduler(quarterHourly).hasPendingJobForThisBoot(7, intervalMs = 900_000L))
+        assertTrue(scheduler(quarterHourly).hasPendingJobForThisBoot(7))
+    }
+
+    @Test
     fun `no job, or a scheduler that refuses, means schedule it`() {
         assertFalse(scheduler(null).hasPendingJobForThisBoot(7))
         assertFalse(mockk<JobScheduler> { every { getPendingJob(7) } throws SecurityException() }.hasPendingJobForThisBoot(7))

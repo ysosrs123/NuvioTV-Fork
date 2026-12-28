@@ -1275,6 +1275,7 @@ open class MainActivity : ComponentActivity() {
                                 ) {
                                 NuvioNavHost(navController, startDestination, hideBuiltInHeaders = hideHeaders)
                                 FormatCheckHost(navController)
+                                com.nuvio.tv.ui.screens.settings.SyncTestHost(navController)
                                 com.nuvio.tv.ui.v2.atmosphere.NoirDollyOverlay(noirDolly)
                                 }
                                 }
@@ -1446,6 +1447,7 @@ open class MainActivity : ComponentActivity() {
                         val intent = pendingLaunch ?: return@LaunchedEffect
                         if (!followsLaunchTargets) return@LaunchedEffect
                         pendingLaunchIntent.value = null
+                        com.nuvio.tv.core.synctest.SyncTest.close()
                         val contentId = intent.getStringExtra("contentId") ?: return@LaunchedEffect
                         val contentType = intent.getStringExtra("contentType") ?: return@LaunchedEffect
                         val videoId = intent.getStringExtra("videoId")
@@ -1481,6 +1483,8 @@ open class MainActivity : ComponentActivity() {
                     LaunchedEffect(navController, followsLaunchTargets, pendingDeepLink) {
                         val url = pendingDeepLink ?: return@LaunchedEffect
                         if (!followsLaunchTargets) return@LaunchedEffect
+                        // Its list stands over every page, so it would cover the one the link opens.
+                        com.nuvio.tv.core.synctest.SyncTest.close()
                         when (val deepLink = DeepLinkParser.parse(url)) {
                             is AppDeepLink.Meta -> {
                                 pendingDeepLinkUrl.value = null
@@ -1498,17 +1502,19 @@ open class MainActivity : ComponentActivity() {
                                             itemId = deepLink.id,
                                             itemType = deepLink.type
                                         )
-                                    )
+                                    ) { closePlayer(navController.playerOpen()) }
                                 }
                             }
                             AppDeepLink.ScoutAsk -> {
                                 pendingDeepLinkUrl.value = null
                                 navController.navigate(Screen.ScoutAsk.route) {
+                                    closePlayer(navController.playerOpen())
                                     launchSingleTop = true
                                 }
                             }
                             is AppDeepLink.Search -> {
                                 pendingDeepLinkUrl.value = null
+                                if (navController.playerOpen()) navController.popBackStack(Screen.Player.route, inclusive = true)
                                 com.nuvio.tv.ui.screens.search.SearchLaunchQuery.offer(deepLink.query)
                                 navigateToDrawerRoute(navController, currentRoute, Screen.Search.route)
                             }
