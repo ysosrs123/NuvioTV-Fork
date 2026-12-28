@@ -53,6 +53,7 @@ object ReasonText {
         ReasonKind.SMALL_FOR_LABEL -> reason.arg?.takeIf { it.isNotBlank() }
             ?.let { res.getString(R.string.stream_reason_small_for_label_mbps, it) }
             ?: res.getString(R.string.stream_reason_small_for_label)
+        ReasonKind.ANOTHER_TITLE -> reason.arg?.let { res.getString(R.string.stream_reason_another_title, it) }
         ReasonKind.DEBRID_MAY_REFUSE -> res.getString(R.string.stream_reason_debrid_may_refuse)
         ReasonKind.INCOMPLETE_PACK -> res.getString(R.string.stream_reason_incomplete_pack)
         ReasonKind.UNTRUSTED_4K_ENCODE -> res.getString(R.string.stream_reason_untrusted_4k_encode)

@@ -96,14 +96,20 @@ data class TitleRef(
     val videoId: String?,
     val season: Int?,
     val episode: Int?,
-    val anime: Boolean
+    val anime: Boolean,
+    /** As the screen shows it. */
+    val name: String? = null,
+    val originalLanguage: String? = null
 ) {
     companion object {
         /** [anime] also counts a Japanese animation, since many catalogues have no Anime genre; Simkl confirms it. */
-        fun of(type: String?, contentId: String?, videoId: String?, season: Int?, episode: Int?, genres: Collection<String>?, language: String?): TitleRef =
+        fun of(type: String?, contentId: String?, videoId: String?, season: Int?, episode: Int?, genres: Collection<String>?, language: String?,
+               name: String? = null): TitleRef =
             TitleRef(
                 type, contentId, videoId, season, episode,
-                anime = TitleKind.isAnime(type, genres, videoId) || TitleKind.isAnime(null, null, contentId) || TitleKind.isJapaneseAnimation(genres, language)
+                anime = TitleKind.isAnime(type, genres, videoId) || TitleKind.isAnime(null, null, contentId) || TitleKind.isJapaneseAnimation(genres, language),
+                name = name,
+                originalLanguage = language
             )
     }
 }

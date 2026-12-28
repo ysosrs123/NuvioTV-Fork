@@ -2,12 +2,17 @@ package com.nuvio.tv.ui.streamchoice
 
 import android.content.res.Resources
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.screens.stream.HighlightedSource
+import com.nuvio.tv.ui.screens.stream.PlayBestWords
 import com.nuvio.tv.core.streamrules.DeviceFacts
 import com.nuvio.tv.core.streamrules.HdrFormat
 import com.nuvio.tv.core.streamrules.Reason
 import com.nuvio.tv.core.streamrules.ReasonKind
 import com.nuvio.tv.core.streamrules.Tier
 import com.nuvio.tv.core.streamrules.ViewingStyle
+import com.nuvio.tv.ui.screens.stream.StreamRowInfo
+import com.nuvio.tv.ui.screens.stream.streamReasonText
+import com.nuvio.tv.ui.screens.stream.whyText
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
@@ -18,7 +23,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 class ReasonTextTest {
     private val english: Map<Int, String> by lazy {
-        strings("strings_stream_choice.xml") + strings("strings_seadex.xml") + strings("strings_top_groups.xml")
+        strings("strings_stream_choice.xml") + strings("strings_seadex.xml") + strings("strings_top_groups.xml") +
+            strings("strings_another_title.xml")
     }
 
     private fun strings(name: String): Map<Int, String> {
@@ -51,9 +57,60 @@ class ReasonTextTest {
     }
 
     @Test
+    fun `beside the Play button a sentence begins large, a group's name stays as it is written`() {
+        fun source(vararg reasons: Reason) = HighlightedSource(mockk(), StreamRowInfo(Tier.BEST, reasons.toList()), onPlayButton = true)
+        fun said(vararg reasons: Reason) = whyText(res, source(*reasons))
+        val group = Reason(ReasonKind.TRUSTED_GROUP, "playBD|REMUX|1")
+        assertEquals(false, source(Reason(ReasonKind.FITS_SPEED, "203"), group).beginsWithName)
+        assertEquals("playBD · a top remux group", said(group))
+        assertEquals("iFT · known for low quality", said(Reason(ReasonKind.LOW_QUALITY_GROUP, "iFT")))
+        assertNull(said())
+    }
+
+    @Test
+    fun `a file of another title says so in every group, and never as the reason it was picked`() {
+        val other = Reason(ReasonKind.ANOTHER_TITLE, "Key and Peele")
+        val remux = Reason(ReasonKind.RESOLUTION, "2160")
+        val said = "the file name says \u201CKey and Peele\u201D"
+        for (tier in listOf(Tier.BEST, Tier.GOOD, Tier.OTHER)) {
+            assertEquals(tier.name, said, streamReasonText(res, StreamRowInfo(tier, listOf(other, remux))))
+        }
+        val buffering = ReasonText.reason(res, Reason(ReasonKind.MAY_BUFFER))
+        assertEquals("$said · $buffering", streamReasonText(res, StreamRowInfo(Tier.MAY_BUFFER, listOf(other, remux))))
+        assertEquals("$said · 4K", streamReasonText(res, StreamRowInfo(Tier.HIDDEN_BY_STYLE, listOf(other, remux))))
+        assertNull(whyText(res, HighlightedSource(mockk(), StreamRowInfo(Tier.BEST, listOf(other, remux)))))
+    }
+
+    @Test
+    fun `every other row says what it said before`() {
+        val reasons = listOf(Reason(ReasonKind.RESOLUTION, "2160"), Reason(ReasonKind.MAY_BUFFER))
+        val buffering = ReasonText.reason(res, Reason(ReasonKind.MAY_BUFFER))
+        assertEquals("${ReasonText.whyLabel(res)} · 4K · $buffering", streamReasonText(res, StreamRowInfo(Tier.BEST, reasons)))
+        assertEquals("4K · $buffering", streamReasonText(res, StreamRowInfo(Tier.HIDDEN_FOR_TV, reasons)))
+        assertNull(streamReasonText(res, StreamRowInfo(Tier.OTHER, reasons.take(1))))
+        assertNull(streamReasonText(res, StreamRowInfo(Tier.GOOD, emptyList())))
+    }
+
+    @Test
     fun `SeaDex is named as the source`() {
         assertEquals("best anime release on SeaDex", ReasonText.reason(res, Reason(ReasonKind.SEADEX_BEST, "RELEASE")))
         assertEquals("from the group SeaDex rates best", ReasonText.reason(res, Reason(ReasonKind.SEADEX_BEST, "GROUP")))
+    }
+
+    @Test
+    fun `the Play button says each fact once and leaves the rest to the block beside the list`() {
+        val words = PlayBestWords.of(listOf(
+            Reason(ReasonKind.SOURCE_PRIORITY, "Silo"), Reason(ReasonKind.RESOLUTION, "2160"), Reason(ReasonKind.HDR10), Reason(ReasonKind.LOSSLESS, "5.1"),
+            Reason(ReasonKind.READY_TO_PLAY), Reason(ReasonKind.FITS_SPEED, "203"), Reason(ReasonKind.TRUSTED_GROUP, "FraMeSToR|REMUX|1")
+        ))
+        assertEquals(true, words.byOrder)
+        assertEquals("4K · HDR10 · lossless 5.1 · ready to play", words.facts(res))
+        assertEquals("4K · HDR10 · lossless 5.1", words.facts(res, 1))
+        assertEquals("4K · HDR10", words.facts(res, PlayBestWords.SHORTEST))
+        assertEquals("fits your 203 Mbps · FraMeSToR · a top remux group", ReasonText.line(res, words.beside))
+        assertEquals("by points it stays the best", false, PlayBestWords.of(listOf(Reason(ReasonKind.HDR10))).byOrder)
+        assertEquals("plays the track your speakers take", PlayBestWords.of(listOf(Reason(ReasonKind.CORE_TRACK))).facts(res, PlayBestWords.SHORTEST))
+        assertEquals("a warning is never cut", "may buffer at your speed", PlayBestWords.of(listOf(Reason(ReasonKind.MAY_BUFFER))).facts(res, PlayBestWords.SHORTEST))
     }
 
     @Test

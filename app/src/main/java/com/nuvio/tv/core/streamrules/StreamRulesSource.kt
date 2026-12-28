@@ -45,7 +45,7 @@ interface StreamRulesSource {
     /** The snapshot now, never waiting: today's behaviour if the first one isn't read yet. Every pick uses this. */
     fun now(): StreamRules
 
-    /** [now] with what SeaDex lists for [title] if that is known; if not, it is asked for in the background, never waited on. */
+    /** [now] with the names of [title] and what SeaDex lists for it if that is known; if not, it is asked for in the background, never waited on. */
     fun nowFor(title: TitleRef): StreamRules = now()
 
     /** An answer that [nowFor] asked for came in, so a list on screen can be ranked again. */
@@ -77,7 +77,8 @@ object StreamRulesCompiler {
         preferences: DebridStreamPreferences?,
         device: DeviceFacts,
         extraChoices: Map<Trait, Choice> = emptyMap(),
-        aggregators: Map<String, AggregatorMode> = choice.aggregators
+        aggregators: Map<String, AggregatorMode> = choice.aggregators,
+        deviceLanguage: String? = java.util.Locale.getDefault().language
     ): StreamRules {
         val autoPlay = AutoPlayRules.from(player, emptySet())
         val style = choice.style ?: ViewingStyle.CUSTOM
@@ -98,7 +99,8 @@ object StreamRulesCompiler {
             speedCeiling = StylePresets.weights(style).ceiling,
             stayWithinSpeed = choice.stayWithinSpeed,
             trusted = choice.trusted,
-            plainList = choice.listExtras == false
+            plainList = choice.listExtras == false,
+            listensTo = ListensTo.from(player, deviceLanguage)
         )
     }
 }
@@ -112,7 +114,8 @@ class StreamRulesRepository @Inject constructor(
     private val profileManager: ProfileManager,
     private val authManager: AuthManager,
     private val syncState: ProfileSettingsSyncStateStore,
-    private val seaDex: dagger.Lazy<SeaDexLookup>
+    private val seaDex: dagger.Lazy<SeaDexLookup>,
+    private val titleNames: dagger.Lazy<TitleNamesSource>
 ) : StreamRulesSource {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -177,7 +180,7 @@ class StreamRulesRepository @Inject constructor(
     override val bestArrived: Flow<Unit> get() = seaDex.get().arrived
 
     override fun nowFor(title: TitleRef): StreamRules {
-        val rules = now()
+        val rules = now().let { it.copy(titles = titleNames.get().of(title)?.heardBy(it.listensTo, title.originalLanguage)) }
         if (!rules.usesSeaDex) return rules
         val lookup = seaDex.get()
         lookup.ask(title)

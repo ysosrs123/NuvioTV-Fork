@@ -42,7 +42,8 @@ data class StreamTraits(
     /** Known only from flags in the add-on's text, while no language is named. Counts for the order, never against a source. */
     val flagLanguages: Set<String> = emptySet(),
     /** The add-on lists more than one audio language. For the filter only: it changes no order. */
-    val severalAudio: Boolean = false
+    val severalAudio: Boolean = false,
+    val spoken: SpokenLanguages = SpokenLanguages()
 ) {
     val isSdr: Boolean get() = hdr.isEmpty()
     val lossless: Boolean get() = audio.any { it == AudioFormat.TRUEHD || it == AudioFormat.DTS_HD_MA || it == AudioFormat.DTS_X || it == AudioFormat.FLAC || it == AudioFormat.PCM }

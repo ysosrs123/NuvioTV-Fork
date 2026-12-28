@@ -65,12 +65,13 @@ class PrefetchSelectionSupplier @Inject constructor(
         originalLanguage: String? = null,
         genres: List<String>? = null,
         episodes: List<com.nuvio.tv.domain.model.Video>? = null,
-        keepLine: Boolean = false
+        keepLine: Boolean = false,
+        name: String? = null
     ): PrefetchedSelection? {
         val generation = uiKey?.let { signalStore.begin(it, keepLine) }
         try {
             return rankAndPublish(groups, contentId, season, episode, runtimeMs, bingeOverride, uiKey, generation, type, videoId,
-                originalLanguage, genres, episodes)
+                originalLanguage, genres, episodes, name)
         } catch (e: Throwable) {
             signalStore.failed(generation)
             throw e
@@ -90,7 +91,8 @@ class PrefetchSelectionSupplier @Inject constructor(
         videoId: String?,
         originalLanguage: String?,
         genres: List<String>?,
-        episodes: List<com.nuvio.tv.domain.model.Video>?
+        episodes: List<com.nuvio.tv.domain.model.Video>?,
+        name: String?
     ): PrefetchedSelection? {
         val rankT0 = SystemClock.elapsedRealtime()
         val preferredServerNames = if (type != null && videoId != null) {
@@ -106,7 +108,7 @@ class PrefetchSelectionSupplier @Inject constructor(
         val anime = com.nuvio.tv.core.streamrules.TitleKind.isAnime(type, genres, contentId ?: videoId)
         val airingSeason = com.nuvio.tv.core.streamrules.TitleKind.airingSeason(season, episodes)
         val selection = rank(groups, contentId, runtimeMs, bingeOverride, preferredServerNames, serverFirstNames, originalLanguage, anime, airingSeason,
-            com.nuvio.tv.core.streamrules.TitleRef.of(type, contentId, videoId, season, episode, genres, originalLanguage))
+            com.nuvio.tv.core.streamrules.TitleRef.of(type, contentId, videoId, season, episode, genres, originalLanguage, name))
         // Local ranking excludes provider resolution and media I/O.
         val winnerLabel = if (selection == null) "none" else "yes"
         android.util.Log.i(

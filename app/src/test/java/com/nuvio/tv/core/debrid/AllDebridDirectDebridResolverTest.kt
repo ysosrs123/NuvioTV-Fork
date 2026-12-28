@@ -24,6 +24,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import okhttp3.Headers
 import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
@@ -48,7 +49,7 @@ class AllDebridDirectDebridResolverTest {
 
     @Test
     fun `a magnet that is not ready is removed again when the app added it`() = runTest {
-        val api = FakeAllDebridApi(ready = false, uploadDateSec = System.currentTimeMillis() / 1000L)
+        val api = FakeAllDebridApi(ready = false, uploadDateSec = UPLOADED_SEC)
 
         val result = resolver(api).resolve(stream(), season = 1, episode = 2)
 
@@ -70,7 +71,7 @@ class AllDebridDirectDebridResolverTest {
     fun `a magnet listed in the account before the upload is never removed`() = runTest {
         val api = FakeAllDebridApi(
             ready = false,
-            uploadDateSec = System.currentTimeMillis() / 1000L,
+            uploadDateSec = UPLOADED_SEC,
             listedIds = listOf(42L)
         )
 
@@ -82,7 +83,7 @@ class AllDebridDirectDebridResolverTest {
 
     @Test
     fun `a ready magnet the app added is removed when no link comes out of it`() = runTest {
-        val api = FakeAllDebridApi(ready = true, uploadDateSec = System.currentTimeMillis() / 1000L, unlockFails = true)
+        val api = FakeAllDebridApi(ready = true, uploadDateSec = UPLOADED_SEC, unlockFails = true)
 
         val result = resolver(api).resolve(stream(), season = 1, episode = 2)
 
@@ -123,7 +124,7 @@ class AllDebridDirectDebridResolverTest {
 
     @Test
     fun `a busy service is told as busy, not as an expired result`() = runTest {
-        val api = FakeAllDebridApi(ready = true, uploadDateSec = System.currentTimeMillis() / 1000L, unlockFails = true)
+        val api = FakeAllDebridApi(ready = true, uploadDateSec = UPLOADED_SEC, unlockFails = true)
 
         val result = resolver(api).resolve(stream(), season = 1, episode = 2)
 
@@ -132,7 +133,7 @@ class AllDebridDirectDebridResolverTest {
 
     @Test
     fun `without the account list a magnet added now is still removed`() = runTest {
-        val api = FakeAllDebridApi(ready = false, uploadDateSec = System.currentTimeMillis() / 1000L, listFails = true)
+        val api = FakeAllDebridApi(ready = false, uploadDateSec = UPLOADED_SEC, listFails = true)
 
         val result = resolver(api).resolve(stream(), season = 1, episode = 2)
 
@@ -279,6 +280,12 @@ class AllDebridDirectDebridResolverTest {
         )
     )
 
+    private companion object {
+        /** The service's own clock, so a slow run changes nothing. */
+        const val UPLOADED_DATE = "Tue, 14 Nov 2023 22:13:20 GMT"
+        const val UPLOADED_SEC = 1_700_000_000L
+    }
+
     private class FakeAllDebridApi(
         private val ready: Boolean,
         private val uploadDateSec: Long = 0L,
@@ -317,7 +324,8 @@ class AllDebridDirectDebridResolverTest {
                     data = AllDebridUploadDataDto(
                         magnets = listOf(AllDebridUploadedMagnetDto(hash = "abcdef", ready = ready, id = 42L))
                     )
-                )
+                ),
+                Headers.headersOf("Date", UPLOADED_DATE)
             )
         }
 

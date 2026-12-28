@@ -67,11 +67,11 @@ object DirectDebridStreamFilter {
         "10bit", "8bit", "hi10p", "imax", "proper", "repack", "extended", "remastered",
         "unrated", "multi", "dual", "sub", "subs", "dubbed", "hc", "cam", "ts", "tc", "scr",
         "2160p", "1440p", "1080p", "720p", "576p", "480p", "360p", "4k", "2k",
-        "audio", "bit", "the", "a", "an", "and", "of"
+        "audio", "bit", "lat", "the", "a", "an", "and", "of"
     )
 
-    /** What is left of "WEB-DL.2160p.SDR", "DTS-HD.AV1" or "59.94fps" after the last hyphen. */
-    private val NON_GROUP_TAIL_REGEX = Regex("^(?:(?:dl|hd|rip|ma)\\..*|\\d+(?:\\.\\d+)?fps)$")
+    /** What is left of "WEB-DL.2160p.SDR", "DTS-HD.AV1", "59.94fps" or "ITA-ENG.Bluray.1080p.x264" after the last hyphen. */
+    private val NON_GROUP_TAIL_REGEX = Regex("^(?:(?:dl|hd|rip|ma)\\..*|\\d+(?:\\.\\d+)?fps|.*\\.(?:\\d{3,4}p|[xh]26[45]|hevc)(?:\\..*)?)$")
 
     /** Ladder/exclusion names containing '-' or '.' that last-hyphen splitting would mangle. */
     private val COMPOUND_GROUP_REGEX = Regex(
@@ -604,7 +604,7 @@ object DirectDebridStreamFilter {
         return (streamTexts(stream) + parsedTexts).joinToString(" ").lowercase()
     }
 
-    private fun streamTexts(stream: Stream): List<String> {
+    internal fun streamTexts(stream: Stream): List<String> {
         val resolve = stream.clientResolve
         val raw = resolve?.stream?.raw
         return listOfNotNull(

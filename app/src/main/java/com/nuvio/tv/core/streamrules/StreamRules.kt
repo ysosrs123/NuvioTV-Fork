@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.streamrules
 
+import com.nuvio.tv.data.local.AudioLanguageOption
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.data.local.StreamAutoPlaySource
@@ -92,6 +93,31 @@ data class DeviceFacts(
     }
 }
 
+/** The sound the viewer set under Playback, before a title is known. */
+data class ListensTo(val languages: Set<String>, val original: Boolean, val device: String?) {
+    /** For one title: the original language where it is asked for, and the box's own while that is not known. */
+    fun forTitle(originalLanguage: String?): Set<String> = when {
+        !original -> languages
+        originalLanguage != null -> languages + originalLanguage
+        else -> languages + listOfNotNull(device)
+    }
+
+    companion object {
+        fun from(settings: PlayerSettings, deviceLanguage: String?): ListensTo {
+            val device = deviceLanguage?.let(::spokenCode)?.takeIf { it.isNotEmpty() }
+            val chosen = listOfNotNull(settings.preferredAudioLanguage, settings.secondaryPreferredAudioLanguage).map { it.trim().lowercase() }
+            val languages = chosen.filter { it.isNotEmpty() }.mapNotNullTo(LinkedHashSet()) {
+                when (it) {
+                    AudioLanguageOption.ORIGINAL -> null
+                    AudioLanguageOption.DEFAULT, AudioLanguageOption.DEVICE -> device
+                    else -> spokenCode(it)
+                }
+            }
+            return ListensTo(languages, AudioLanguageOption.ORIGINAL in chosen, device)
+        }
+    }
+}
+
 data class StreamRules(
     val style: ViewingStyle = ViewingStyle.CUSTOM,
     val sound: SoundSystem = SoundSystem.AUTOMATIC,
@@ -109,10 +135,17 @@ data class StreamRules(
     /** What SeaDex lists as best for the title being chosen for; null when it lists nothing or hasn't answered. */
     val best: BestReleases? = null,
     /** The list without Play best, Sort, Filter, headings and reasons. Never changes the order or a pick. */
-    val plainList: Boolean = false
+    val plainList: Boolean = false,
+    /** Null leaves the languages out of it: Custom, and code without the settings. */
+    val listensTo: ListensTo? = null,
+    /** The names of the title being chosen for; null when none is known. */
+    val titles: TitleNames? = null
 ) {
-    /** Changes whenever anything that could change a pick changes; a prefetched pick made under another version is dropped. */
-    val version: Long by lazy { hashCode().toLong() and 0xFFFFFFFFL }
+    /**
+     * Changes whenever anything that could change a pick changes; a prefetched pick made under another version is dropped.
+     * The names of the title may still be coming in, so they stay out and the pick itself is checked against them.
+     */
+    val version: Long by lazy { (if (titles == null) this else copy(titles = null)).hashCode().toLong() and 0xFFFFFFFFL }
 
     val isCustom: Boolean get() = style == ViewingStyle.CUSTOM
 

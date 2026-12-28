@@ -47,16 +47,19 @@ object TrustedGroups {
         ViewingStyle.CUSTOM -> emptySet()
     }
 
-    /** Every list in use for this title, for the settings screen and for ranking. */
-    fun listsInUse(style: ViewingStyle, settings: TrustedSettings, originalLanguage: String?, anime: Boolean): Set<TrustedList> {
+    /** Every list in use for this title. [listensTo] are the viewer's languages, null when they are not known. */
+    fun listsInUse(
+        style: ViewingStyle,
+        settings: TrustedSettings,
+        originalLanguage: String?,
+        anime: Boolean,
+        listensTo: Set<String>? = null
+    ): Set<TrustedList> {
         if (!settings.enabled || style == ViewingStyle.CUSTOM) return emptySet()
         val lists = styleLists(style).toMutableSet()
         if (anime) lists += setOf(TrustedList.ANIME_BLURAY, TrustedList.ANIME_WEB)
         if (originalLanguage in ASIAN_LANGUAGES) lists += TrustedList.ASIAN
-        lists += setOf(
-            TrustedList.GERMAN_REMUX, TrustedList.GERMAN_BLURAY, TrustedList.GERMAN_WEB,
-            TrustedList.FRENCH_REMUX, TrustedList.FRENCH_UHD_BLURAY, TrustedList.FRENCH_HD_BLURAY, TrustedList.FRENCH_WEB
-        )
+        lists += regionalLists(listensTo)
         return lists - settings.switchedOff
     }
 
@@ -64,15 +67,18 @@ object TrustedGroups {
      * Every TRaSH list that fits the title, whatever the style uses, for Top release groups first. Arc's own good
      * small files list is not a TRaSH tier list and stays out; lists the viewer switched off stay off.
      */
-    fun topLists(settings: TrustedSettings, originalLanguage: String?, anime: Boolean): Set<TrustedList> {
+    fun topLists(settings: TrustedSettings, originalLanguage: String?, anime: Boolean, listensTo: Set<String>? = null): Set<TrustedList> {
         val lists = mutableSetOf(TrustedList.REMUX, TrustedList.UHD_BLURAY, TrustedList.HD_BLURAY, TrustedList.WEB)
         if (anime) lists += setOf(TrustedList.ANIME_BLURAY, TrustedList.ANIME_WEB)
         if (originalLanguage in ASIAN_LANGUAGES) lists += TrustedList.ASIAN
-        lists += setOf(
-            TrustedList.GERMAN_REMUX, TrustedList.GERMAN_BLURAY, TrustedList.GERMAN_WEB,
-            TrustedList.FRENCH_REMUX, TrustedList.FRENCH_UHD_BLURAY, TrustedList.FRENCH_HD_BLURAY, TrustedList.FRENCH_WEB
-        )
+        lists += regionalLists(listensTo)
         return lists - settings.switchedOff
+    }
+
+    /** Groups known for German or French sound say nothing to a viewer who listens to neither. */
+    private fun regionalLists(listensTo: Set<String>?): Set<TrustedList> = buildSet {
+        if (listensTo == null || "de" in listensTo) addAll(GERMAN_LISTS)
+        if (listensTo == null || "fr" in listensTo) addAll(FRENCH_LISTS)
     }
 
     fun verdict(traits: StreamTraits, lists: Set<TrustedList>): TrustedVerdict {
@@ -124,5 +130,8 @@ object TrustedGroups {
         return out
     }
 
+    private val GERMAN_LISTS = setOf(TrustedList.GERMAN_REMUX, TrustedList.GERMAN_BLURAY, TrustedList.GERMAN_WEB)
+    private val FRENCH_LISTS =
+        setOf(TrustedList.FRENCH_REMUX, TrustedList.FRENCH_UHD_BLURAY, TrustedList.FRENCH_HD_BLURAY, TrustedList.FRENCH_WEB)
     private val ASIAN_LANGUAGES = setOf("ja", "ko", "zh")
 }

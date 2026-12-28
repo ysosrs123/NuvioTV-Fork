@@ -36,7 +36,8 @@ object StreamReader {
     private fun compute(stream: Stream): StreamTraits {
         val facts = DirectDebridStreamFilter.factsFor(stream, neutral)
         val text = DirectDebridStreamFilter.streamSearchText(stream)
-        val languages = facts.languages.map { it.code }.toSet() + MoreLanguages.read(stream)
+        val spoken = SpokenLanguageReader.read(stream)
+        val languages = facts.languages.map { it.code }.toSet() + MoreLanguages.read(stream) + spoken.named
         return StreamTraits(
             resolution = facts.resolution.takeIf { it != DebridStreamResolution.UNKNOWN }?.value,
             source = sourceOf(facts.quality, text),
@@ -56,7 +57,8 @@ object StreamReader {
             origin = originOf(stream),
             legacy = facts,
             flagLanguages = if (languages.all { it in NO_LANGUAGE }) FlagLanguages.read(stream) else emptySet(),
-            severalAudio = SeveralAudio.read(stream)
+            severalAudio = SeveralAudio.read(stream),
+            spoken = spoken
         )
     }
 

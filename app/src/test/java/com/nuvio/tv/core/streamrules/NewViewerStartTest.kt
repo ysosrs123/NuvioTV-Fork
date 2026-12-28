@@ -93,7 +93,7 @@ private class Box(private val open: (String) -> DataStore<Preferences>) {
             every { accountReads } returns reads
             every { accountRead(any(), any()) } answers { readFor == secondArg<String>() }
         }
-        track(StreamRulesRepository(choiceStore(), settings, debrid, device, profiles, account, state, mockk()), "scope")
+        track(StreamRulesRepository(choiceStore(), settings, debrid, device, profiles, account, state, mockk(), mockk()), "scope")
         return settings
     }
 

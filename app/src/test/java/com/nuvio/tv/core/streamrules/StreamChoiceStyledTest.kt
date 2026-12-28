@@ -374,4 +374,42 @@ class StreamChoiceStyledTest {
         val list = rank(r, listOf(small, large))
         assertEquals(list.shown.first().stream, StreamChoice.pick(list, r, Purpose.AUTO_PLAY)!!.stream)
     }
+
+    private val unnamed = "HEVC HDR10 DTS-HD MA 5.1"
+    private val remux1080 = stream("Film.2012.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-FraMeSToR", sizeBytes = 28 * GB)
+
+    private fun score(name: String, gb: Double, style: ViewingStyle = ViewingStyle.HOME_CINEMA, device: DeviceFacts = dvTv): Double =
+        rank(rules(style, device), listOf(stream(name, sizeBytes = (gb * GB).toLong()))).shown.single().score
+
+    @Test
+    fun `home cinema counts a big lossless file of unknown kind like a Blu-ray release`() {
+        val server = stream("Silo 2160p English $unnamed", addon = "Silo", sizeBytes = 22 * GB, server = true)
+        fun first(device: DeviceFacts) = StreamChoice.rank(listOf(remux1080, server), rules(ViewingStyle.HOME_CINEMA, device), runtimeMs = twoHours, originalLanguage = "en").shown.first().stream
+        assertEquals(server, first(dvTv))
+        assertEquals("speed not measured", remux1080, first(dvTv.copy(speedMbps = null)))
+        assertEquals(14.0, score("2160p $unnamed", 22.0) - score("2160p $unnamed", 12.0), 0.01)
+        assertEquals("1080p", 14.0, score("1080p $unnamed", 14.0) - score("1080p $unnamed", 8.0), 0.01)
+    }
+
+    @Test
+    fun `an unknown kind stays unknown without a measured speed, over it, without lossless sound and in the other styles`() {
+        val small = score("2160p $unnamed", 12.0)
+        assertEquals("speed not measured", small, score("2160p $unnamed", 22.0, device = dvTv.copy(speedMbps = null)), 0.01)
+        assertEquals("over the speed", small, score("2160p $unnamed", 90.0), 0.01)
+        assertEquals("streaming sound", score("2160p HEVC HDR10 DDP5.1", 12.0), score("2160p HEVC HDR10 DDP5.1", 22.0), 0.01)
+        val named = "Film.2160p.WEB-DL.HDR10.HEVC.DTS-HD.MA.5.1-GRP"
+        assertEquals("says it is a web release", score(named, 12.0), score(named, 22.0), 0.01)
+        for (style in ViewingStyle.entries - setOf(ViewingStyle.HOME_CINEMA, ViewingStyle.CUSTOM, ViewingStyle.DATA_SAVER, ViewingStyle.QUICK_START, ViewingStyle.HD_1080))
+            assertEquals(style.name, score("2160p $unnamed", 12.0, style), score("2160p $unnamed", 22.0, style), 0.01)
+    }
+
+    @Test
+    fun `a doubtful remux doesn't gain by leaving its kind out`() {
+        val sound = "2160p HEVC HDR10 DDP5.1"
+        val named = score("Film.2160p.REMUX.HDR10.HEVC.DDP5.1-GRP", 23.4)
+        assertEquals("the penalty", 10.0, score("Film.2160p.REMUX.HDR10.HEVC.DDP5.1-GRP", 40.0) - named, 0.01)
+        assertEquals("no disc points", score(sound, 12.0), score(sound, 23.4), 0.01)
+        assertTrue("$named", score(sound, 23.4) < named)
+        assertFalse(StreamReader.read(stream(sound, sizeBytes = 23 * GB), twoHours).let { it.source != SourceType.UNKNOWN })
+    }
 }
