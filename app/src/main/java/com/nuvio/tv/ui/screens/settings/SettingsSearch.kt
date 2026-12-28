@@ -36,7 +36,9 @@ internal data class SettingsSearchEntry(
     /** The row only exists while the viewing style is Custom. */
     val needsCustomStyle: Boolean = false,
     /** The row only exists while a viewing style other than Custom is chosen. */
-    val needsViewingStyle: Boolean = false
+    val needsViewingStyle: Boolean = false,
+    /** The row only exists while there is a server the viewer allowed in spite of its certificate. */
+    val needsAllowedServers: Boolean = false
 )
 
 internal fun SettingsSearchEntry.availableIn(isEssentialMode: Boolean): Boolean = when (modes) {
@@ -55,6 +57,8 @@ internal fun SettingsSearchEntry.onThisHomeScreen(tvHomeRows: Boolean): Boolean 
 internal fun SettingsSearchEntry.inThisBuild(speechSubtitles: Boolean): Boolean = !needsSpeechSubtitles || speechSubtitles
 
 internal fun SettingsSearchEntry.fitsStyle(custom: Boolean): Boolean = if (custom) !needsViewingStyle else !needsCustomStyle
+
+internal fun SettingsSearchEntry.withServers(anyAllowed: Boolean): Boolean = !needsAllowedServers || anyAllowed
 
 internal fun SettingsSearchEntry.shownIn(isV2: Boolean): Boolean = when (look) {
     SettingsSearchLook.BOTH -> true

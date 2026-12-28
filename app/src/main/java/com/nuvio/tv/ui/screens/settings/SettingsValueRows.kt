@@ -163,6 +163,10 @@ private fun SliderSettingsItemLayout(
     modifier: Modifier,
     showStepper: Boolean = true
 ) {
+    if (!rememberRowTurn()) {
+        SettingsRowStandIn()
+        return
+    }
     var isFocused by remember { mutableStateOf(false) }
     val contentAlpha = if (enabled) 1f else 0.4f
     val isRtl = isRtlLayout()
@@ -227,12 +231,10 @@ private fun SliderSettingsItemLayout(
                     )
                     if (subtitle != null) {
                         Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
-                        Text(
+                        UnfoldingExplanation(
                             text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
                             color = settingsRowText(NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha), isFocused, secondary = true),
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
+                            selected = isFocused
                         )
                     }
                 }

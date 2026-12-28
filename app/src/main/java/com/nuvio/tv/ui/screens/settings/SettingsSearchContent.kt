@@ -17,7 +17,10 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -37,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.screens.player.speechsubs.SpeechRelease
 import com.nuvio.tv.ui.screens.scout.ask.MicButton
@@ -45,8 +49,12 @@ import com.nuvio.tv.ui.screens.scout.ask.rememberAskVoice
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.atmosphere.roomForBackgroundSound
+import com.nuvio.tv.core.network.StreamTrust
 import com.nuvio.tv.core.sync.androidtv.AndroidTvChannelManager
 import java.util.Locale
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private class SettingsSearchItem(
     val doc: SettingsSearchDoc,
@@ -99,6 +107,23 @@ private fun Context.searchItems(entries: List<SettingsSearchEntry>, isEssentialM
     }
 }
 
+/**
+ * Every setting's words, read once in the language in use and in English. That is too much for one frame, and nothing of it
+ * shows before something is typed, so it is made beside the page and kept for the next time.
+ */
+internal class SettingsSearchShelf<T> {
+    private class Kept<T>(val of: List<Any>, val items: List<T>)
+
+    @Volatile private var kept: Kept<T>? = null
+
+    fun find(of: List<Any>): List<T>? = kept?.takeIf { it.of == of }?.items
+
+    suspend fun make(of: List<Any>, on: CoroutineDispatcher = Dispatchers.Default, read: () -> List<T>): List<T> =
+        find(of) ?: withContext(on) { read() }.also { kept = Kept(of, it) }
+}
+
+private val searchShelf = SettingsSearchShelf<SettingsSearchItem>()
+
 /** "Source choice" was called "Stream choice" up to 1.2.0, and people still look for that. */
 private fun formerPageName(entry: SettingsSearchEntry): List<String> =
     if (entry.playback == PlaybackSection.STREAM_SELECTION) listOf("stream choice") else emptyList()
@@ -135,16 +160,20 @@ internal fun SettingsSearchContent(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val isV2 = LocalV2Appearance.current != null
-    val inReach = remember(visibleCategories, isV2, simklConnected, customStyle, context) {
+    val anyAllowedServer = StreamTrust.allowed?.entries?.collectAsStateWithLifecycle()?.value?.isNotEmpty() == true
+    val inReach = remember(visibleCategories, isV2, simklConnected, customStyle, anyAllowedServer, context) {
         val room = context.roomForBackgroundSound()
         val tvHomeRows = AndroidTvChannelManager.isSupported(context)
         SETTINGS_SEARCH_ENTRIES.filter {
             it.category in visibleCategories && it.shownIn(isV2) && it.fitsBox(room) &&
                 it.connectedFor(simklConnected) && it.onThisHomeScreen(tvHomeRows) && it.inThisBuild(SpeechRelease.available) &&
-                it.fitsStyle(customStyle)
+                it.fitsStyle(customStyle) && it.withServers(anyAllowedServer)
         }
     }
-    val items = remember(context, inReach) { context.searchItems(inReach, isEssentialMode) }
+    val shelfKey = remember(context, inReach, isEssentialMode) { listOf<Any>(inReach, isEssentialMode, context.resources.configuration.locales) }
+    var made by remember(shelfKey) { mutableStateOf(searchShelf.find(shelfKey)) }
+    LaunchedEffect(shelfKey) { if (made == null) made = searchShelf.make(shelfKey) { context.searchItems(inReach, isEssentialMode) } }
+    val items = made.orEmpty()
     val found = remember(items, query) {
         val byKey = items.associateBy { it.doc.key }
         searchSettings(items.map { it.doc }, query).mapNotNull { byKey[it.key] }
@@ -209,6 +238,7 @@ internal fun SettingsSearchContent(
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (voice.problem != null) NuvioTheme.colors.Error else NuvioTheme.colors.TextSecondary
             )
+            made == null -> Unit
             results.isEmpty() && hiddenInAdvanced == 0 -> Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center

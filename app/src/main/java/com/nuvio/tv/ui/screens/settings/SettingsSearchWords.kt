@@ -6,6 +6,7 @@ import com.nuvio.tv.R
 internal val SETTINGS_EVERYDAY_WORDS: Map<Int, String> = mapOf(
     // Reading and looks
     R.string.ui_scale_title to "text size, larger text, big text, small text, font size, letters, hard to read, eyesight",
+    R.string.arc_text_size_title to "small text, large text, big text, font size, letters, text too big, old text size",
     R.string.layout_title_text_size to "text size, larger text, film name",
     R.string.layout_titles_as_text to "logo, title logo, film name",
     R.string.appearance_font to "typeface, letters, text style",

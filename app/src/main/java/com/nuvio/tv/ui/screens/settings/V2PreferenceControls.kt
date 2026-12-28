@@ -282,6 +282,18 @@ internal fun V2PreferenceControls(part: V2PreferencePart, initialFocusRequester:
                     onFocused = {}
                 )
             }
+            V2ChoiceRow(
+                title = stringResource(R.string.arc_text_size_title),
+                subtitle = stringResource(R.string.arc_text_size_subtitle),
+                selected = device.smallerText,
+                options = listOf(
+                    false to stringResource(R.string.arc_text_size_normal),
+                    true to stringResource(R.string.arc_text_size_smaller)
+                ),
+                onSelect = { value ->
+                    DeviceUiPreferenceStore.update(context) { it.copy(smallerText = value) }
+                }
+            )
         }
     }
 }

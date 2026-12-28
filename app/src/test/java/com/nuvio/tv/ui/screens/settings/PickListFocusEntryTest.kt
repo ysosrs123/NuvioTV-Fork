@@ -92,9 +92,7 @@ class PickListFocusEntryTest {
     fun `autoplay add-on picker rows use the shared pick-list look`() {
         val row = body("PlaybackAutoPlaySettings.kt", "AutoPlayPickRow")
         listOf(
-            ".settingsPickerRow(rowFocused, isSelected)",
-            "settingsPickerRowColors(isSelected)",
-            "settingsPickerRowBorder()",
+            "SettingsChoiceRow(",
             "settingsPickerText(",
             "settingsPickerTick("
         ).forEach { assertTrue("autoplay picker row uses $it", it in row) }

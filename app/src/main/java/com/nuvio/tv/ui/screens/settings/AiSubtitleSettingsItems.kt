@@ -20,6 +20,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.core.aitranslate.AiSubtitleService
 import com.nuvio.tv.core.aitranslate.TranslateModels
 import com.nuvio.tv.core.scout.ask.AskProvider
+import com.nuvio.tv.ui.screens.player.AiConsentDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -34,6 +35,7 @@ internal fun aiSubtitleSettingsItems(enabled: Boolean) {
     var keys by remember { mutableStateOf<Set<AskProvider>>(emptySet()) }
     var quality by remember { mutableStateOf(false) }
     var automatic by remember { mutableStateOf(false) }
+    var asking by remember { mutableStateOf<List<AskProvider>>(emptyList()) }
     var limitCents by remember { mutableStateOf<Int?>(AiSubtitleService.DEFAULT_LIMIT_CENTS) }
     var spentMicro by remember { mutableStateOf(0L) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -42,7 +44,8 @@ internal fun aiSubtitleSettingsItems(enabled: Boolean) {
             keys = withContext(Dispatchers.IO) { runCatching { service.keys().keys }.getOrDefault(emptySet()) }
             quality = keys.any { service.higherQuality(it) }
             limitCents = service.dailyLimitCents
-            automatic = service.translateAutomatically
+            // Without the viewer's agreement nothing is sent, so the row says off and asks when it is turned on.
+            automatic = service.translateAutomatically && keys.any(service::hasConsent)
             spentMicro = service.spentTodayMicroUsd()
         }
     }
@@ -73,11 +76,27 @@ internal fun aiSubtitleSettingsItems(enabled: Boolean) {
             subtitle = stringResource(R.string.ai_subs_auto_sub),
             checked = automatic,
             onToggle = {
-                automatic = !automatic
-                service.translateAutomatically = automatic
+                if (!automatic && keys.none(service::hasConsent)) {
+                    asking = keys.toList()
+                } else {
+                    automatic = !automatic
+                    service.translateAutomatically = automatic
+                }
             },
             enabled = enabled,
             expandSubtitleOnFocus = true,
+        )
+    }
+    asking.firstOrNull()?.let { provider ->
+        AiConsentDialog(
+            provider = provider,
+            onAgree = {
+                service.giveConsent(provider)
+                automatic = true
+                service.translateAutomatically = true
+                asking = asking.drop(1)
+            },
+            onDecline = { asking = asking.drop(1) }
         )
     }
     if (keys.any(TranslateModels::hasStrongerModel)) {

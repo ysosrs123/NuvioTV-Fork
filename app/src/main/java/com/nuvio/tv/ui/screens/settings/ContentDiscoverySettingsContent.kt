@@ -187,6 +187,7 @@ private fun ContentDiscoveryHub(
                     leadingIcon = Icons.Default.Dns,
                     modifier = Modifier.focusRequester(serversFocusRequester).initialFocus(ContentDiscoveryRow.SERVERS)
                 )
+                AllowedServersRow(neighbour = serversFocusRequester)
                 if (showPlugins) {
                     SettingsActionRow(
                         title = stringResource(R.string.plugin_title),

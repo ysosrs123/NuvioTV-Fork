@@ -77,6 +77,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -183,7 +184,10 @@ private const val SETTINGS_RAIL_FOCUS_RETRY_WINDOW_MS = 200L
 private const val NO_RAIL_FALLBACK = -1L
 private const val SETTINGS_DETAIL_ANIM_IN_DURATION_MS = 200
 private const val SETTINGS_DETAIL_ANIM_OUT_DURATION_MS = 180
-internal const val SETTINGS_PANE_SETTLE_MS = 160L
+internal const val SETTINGS_PANE_SETTLE_MS = 100L
+/** While one press follows another quickly, so that no page is begun between two of them. */
+internal const val SETTINGS_PANE_SETTLE_QUICK_MS = 160L
+private const val SETTINGS_QUICK_PRESS_MS = 200L
 private const val SETTINGS_TRAIL_SETTLE_MS = 600L
 
 /** The open Settings page for a crash report, which otherwise only says "settings". */
@@ -194,8 +198,11 @@ internal fun settingsTrail(category: SettingsCategory, section: IntegrationSetti
  * How long the options next to the menu wait before showing [target]. Moving along the menu shows a
  * category's options once focus rests on it, so passing through does not build every page on the way.
  */
-internal fun settingsPaneSettleMs(shown: SettingsCategory, target: SettingsCategory, movingAlongMenu: Boolean): Long =
-    if (shown != target && movingAlongMenu) SETTINGS_PANE_SETTLE_MS else 0L
+internal fun settingsPaneSettleMs(shown: SettingsCategory, target: SettingsCategory, movingAlongMenu: Boolean, sinceLastMove: Long = Long.MAX_VALUE): Long = when {
+    shown == target || !movingAlongMenu -> 0L
+    sinceLastMove < SETTINGS_QUICK_PRESS_MS -> SETTINGS_PANE_SETTLE_QUICK_MS
+    else -> SETTINGS_PANE_SETTLE_MS
+}
 
 /**
  * How long a focus hand-over waits before its first request. Options already showing the category take
@@ -355,6 +362,16 @@ fun SettingsScreen(
     // on its own. Until the user presses a key, that is not a move to the rail.
     var paneHandover by remember { mutableStateOf(false) }
     var paneCategory by remember { mutableStateOf(selectedCategory) }
+    // The page being built out of sight, and the turn of the one that is shown.
+    var nextPane by remember { mutableStateOf<Pair<SettingsCategory, SettingsPageTurn>?>(null) }
+    var paneTurn by remember { mutableStateOf<SettingsPageTurn?>(null) }
+    val showPane: (SettingsCategory) -> Unit = { category ->
+        val ready = nextPane?.takeIf { it.first == category }?.second
+        if (paneCategory != category) paneTurn = ready
+        paneTurn?.finish()
+        nextPane = null
+        paneCategory = category
+    }
     var keyDownCount by remember { mutableIntStateOf(0) }
     var handoverKeyCount by remember { mutableIntStateOf(-1) }
     // Saveable so it survives a trip out to one of the screens a category opens. The pane bounces
@@ -745,21 +762,33 @@ fun SettingsScreen(
         com.nuvio.tv.data.repository.ArcBreadcrumbs.note(settingsTrail(selectedCategory, section))
     }
 
+    val lastMove = remember { longArrayOf(0L) }
     LaunchedEffect(selectedCategory, allowDetailAutofocus, pendingContentFocusRequestId) {
-        val wait = settingsPaneSettleMs(
-            shown = paneCategory,
-            target = selectedCategory,
-            movingAlongMenu = !isHorizonStyle && railHadFocus && !allowDetailAutofocus &&
-                pendingContentFocusCategory == null
-        )
-        if (wait > 0) delay(wait)
-        paneCategory = selectedCategory
+        val moved = android.os.SystemClock.uptimeMillis()
+        val sinceLastMove = moved - lastMove[0]
+        lastMove[0] = moved
+        val movingAlongMenu = !isHorizonStyle && railHadFocus && !allowDetailAutofocus && pendingContentFocusCategory == null
+        val wait = settingsPaneSettleMs(shown = paneCategory, target = selectedCategory, movingAlongMenu = movingAlongMenu, sinceLastMove = sinceLastMove)
+        if (wait > 0) {
+            if (nextPane?.first != selectedCategory) nextPane = null
+            delay(wait)
+            val turn = SettingsPageTurn()
+            nextPane = selectedCategory to turn
+            snapshotFlow { turn.showable }.first { it }
+            paneTurn = turn
+            paneCategory = selectedCategory
+            nextPane = null
+        } else if (movingAlongMenu && paneCategory == selectedCategory) {
+            nextPane = null
+        } else {
+            showPane(selectedCategory)
+        }
     }
     // Into the options before they have caught up with the menu: show them now and focus their first row,
     // rather than moving into the options of the category passed on the way.
     val enterPendingPane: () -> Boolean = {
         if (paneCategory != selectedCategory) {
-            paneCategory = selectedCategory
+            showPane(selectedCategory)
             handFocusToPane(selectedCategory)
             true
         } else {
@@ -1052,7 +1081,7 @@ fun SettingsScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .width(if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) 244.dp else 220.dp)
+                        .width(244.dp)
                         .fillMaxHeight()
                         .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.obsidianRail(NuvioTheme.spacing.lg) })
                 ) {
@@ -1167,53 +1196,62 @@ fun SettingsScreen(
                             }
                         }
                 ) {
-                    SettingsDetailPane(
-                        selectedCategory = paneCategory,
-                        isCurrent = paneCategory == selectedCategory,
-                        isEssentialMode = isEssentialMode,
-                        isAddonManagementReadOnly = isAddonManagementReadOnly,
-                        allowDetailAutofocus = allowDetailAutofocus,
-                        contentFocusRequesters = contentFocusRequesters,
-                        experienceModeViewModel = experienceModeViewModel,
-                        integrationSection = integrationSection,
-                        onSelectIntegrationSection = onSelectIntegrationSection,
-                        onIntegrationSectionBack = onIntegrationSectionBack,
-                        qualityRulesTrip = qualityRulesTrip,
-                        onOpenConnectedServices = openQualityRules,
-                        onCloseQualityRules = closeQualityRules,
-                        formatsPage = formatsPage,
-                        onOpenFormats = openFormats,
-                        onFormatsPageSwap = { handFocusToPane(rulesHome) },
-                        atmosphereTrip = atmosphereTrip,
-                        detailHasFocus = detailHasFocus,
-                        onOpenAtmosphere = openAtmosphere,
-                        onCloseAtmosphere = closeAtmosphere,
-                        integrationHubReturnSection = integrationHubReturnSection,
-                        integrationHubFocusRequester = integrationHubFocusRequester,
-                        integrationDebridFocusRequester = integrationDebridFocusRequester,
-                        integrationUsenetFocusRequester = integrationUsenetFocusRequester,
-                        integrationTmdbFocusRequester = integrationTmdbFocusRequester,
-                        integrationMdbListFocusRequester = integrationMdbListFocusRequester,
-                        integrationAnimeSkipFocusRequester = integrationAnimeSkipFocusRequester,
-                        onNavigateToManageProfiles = onNavigateToManageProfiles,
-                        onNavigateToAddons = onNavigateToAddons,
-                        onNavigateToPlugins = onNavigateToPlugins,
-                        onNavigateToScoutTaste = onNavigateToScoutTaste,
-                        onNavigateToScoutRoute = onNavigateToScoutRoute,
-                        onNavigateToWatchParty = onNavigateToWatchParty,
-                        onNavigateToCatalogOrder = onNavigateToCatalogOrder,
-                        onNavigateToCollections = onNavigateToCollections,
-                        onNavigateToAuthQrSignIn = onNavigateToAuthQrSignIn,
-                        onNavigateToSupportersContributors = onNavigateToSupportersContributors,
-                        onNavigateToLicensesAttributions = onNavigateToLicensesAttributions,
-                        returnToSearch = returnToSearch,
-                        searchPane = searchPane,
-                        onOpenPage = openPage,
-                        onClosePage = closePage,
-                        openedPage = openedPage,
-                        leftBy = leftBy,
-                        onLeave = { leftBy = it }
-                    )
+                    listOfNotNull(paneCategory to paneTurn, nextPane).forEach { (category, turn) ->
+                        key(category) {
+                            if (turn != null) LaunchedEffect(turn) { turn.run() }
+                            CompositionLocalProvider(LocalSettingsPageTurn provides turn) {
+                                Box(Modifier.fillMaxSize().then(if (category == paneCategory) Modifier else Modifier.outOfSight())) {
+                                    SettingsDetailPane(
+                                        selectedCategory = category,
+                                        isCurrent = category == selectedCategory,
+                                        isEssentialMode = isEssentialMode,
+                                        isAddonManagementReadOnly = isAddonManagementReadOnly,
+                                        allowDetailAutofocus = allowDetailAutofocus,
+                                        contentFocusRequesters = contentFocusRequesters,
+                                        experienceModeViewModel = experienceModeViewModel,
+                                        integrationSection = integrationSection,
+                                        onSelectIntegrationSection = onSelectIntegrationSection,
+                                        onIntegrationSectionBack = onIntegrationSectionBack,
+                                        qualityRulesTrip = qualityRulesTrip,
+                                        onOpenConnectedServices = openQualityRules,
+                                        onCloseQualityRules = closeQualityRules,
+                                        formatsPage = formatsPage,
+                                        onOpenFormats = openFormats,
+                                        onFormatsPageSwap = { handFocusToPane(rulesHome) },
+                                        atmosphereTrip = atmosphereTrip,
+                                        detailHasFocus = detailHasFocus,
+                                        onOpenAtmosphere = openAtmosphere,
+                                        onCloseAtmosphere = closeAtmosphere,
+                                        integrationHubReturnSection = integrationHubReturnSection,
+                                        integrationHubFocusRequester = integrationHubFocusRequester,
+                                        integrationDebridFocusRequester = integrationDebridFocusRequester,
+                                        integrationUsenetFocusRequester = integrationUsenetFocusRequester,
+                                        integrationTmdbFocusRequester = integrationTmdbFocusRequester,
+                                        integrationMdbListFocusRequester = integrationMdbListFocusRequester,
+                                        integrationAnimeSkipFocusRequester = integrationAnimeSkipFocusRequester,
+                                        onNavigateToManageProfiles = onNavigateToManageProfiles,
+                                        onNavigateToAddons = onNavigateToAddons,
+                                        onNavigateToPlugins = onNavigateToPlugins,
+                                        onNavigateToScoutTaste = onNavigateToScoutTaste,
+                                        onNavigateToScoutRoute = onNavigateToScoutRoute,
+                                        onNavigateToWatchParty = onNavigateToWatchParty,
+                                        onNavigateToCatalogOrder = onNavigateToCatalogOrder,
+                                        onNavigateToCollections = onNavigateToCollections,
+                                        onNavigateToAuthQrSignIn = onNavigateToAuthQrSignIn,
+                                        onNavigateToSupportersContributors = onNavigateToSupportersContributors,
+                                        onNavigateToLicensesAttributions = onNavigateToLicensesAttributions,
+                                        returnToSearch = returnToSearch,
+                                        searchPane = searchPane,
+                                        onOpenPage = openPage,
+                                        onClosePage = closePage,
+                                        openedPage = openedPage,
+                                        leftBy = leftBy,
+                                        onLeave = { leftBy = it }
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
             }

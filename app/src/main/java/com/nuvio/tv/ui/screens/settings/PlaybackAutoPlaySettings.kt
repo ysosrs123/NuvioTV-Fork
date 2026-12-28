@@ -665,39 +665,21 @@ private fun AutoPlayPickRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var rowFocused by remember { mutableStateOf(false) }
-    Card(
-        onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .onFocusChanged { rowFocused = it.isFocused }
-            .settingsPickerRow(rowFocused, isSelected),
-        colors = settingsPickerRowColors(isSelected),
-        border = settingsPickerRowBorder(),
-        shape = CardDefaults.shape(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
-        scale = CardDefaults.scale(focusedScale = 1f)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(NuvioTheme.spacing.lg),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = label,
-                color = settingsPickerText(if (isSelected) settingsPickerChosenText() else NuvioTheme.colors.TextPrimary, rowFocused),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f)
+    SettingsChoiceRow(onClick = onClick, modifier = modifier) { rowFocused ->
+        Text(
+            text = label,
+            color = settingsPickerText(if (isSelected) settingsPickerChosenText() else NuvioTheme.colors.TextPrimary, rowFocused),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f)
+        )
+        if (isSelected) {
+            Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = null,
+                tint = settingsPickerTick(NuvioTheme.colors.Secondary, rowFocused),
+                modifier = Modifier.size(20.dp)
             )
-            if (isSelected) {
-                Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = settingsPickerTick(NuvioTheme.colors.Secondary, rowFocused),
-                    modifier = Modifier.size(20.dp)
-                )
-            }
         }
     }
 }

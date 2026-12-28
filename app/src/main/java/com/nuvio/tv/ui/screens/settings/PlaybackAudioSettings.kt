@@ -111,6 +111,12 @@ internal fun PlaybackAudioSection(
             enabled = enabled && settings.decoderPriority != 0
         )
     }
+    SettingsActionRow(
+        title = stringResource(R.string.sync_test_title),
+        subtitle = stringResource(R.string.sync_test_row_sub),
+        enabled = enabled,
+        onClick = com.nuvio.tv.core.synctest.SyncTest::open
+    )
     SettingsFoldRow(SettingsFold.MORE_AUDIO, changed = audioExtrasChanged(settings)) {
         SettingsNote(text = stringResource(R.string.audio_passthrough_info))
         if (isExoEngine) {

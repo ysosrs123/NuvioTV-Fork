@@ -63,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nuvio.tv.ui.light.Button
 import com.nuvio.tv.ui.light.ButtonDefaults
+import com.nuvio.tv.ui.light.drawsOwnFocus
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -758,15 +759,16 @@ private fun TrackingBrandPrimaryButton(
                 if (standard) {
                     Modifier
                 } else {
-                    // A disabled button never lights up: a faint edge shows where the focus is.
+                    // A disabled button never lights up: the ring shows where the focus is.
                     val lit = focused && enabled
                     val body = Modifier.arcControlSurface(
                         focused = lit,
                         shape = shape,
                         fallback = if (lit) arcControlFocusFill(accent.copy(alpha = 0.28f)) else accent.copy(alpha = 0.18f)
                     )
-                    if (focused && !enabled) body.border(2.dp, NuvioTheme.colors.FocusRing.copy(alpha = 0.3f), shape)
-                    else body
+                    val waiting = focused && !enabled
+                    val marked = body.drawsOwnFocus(waiting)
+                    if (waiting) marked.border(NuvioTheme.focusRing.border(2.dp), shape) else marked
                 }
             ),
         colors = if (standard) {
@@ -848,7 +850,7 @@ private fun TrackingBrandFooterButton(
             contentColor = white.copy(alpha = 0.84f),
             focusedContentColor = white,
             disabledContainerColor = Color.Transparent,
-            disabledContentColor = white.copy(alpha = 0.38f)
+            disabledContentColor = white.copy(alpha = 0.8f)
         ),
         scale = ButtonDefaults.scale(focusedScale = 1.02f),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)

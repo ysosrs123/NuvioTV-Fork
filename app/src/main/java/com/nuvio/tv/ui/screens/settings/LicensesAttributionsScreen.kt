@@ -92,6 +92,7 @@ private const val SherpaOnnxUrl = "https://github.com/k2-fsa/sherpa-onnx"
 private const val ParakeetUrl = "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2"
 private const val HazeLicenseUrl = "https://github.com/chrisbanes/haze/blob/1.7.2/LICENSE"
 private const val LibMpvAndroidUrl = "https://github.com/jarnedemeulemeester/libmpv-android"
+private const val CertificateIssuersUrl = "https://curl.se/docs/caextract.html"
 private const val LibDoviUrl = "https://github.com/quietvoid/dovi_tool"
 private const val FfmpegUrl = "https://ffmpeg.org/legal.html"
 private const val Dav1dUrl = "https://code.videolan.org/videolan/dav1d"
@@ -510,6 +511,11 @@ private fun playbackLicenseItems() = listOfNotNull(
         title = stringResource(R.string.licenses_attributions_libmpv_title),
         body = stringResource(R.string.licenses_attributions_libmpv_body),
         url = LibMpvAndroidUrl
+    ),
+    LicenseAttributionItem(
+        title = stringResource(R.string.licenses_attributions_issuers_title),
+        body = stringResource(R.string.licenses_attributions_issuers_body),
+        url = CertificateIssuersUrl
     ),
     LicenseAttributionItem(
         title = stringResource(R.string.licenses_attributions_libdovi_title),
