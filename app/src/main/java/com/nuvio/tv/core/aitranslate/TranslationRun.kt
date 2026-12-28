@@ -57,8 +57,14 @@ class TranslationRun(
     private val canSend: () -> Boolean = { true },
     /** One line per request for problem reports: the model, how many lines, how long, the cost and what came back. Never the text. */
     private val log: (String) -> Unit = {},
-    private val busyBeforeSwitch: Int = MODEL_SWITCH_AFTER
+    private val busyBeforeSwitch: Int = MODEL_SWITCH_AFTER,
+    /** True for a track inside the file, whose lines keep coming while the film plays. */
+    private val linesKeepComing: Boolean = false,
+    private val nowMs: () -> Long = { System.nanoTime() / 1_000_000 }
 ) {
+    /** When each model may be asked again after a limit per minute; it outlives one [run]. */
+    private val restUntilMs = HashMap<String, Long>()
+
     /** The cast list can arrive after the first batch has gone; later batches carry it. */
     @Volatile
     var glossary: TranslateGlossary = glossary
@@ -106,7 +112,17 @@ class TranslationRun(
                     continue
                 }
                 val batch = TranslationPlanner.next(lines, positionMs(), { memory.contains(it) || it in givenUp }, size) ?: break
-                val model = models.getOrNull(modelIndex) ?: return stop(TranslateStop.MODELS_REFUSED)
+                if (linesKeepComing && TranslationPlanner.canGather(batch, positionMs())) {
+                    sleep(HELD_CHECK_MS)
+                    continue
+                }
+                if (modelIndex > models.lastIndex) return stop(TranslateStop.MODELS_REFUSED)
+                val usable = models.drop(modelIndex)
+                val model = usable.firstOrNull { restMs(it) <= 0L }
+                if (model == null) {
+                    sleep(usable.minOf(::restMs).coerceIn(1L, MAX_WAIT_MS))
+                    continue
+                }
                 val reserve = TranslateModels.microUsdPerLine(model).toLong() * batch.keys.size
                 if (!meter.tryReserve(reserve)) return stop(TranslateStop.DAILY_LIMIT)
                 val prompt = buildTranslatePrompt(title, language, batch.keys.map(TranslationMemory::promptText), batch.context, glossary)
@@ -154,15 +170,21 @@ class TranslationRun(
                         busyInRow++
                         if (busyInRow >= MAX_BUSY_IN_ROW) return stop(TranslateStop.BUSY)
                         val retryAfter = (reply as? TranslateReply.Busy)?.retryAfterMs
+                        // A limit per minute counts for one model: the next one goes on while this one rests.
+                        if (retryAfter != null) {
+                            restUntilMs[model] = nowMs() + retryAfter.coerceIn(BACKOFF_MS, MAX_WAIT_MS)
+                            continue
+                        }
                         sleep((retryAfter ?: (BACKOFF_MS shl (busyInRow - 1).coerceAtMost(5))).coerceIn(BACKOFF_MS, MAX_WAIT_MS))
                         if (busyInRow % busyBeforeSwitch == 0 && modelIndex < models.lastIndex) modelIndex++
                     }
-                    TranslateReply.ModelRefused -> modelIndex++
+                    TranslateReply.ModelRefused -> modelIndex = models.indexOf(model) + 1
                     TranslateReply.BadKey -> return stop(TranslateStop.BAD_KEY)
                     TranslateReply.CreditLow -> return stop(TranslateStop.CREDIT_LOW)
                     TranslateReply.Rejected -> return stop(TranslateStop.REJECTED)
                     TranslateReply.OutOfAllowance -> {
-                        if (modelIndex < models.lastIndex) modelIndex++ else return stop(TranslateStop.OUT_OF_ALLOWANCE)
+                        val asked = models.indexOf(model)
+                        if (asked < models.lastIndex) modelIndex = asked + 1 else return stop(TranslateStop.OUT_OF_ALLOWANCE)
                     }
                     is TranslateReply.Unnumbered -> {
                         failuresInRow++
@@ -187,6 +209,8 @@ class TranslationRun(
             if (_progress.value.running) _progress.update { it.copy(running = false) }
         }
     }
+
+    private fun restMs(model: String): Long = (restUntilMs[model] ?: return 0L) - nowMs()
 
     private fun replyName(reply: TranslateReply): String = when (reply) {
         is TranslateReply.Lines -> "ok"

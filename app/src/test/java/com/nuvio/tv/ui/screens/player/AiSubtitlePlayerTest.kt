@@ -292,4 +292,16 @@ class AiSubtitlePlayerTest {
         assertNull(firstUsableSubtitle(preferredLanguageEntries("ro", list, packs[0], emptyList()), loads))
         assertEquals(english, firstUsableSubtitle(englishSourcesInOrder(list, packs[0], emptyList()), loads))
     }
+
+    @Test
+    fun `the English a translation starts from is not taken for the viewer's own language`() {
+        listOf("pt", "es-419", "nl").forEach { assertTrue(it, isTranslationSource("en", it, agreedToTranslation = true)) }
+        assertTrue(isTranslationSource("en-GB", "pt", agreedToTranslation = true))
+        // Without translation, and for every other language, a pick counts as before.
+        assertFalse(isTranslationSource("en", "pt", agreedToTranslation = false))
+        assertFalse(isTranslationSource("fr", "pt", agreedToTranslation = true))
+        assertFalse(isTranslationSource("en", "en", agreedToTranslation = true))
+        assertFalse(isTranslationSource("en", "none", agreedToTranslation = true))
+        assertFalse(isTranslationSource("en", null, agreedToTranslation = true))
+    }
 }

@@ -123,6 +123,14 @@ internal fun aiTranslateOffer(
     return AiTranslateOffer(language, (first as? TranslateSource.AddOn)?.subtitle, existing, (first as? TranslateSource.InFile)?.track)
 }
 
+/**
+ * English picked by a viewer who translates into [preferredLanguage] is what the translation starts from, by hand or
+ * by Arc itself, and not the language they want to read.
+ */
+internal fun isTranslationSource(chosen: String, preferredLanguage: String?, agreedToTranslation: Boolean): Boolean =
+    agreedToTranslation && TranslateLanguages.isEnglish(chosen) &&
+        TranslateLanguages.forPreference(preferredLanguage) != null && !TranslateLanguages.isEnglish(preferredLanguage)
+
 internal fun existingLanguageKey(preferredLanguage: String?, addonSubtitles: List<Subtitle>, internalTracks: List<TrackInfo>): String? {
     val wanted = normalizeOverlayLanguageKey(preferredLanguage)
     val present = addonSubtitles.any { normalizeOverlayLanguageKey(it.lang) == wanted } ||
@@ -770,6 +778,7 @@ private fun PlayerRuntimeController.startAiTranslation(
         canSend = { _uiState.value.postPlayMode !is PostPlayMode.StillWatching },
         log = ::aiReport,
         busyBeforeSwitch = TranslateModels.busyBeforeSwitch(config.provider),
+        linesKeepComing = track != null,
     )
     val session = AiTranslationSession(language, config, target, memory, contentKey, currentVideoId, run, track)
     aiSubs.session = session

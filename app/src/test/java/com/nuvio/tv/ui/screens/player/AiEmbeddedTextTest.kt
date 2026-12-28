@@ -3,7 +3,9 @@ package com.nuvio.tv.ui.screens.player
 import com.nuvio.tv.domain.model.Subtitle
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AiEmbeddedTextTest {
@@ -101,5 +103,16 @@ class AiEmbeddedTextTest {
         rows.next(1, listOf("WHERE ARE YOU", "GOING?"), { _, row -> kept += row })
         rows.next(2, listOf("HOME."), { _, row -> kept += row })
         assertEquals(listOf("WHERE ARE YOU", "GOING?"), kept)
+    }
+
+    private fun cue(text: String) = androidx.media3.common.text.Cue.Builder().setText(text).build()
+
+    @Test
+    fun `a line goes to the screen again only when its text changed`() {
+        assertTrue(sameCueTexts(listOf(cue("Hello.")), listOf(cue("Hello."))))
+        assertTrue(sameCueTexts(emptyList(), emptyList()))
+        assertFalse(sameCueTexts(listOf(cue("Hello.")), listOf(cue("Hallo."))))
+        assertFalse(sameCueTexts(listOf(cue("Hello.")), emptyList()))
+        assertFalse(sameCueTexts(listOf(cue("Hello.")), listOf(cue("Hello."), cue("Bye."))))
     }
 }

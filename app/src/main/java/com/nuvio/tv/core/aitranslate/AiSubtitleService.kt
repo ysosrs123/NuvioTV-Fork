@@ -167,6 +167,8 @@ class AiSubtitleService @Inject constructor(
 
     fun hasConsent(provider: AskProvider): Boolean = prefs.getBoolean("p${profile()}_consent_${provider.id}", false)
 
+    fun hasAnyConsent(): Boolean = AskProvider.entries.any(::hasConsent)
+
     fun giveConsent(provider: AskProvider) {
         prefs.edit().putBoolean("p${profile()}_consent_${provider.id}", true).apply()
     }

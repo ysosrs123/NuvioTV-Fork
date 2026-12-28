@@ -316,15 +316,20 @@ internal object TranslateConnectors {
 
     /**
      * Gemini words its per-minute 429 with "quota" just like a daily cap, so only a per-day or credit
-     * message stops the run; every other 429 is waited out.
+     * message stops the run; every other 429 is waited out. Its text also says "check your plan and billing
+     * details", so a minute limit is told by the quota it names or the time it asks to wait.
      */
     fun failure(response: AskHttpResponse, provider: AskProvider? = null): TranslateReply? {
         if (response.code in 200..299) return null
         val body = response.body.lowercase()
+        val perDay = "perday" in body || "per day" in body || "per_day" in body
+        val minuteLimit = response.code == 429 && !perDay && "insufficient_quota" !in body &&
+            ("perminute" in body || "per minute" in body || retryDelayMs(body) != null)
         return when {
+            minuteLimit -> TranslateReply.Busy(retryDelayMs(body))
             provider == AskProvider.OPENROUTER && response.code == 402 -> TranslateReply.CreditLow
             response.code == 402 || "insufficient_quota" in body || "credit balance" in body || "billing" in body -> TranslateReply.OutOfAllowance
-            response.code == 429 && ("perday" in body || "per day" in body || "per_day" in body || "requests per day" in body) -> TranslateReply.OutOfAllowance
+            response.code == 429 && perDay -> TranslateReply.OutOfAllowance
             response.code == 429 -> TranslateReply.Busy(retryDelayMs(body))
             response.code == 401 -> TranslateReply.BadKey
             response.code == 400 && ("api key not valid" in body || "api_key_invalid" in body) -> TranslateReply.BadKey

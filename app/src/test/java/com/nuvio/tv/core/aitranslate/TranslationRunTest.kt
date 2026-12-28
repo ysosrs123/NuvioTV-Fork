@@ -176,6 +176,57 @@ class TranslationRunTest {
     }
 
     @Test
+    fun `a model at its minute limit rests while the other one goes on`() = runTest {
+        val limit = AskHttpResponse(429, """{"error":{"details":[{"quotaId":"RequestsPerMinute"},{"retryDelay":"30s"}]}}""")
+        val asked = mutableListOf<String>()
+        var now = 0L
+        val transport = object : AskTransport {
+            val inner = FakeOpenAi(listOf(limit))
+            override suspend fun send(request: AskHttpRequest): AskHttpResponse {
+                asked += JSONObject(request.body!!).getString("model")
+                now += 20_000
+                return inner.send(request)
+            }
+        }
+        val memory = TranslationMemory()
+        val run = TranslationRun(transport, config, listOf("first", "second"), dutch, "Film", TranslateGlossary.EMPTY, memory, meter(),
+            { 0L }, sleep = { now += it }, nowMs = { now })
+        run.run(lines(100))
+        assertEquals(100, memory.size)
+        assertEquals(listOf("first", "second", "second", "first"), asked.take(4))
+    }
+
+    @Test
+    fun `with every model at its minute limit the run waits and does not stop`() = runTest {
+        val limit = AskHttpResponse(429, """{"error":{"details":[{"retryDelay":"30s"}]}}""")
+        var now = 0L
+        val memory = TranslationMemory()
+        val run = TranslationRun(FakeOpenAi(listOf(limit, limit)), config, listOf("first", "second"), dutch, "Film", TranslateGlossary.EMPTY,
+            memory, meter(), { 0L }, sleep = { now += it }, nowMs = { now })
+        run.run(lines(10))
+        assertEquals(10, memory.size)
+        assertEquals(TranslateStop.NONE, run.progress.value.stop)
+        assertEquals(30_000L, now)
+    }
+
+    @Test
+    fun `lines of a track inside the file are gathered until they are needed`() = runTest {
+        val all = lines(60)
+        val transport = FakeOpenAi()
+        var now = 0L
+        lateinit var run: TranslationRun
+        run = TranslationRun(transport, config, listOf("m"), dutch, "Film", TranslateGlossary.EMPTY, TranslationMemory(), meter(), { now },
+            sleep = { now += it; run.updateLines(all.filter { line -> line.startMs <= now + 45_000 }) }, linesKeepComing = true, nowMs = { now })
+        run.run(all.filter { it.startMs <= 45_000 })
+        while (!run.progress.value.finished || run.progress.value.total < all.size) {
+            now += 2_000
+            run.run(all.filter { it.startMs <= now + 45_000 })
+        }
+        assertEquals(60, run.progress.value.done)
+        assertTrue("requests ${run.requests}", run.requests <= 8)
+    }
+
+    @Test
     fun `a service that stays busy stops the run after a capped number of tries`() = runTest {
         val busy = AskHttpResponse(503, "busy")
         val transport = FakeOpenAi(List(100) { busy })

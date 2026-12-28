@@ -97,6 +97,17 @@ class TranslateConnectorsTest {
     }
 
     @Test
+    fun `gemini's minute limit is no used up allowance although it speaks of billing`() {
+        val text = "You exceeded your current quota, please check your plan and billing details."
+        val minute = """{"error":{"code":429,"message":"$text Please retry in 21.4s.","details":[{"violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]},{"retryDelay":"21s"}]}}"""
+        val day = """{"error":{"code":429,"message":"$text","details":[{"violations":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]},{"retryDelay":"21s"}]}}"""
+        val credit = """{"error":{"code":429,"message":"Your prepayment credits are depleted. Manage your project and billing."}}"""
+        assertEquals(TranslateReply.Busy(21_000L), TranslateConnectors.failure(AskHttpResponse(429, minute)))
+        assertEquals(TranslateReply.OutOfAllowance, TranslateConnectors.failure(AskHttpResponse(429, day)))
+        assertEquals(TranslateReply.OutOfAllowance, TranslateConnectors.failure(AskHttpResponse(429, credit)))
+    }
+
+    @Test
     fun `token counts are read from every service and turned into a cost`() {
         val openAi = TranslateConnectors.parseResult(AskConfig(AskProvider.CHATGPT, "k"), AskHttpResponse(200,
             """{"choices":[{"message":{"content":"{\"lines\":[\"a\"]}"}}],"usage":{"prompt_tokens":100,"completion_tokens":40}}"""), 1)

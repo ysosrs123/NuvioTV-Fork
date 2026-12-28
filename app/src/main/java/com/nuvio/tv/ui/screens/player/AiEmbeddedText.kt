@@ -316,6 +316,12 @@ private class TextTapTrackOutput(private val delegate: TrackOutput, private val 
     }
 }
 
+/** Each finished batch asks for the line on screen again; most of them hold no news for it. */
+internal fun sameCueTexts(shown: List<Cue>, next: List<Cue>): Boolean =
+    shown.size == next.size && shown.indices.all { i ->
+        shown[i] === next[i] || (shown[i].text != null && shown[i].text.toString() == next[i].text?.toString())
+    }
+
 /**
  * Swaps the text of embedded subtitle cues for their translation as the text renderer hands them over. The player
  * sets [transform] while a translation of a track inside the file runs. Main thread.
@@ -334,10 +340,11 @@ internal object AiEmbeddedCueSwap {
 
     private class SwappingTextOutput(private val delegate: TextOutput) : TextOutput {
         private var last: CueGroup = CueGroup.EMPTY_TIME_ZERO
+        private var shown: CueGroup = CueGroup.EMPTY_TIME_ZERO
 
         override fun onCues(cueGroup: CueGroup) {
             last = cueGroup
-            delegate.onCues(swap(cueGroup))
+            show(swap(cueGroup))
         }
 
         @Suppress("DEPRECATION")
@@ -346,7 +353,13 @@ internal object AiEmbeddedCueSwap {
         }
 
         fun reemit() {
-            delegate.onCues(swap(last))
+            val next = swap(last)
+            if (!sameCueTexts(shown.cues, next.cues)) show(next)
+        }
+
+        private fun show(group: CueGroup) {
+            shown = group
+            delegate.onCues(group)
         }
 
         private fun swap(group: CueGroup): CueGroup {
