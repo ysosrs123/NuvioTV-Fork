@@ -84,6 +84,22 @@ class TmdbMetadataService(
         return enrichmentCache.firstOrNull { it.startsWith(prefix) }?.originalTitle
     }
 
+    /** The names of a title from answers that are already in memory; TMDB is not asked. */
+    fun cachedTitles(tmdbId: String, type: String): CachedTitles? {
+        val prefixes = if (tmdbDetailsType(type) == ContentType.MOVIE) listOf("$tmdbId:${ContentType.MOVIE.name}:")
+            else listOf("$tmdbId:${ContentType.SERIES.name}:", "$tmdbId:${ContentType.TV.name}:")
+        fun ofTitle(key: String) = prefixes.any(key::startsWith)
+        val full = enrichmentCache.firstOrNull(::ofTitle)
+        val hero = homeHeroCache.entries.firstOrNull { ofTitle(it.key) }?.value
+        val found = listOfNotNull(full, hero)
+        if (found.isEmpty()) return null
+        return CachedTitles(
+            names = found.flatMap { listOfNotNull(it.localizedTitle, it.originalTitle) + it.alternativeTitles },
+            originalKnown = found.any { !it.originalTitle.isNullOrBlank() },
+            othersKnown = full?.alternativeTitles.orEmpty().isNotEmpty()
+        )
+    }
+
     /** Home's core result never waits on credits, trailers, alternative titles or other addons.
      * Separate cache: a partial Home response must never masquerade as complete Details data.
      */
@@ -1854,6 +1870,8 @@ data class TmdbMovieCollection(
     val name: String?,
     val items: List<MetaPreview>
 )
+
+data class CachedTitles(val names: List<String>, val originalKnown: Boolean, val othersKnown: Boolean)
 
 data class TmdbEnrichment(
     val localizedTitle: String?,

@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import android.content.Context
 import androidx.datastore.core.DataMigration
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -38,6 +39,7 @@ internal object DeviceUiPreferenceCodec {
     val assessmentKey = stringPreferencesKey("quality_assessment_key")
     val offscreenStill = stringPreferencesKey("offscreen_still")
     val qualityHold = stringPreferencesKey("quality_hold_key")
+    val smallerText = booleanPreferencesKey("smaller_text")
 
     fun decode(p: Preferences) = DeviceUiPreferences(
         interfaceExperience = InterfaceExperience.entries.firstOrNull { it.name == p[experience] }
@@ -50,7 +52,8 @@ internal object DeviceUiPreferenceCodec {
         automaticQualityTier = p[automaticTier],
         qualityAssessmentKey = p[assessmentKey],
         offscreenStillKey = p[offscreenStill],
-        qualityHoldKey = p[qualityHold]
+        qualityHoldKey = p[qualityHold],
+        smallerText = p[smallerText] ?: false
     )
 }
 
@@ -96,6 +99,7 @@ object DeviceUiPreferenceStore {
                 ?: p.remove(DeviceUiPreferenceCodec.offscreenStill)
             next.qualityHoldKey?.let { p[DeviceUiPreferenceCodec.qualityHold] = it }
                 ?: p.remove(DeviceUiPreferenceCodec.qualityHold)
+            p[DeviceUiPreferenceCodec.smallerText] = next.smallerText
         }
     }
 }

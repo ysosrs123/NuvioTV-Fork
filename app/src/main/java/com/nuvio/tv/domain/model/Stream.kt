@@ -51,7 +51,9 @@ data class Stream(
     /** A media server's channel layout for the default audio track ("5.1"); badges follow it over the file name. */
     val serverAudioChannels: String? = null,
     val builtInUsenetRank: Int? = null,
-    val addonGroupNameOverride: String? = null
+    val addonGroupNameOverride: String? = null,
+    /** Frames per second as a media server lists them; not the rate to expect when the server converts the film. */
+    val serverFrameRate: Float? = null
 ) {
     val addonGroupName: String get() = addonGroupNameOverride ?: addonName
 

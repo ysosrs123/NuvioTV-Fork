@@ -50,7 +50,7 @@ class ProfileFacts @Inject constructor(
                     traktRefused = traktSigned && traktState?.appRefused == true,
                     traktAccount = if (!traktSigned) null else
                         (traktState?.userSlug ?: traktState?.username)?.let { ProfileFactsText.accountKey("trakt", it) },
-                    limit = com.nuvio.tv.core.ratinglimit.RatingLimit.fromCode(limits.getString("p${profile.id}", null))?.code
+                    limit = com.nuvio.tv.core.ratinglimit.RatingLimit.ofSaved(limits.all["p${profile.id}"])?.code
                 )
             }
             val usesMain = profiles.firstOrNull { it.id == activeId }?.usesPrimaryAddons == true

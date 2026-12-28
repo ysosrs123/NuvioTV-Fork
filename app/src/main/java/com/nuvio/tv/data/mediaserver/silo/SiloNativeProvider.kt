@@ -57,8 +57,10 @@ import java.time.Instant
 import java.util.Collections
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -84,7 +86,8 @@ class SiloNativeProvider internal constructor(
     private val identity: ServerClientIdentity,
     private val now: () -> Long,
     private val kindName: (ServerMediaKind) -> String = { englishKindName(it) },
-    private val drawnWidths: () -> DrawnArtworkWidths? = { DrawnArtworkWidths.current }
+    private val drawnWidths: () -> DrawnArtworkWidths? = { DrawnArtworkWidths.current },
+    private val oneRequestStart: () -> Boolean = { SiloStart.oneRequest }
 ) : ServerProvider {
     constructor(
         http: OkHttpClient,
@@ -107,9 +110,11 @@ class SiloNativeProvider internal constructor(
     private val json = client.json
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val closingJobs = HashMap<String, MutableSet<Job>>()
+    private val listedTitles = SiloListedTitles(now)
     private val playStates = java.util.concurrent.ConcurrentHashMap<String, SiloPlayState>()
     private val sessionEnds = java.util.concurrent.ConcurrentHashMap<String, ServerSessionEnd>()
     private val installations = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val refreshing: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     private val legacyQuality: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     private val playbackCapabilityCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, PlaybackCapabilitiesWire>>()
     private val recentlyPlayed = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -700,7 +705,12 @@ class SiloNativeProvider internal constructor(
 
     override suspend fun candidates(session: ServerSession, itemId: String): List<ServerCandidate> {
         val ref = ServerItemRef(session.connection.id, itemId)
-        return watchState(session, itemId).versions.filter { it.fileId.isNotBlank() }.map { version ->
+        val state = watchState(session, itemId)
+        if (oneRequestStart()) {
+            listedTitles.keep(titleKey(session, itemId), state)
+            refreshCapabilities(session)
+        }
+        return state.versions.filter { it.fileId.isNotBlank() }.map { version ->
             val audio = version.audioTracks.firstOrNull { it.default } ?: version.audioTracks.firstOrNull()
             ServerCandidate(
                 target = ServerPlaybackTarget(ref, version.fileId),
@@ -723,7 +733,8 @@ class SiloNativeProvider internal constructor(
                             listOfNotNull(track.label().takeUnless { it == track.title }, track.profile, track.language)
                         },
                     bitrateKbps = version.bitrate?.takeIf { it > 0 }
-                )
+                ),
+                frameRate = siloFrameRate(version.videoTracks.firstOrNull()?.frameRate)
             )
         }
     }
@@ -731,12 +742,37 @@ class SiloNativeProvider internal constructor(
     override suspend fun preparePlayback(session: ServerSession, request: ServerPlaybackRequest): ServerPlaybackSession {
         val credential = credentialOrNull(session.token) ?: throw ServerException(ServerFailure.AUTH_REQUIRED)
         val itemId = request.target.item.itemId
-        val installationId = installationId(session)
-        val state = watchState(session, itemId)
-        val fileId = request.target.mediaSourceId
-            ?: state.userData?.lastFileId?.takeIf { last -> state.versions.any { it.fileId == last } }
-            ?: state.versions.firstOrNull()?.fileId
-            ?: throw ServerException(ServerFailure.NOT_FOUND)
+        val steps = SiloStartSteps()
+        val installationId = steps.timed("capabilities") { installationId(session) }
+        val named = request.target.mediaSourceId?.takeIf { oneRequestStart() }
+        val title = if (named == null) {
+            CompletableDeferred(steps.timed("watch") { watchState(session, itemId) })
+        } else {
+            listedTitles.get(titleKey(session, itemId), named)?.let { steps.note("watch", "kept"); CompletableDeferred(it) }
+                ?: scope.async(currentCoroutineContext()[ServerConnectTimeout] ?: EmptyCoroutineContext) {
+                    runCatching { watchState(session, itemId) }.getOrNull()
+                }.also { steps.note("watch", "beside") }
+        }
+        try {
+            return openSession(session, request, credential, installationId, title, steps)
+        } finally {
+            title.cancel()
+            android.util.Log.i(TAG, steps.line())
+        }
+    }
+
+    private suspend fun openSession(
+        session: ServerSession,
+        request: ServerPlaybackRequest,
+        credential: SiloCredential,
+        installationId: String,
+        title: Deferred<WatchStateWire?>,
+        steps: SiloStartSteps
+    ): ServerPlaybackSession {
+        val fileId = request.target.mediaSourceId ?: title.await()?.let { state ->
+            state.userData?.lastFileId?.takeIf { last -> state.versions.any { it.fileId == last } }
+                ?: state.versions.firstOrNull()?.fileId
+        } ?: throw ServerException(ServerFailure.NOT_FOUND)
         val direct = request.capabilities.allowDirectPlay
         val startBody = { attemptId: String, legacy: Boolean ->
             siloStartBody(
@@ -752,7 +788,7 @@ class SiloNativeProvider internal constructor(
                 legacyQuality = legacy
             )
         }
-        var (body, decision) = askToStart(session, installationId, startBody)
+        var (body, decision) = steps.timed("start") { askToStart(session, installationId, startBody) }
         // A session given up a moment ago may still count.
         if (decision.isStreamLimit() && awaitClosing(session)) {
             askToStart(session, installationId, startBody).let { (nextBody, next) ->
@@ -768,7 +804,7 @@ class SiloNativeProvider internal constructor(
             throw ServerException(failure, decision.terminal?.message, detail = decision.terminal?.message, code = decision.terminal?.reason)
         }
         return try {
-            playbackSession(session, request, state, fileId, installationId, body, startedSession, started)
+            playbackSession(session, request, title, fileId, installationId, body, startedSession, started)
         } catch (error: Throwable) {
             playStates.remove(startedSession)
             close(session, startedSession, installationId)
@@ -876,7 +912,7 @@ class SiloNativeProvider internal constructor(
     private suspend fun playbackSession(
         session: ServerSession,
         request: ServerPlaybackRequest,
-        state: WatchStateWire,
+        title: Deferred<WatchStateWire?>,
         fileId: String,
         installationId: String,
         body: JsonObject,
@@ -887,12 +923,15 @@ class SiloNativeProvider internal constructor(
         val direct = request.capabilities.allowDirectPlay
         val (sessionId, plan) = seekablePlan(session, body, startedSession, started)
         val effectiveFile = plan.effectiveMediaFileId?.takeIf { it.isNotBlank() } ?: fileId
-        val version = state.versions.firstOrNull { it.fileId == effectiveFile }
         val method = when {
             plan.delivery == "original_http" -> ServerPlayMethod.DIRECT_PLAY
             plan.delivery.startsWith("server_remux") -> ServerPlayMethod.DIRECT_STREAM
             else -> ServerPlayMethod.TRANSCODE
         }
+        // Only a converted film shows the server's track names, and only a plan without a length needs the title's.
+        val needsTitle = method != ServerPlayMethod.DIRECT_PLAY || (plan.source.durationSeconds ?: 0.0) <= 0.0
+        val state = if (title.isCompleted) title.await() else if (needsTitle) withTimeoutOrNull(TITLE_WAIT_MS) { title.await() } else null
+        val version = state?.versions?.firstOrNull { it.fileId == effectiveFile }
         val subtitles = plan.subtitle.inventory
             .filter { it.delivery == "sidecar" && !it.url.isNullOrBlank() }
             .filter { method != ServerPlayMethod.DIRECT_PLAY || it.source != "embedded" }
@@ -931,7 +970,11 @@ class SiloNativeProvider internal constructor(
             } else {
                 listOfNotNull(plan.decisionReason) + plan.degradationWarnings.map { it.code }
             },
-            transcodeOffered = direct && "server_transcode_hls" in playbackCapabilities(session).deliveries
+            transcodeOffered = direct && "server_transcode_hls" in deliveries(session),
+            frameRate = siloFrameRate(plan.source.frameRate ?: version?.videoTracks?.firstOrNull()?.frameRate),
+            videoWidth = siloPixels(plan.source.width),
+            videoHeight = siloPixels(plan.source.height),
+            dynamicRange = siloDynamicRange(plan.source.dynamicRange)
         )
     }
 
@@ -1166,6 +1209,40 @@ class SiloNativeProvider internal constructor(
                 .also { playbackCapabilityCache[key] = now() to it }
     }
 
+    private suspend fun deliveries(session: ServerSession): List<String> {
+        val remembered = if (oneRequestStart()) playbackCapabilityCache[cacheKey(session)]?.second else null
+        return (remembered ?: playbackCapabilities(session)).deliveries
+    }
+
+    /** Asked while the source list is up, so a press does not have to. It opens nothing on the server. */
+    private fun refreshCapabilities(session: ServerSession) {
+        val key = cacheKey(session)
+        if (installations.containsKey(key) && playbackCapabilityCache[key]?.let { now() - it.first < CAPABILITIES_TTL_MS } == true) return
+        if (!refreshing.add(key)) return
+        scope.launch {
+            try {
+                playbackCapabilities(session)
+                installationId(session)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                android.util.Log.i(TAG, "Playback check ahead failed: ${error.forLog()}")
+            } finally {
+                refreshing -= key
+            }
+        }
+    }
+
+    /** One server, address, sign-in and Silo profile; a renewed token stays the same sign-in. */
+    private fun titleKey(session: ServerSession, itemId: String): List<String?> {
+        val credential = credentialOrNull(session.token)
+        val connection = session.connection
+        return listOf(
+            connection.id, connection.remoteServerId, connection.remoteUserId, connection.credentialRef, session.address,
+            credential?.profileId, credential?.profileToken, itemId
+        )
+    }
+
     private fun cacheKey(session: ServerSession): String =
         session.address + "|" + credentialOrNull(session.token)?.profileId.orEmpty()
 
@@ -1226,6 +1303,7 @@ class SiloNativeProvider internal constructor(
     )
 
     override suspend fun signOut(session: ServerSession) {
+        listedTitles.clear()
         val credential = credentialOrNull(session.token) ?: return
         logout(session.address, credential.access)
     }
@@ -1441,6 +1519,7 @@ class SiloNativeProvider internal constructor(
         const val PLAYBACK_PROTOCOL = 3
         const val CAPABILITIES_TTL_MS = 10 * 60_000L
         const val CLOSE_WAIT_MS = 5_000L
+        const val TITLE_WAIT_MS = 5_000L
         const val RECENT_PLAY_MS = 10 * 60_000L
         const val STOP_TRIES = 3
         const val MAX_REPLANS = 3

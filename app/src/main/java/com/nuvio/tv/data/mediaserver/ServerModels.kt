@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.mediaserver
 
+import com.nuvio.tv.core.player.FrameRateUtils
 import com.nuvio.tv.core.tracking.TrackingExternalIds
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.Meta
@@ -239,7 +240,9 @@ data class ServerCandidate(
     val durationMs: Long? = null,
     /** The default audio track's channel layout, such as "5.1", when the server reports it. */
     val audioChannels: String? = null,
-    val media: ServerMediaFacts = ServerMediaFacts()
+    val media: ServerMediaFacts = ServerMediaFacts(),
+    /** Frames per second of the picture as the server's own scan has it; null when it does not say. */
+    val frameRate: Float? = null
 )
 
 /**
@@ -329,7 +332,13 @@ class ServerPlaybackSession(
     val audioTracks: List<ServerTrack> = emptyList(),
     val burnInSubtitles: List<ServerTrack> = emptyList(),
     val transcodeReasons: List<String> = emptyList(),
-    val transcodeOffered: Boolean = false
+    val transcodeOffered: Boolean = false,
+    /** Frames per second of the file the server chose, by its own scan; null when it does not say. */
+    val frameRate: Float? = null,
+    val videoWidth: Int? = null,
+    val videoHeight: Int? = null,
+    /** The kind of picture in that file; null when the server does not say, unknown when it only knows it is HDR. */
+    val dynamicRange: FrameRateUtils.FilmDynamicRange? = null
 ) {
     override fun toString(): String = "ServerPlaybackSession(item=${target.item.itemId}, method=$playMethod)"
 }

@@ -1,5 +1,9 @@
 package com.nuvio.tv
 
+import androidx.navigation.NavHostController
+import androidx.navigation.NavOptionsBuilder
+import com.nuvio.tv.ui.navigation.Screen
+
 /**
  * The launcher icons are subclasses of [MainActivity], and singleTop only reuses an activity of the
  * same class, so a TV channel card or a nuvio:// link can start a second main screen next to the
@@ -38,3 +42,14 @@ internal fun detailLinkAlreadyShown(
 ): Boolean = route == com.nuvio.tv.ui.navigation.Screen.Detail.route &&
     itemId == linkId &&
     itemType.equals(linkType, ignoreCase = true)
+
+internal fun NavHostController.playerOpen(): Boolean =
+    runCatching { getBackStackEntry(Screen.Player.route) }.isSuccess
+
+/**
+ * A link from outside can arrive over an open film. Left underneath, that player keeps the box's sound output, and
+ * the next film gets no Dolby, DTS or TrueHD; so it closes, as on every way from the player to another title in Arc.
+ */
+internal fun NavOptionsBuilder.closePlayer(open: Boolean) {
+    if (open) popUpTo(Screen.Player.route) { inclusive = true }
+}

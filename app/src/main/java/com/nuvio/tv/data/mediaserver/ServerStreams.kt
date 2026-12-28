@@ -191,7 +191,8 @@ class ServerStreams @Inject constructor(
                     addonLogo = logo,
                     serverTarget = candidate.target,
                     durationMs = candidate.durationMs,
-                    serverAudioChannels = candidate.audioChannels
+                    serverAudioChannels = candidate.audioChannels,
+                    serverFrameRate = candidate.frameRate
                 )
             }
     }

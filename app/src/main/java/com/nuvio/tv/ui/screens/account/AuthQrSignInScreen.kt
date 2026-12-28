@@ -551,7 +551,7 @@ private fun AuthButton(
             onClick = onClick,
             enabled = enabled,
             modifier = modifier.onFocusChanged { focused = it.isFocused }
-                .arcControlSurface(focused, shape, AuthSecondaryButtonBackground),
+                .arcControlSurface(focused && enabled, shape, AuthSecondaryButtonBackground),
             shape = ButtonDefaults.shape(shape),
             colors = ButtonDefaults.colors(
                 containerColor = Color.Transparent,

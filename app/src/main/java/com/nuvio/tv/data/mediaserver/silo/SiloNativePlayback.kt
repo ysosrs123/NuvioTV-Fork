@@ -1,11 +1,14 @@
 package com.nuvio.tv.data.mediaserver.silo
 
+import com.nuvio.tv.core.player.FrameRateUtils
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 
 @Serializable
@@ -54,7 +57,8 @@ internal data class VideoTrackWire(
     val codec: String? = null,
     @SerialName("video_range_type") val videoRangeType: String? = null,
     @SerialName("dv_profile") val dvProfile: Int? = null,
-    @SerialName("dv_bl_compat_id") val dvBlCompatId: Int? = null
+    @SerialName("dv_bl_compat_id") val dvBlCompatId: Int? = null,
+    @SerialName("frame_rate") val frameRate: JsonElement? = null
 )
 
 @Serializable
@@ -129,7 +133,34 @@ internal data class PlanWire(
 )
 
 @Serializable
-internal data class PlanSourceWire(@SerialName("duration_seconds") val durationSeconds: Double? = null)
+internal data class PlanSourceWire(
+    @SerialName("duration_seconds") val durationSeconds: Double? = null,
+    @SerialName("frame_rate") val frameRate: JsonElement? = null,
+    val width: JsonElement? = null,
+    val height: JsonElement? = null,
+    @SerialName("dynamic_range") val dynamicRange: JsonElement? = null
+)
+
+/** Silo writes a frame rate as a fraction ("24000/1001"); a plain number is read too, anything else is no rate. */
+internal fun siloFrameRate(value: JsonElement?): Float? {
+    val text = (value as? JsonPrimitive)?.contentOrNull?.trim() ?: return null
+    val top = text.substringBefore('/').toDoubleOrNull() ?: return null
+    val bottom = if ('/' in text) text.substringAfter('/').toDoubleOrNull() ?: return null else 1.0
+    if (bottom <= 0.0) return null
+    return (top / bottom).toFloat().takeIf { it in 1f..300f }
+}
+
+internal fun siloPixels(value: JsonElement?): Int? = (value as? JsonPrimitive)?.contentOrNull?.toIntOrNull()?.takeIf { it > 0 }
+
+internal fun siloDynamicRange(value: JsonElement?): FrameRateUtils.FilmDynamicRange? =
+    when ((value as? JsonPrimitive)?.contentOrNull) {
+        "sdr" -> FrameRateUtils.FilmDynamicRange.SDR
+        "hdr10", "hdr10_plus" -> FrameRateUtils.FilmDynamicRange.HDR10
+        "hlg" -> FrameRateUtils.FilmDynamicRange.HLG
+        "dolby_vision" -> FrameRateUtils.FilmDynamicRange.DOLBY_VISION
+        "hdr_unknown" -> FrameRateUtils.FilmDynamicRange.UNKNOWN
+        else -> null
+    }
 
 @Serializable
 internal data class StreamWire(val url: String = "", val protocol: String = "")

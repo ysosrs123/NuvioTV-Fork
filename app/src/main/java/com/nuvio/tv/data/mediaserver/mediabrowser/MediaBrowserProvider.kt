@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.mediaserver.mediabrowser
 
+import android.util.Log
 import com.nuvio.tv.core.tracking.TrackingExternalIds
 import com.nuvio.tv.data.mediaserver.ServerCandidate
 import com.nuvio.tv.data.mediaserver.ServerCapability
@@ -40,6 +41,7 @@ import com.nuvio.tv.data.mediaserver.ServerThumbnailFormat
 import com.nuvio.tv.data.mediaserver.ServerTitle
 import com.nuvio.tv.data.mediaserver.ServerTitleQuery
 import com.nuvio.tv.data.mediaserver.ServerTrack
+import com.nuvio.tv.data.mediaserver.forLog
 import com.nuvio.tv.data.mediaserver.searchEach
 import com.nuvio.tv.data.mediaserver.ServerTrickplay
 import com.nuvio.tv.data.mediaserver.ServerTrickplaySet
@@ -770,10 +772,16 @@ internal abstract class MediaBrowserProvider(
                 body = client.json.encodeToString(PlaybackInfoRequest.serializer(), body)
             )
         } catch (error: ServerException) {
+            Log.w(TAG, "Play refused: ${error.forLog()}")
             throw playbackInfoFailure(error)
         }
         val info = client.json.decodeFromString(PlaybackInfoResult.serializer(), response.body)
-        return playbackSession(session, request, info, client.deviceId)
+        return try {
+            playbackSession(session, request, info, client.deviceId)
+        } catch (error: ServerException) {
+            Log.w(TAG, "Play refused: ${error.forLog()}")
+            throw error
+        }
     }
 
     internal fun playbackSession(
@@ -787,7 +795,7 @@ internal abstract class MediaBrowserProvider(
             null -> Unit
             "NotAllowed" -> throw ServerException(ServerFailure.FORBIDDEN)
             "RateLimitExceeded" -> throw ServerException(ServerFailure.STREAM_LIMIT, info.errorCode)
-            else -> throw ServerException(ServerFailure.UNSUPPORTED, info.errorCode)
+            else -> throw ServerException(ServerFailure.UNSUPPORTED, info.errorCode, code = info.errorCode.take(MAX_LOGGED_CODE))
         }
         val source = info.mediaSources.firstOrNull { it.id == request.target.mediaSourceId }
             ?: info.mediaSources.firstOrNull { !it.isPlaceholder }
@@ -809,7 +817,7 @@ internal abstract class MediaBrowserProvider(
             source.transcodingUrl != null -> withApiKey(session.resolve(source.transcodingUrl), session.token) to
                 if (source.supportsDirectStream) ServerPlayMethod.DIRECT_STREAM else ServerPlayMethod.TRANSCODE
 
-            else -> throw ServerException(ServerFailure.UNSUPPORTED)
+            else -> throw ServerException(ServerFailure.UNSUPPORTED, code = "no file or converted stream offered")
         }
         val subtitles = source.mediaStreams
             .filter { it.type.equals("Subtitle", ignoreCase = true) && it.deliveryMethod.equals("External", ignoreCase = true) }
@@ -1022,6 +1030,8 @@ internal abstract class MediaBrowserProvider(
             ?.substringAfter('=', "")
 
     private companion object {
+        const val TAG = "ServerPlay"
+        const val MAX_LOGGED_CODE = 40
         const val MAX_STREAMING_BITRATE = 1_000_000_000L
         const val QUICK_CONNECT_LIFETIME_MS = 10 * 60_000L
         const val TITLE_LOOKUP_LIMIT = 20

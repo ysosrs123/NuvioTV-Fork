@@ -11,7 +11,7 @@ import javax.net.SocketFactory
 object NoDelaySocketFactory : SocketFactory() {
     private val delegate: SocketFactory = getDefault()
 
-    override fun createSocket(): Socket = delegate.createSocket().noDelay()
+    override fun createSocket(): Socket = (if (ProxyTunnel.wanted) ProxiedSocket() else delegate.createSocket()).noDelay()
 
     override fun createSocket(host: String?, port: Int): Socket =
         delegate.createSocket(host, port).noDelay()

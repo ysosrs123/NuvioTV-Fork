@@ -145,6 +145,10 @@ class TmdbService @Inject constructor(
         }
     }
     
+    /** The TMDB ID if it is already known; nothing is asked. */
+    fun cachedTmdbId(imdbId: String, mediaType: String): Int? =
+        imdbToTmdbCache["$imdbId:${normalizeMediaType(mediaType)}"]
+
     /** The IMDB ID if it is already known, with no request. */
     fun cachedImdbId(tmdbId: Int, mediaType: String): String? =
         tmdbToImdbCache["$tmdbId:${normalizeMediaType(mediaType)}"]

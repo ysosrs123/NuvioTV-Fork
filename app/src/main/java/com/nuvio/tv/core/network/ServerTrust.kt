@@ -83,7 +83,7 @@ object ServerTrust {
         return fingerprint in pins[key].orEmpty() || fingerprint in pending[key].orEmpty()
     }
 
-    private fun isPinnedAnywhere(certificate: Certificate): Boolean {
+    internal fun isPinnedAnywhere(certificate: Certificate): Boolean {
         val fingerprint = sha256Fingerprint(certificate)
         return pins.values.any { fingerprint in it } || pending.values.any { fingerprint in it }
     }
@@ -254,5 +254,5 @@ internal fun normalizeHost(host: String): String = host.trim().trim('[', ']').lo
 
 private fun SSLSession.leafCertificate(): Certificate? = runCatching { peerCertificates.firstOrNull() }.getOrNull()
 
-private fun SSLSession.certificateChain(): Array<X509Certificate>? =
+internal fun SSLSession.certificateChain(): Array<X509Certificate>? =
     runCatching { peerCertificates.filterIsInstance<X509Certificate>().toTypedArray() }.getOrNull()?.takeIf { it.isNotEmpty() }

@@ -524,7 +524,7 @@ private fun SupportDialogButton(
             focusedContainerColor = if (v2) Color.Transparent else NuvioTheme.colors.Secondary,
             contentColor = if (quiet) NuvioTheme.colors.TextSecondary else NuvioTheme.colors.TextPrimary,
             focusedContentColor = if (v2) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.OnSecondary,
-            disabledContainerColor = if (quiet) Color.Transparent else cardColor().copy(alpha = 0.5f),
+            disabledContainerColor = if (quiet || v2) Color.Transparent else cardColor().copy(alpha = 0.5f),
             disabledContentColor = NuvioTheme.colors.TextTertiary
         ),
         shape = ButtonDefaults.shape(shape),
