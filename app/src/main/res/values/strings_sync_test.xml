@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_kind_dolby" translatable="false">Dolby Digital</string>
+    <string name="sync_test_title">Sync picture and sound</string>
+    <string name="sync_test_row_sub">Watch a flash, hear a beep, and shift the sound until they come together</string>
+    <string name="sync_test_choose">Your sound system can need a different time for each kind. Choose one to test.</string>
+    <string name="sync_test_kind_hd">TrueHD and DTS</string>
+    <string name="sync_test_kind_decoded">Sound Arc decodes</string>
+    <string name="sync_test_kind_dolby_sub">With and without Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC and others</string>
+    <string name="sync_test_unchanged">Not changed</string>
+    <string name="sync_test_later">%1$s s later</string>
+    <string name="sync_test_earlier">%1$s s earlier</string>
+    <string name="sync_test_this_device">On this device</string>
+    <string name="sync_test_sound_unchanged">Sound not changed</string>
+    <string name="sync_test_sound_later">Sound %1$s s later</string>
+    <string name="sync_test_sound_earlier">Sound %1$s s earlier</string>
+    <string name="sync_test_hint">Press left or right until the flash and the beep come together.</string>
+    <string name="sync_test_reset">Reset</string>
+    <string name="sync_test_failed">The sync test couldn\'t be opened</string>
+</resources>
