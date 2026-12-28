@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import com.nuvio.tv.ui.light.drawsOwnFocus
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.quality.LocalGlassTokens
@@ -89,7 +90,7 @@ fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color?
     val pressed = if (press == null) Modifier else Modifier.pressSwell(press, focused)
         .then(if (stationary) Modifier.drawPressSwell(press) else Modifier)
     val pressedLight = if (press != null && liquid) Modifier.pressLight(shape) else Modifier
-    val decorated = then(pressed).then(transformLayer).then(pressedLight).then(glassDecoration).drawWithCache {
+    val decorated = drawsOwnFocus(focused).then(pressed).then(transformLayer).then(pressedLight).then(glassDecoration).drawWithCache {
         if (glassEdge || !visible.value) {
             return@drawWithCache onDrawWithContent { drawContent(); over?.invoke(this) }
         }

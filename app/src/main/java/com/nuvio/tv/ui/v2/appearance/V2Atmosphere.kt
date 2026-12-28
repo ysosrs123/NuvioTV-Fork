@@ -82,7 +82,15 @@ fun V2Atmosphere(
     }
     val shadeColours = atmosphereShade(background, clearGlass, pureBlack)
     val glassStill = if (stillForGlass != null) rememberGlassStillBaker(stillForGlass) else null
-    glassStill?.Bake(
+    // Artwork that follows the focused title changes too often to hold still for the panels' rims.
+    val holdsStill = !titlePage || background == SettingsBackground.POSTERS || background == SettingsBackground.PLAIN
+    val rimTarget = com.nuvio.tv.ui.v2.components.LocalPageRimStill.current?.takeIf {
+        holdsStill && com.nuvio.tv.ui.v2.components.PanelRim.on(android.os.Build.VERSION.SDK_INT, com.nuvio.tv.ui.v2.components.arcLook(),
+            com.nuvio.tv.ui.v2.quality.LocalGlassTokens.current.liveBlur, com.nuvio.tv.ui.v2.quality.LocalVisualQuality.current.tier,
+            LocalResolvedAppearance.current?.playbackActive == true)
+    }
+    val rimStill = if (rimTarget != null) rememberGlassStillBaker(rimTarget, rim = true) else null
+    listOfNotNull(glassStill, rimStill).forEach { it.Bake(
         artworkUrl = settledArtwork?.url?.takeIf { showArtwork && settledArtwork == artwork },
         background = background,
         base = base,
@@ -91,16 +99,19 @@ fun V2Atmosphere(
         shade = shadeColours,
         clearGlass = clearGlass,
         rich = rich
-    )
+    ) }
     val bake = PageScrimBake.on()
     val wall = background == SettingsBackground.POSTERS
     val wallBase = com.nuvio.tv.ui.v2.components.arcPageColor(com.nuvio.tv.ui.v2.profile.WallNavy)
     // The poster wall paints its own opaque base over the whole page, so the page's base under it is never seen.
     Box(modifier.fillMaxSize().then(if (bake && wall) Modifier else Modifier.background(base)).v2GlassSource().v2StaticBackdrop()
-        .then(glassStill?.tracking ?: Modifier)) {
+        .then(glassStill?.tracking ?: Modifier).then(rimStill?.tracking ?: Modifier)) {
         if (wall) {
             com.nuvio.tv.ui.v2.profile.ProfilePosterWallBackground(pageBackground = true,
-                onTilesSettled = glassStill?.let { baker -> { posters: List<String> -> baker.postersSettled(posters) } },
+                onTilesSettled = if (glassStill == null && rimStill == null) null else { posters: List<String> ->
+                    glassStill?.postersSettled(posters)
+                    rimStill?.postersSettled(posters)
+                },
                 drawShade = !bake)
         }
         if (showArtwork && request != null) {

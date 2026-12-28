@@ -72,6 +72,7 @@ class ArcSurfaceSpecTest {
         assertTrue(spec(ArcLook.OBSIDIAN, SurfaceKind.PLAYER_PANEL, arc = false).material)
         assertFalse(spec(ArcLook.PURE_BLACK, SurfaceKind.PLAYER_PANEL, arc = false).material)
         assertFalse(spec(ArcLook.STANDARD, SurfaceKind.POPUP, arc = false).material)
+        assertEquals("a dark pop-up over a dark page needs an edge", StandardPopupLine, spec(ArcLook.STANDARD, SurfaceKind.POPUP, arc = false).line)
         assertTrue(spec(ArcLook.LIQUID_GLASS, SurfaceKind.POPUP, arc = false).material)
         assertFalse(spec(ArcLook.LIQUID_GLASS, SurfaceKind.POPUP, arc = false, inPlayer = true).material)
         assertFalse(spec(ArcLook.LIQUID_GLASS, SurfaceKind.PLAYER_PANEL, arc = false).material)
@@ -82,7 +83,8 @@ class ArcSurfaceSpecTest {
         val midnight = Color(0xFF3A5478)
         assertEquals(LiquidTint.playerSmoke(null, own.alpha), spec(ArcLook.LIQUID_GLASS, SurfaceKind.PLAIN).fill(own))
         assertEquals(LiquidTint.playerSmoke(midnight, own.alpha), ArcSurfaceSpec(ArcLook.LIQUID_GLASS, SurfaceKind.PLAIN, true, false, midnight).fill(own))
-        assertEquals(LiquidTint.PLAYER_ALPHA, spec(ArcLook.LIQUID_GLASS, SurfaceKind.PLAYER_PANEL).fill(own).alpha, STEP)
+        assertEquals(ClearGlass.PLAYER_ALPHA, spec(ArcLook.LIQUID_GLASS, SurfaceKind.PLAYER_PANEL).fill(own).alpha, STEP)
+        assertEquals(LiquidTint.PLAYER_ALPHA, ArcSurfaceSpec(ArcLook.LIQUID_GLASS, SurfaceKind.PLAYER_PANEL, true, false, midnight).fill(own).alpha, STEP)
         assertNull(spec(ArcLook.LIQUID_GLASS, SurfaceKind.PLAIN).line)
         assertTrue(ArcLook.LIQUID_GLASS.isGlass)
     }

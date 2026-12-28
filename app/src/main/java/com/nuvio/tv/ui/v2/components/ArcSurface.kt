@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.nuvio.tv.domain.model.OriginalLook
 import com.nuvio.tv.domain.model.V2AppearancePreferences
 import com.nuvio.tv.domain.model.VisualStyle
+import com.nuvio.tv.ui.light.drawsOwnFocus
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalResolvedAppearance
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
@@ -95,7 +96,7 @@ data class ArcSurfaceSpec(
         })
         ArcLook.LIQUID_GLASS -> LiquidTint.playerSmoke(tint, when {
             kind == SurfaceKind.PLAIN -> fallback.alpha
-            else -> LiquidTint.PLAYER_ALPHA
+            else -> LiquidTint.playerAlpha(tint)
         })
     }
 
@@ -103,6 +104,8 @@ data class ArcSurfaceSpec(
     val line: Color? get() = when (look) {
         ArcLook.PURE_BLACK -> PureBlackLook.Line
         ArcLook.OBSIDIAN -> if (kind == SurfaceKind.PLAIN) ObsidianGlass.PLAIN_LINE else null
+        // A dark pop-up over a dark page or another panel has no other edge.
+        ArcLook.STANDARD -> if (kind == SurfaceKind.POPUP) StandardPopupLine else null
         else -> null
     }
 
@@ -122,6 +125,9 @@ data class ArcSurfaceSpec(
         const val SCRIM_OBSIDIAN = .90f
     }
 }
+
+/** The edge of a pop-up in Nuvio Original's Standard Look. */
+internal val StandardPopupLine = Color.White.copy(alpha = .18f)
 
 /** The look in force: Arc's style, or Nuvio Original's Look. */
 @Composable
@@ -307,7 +313,7 @@ fun Modifier.arcControlSurface(focused: Boolean, shape: Shape, fallback: Color, 
             this@arcControlSurface.arcControl(focused, shape, fallback).originalCutRing(shape, { focused }, true)
         }
         else -> {
-            val filled = background(fallback, shape)
+            val filled = drawsOwnFocus(focused).background(fallback, shape)
             val border = if (focused) NuvioTheme.focusRing.border(2.dp) else restBorder
             if (border != null) filled.border(border, shape) else filled
         }
@@ -324,14 +330,15 @@ fun arcControlOwn(own: Color): Color = if (arcDrawsControl()) Color.Transparent 
 
 /**
  * The look's body for a control resting on [rest]: the focused one takes the look's focus fill, and a disabled one
- * keeps its resting body with a faint edge where the focus is.
+ * keeps its resting body with the focus ring around it.
  */
 @Composable
 fun Modifier.arcControlDrawn(focused: Boolean, shape: Shape, rest: Color, enabled: Boolean = true): Modifier {
     val lit = focused && enabled
     val fill = if (lit) arcControlFocusFill(NuvioTheme.colors.FocusBackground) else rest
-    val body = arcControlSurface(lit, shape, fill)
-    return if (focused && !enabled) body.border(2.dp, NuvioTheme.colors.FocusRing.copy(alpha = DISABLED_EDGE), shape) else body
+    val waiting = focused && !enabled
+    val body = arcControlSurface(lit, shape, fill).drawsOwnFocus(waiting)
+    return if (waiting) body.border(NuvioTheme.focusRing.border(2.dp), shape) else body
 }
 
 /**
@@ -364,8 +371,6 @@ fun Modifier.arcChosenControl(focused: Boolean, shape: Shape): Modifier =
     else background(Color.Black, shape).border(CHOSEN_EDGE, pureBlackPill(), shape)
 
 private val CHOSEN_EDGE = 1.5.dp
-
-private const val DISABLED_EDGE = .3f
 
 private const val OBSIDIAN_CONTROL_FOCUS = .24f
 

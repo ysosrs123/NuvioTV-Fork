@@ -17,7 +17,9 @@ internal enum class EdgeKind(val widthDp: Float) {
     /** The glass looks: a fine light line, bright on the lit and the far side, with a soft glow inside the lit side. */
     LIGHT_LINE(8f),
     /** Liquid Glass cards: a soft shaded bevel lit from the upper left, a thin inner light ring and a faint warm line along the top. */
-    LIQUID_BEVEL(10f)
+    LIQUID_BEVEL(10f),
+    /** Liquid Glass panels: the light along the edge of the pop-ups' lens. */
+    CLEAR_LINE(12f)
 }
 
 internal object GlassLightLine {
@@ -75,6 +77,15 @@ internal object GlassLightLine {
         val a = (white + warm + shade).coerceIn(0f, 1f)
         if (a <= 0.002f) return NONE
         return Pixel(a, ((white + warm) / a).coerceIn(0f, 1f), ((white + warm * .85f) / a).coerceIn(0f, 1f), ((white + warm * .62f) / a).coerceIn(0f, 1f))
+    }
+
+    /** The same light as in LiquidLens.SHADER. */
+    fun clearLine(depth: Float, nx: Float, ny: Float, dp: Float): Pixel {
+        val f = nx * LX + ny * LY
+        val lit = max(f, 0f).pow(3)
+        val far = max(-f, 0f).pow(3) * .7f
+        val v = bell(depth, .9f * dp, .75f * dp) * (.16f + .72f * (lit + far)) + .12f * lit * exp(-depth / (5f * dp))
+        return light(v, v, v)
     }
 
     fun lightLine(depth: Float, nx: Float, ny: Float, dp: Float): Pixel {

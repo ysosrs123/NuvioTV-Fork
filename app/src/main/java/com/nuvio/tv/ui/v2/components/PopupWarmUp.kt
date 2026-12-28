@@ -56,14 +56,22 @@ fun PopupBlurWarmUp(onHome: Boolean) {
         delay(PopupWarmUp.SETTLE_MS)
         LiquidLens.warmUp()
     }
+    val panelRim = onHome && PanelRim.on(android.os.Build.VERSION.SDK_INT, arcLook(), LocalGlassTokens.current.liveBlur,
+        com.nuvio.tv.ui.v2.quality.LocalVisualQuality.current.tier, LocalResolvedAppearance.current?.playbackActive == true)
+    LaunchedEffect(panelRim) {
+        if (!panelRim) return@LaunchedEffect
+        delay(PopupWarmUp.SETTLE_MS)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { PanelRim.warmUp() }
+    }
     // The look's edge tiles for the pop-up and menu corners, made off the main thread before the first pop-up needs them.
     val style = LocalV2Appearance.current?.visualStyle
     val edgeKind = when (style) {
         VisualStyle.OBSIDIAN -> EdgeKind.BEVEL
-        VisualStyle.CINEMATIC_GLASS, VisualStyle.LIQUID_GLASS -> if (GlassLightLine.ENABLED) EdgeKind.LIGHT_LINE else null
+        VisualStyle.CINEMATIC_GLASS -> if (GlassLightLine.ENABLED) EdgeKind.LIGHT_LINE else null
+        VisualStyle.LIQUID_GLASS -> if (GlassLightLine.ENABLED) ClearGlass.edge() else null
         else -> null
     }
-    val cardEdge = if (style == VisualStyle.LIQUID_GLASS && (GlassFamily.on || LocalGlassTokens.current.liveBlur)) EdgeKind.LIQUID_BEVEL else null
+    val cardEdge = if (style == VisualStyle.LIQUID_GLASS && !ClearGlass.on && (GlassFamily.on || LocalGlassTokens.current.liveBlur)) EdgeKind.LIQUID_BEVEL else null
     val density = androidx.compose.ui.platform.LocalDensity.current
     val radii = com.nuvio.tv.ui.theme.NuvioTheme.radii
     val cornersPx = remember(density, radii) {

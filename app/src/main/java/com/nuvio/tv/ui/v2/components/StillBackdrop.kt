@@ -37,7 +37,8 @@ class BackdropStill(
     val pxPerStillPx: Float,
     val originX: Float,
     val originY: Float,
-    val noise: Float
+    val noise: Float,
+    val madeAt: Long = 0L
 )
 
 /** One glass family on every box: boxes without live blur get the same still under their cards and pop-ups. */
@@ -180,7 +181,7 @@ object StillBake {
         repeat(3) { blurred = SoftStill.boxBlur(blurred, size.width, size.height, r) }
         bitmap.setPixels(SoftStill.unpremultiply(blurred), 0, size.width, 0, 0, size.width, size.height)
         bitmap.prepareToDraw()
-        val still = BackdropStill(bitmap.asImageBitmap(), key.pageWidth / size.width.toFloat(), originX, originY, key.noise)
+        val still = BackdropStill(bitmap.asImageBitmap(), key.pageWidth / size.width.toFloat(), originX, originY, key.noise, android.os.SystemClock.uptimeMillis())
         synchronized(cache) { cache[key] = still }
         android.util.Log.i(LOG, "bake ${size.width}x${size.height} r=$r ms=${android.os.SystemClock.uptimeMillis() - started} key=$key")
         return still

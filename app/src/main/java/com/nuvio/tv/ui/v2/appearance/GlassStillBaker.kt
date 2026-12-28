@@ -42,7 +42,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Makes the blurred still of a page's background for its glass, again whenever what the page shows changes. */
-internal class GlassStillBaker(private val target: MutableState<BackdropStill?>) {
+internal class GlassStillBaker(private val target: MutableState<BackdropStill?>, private val rim: Boolean = false) {
+    private var mine: BackdropStill? = null
     private var pageWidth by mutableStateOf(0)
     private var pageHeight by mutableStateOf(0)
     private var originX by mutableStateOf(0f)
@@ -80,7 +81,7 @@ internal class GlassStillBaker(private val target: MutableState<BackdropStill?>)
         val playback = LocalResolvedAppearance.current?.playbackActive == true
         val smoke = LocalGlassVideoSmoke.current != null
         val family = com.nuvio.tv.ui.v2.components.GlassFamily
-        val eligible = StillBake.eligible(look, tokens.liveBlur, android.os.Build.VERSION.SDK_INT, playback, smoke, StillBake.switchedOff, family.on)
+        val eligible = if (rim) !playback && !smoke else StillBake.eligible(look, tokens.liveBlur, android.os.Build.VERSION.SDK_INT, playback, smoke, StillBake.switchedOff, family.on)
         val wallBase = arcPageColor(WallNavy)
         val posters = if (background == SettingsBackground.POSTERS) settledPosters else emptyList()
         val key = if (!eligible || pageWidth <= 0 || pageHeight <= 0 || posters == null) null else StillBake.Key(
@@ -102,16 +103,16 @@ internal class GlassStillBaker(private val target: MutableState<BackdropStill?>)
             com.nuvio.tv.core.player.MemoryPressure.addListener(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW, trim)
             onDispose {
                 com.nuvio.tv.core.player.MemoryPressure.removeListener(trim)
-                target.value = null
+                show(null)
             }
         }
         LaunchedEffect(key, originX, originY) {
             if (key == null) {
-                target.value = null
+                show(null)
                 return@LaunchedEffect
             }
             StillBake.cached(key)?.takeIf { it.originX == originX && it.originY == originY }?.let {
-                target.value = it
+                show(it)
                 return@LaunchedEffect
             }
             try {
@@ -144,15 +145,24 @@ internal class GlassStillBaker(private val target: MutableState<BackdropStill?>)
                     ambienceAlpha = ambienceAlpha,
                     shade = shade.map { it.toArgb() }.toIntArray()
                 )
-                val made = withContext(Dispatchers.Default) { StillBake.bake(key, scene, originX, originY) }
-                target.value = made
+                val made = withContext(Dispatchers.Default) {
+                    if (rim) com.nuvio.tv.ui.v2.components.PanelRim.warmUp()
+                    StillBake.bake(key, scene, originX, originY)
+                }
+                show(made)
             } catch (e: CancellationException) {
                 throw e
             } catch (failure: Throwable) {
                 android.util.Log.w("ArcGlassStill", "still not made, live blur kept", failure)
-                target.value = null
+                show(null)
             }
         }
+    }
+
+    /** A page that leaves clears only its own still: the next page may have set one already. */
+    private fun show(still: BackdropStill?) {
+        if (still != null || target.value === mine) target.value = still
+        mine = still
     }
 
     private suspend fun load(context: android.content.Context, url: String, w: Int, h: Int, cacheOnly: Boolean = false): Bitmap? =
@@ -168,4 +178,5 @@ internal class GlassStillBaker(private val target: MutableState<BackdropStill?>)
 }
 
 @Composable
-internal fun rememberGlassStillBaker(target: MutableState<BackdropStill?>): GlassStillBaker = remember(target) { GlassStillBaker(target) }
+internal fun rememberGlassStillBaker(target: MutableState<BackdropStill?>, rim: Boolean = false): GlassStillBaker =
+    remember(target, rim) { GlassStillBaker(target, rim) }

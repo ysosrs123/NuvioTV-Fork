@@ -4,6 +4,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -212,7 +213,14 @@ private fun arcStyle(style: TextStyle, size: Int, line: Int, weight: FontWeight?
 /** A small size given by hand in a part both interfaces share: Nuvio Original's own, and its step in Arc. */
 @Composable
 @ReadOnlyComposable
-fun smallText(size: TextUnit): TextUnit = if (LocalV2Appearance.current != null) arcSmallText(size) else size
+fun smallText(size: TextUnit): TextUnit = when {
+    LocalV2Appearance.current == null -> size
+    LocalSmallerArcText.current -> if (size.value < 11f) 11.sp else size
+    else -> arcSmallText(size)
+}
+
+/** The viewer chose Arc's smaller text. */
+internal val LocalSmallerArcText = staticCompositionLocalOf { false }
 
 internal fun arcSmallText(size: TextUnit): TextUnit = when {
     size.value < 12f -> 13.sp
@@ -241,22 +249,38 @@ fun buildArcTypography(fontFamily: FontFamily): Typography = buildNuvioTypograph
     )
 }
 
+/** Arc's smaller text: the sizes it had before they grew, never above its normal ones, with its own weights and spacing. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+fun buildSmallerArcTypography(fontFamily: FontFamily): Typography = buildArcTypography(fontFamily).let {
+    it.copy(
+        displayMedium = arcStyle(it.displayMedium, 36, 44),
+        headlineMedium = arcStyle(it.headlineMedium, 24, 32),
+        titleMedium = arcStyle(it.titleMedium, 16, 24),
+        titleSmall = arcStyle(it.titleSmall, 14, 20),
+        bodyMedium = arcStyle(it.bodyMedium, 14, 20),
+        bodySmall = arcStyle(it.bodySmall, 12, 16),
+        labelLarge = arcStyle(it.labelLarge, 14, 20),
+        labelMedium = arcStyle(it.labelMedium, 12, 16),
+        labelSmall = arcStyle(it.labelSmall, 11, 15)
+    )
+}
+
 @OptIn(ExperimentalTvMaterial3Api::class)
 val NuvioTypography = buildNuvioTypography(InterFamily)
 
 @OptIn(ExperimentalTvMaterial3Api::class)
-fun buildNuvioTextStyles(typography: Typography, arc: Boolean): NuvioTextStyleTokens = NuvioTextStyleTokens(
+fun buildNuvioTextStyles(typography: Typography, arc: Boolean, smaller: Boolean = false): NuvioTextStyleTokens = NuvioTextStyleTokens(
     display = typography.displayMedium,
     displayCompact = typography.displayMedium,
     headline = typography.headlineMedium,
-    sectionTitle = if (arc) typography.titleLarge else typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+    sectionTitle = if (arc && !smaller) typography.titleLarge else typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
     cardTitle = typography.titleMedium,
     body = typography.bodyMedium,
-    synopsis = if (arc) arcStyle(typography.bodyMedium, 15, 21) else typography.bodyMedium,
+    synopsis = if (arc && !smaller) arcStyle(typography.bodyMedium, 15, 21) else typography.bodyMedium,
     bodyCompact = typography.bodyMedium,
     settingName = if (arc) typography.titleMedium else typography.bodyLarge,
     rowTitle = if (arc) typography.titleLarge else typography.headlineMedium,
-    homeRowTitle = if (arc) typography.titleLarge else typography.titleMedium,
+    homeRowTitle = if (arc && !smaller) typography.titleLarge else typography.titleMedium,
     metadata = typography.bodySmall,
     badge = if (arc) typography.labelSmall else typography.labelSmall.copy(
         fontWeight = FontWeight.SemiBold,

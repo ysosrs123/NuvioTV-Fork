@@ -64,10 +64,10 @@ internal object LiquidGlass {
 
     /** The body's strength over a blurred page; without blur the body stays as solid as the other looks', for the text. */
     fun bodyAlpha(role: GlassRole, frosted: Boolean, solid: Float): Float = if (!frosted) solid else when (role) {
-        GlassRole.MODAL -> .50f
+        GlassRole.MODAL -> if (ClearGlass.on) ClearGlass.PANEL_ALPHA else .50f
         GlassRole.NAVIGATION, GlassRole.CONTROL -> .40f
         GlassRole.HUD, GlassRole.TOOLTIP -> .70f
-        else -> .42f
+        else -> if (ClearGlass.on) ClearGlass.PANEL_ALPHA else .42f
     }
 }
 
@@ -93,9 +93,11 @@ internal fun Modifier.liquidPane(shape: Shape, tint: Color?, bodyAlpha: Float, l
     return (if (lens != null) then(lens.tracking) else this).drawWithCache {
         val outline = shape.createOutline(size, layoutDirection, this)
         val radius = (outline as? Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f
-        val edge = with(ObsidianGlass) { cutEdge(shape, EdgeKind.LIGHT_LINE) }
+        val edge = with(ObsidianGlass) { cutEdge(shape, ClearGlass.edge()) }
         onDrawWithContent {
-            if (lens != null && !capsule && lens.standsIn) {
+            if (lens?.coversAll == true) {
+                // Nothing under the finished lens shows.
+            } else if (lens != null && !capsule && lens.standsIn) {
                 // The page shows through from another window, where the tint cannot reach it; the shared still brings it in.
                 val page = backdrop?.pageStill?.still
                 if (page != null) with(lens) { drawPageUnder(page, outline) }
@@ -273,6 +275,10 @@ internal object LiquidLens {
         internal val shown = Animatable(0f)
         /** False once the pane is known to get no lens, so it goes back to the usual panel. */
         internal var standsIn by mutableStateOf(true)
+        /** The lens and its middle have finished fading in: from here the pane is opaque and stands still. */
+        internal var settled by mutableStateOf(false)
+        /** Nothing under the pane can be seen any more, so the stand-in and the live blur aren't drawn. */
+        internal val coversAll: Boolean get() = !capsule && settled
         internal var screenX = Float.NaN
         internal var screenY = 0f
         internal var width = 0
@@ -335,11 +341,6 @@ internal object LiquidLens {
 
         fun DrawScope.drawLens(radius: Float) {
             if (!ready || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-            drawShader(radius, shown.value)
-        }
-
-        @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-        private fun DrawScope.drawShader(radius: Float, reveal: Float) {
             val s = shader as? RuntimeShader ?: return
             val f = face as? BitmapShader ?: return
             val still = page ?: return
@@ -356,7 +357,7 @@ internal object LiquidLens {
             }
             val m = middleShown.value
             if (!m.isNaN()) s.setFloatUniform("middle", m)
-            s.setFloatUniform("reveal", reveal)
+            s.setFloatUniform("reveal", shown.value)
             drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, w, h, paint) }
         }
     }
@@ -457,7 +458,7 @@ internal object LiquidLens {
                     return
                 }
                 attached = true
-                if (!lens.middle.isNaN()) scope.launch {
+                val easing = if (lens.middle.isNaN()) null else scope.launch {
                     lens.middleShown.snapTo(MIDDLE)
                     lens.middleShown.animateTo(lens.middle, tween(GlassDensity.EASE_MS))
                 }
@@ -479,6 +480,8 @@ internal object LiquidLens {
                     }
                     lens.shown.animateTo(1f, tween(FADE_MS))
                 }
+                easing?.join()
+                lens.settled = true
             } finally {
                 sink.unwantFace()
             }

@@ -42,7 +42,7 @@ fun NuvioActionPill(
     val look = arcLook()
     val ownFill = containerColor == null && (look == ArcLook.PURE_BLACK || look == ArcLook.OBSIDIAN)
     val surface = if (containerColor != null) Modifier.background(containerColor, shape)
-        else Modifier.arcControl(focused, shape, NuvioTheme.colors.BackgroundElevated, neutralBackdrop)
+        else Modifier.arcControl(focused && enabled, shape, NuvioTheme.colors.BackgroundElevated, neutralBackdrop)
     Button(
         onClick = onClick,
         enabled = enabled,

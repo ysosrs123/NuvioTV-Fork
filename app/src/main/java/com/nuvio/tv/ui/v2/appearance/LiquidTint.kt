@@ -8,6 +8,7 @@ import com.nuvio.tv.domain.model.AccentMode
 import com.nuvio.tv.domain.model.GlassTintMode
 import com.nuvio.tv.domain.model.V2AppearancePreferences
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.v2.components.ClearGlass
 import kotlin.math.max
 
 /**
@@ -84,8 +85,12 @@ object LiquidTint {
     /** The fine line inside the focused row: only Black's silver pane has one; the tints keep just the white ring. */
     fun focusLine(tint: Color): Color? = if (isBlack(tint)) BlackFocusLine else null
 
+    /** How dark a player panel is: Clear lets a little more of the film through than a tint. */
+    internal fun playerAlpha(tint: Color?): Float = if (tint == null && ClearGlass.on) ClearGlass.PLAYER_ALPHA else PLAYER_ALPHA
+
     /** The body of player panels and pills. */
     fun playerSmoke(tint: Color?, alpha: Float = PLAYER_ALPHA): Color {
+        if (tint == null && ClearGlass.on) return ClearGlass.Shade.copy(alpha = alpha)
         val c = tint ?: NeutralSmoke
         return Color(c.red * PLAYER_SMOKE, c.green * PLAYER_SMOKE, c.blue * PLAYER_SMOKE, alpha)
     }

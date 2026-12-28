@@ -51,6 +51,7 @@ import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.nuvio.tv.ui.light.drawsOwnFocus
 import com.nuvio.tv.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -191,6 +192,7 @@ internal object ObsidianGlass {
                 val p = when (kind) {
                     EdgeKind.BEVEL -> GlassLightLine.bevel(depth, nx, ny, dp)
                     EdgeKind.LIQUID_BEVEL -> GlassLightLine.liquidBevel(depth, nx, ny, dp)
+                    EdgeKind.CLEAR_LINE -> GlassLightLine.clearLine(depth, nx, ny, dp)
                     else -> GlassLightLine.lightLine(depth, nx, ny, dp)
                 }
                 val a = (cover * p.alpha * 255f).toInt().coerceIn(0, 255)
@@ -239,7 +241,7 @@ internal object ObsidianGlass {
             if (size.width >= tile.corner * 2 + 1 && size.height >= tile.corner * 2 + 1) return CutEdge(emptyList(), tile)
         }
         // A shape or size the tile cannot take: the glass keeps a plain fine line, Obsidian the stroked cut edge.
-        if (kind == EdgeKind.LIGHT_LINE) return CutEdge(listOf(CutEdge.Part(0f, full,
+        if (kind == EdgeKind.LIGHT_LINE || kind == EdgeKind.CLEAR_LINE) return CutEdge(listOf(CutEdge.Part(0f, full,
             androidx.compose.ui.graphics.SolidColor(Color.White.copy(alpha = .18f)), Stroke(1.dp.toPx()))))
         val insets = edgeInsets(2.dp.toPx())
         val stroke = Stroke((2.dp.toPx() / EdgeLayers.size).coerceAtLeast(1f))
@@ -410,7 +412,7 @@ internal object ObsidianGlass {
         val accent = com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary
         val rich = ObsidianPrismRing.rememberRichRing()
         val glint = ObsidianPrismRing.rememberGlint(slide = rich, totalMs = glintTravelMs(kind) + glintFadeMs(kind))
-        return drawWithCache {
+        return drawsOwnFocus().drawWithCache {
             // Made on the first focused draw only: cards that scroll past unfocused build nothing.
             var prism: ObsidianPrismRing.Drawing? = null
             var sister: GlintDrawing? = null

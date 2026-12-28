@@ -74,6 +74,26 @@ class ArcTextSizesTest {
     }
 
     @Test
+    fun `the smaller text has the sizes from before and is never above the normal one`() {
+        val smaller = buildSmallerArcTypography(SourceSans3Family)
+        assertEquals(
+            listOf("48/56", "36/44", "36/44", "28/36", "24/32", "22/29", "20/26", "16/24", "14/20", "16/22", "14/20", "12/16", "14/20", "12/16", "11/15"),
+            sizes(smaller)
+        )
+        val normal = buildArcTypography(SourceSans3Family).all()
+        smaller.all().forEach { (name, style) ->
+            assertTrue(name, style.fontSize.value <= normal.getValue(name).fontSize.value)
+            assertEquals(name, normal.getValue(name).fontWeight, style.fontWeight)
+            assertEquals(name, SourceSans3Family, style.fontFamily)
+        }
+        val styles = buildNuvioTextStyles(smaller, arc = true, smaller = true)
+        assertEquals(
+            listOf(14.sp, 16.sp, 16.sp, 16.sp, 11.sp),
+            listOf(styles.synopsis, styles.settingName, styles.homeRowTitle, styles.sectionTitle, styles.badge).map { it.fontSize }
+        )
+    }
+
+    @Test
     fun `a small size given by hand takes its step in Arc`() {
         val steps = listOf(8f, 9f, 10f, 11f, 11.5f, 12f, 13f, 14f, 15f, 16f, 17f, 40f).map { arcSmallText(TextUnit(it, androidx.compose.ui.unit.TextUnitType.Sp)).value }
         assertEquals(listOf(13f, 13f, 13f, 13f, 13f, 14f, 14f, 16f, 16f, 16f, 17f, 40f), steps)
