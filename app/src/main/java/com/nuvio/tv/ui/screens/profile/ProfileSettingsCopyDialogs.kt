@@ -342,7 +342,7 @@ private fun SourceProfileButton(
             enabled = enabled,
             modifier = modifier.fillMaxWidth()
                 .onFocusChanged { focused = it.isFocused }
-                .originalLookTab(focused, selected, CircleShape) { card },
+                .originalLookTab(focused && enabled, selected, CircleShape) { card },
             shape = ButtonDefaults.shape(CircleShape),
             colors = ButtonDefaults.colors(
                 containerColor = Color.Transparent,

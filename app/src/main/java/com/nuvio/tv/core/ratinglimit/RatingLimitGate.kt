@@ -55,6 +55,8 @@ class RatingLimitGate @Inject constructor(
     private val _limits = MutableStateFlow<Map<Int, RatingLimit>>(emptyMap())
     val limits: StateFlow<Map<Int, RatingLimit>> = _limits.asStateFlow()
     @Volatile private var loaded = false
+    /** Codes this Arc doesn't know, as they were saved: a newer one gets them back unchanged. */
+    @Volatile private var unknown = emptyMap<Int, String>()
 
     private val cacheLock = Mutex()
     private var cache: MutableMap<String, JSONObject>? = null
@@ -72,7 +74,8 @@ class RatingLimitGate @Inject constructor(
             if (loaded) return
             _limits.value = prefs.all.mapNotNull { (key, value) ->
                 val id = key.removePrefix("p").toIntOrNull() ?: return@mapNotNull null
-                RatingLimit.fromCode(value as? String)?.let { id to it }
+                // The main profile is the one that takes limits off, so nothing unknown may lock it.
+                RatingLimit.ofSaved(value)?.takeIf { it.code == value || id != 1 }?.also { if (it.code != value) unknown = unknown + (id to value.toString()) }?.let { id to it }
             }.toMap()
             loaded = true
         }
@@ -91,15 +94,35 @@ class RatingLimitGate @Inject constructor(
     fun setLimit(profileId: Int, limit: RatingLimit?) {
         ensureLoaded()
         prefs.edit().apply { if (limit == null) remove("p$profileId") else putString("p$profileId", limit.code) }.apply()
+        unknown = unknown - profileId
         _limits.value = if (limit == null) _limits.value - profileId else _limits.value + (profileId to limit)
+    }
+
+    /** For a profile that is about to be made. False when the limit is not on the storage; then nothing of it stays. */
+    fun saveForNewProfile(profileId: Int, limit: RatingLimit): Boolean {
+        ensureLoaded()
+        if (!prefs.edit().putString("p$profileId", limit.code).commit()) {
+            forgetProfile(profileId)
+            return false
+        }
+        unknown = unknown - profileId
+        _limits.value = _limits.value + (profileId to limit)
+        return true
     }
 
     /** A removed profile's slot is reused by the next new profile, which must not inherit the limit. */
     fun forgetProfile(profileId: Int) = setLimit(profileId, null)
 
+    /** Drops the limits a restored backup left for profiles that are gone, once the account has said which there are. */
+    fun forgetOthers(profileIds: Set<Int>) {
+        ensureLoaded()
+        (_limits.value.keys - profileIds - 1).forEach(::forgetProfile)
+    }
+
     fun forgetAll() {
         ensureLoaded()
         prefs.edit().apply { prefs.all.keys.forEach { remove(it) } }.apply()
+        unknown = emptyMap()
         _limits.value = emptyMap()
         synchronized(unlocked) { unlocked.clear() }
     }
@@ -107,7 +130,7 @@ class RatingLimitGate @Inject constructor(
     /** Takes every limit off the box; [account] gets its own back with [putBack]. */
     fun setAside(account: String) {
         ensureLoaded()
-        if (!aside.keep(account, _limits.value)) Log.w(TAG, "The limits could not be kept for the next sign-in")
+        if (!aside.keep(account, _limits.value.mapValues { (id, limit) -> unknown[id] ?: limit.code })) Log.w(TAG, "The limits could not be kept for the next sign-in")
         forgetAll()
     }
 
@@ -117,11 +140,13 @@ class RatingLimitGate @Inject constructor(
      */
     fun putBack(account: String, profileIds: Set<Int>) {
         ensureLoaded()
-        val back = aside.waiting(account, profileIds).filter { (id, limit) ->
+        val codes = aside.waiting(account, profileIds)
+        val back = codes.mapNotNull { (id, code) -> RatingLimit.ofSaved(code)?.takeIf { it.code == code || id != 1 }?.let { id to it } }.toMap().filter { (id, limit) ->
             _limits.value[id]?.let { here -> limit.highest < here.highest } ?: true
         }
         // Not lost when Arc is closed in between: the kept ones only go once these are on the storage.
-        val saved = back.isEmpty() || prefs.edit().apply { back.forEach { (id, limit) -> putString("p$id", limit.code) } }.commit()
+        val saved = back.isEmpty() || prefs.edit().apply { back.keys.forEach { id -> putString("p$id", codes.getValue(id)) } }.commit()
+        unknown = unknown + back.filter { (id, limit) -> codes.getValue(id) != limit.code }.mapValues { codes.getValue(it.key) }
         _limits.value = _limits.value + back
         if (saved) aside.done(account)
     }

@@ -129,6 +129,27 @@ class DeleteLimitedProfileTest {
         assertEquals(false, asked(offline, signedIn = false) { page, got -> page.addingNeedsPin(1, got) })
     }
 
+    @Test
+    fun `a profile that was made is never called failed, only its copy`() = runTest(mainDispatcherRule.dispatcher) {
+        val sync = mockk<ProfileSyncService>(relaxed = true) { coEvery { pushToRemote() } throws IllegalStateException("broken") }
+        val lockStates = mockk<ProfileLockStateDataStore>(relaxed = true) { every { pinEnabled } returns flowOf(emptyMap()) }
+        val made = UserProfile(3, "Mia", "#1E88E5")
+        for (copyFrom in listOf(null, 1)) {
+            val page = page(lockStates, Result.success(emptyMap()), sync = sync, made = made) { null }
+            var got: CreateProfileResult? = null
+            page.createProfile("Mia", "#1E88E5", copyFromProfileId = copyFrom, ratingLimit = RatingLimit.PG) { got = it }
+            runCurrent()
+            val created = got as CreateProfileResult.Created
+            assertEquals(made, created.profile)
+            assertEquals(copyFrom?.let { true }, created.settingsCopyResult?.isFailure)
+        }
+        var none: CreateProfileResult? = null
+        page(lockStates, Result.success(emptyMap()), sync = sync, made = null) { null }
+            .createProfile("Mia", "#1E88E5", ratingLimit = RatingLimit.PG) { none = it }
+        runCurrent()
+        assertEquals(CreateProfileResult.Failed, none)
+    }
+
     private fun kotlinx.coroutines.test.TestScope.asked(
         account: Result<Map<Int, Boolean>>,
         limited: Map<Int, RatingLimit> = mapOf(2 to RatingLimit.PG),
@@ -163,10 +184,12 @@ class DeleteLimitedProfileTest {
         limited: Map<Int, RatingLimit> = emptyMap(),
         signedIn: Boolean = true,
         sync: ProfileSyncService = mockk(relaxed = true) { coEvery { pullProfileLockStates() } returns account },
+        made: UserProfile? = null,
         limit: () -> RatingLimit?
     ): ProfileSelectionViewModel {
         val manager = mockk<ProfileManager>(relaxed = true) {
             every { activeProfileId } returns MutableStateFlow(1)
+            coEvery { createProfile(any(), any(), any(), any(), any(), any()) } returns made
             every { profiles } returns MutableStateFlow((1..2).map { UserProfile(it, "Profile $it", "#1E88E5") })
         }
         val gate = mockk<RatingLimitGate>(relaxed = true) {

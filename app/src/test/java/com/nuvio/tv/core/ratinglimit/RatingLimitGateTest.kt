@@ -47,6 +47,27 @@ class RatingLimitGateTest {
     }
 
     @Test
+    fun `a new profile's limit counts once it is on the storage, and leaves nothing when it is not`() {
+        for (saves in listOf(true, false)) {
+            val writes = mutableListOf<String>()
+            val editor = mockk<SharedPreferences.Editor>(relaxed = true) {
+                every { putString(any(), any()) } answers { writes += "put ${firstArg<String>()}"; self as SharedPreferences.Editor }
+                every { remove(any()) } answers { writes += "remove ${firstArg<String>()}"; self as SharedPreferences.Editor }
+                every { commit() } returns saves
+            }
+            val prefs = mockk<SharedPreferences> {
+                every { all } returns emptyMap()
+                every { edit() } returns editor
+            }
+            val context = mockk<Context> { every { getSharedPreferences("arc_rating_limit", any()) } returns prefs }
+            val gate = RatingLimitGate(context, mockk(relaxed = true), mockk(), mockk())
+            assertEquals(saves, gate.saveForNewProfile(3, RatingLimit.PG))
+            assertEquals(if (saves) RatingLimit.PG else null, gate.limitFor(3))
+            assertEquals(if (saves) listOf("put p3") else listOf("put p3", "remove p3"), writes)
+        }
+    }
+
+    @Test
     fun `a removed profile's slot carries no limit, and clearing the box removes them all`() {
         val gate = gate(MutableStateFlow(0L), mapOf("p2" to "pg", "p3" to "y"))
         assertEquals(RatingLimit.PG, gate.limitFor(2))
@@ -55,6 +76,17 @@ class RatingLimitGateTest {
         assertEquals(RatingLimit.PRESCHOOL, gate.limitFor(3))
         gate.forgetAll()
         assertNull(gate.limitFor(3))
+    }
+
+    @Test
+    fun `a limit from a newer Arc is still a limit, the strictest, until it is set anew`() {
+        val gate = gate(MutableStateFlow(0L), mapOf("p1" to "m15", "p2" to "m15", "p3" to "pg"))
+        assertNull("the main profile is never locked out", gate.limitFor(1))
+        assertEquals(RatingLimit.PRESCHOOL, gate.limitFor(2))
+        assertEquals(RatingLimit.PG, gate.limitFor(3))
+        assertNull(gate.limitFor(4))
+        gate.setLimit(2, null)
+        assertNull(gate.limitFor(2))
     }
 
     @Test

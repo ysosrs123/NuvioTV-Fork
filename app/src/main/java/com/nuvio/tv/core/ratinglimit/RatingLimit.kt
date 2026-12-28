@@ -11,6 +11,9 @@ enum class RatingLimit(val code: String, val highest: Int, val label: String, va
 
     companion object {
         fun fromCode(code: String?): RatingLimit? = entries.firstOrNull { it.code == code }
+
+        /** What a saved [value] means here. There is a limit, so one from a newer Arc, or a damaged one, is the strictest. */
+        fun ofSaved(value: Any?): RatingLimit? = if (value == null) null else fromCode(value as? String) ?: PRESCHOOL
     }
 }
 

@@ -85,6 +85,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -162,6 +163,7 @@ import com.nuvio.tv.ui.components.ProfileBackgroundPicker
 import com.nuvio.tv.ui.components.ProfileAvatarCircle
 import com.nuvio.tv.ui.components.ProfileEditorTab
 import com.nuvio.tv.ui.components.ProfileEditorTabs
+import com.nuvio.tv.ui.components.ScrollingRatingLimitPicker
 import com.nuvio.tv.ui.membership.Membership
 import com.nuvio.tv.ui.util.rememberLongPressKeyTracker
 import com.nuvio.tv.domain.model.ProfileBackgroundSelection
@@ -197,6 +199,7 @@ private object ProfileSelectionSpacing {
     val EditorFieldRadius = 14.dp
     val EditorPreviewTopOffset = 28.dp
     val EditorDividerHeight = 320.dp
+    val EditorLowScreen = 600.dp
     val EditorDividerSpacing = 18.dp
     val PinKickerToHeading = 14.dp
     val PinHeadingToBoxes = 42.dp
@@ -242,7 +245,11 @@ internal sealed interface ProfilePinOverlayState {
     val profile: UserProfile
 
     data class Unlock(override val profile: UserProfile) : ProfilePinOverlayState
-    data class Set(override val profile: UserProfile, val currentPin: String? = null) : ProfilePinOverlayState
+    data class Set(
+        override val profile: UserProfile,
+        val currentPin: String? = null,
+        val support: String? = null
+    ) : ProfilePinOverlayState
     data class VerifyCurrentForChange(override val profile: UserProfile) : ProfilePinOverlayState
     data class VerifyCurrentForRemove(override val profile: UserProfile, val warning: String? = null) : ProfilePinOverlayState
     data class VerifyCurrentForDelete(override val profile: UserProfile) : ProfilePinOverlayState
@@ -305,6 +312,8 @@ fun ProfileSelectionScreen(
     val ratingLimits by viewModel.profileRatingLimits.collectAsState()
     var pendingRatingLimit by remember { mutableStateOf<Triple<UserProfile, UserProfile, com.nuvio.tv.core.ratinglimit.RatingLimit?>?>(null) }
     var pendingAddProfile by remember { mutableStateOf(false) }
+    var createDraft by remember { mutableStateOf(CreateProfileDraft()) }
+    var pendingCreate by remember { mutableStateOf<NewProfile?>(null) }
     var pendingDelete by remember { mutableStateOf<UserProfile?>(null) }
     var pendingCopy by remember { mutableStateOf<(() -> Unit)?>(null) }
     val pinAsks by viewModel.pinAsks.collectAsState()
@@ -364,10 +373,53 @@ fun ProfileSelectionScreen(
         }
     }
 
-    // Close overlay when profile creation succeeds
-    LaunchedEffect(isCreating) {
-        if (!isCreating && showCreateProfile) {
-            // Check if a new profile was just added
+    fun askForNewLimit(owner: UserProfile, new: NewProfile) {
+        pinOverlayState = ProfilePinOverlayState.Ask(
+            profile = owner,
+            heading = context.getString(R.string.rating_limit_change_heading, owner.name),
+            support = context.getString(R.string.rating_limit_change_support, new.name, new.ratingLimit?.label.orEmpty())
+        )
+    }
+
+    fun create(new: NewProfile) = viewModel.createProfile(
+        name = new.name,
+        avatarColorHex = new.colorHex,
+        avatarId = new.avatarId,
+        copyFromProfileId = new.copyFromProfileId,
+        copyProviderCredentials = new.copyProviderCredentials,
+        copyServerSignIns = new.copyServerSignIns,
+        ratingLimit = new.ratingLimit
+    ) { result ->
+        if (pendingCreate != null) {
+            pendingCreate = null
+            pinOverlayState = null
+            pinOverlayError = null
+        }
+        when (result) {
+            is CreateProfileResult.Created -> {
+                showCreateProfile = false
+                val sourceName = profiles.firstOrNull { it.id == new.copyFromProfileId }?.name
+                if (result.settingsCopyResult?.isFailure == true) {
+                    profileActionMessage = context.getString(
+                        if (result.settingsCopyResult.exceptionOrNull() is ProfileServersCopyException) {
+                            R.string.profile_copy_servers_error
+                        } else {
+                            R.string.profile_copy_settings_created_error
+                        }
+                    )
+                } else if (new.ratingLimit != null) {
+                    profileActionMessage = listOfNotNull(
+                        createDraft.pinSetFor?.let { context.getString(R.string.profile_pin_saved_for_profile, it) },
+                        context.getString(R.string.rating_limit_saved, result.profile.name, new.ratingLimit.label)
+                    ).joinToString("\n")
+                } else if (result.settingsCopyResult != null && sourceName != null) {
+                    profileActionMessage = context.getString(R.string.profile_copy_settings_created_success, sourceName)
+                }
+            }
+            CreateProfileResult.Failed -> {
+                showCreateProfile = true
+                profileActionMessage = context.getString(R.string.profile_create_error)
+            }
         }
     }
 
@@ -501,6 +553,7 @@ fun ProfileSelectionScreen(
                                     support = context.getString(R.string.rating_limit_add_support)
                                 )
                             } else {
+                                createDraft = CreateProfileDraft()
                                 showCreateProfile = true
                             }
                         }
@@ -516,12 +569,16 @@ fun ProfileSelectionScreen(
             } else {
                 ProfilePinOverlay(
                     state = activePinOverlay,
-                    isWorking = isPinOperationInProgress,
+                    isWorking = isPinOperationInProgress || isCreating,
+                    workingText = if (isCreating) stringResource(R.string.profile_creating) else null,
                     errorMessage = pinOverlayError,
                     onClearError = { pinOverlayError = null },
-                    onDismiss = {
+                    onDismiss = dismiss@{
+                        if (isCreating) return@dismiss
                         pinOverlayState = null
                         pinOverlayError = null
+                        if (pendingCreate != null) showCreateProfile = true
+                        pendingCreate = null
                         pendingRatingLimit?.let { profileToEdit = it.first }
                         pendingRatingLimit = null
                         pendingAddProfile = false
@@ -535,7 +592,12 @@ fun ProfileSelectionScreen(
                                 viewModel.verifyProfilePin(activePinOverlay.profile.id, pin) { result ->
                                     result.onSuccess { verify ->
                                         val pending = pendingRatingLimit
-                                        if (verify.unlocked && pendingPinAsk) {
+                                        val new = pendingCreate
+                                        if (verify.unlocked && new != null) {
+                                            pinOverlayError = null
+                                            createDraft.pinGiven = true
+                                            create(new)
+                                        } else if (verify.unlocked && pendingPinAsk) {
                                             pinOverlayError = null
                                             pinOverlayState = null
                                             pendingPinAsk = false
@@ -554,6 +616,7 @@ fun ProfileSelectionScreen(
                                             pinOverlayError = null
                                             pinOverlayState = null
                                             pendingAddProfile = false
+                                            createDraft = CreateProfileDraft(pinGiven = true)
                                             showCreateProfile = true
                                         } else if (verify.unlocked && pending != null) {
                                             pinOverlayError = null
@@ -588,15 +651,28 @@ fun ProfileSelectionScreen(
                                     when (result) {
                                         is SetProfilePinResult.Success -> {
                                             if (activePinOverlay.currentPin == null) viewModel.forgetPinAsk(activePinOverlay.profile.id)
-                                            pinOverlayState = null
+                                            val new = pendingCreate
                                             pinOverlayError = null
-                                            profileActionMessage = context.getString(R.string.profile_pin_saved_for_profile, activePinOverlay.profile.name)
+                                            if (new != null) {
+                                                createDraft.pinGiven = true
+                                                createDraft.pinSetFor = activePinOverlay.profile.name
+                                                create(new)
+                                            } else {
+                                                pinOverlayState = null
+                                                profileActionMessage = context.getString(R.string.profile_pin_saved_for_profile, activePinOverlay.profile.name)
+                                            }
                                         }
                                         is SetProfilePinResult.CurrentPinRequired -> {
-                                            pinOverlayState = ProfilePinOverlayState.VerifyCurrentForChange(
-                                                activePinOverlay.profile
-                                            )
-                                            pinOverlayError = context.getString(R.string.profile_pin_current_required)
+                                            val new = pendingCreate
+                                            if (new != null) {
+                                                pinOverlayError = null
+                                                askForNewLimit(activePinOverlay.profile, new)
+                                            } else {
+                                                pinOverlayState = ProfilePinOverlayState.VerifyCurrentForChange(
+                                                    activePinOverlay.profile
+                                                )
+                                                pinOverlayError = context.getString(R.string.profile_pin_current_required)
+                                            }
                                         }
                                         is SetProfilePinResult.Failure -> {
                                             pinOverlayError = context.getString(R.string.profile_pin_save_error)
@@ -698,41 +774,39 @@ fun ProfileSelectionScreen(
             enter = fadeIn(tween(200)),
             exit = fadeOut(tween(150))
         ) {
+            val draft = createDraft
             CreateProfileOverlay(
+                draft = draft,
                 profiles = profiles,
                 avatarCatalog = avatarCatalog,
                 isCreating = isCreating,
+                ratingLimitOwner = profiles.firstOrNull { it.isPrimary }?.name,
                 onDismiss = { if (!isCreating) showCreateProfile = false },
-                onCreateProfile = { name, colorHex, avatarId, copyFromProfileId, copyProviderCredentials, copyServerSignIns ->
-                    viewModel.createProfile(
-                        name = name,
-                        avatarColorHex = colorHex,
-                        avatarId = avatarId,
-                        copyFromProfileId = copyFromProfileId,
-                        copyProviderCredentials = copyProviderCredentials,
-                        copyServerSignIns = copyServerSignIns
-                    ) { result ->
-                        when (result) {
-                            is CreateProfileResult.Created -> {
+                onCreateProfile = { new ->
+                    val owner = profiles.firstOrNull { it.isPrimary }
+                    if (owner == null || new.ratingLimit == null || draft.pinGiven) {
+                        create(new)
+                    } else viewModel.ownerHasPin(owner.id) { hasPin ->
+                        // Left meanwhile, or pressed twice.
+                        if (!showCreateProfile || createDraft !== draft || isCreating) return@ownerHasPin
+                        when (createStep(new.ratingLimit, draft.pinGiven, hasPin)) {
+                            CreateStep.CREATE -> create(new)
+                            CreateStep.ENTER_PIN -> {
+                                pendingCreate = new
+                                draft.startOnCreate = true
+                                pinOverlayError = null
+                                askForNewLimit(owner, new)
                                 showCreateProfile = false
-                                val sourceName = profiles.firstOrNull { it.id == copyFromProfileId }?.name
-                                if (result.settingsCopyResult?.isSuccess == true && sourceName != null) {
-                                    profileActionMessage = context.getString(
-                                        R.string.profile_copy_settings_created_success,
-                                        sourceName
-                                    )
-                                } else if (result.settingsCopyResult?.isFailure == true) {
-                                    profileActionMessage = context.getString(
-                                        if (result.settingsCopyResult?.exceptionOrNull() is ProfileServersCopyException) {
-                                            R.string.profile_copy_servers_error
-                                        } else {
-                                            R.string.profile_copy_settings_created_error
-                                        }
-                                    )
-                                }
                             }
-                            CreateProfileResult.Failed -> {
-                                profileActionMessage = context.getString(R.string.profile_create_error)
+                            CreateStep.SET_PIN -> {
+                                pendingCreate = new
+                                draft.startOnCreate = true
+                                pinOverlayError = null
+                                pinOverlayState = ProfilePinOverlayState.Set(
+                                    owner,
+                                    support = context.getString(R.string.rating_limit_needs_pin, owner.name)
+                                )
+                                showCreateProfile = false
                             }
                         }
                     }
@@ -1773,64 +1847,57 @@ private fun AddProfileCard(
 
 @Composable
 internal fun CreateProfileOverlay(
+    draft: CreateProfileDraft,
     profiles: List<UserProfile>,
     avatarCatalog: List<AvatarCatalogItem>,
     isCreating: Boolean,
+    ratingLimitOwner: String?,
     onDismiss: () -> Unit,
-    onCreateProfile: (
-        name: String,
-        colorHex: String,
-        avatarId: String?,
-        copyFromProfileId: Int?,
-        copyProviderCredentials: Boolean,
-        copyServerSignIns: Boolean
-    ) -> Unit
+    onCreateProfile: (NewProfile) -> Unit
 ) {
     BackHandler(onBack = onDismiss)
 
-    var profileName by remember { mutableStateOf("") }
-    var selectedColorHex by remember { mutableStateOf("#1E88E5") }
-    var selectedAvatarId by remember { mutableStateOf<String?>(null) }
     var focusedAvatarName by remember { mutableStateOf<String?>(null) }
-    var selectedCopySourceId by remember { mutableStateOf<Int?>(null) }
-    var copyProviderCredentials by remember { mutableStateOf(false) }
-    var copyServerSignIns by remember { mutableStateOf(false) }
     var showSettingsSourceDialog by remember { mutableStateOf(false) }
-    val selectedAvatar = remember(avatarCatalog, selectedAvatarId) {
-        avatarCatalog.find { it.id == selectedAvatarId }
+    val selectedAvatar = remember(avatarCatalog, draft.avatarId) {
+        avatarCatalog.find { it.id == draft.avatarId }
     }
     val nameFocusRequester = remember { FocusRequester() }
+    val createFocusRequester = remember { FocusRequester() }
     val settingsFocusRequester = remember { FocusRequester() }
+    val limitFocusRequester = remember { FocusRequester() }
     val avatarFocusRequester = remember { FocusRequester() }
     var leftPanelFocusRequester by remember { mutableStateOf(nameFocusRequester) }
+    val pageFocused = remember { booleanArrayOf(false) }
+
+    val onLimitTab = ratingLimitOwner != null && draft.tab == ProfileEditorTab.RatingLimit
+    val rightPanelFocusRequester = when {
+        onLimitTab -> limitFocusRequester
+        avatarCatalog.isNotEmpty() -> avatarFocusRequester
+        else -> null
+    }
 
     LaunchedEffect(Unit) {
         repeat(2) { withFrameNanos { } }
-        runCatching { nameFocusRequester.requestFocus() }
+        runCatching { (if (draft.startOnCreate) createFocusRequester else nameFocusRequester).requestFocus() }
+        draft.startOnCreate = false
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(editorScrim())
-            .onPreviewKeyEvent { event ->
-                val native = event.nativeKeyEvent
-                if (native.action == AndroidKeyEvent.ACTION_UP &&
-                    native.keyCode == AndroidKeyEvent.KEYCODE_BACK
-                ) {
-                    onDismiss()
-                    true
-                } else {
-                    false
-                }
-            }
+            .closeOnBack(onDismiss)
+            .onFocusChanged { pageFocused[0] = it.hasFocus }
             .pointerInput(Unit) {
                 detectTapGestures { onDismiss() }
             },
         contentAlignment = Alignment.Center
     ) {
+        val low = maxHeight < ProfileSelectionSpacing.EditorLowScreen
         Column(
             modifier = Modifier
+                .padding(vertical = NuvioTheme.spacing.md)
                 .fillMaxWidth(0.92f)
                 .widthIn(max = ProfileSelectionSpacing.EditorPanelMaxWidth)
                 .clip(RoundedCornerShape(20.dp))
@@ -1864,16 +1931,10 @@ internal fun CreateProfileOverlay(
                         text = if (isCreating) stringResource(R.string.profile_creating)
                                else stringResource(R.string.profile_create_btn),
                         isPrimary = true,
-                        enabled = profileName.isNotBlank() && !isCreating,
+                        modifier = Modifier.focusRequester(createFocusRequester),
+                        enabled = draft.name.isNotBlank() && !isCreating,
                         onClick = {
-                            onCreateProfile(
-                                profileName,
-                                selectedColorHex,
-                                selectedAvatarId,
-                                selectedCopySourceId,
-                                copyProviderCredentials,
-                                copyProviderCredentials && copyServerSignIns
-                            )
+                            onCreateProfile(draft.asked())
                         }
                     )
                 }
@@ -1883,6 +1944,7 @@ internal fun CreateProfileOverlay(
 
             Row(
                 modifier = Modifier
+                    .weight(1f, fill = false)
                     .fillMaxWidth()
                     .heightIn(min = 360.dp),
                 verticalAlignment = Alignment.Top
@@ -1892,42 +1954,57 @@ internal fun CreateProfileOverlay(
                         .width(ProfileSelectionSpacing.EditorPreviewWidth)
                         .padding(
                             start = NuvioTheme.spacing.xl,
-                            top = NuvioTheme.spacing.md,
+                            top = if (low) NuvioTheme.spacing.none else NuvioTheme.spacing.md,
                             end = NuvioTheme.spacing.xl,
-                            bottom = NuvioTheme.spacing.md
+                            bottom = if (low) NuvioTheme.spacing.none else NuvioTheme.spacing.md
                         ),
                     verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     ProfileAvatarCircle(
-                        name = profileName.ifEmpty { "?" },
-                        colorHex = selectedColorHex,
+                        name = draft.name.ifEmpty { "?" },
+                        colorHex = draft.colorHex,
                         size = ProfileSelectionSpacing.EditorPreviewAvatarSize,
                         avatarImageUrl = selectedAvatar?.imageUrl
                     )
 
-                    Text(
-                        text = profileName.ifBlank { stringResource(R.string.profile_name_placeholder) },
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            textDirection = profileName.contentTextDirection()
-                        ),
-                        color = if (profileName.isBlank()) NuvioTheme.colors.TextSecondary else NuvioTheme.colors.TextPrimary,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
+                    ) {
+                        Text(
+                            text = draft.name.ifBlank { stringResource(R.string.profile_name_placeholder) },
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                textDirection = draft.name.contentTextDirection()
+                            ),
+                            color = if (draft.name.isBlank()) NuvioTheme.colors.TextSecondary else NuvioTheme.colors.TextPrimary,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        draft.ratingLimit?.let { limit ->
+                            Text(
+                                text = limit.label,
+                                color = NuvioTheme.colors.TextSecondary,
+                                fontSize = smallText(13.sp),
+                                fontWeight = FontWeight.Medium,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
 
                     ProfileNameField(
-                        value = profileName,
-                        onValueChange = { if (it.length <= 20) profileName = it },
+                        value = draft.name,
+                        onValueChange = { if (it.length <= 20) draft.name = it },
                         focusRequester = nameFocusRequester,
-                        rightFocusRequester = avatarFocusRequester.takeIf { avatarCatalog.isNotEmpty() },
+                        rightFocusRequester = rightPanelFocusRequester,
+                        pageHasFocus = { pageFocused[0] },
                         onFocused = { leftPanelFocusRequester = nameFocusRequester }
                     )
 
-                    val selectedCopySource = profiles.firstOrNull { it.id == selectedCopySourceId }
+                    val selectedCopySource = profiles.firstOrNull { it.id == draft.copyFromProfileId }
                     OverlayButton(
                         text = if (selectedCopySource == null) {
                             stringResource(R.string.profile_copy_settings_create_fresh)
@@ -1942,12 +2019,13 @@ internal fun CreateProfileOverlay(
                             .fillMaxWidth()
                             .focusRequester(settingsFocusRequester)
                             .focusProperties {
-                                if (avatarCatalog.isNotEmpty()) end = avatarFocusRequester
+                                if (rightPanelFocusRequester != null) end = rightPanelFocusRequester
                             }
                             .onFocusChanged {
                                 if (it.isFocused) leftPanelFocusRequester = settingsFocusRequester
                             },
                         enabled = !isCreating,
+                        wraps = true,
                         onClick = { showSettingsSourceDialog = true }
                     )
 
@@ -1961,88 +2039,109 @@ internal fun CreateProfileOverlay(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
                 ) {
-                    Text(
-                        text = stringResource(R.string.profile_choose_avatar),
-                        modifier = Modifier.fillMaxWidth(),
-                        color = NuvioTheme.colors.TextSecondary,
-                        fontSize = smallText(13.sp),
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Text(
-                        text = stringResource(R.string.profile_custom_avatar_web_panel_note),
-                        modifier = Modifier.fillMaxWidth(),
-                        color = NuvioTheme.colors.TextTertiary,
-                        fontSize = smallText(12.sp),
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center
-                    )
-
-                    if (avatarCatalog.isNotEmpty()) {
-                        AvatarPickerGrid(
-                            avatars = avatarCatalog,
-                            selectedAvatarId = selectedAvatarId,
-                            onAvatarSelected = { avatar ->
-                                if (selectedAvatarId == avatar.id) {
-                                    selectedAvatarId = null
-                                    selectedColorHex = "#1E88E5"
-                                } else {
-                                    selectedAvatarId = avatar.id
-                                    avatar.bgColor?.let { selectedColorHex = it }
-                                }
-                            },
-                            onAvatarFocused = { avatar ->
-                                focusedAvatarName = avatar?.displayName
-                            },
-                            entryFocusRequester = avatarFocusRequester,
-                            leftFocusRequester = if (isCreating) nameFocusRequester else leftPanelFocusRequester,
-                            modifier = Modifier.heightIn(max = 320.dp)
-                        )
-
-                        Text(
-                            text = focusedAvatarName ?: stringResource(R.string.profile_avatar_focus_hint),
-                            modifier = Modifier.fillMaxWidth(),
-                            color = if (focusedAvatarName != null) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextTertiary,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center
+                    if (ratingLimitOwner != null) {
+                        ProfileEditorTabs(
+                            selectedTab = draft.tab,
+                            showBackgroundTab = false,
+                            onTabSelected = { draft.tab = it },
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                            showRatingLimitTab = true
                         )
                     } else {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(160.dp)
-                                .clip(RoundedCornerShape(18.dp))
-                                .arcInset(RoundedCornerShape(18.dp), NuvioTheme.colors.BackgroundCard)
-                                .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, RoundedCornerShape(18.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.profile_choose_avatar),
-                                color = NuvioTheme.colors.TextTertiary,
-                                fontSize = smallText(15.sp)
+                        Text(
+                            text = stringResource(R.string.profile_choose_avatar),
+                            modifier = Modifier.fillMaxWidth(),
+                            color = NuvioTheme.colors.TextSecondary,
+                            fontSize = smallText(13.sp),
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
+                    if (onLimitTab) {
+                        ScrollingRatingLimitPicker(
+                            selected = draft.ratingLimit,
+                            ownerName = ratingLimitOwner.orEmpty(),
+                            onSelected = { if (!isCreating) draft.ratingLimit = it },
+                            entryFocusRequester = limitFocusRequester,
+                            leftFocusRequester = if (isCreating) nameFocusRequester else leftPanelFocusRequester,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.profile_custom_avatar_web_panel_note),
+                            modifier = Modifier.fillMaxWidth(),
+                            color = NuvioTheme.colors.TextTertiary,
+                            fontSize = smallText(12.sp),
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center
+                        )
+
+                        if (avatarCatalog.isNotEmpty()) {
+                            AvatarPickerGrid(
+                                avatars = avatarCatalog,
+                                selectedAvatarId = draft.avatarId,
+                                onAvatarSelected = { avatar ->
+                                    if (draft.avatarId == avatar.id) {
+                                        draft.avatarId = null
+                                        draft.colorHex = NEW_PROFILE_COLOR
+                                    } else {
+                                        draft.avatarId = avatar.id
+                                        avatar.bgColor?.let { draft.colorHex = it }
+                                    }
+                                },
+                                onAvatarFocused = { avatar ->
+                                    focusedAvatarName = avatar?.displayName
+                                },
+                                entryFocusRequester = avatarFocusRequester,
+                                leftFocusRequester = if (isCreating) nameFocusRequester else leftPanelFocusRequester,
+                                modifier = Modifier.weight(1f, fill = false).heightIn(max = 320.dp)
                             )
+
+                            Text(
+                                text = focusedAvatarName ?: stringResource(R.string.profile_avatar_focus_hint),
+                                modifier = Modifier.fillMaxWidth(),
+                                color = if (focusedAvatarName != null) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextTertiary,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(160.dp)
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .arcInset(RoundedCornerShape(18.dp), NuvioTheme.colors.BackgroundCard)
+                                    .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, RoundedCornerShape(18.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.profile_choose_avatar),
+                                    color = NuvioTheme.colors.TextTertiary,
+                                    fontSize = smallText(15.sp)
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
+            if (!low) Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
         }
     }
 
     if (showSettingsSourceDialog) {
         ProfileSettingsSourceDialog(
             profiles = profiles,
-            selectedSourceProfileId = selectedCopySourceId,
-            copyProviderCredentials = copyProviderCredentials,
-            copyServerSignIns = copyServerSignIns,
+            selectedSourceProfileId = draft.copyFromProfileId,
+            copyProviderCredentials = draft.copyProviderCredentials,
+            copyServerSignIns = draft.copyServerSignIns,
             onDismiss = { showSettingsSourceDialog = false },
             onConfirm = { sourceProfileId, shouldCopyProviderCredentials, shouldCopyServerSignIns ->
-                selectedCopySourceId = sourceProfileId
-                copyProviderCredentials = shouldCopyProviderCredentials
-                copyServerSignIns = shouldCopyServerSignIns
+                draft.copyFromProfileId = sourceProfileId
+                draft.copyProviderCredentials = shouldCopyProviderCredentials
+                draft.copyServerSignIns = shouldCopyServerSignIns
                 showSettingsSourceDialog = false
             }
         )
@@ -2162,7 +2261,14 @@ internal fun EditProfileOverlay(
     val nameFocusRequester = remember { FocusRequester() }
     val cancelFocusRequester = remember { FocusRequester() }
     val avatarFocusRequester = remember { FocusRequester() }
+    val limitFocusRequester = remember { FocusRequester() }
+    val rightPanelFocusRequester = when (selectedEditorTab) {
+        ProfileEditorTab.Avatar -> avatarFocusRequester.takeIf { avatarCatalog.isNotEmpty() }
+        ProfileEditorTab.RatingLimit -> limitFocusRequester
+        ProfileEditorTab.Background -> null
+    }
     var leftPanelFocusRequester by remember { mutableStateOf(nameFocusRequester) }
+    val pageFocused = remember { booleanArrayOf(false) }
 
     LaunchedEffect(Unit) {
         repeat(2) { withFrameNanos { } }
@@ -2173,28 +2279,21 @@ internal fun EditProfileOverlay(
         if (!hasProfileBackgroundAccess) selectedEditorTab = ProfileEditorTab.Avatar
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(editorScrim())
-            .onPreviewKeyEvent { event ->
-                val native = event.nativeKeyEvent
-                if (native.action == AndroidKeyEvent.ACTION_UP &&
-                    native.keyCode == AndroidKeyEvent.KEYCODE_BACK
-                ) {
-                    onDismiss()
-                    true
-                } else {
-                    false
-                }
-            }
+            .closeOnBack(onDismiss)
+            .onFocusChanged { pageFocused[0] = it.hasFocus }
             .pointerInput(Unit) {
                 detectTapGestures { onDismiss() }
             },
         contentAlignment = Alignment.Center
     ) {
+        val low = maxHeight < ProfileSelectionSpacing.EditorLowScreen
         Column(
             modifier = Modifier
+                .padding(vertical = NuvioTheme.spacing.md)
                 .fillMaxWidth(0.92f)
                 .widthIn(max = ProfileSelectionSpacing.EditorPanelMaxWidth)
                 .clip(RoundedCornerShape(20.dp))
@@ -2253,6 +2352,7 @@ internal fun EditProfileOverlay(
 
             Row(
                 modifier = Modifier
+                    .weight(1f, fill = false)
                     .fillMaxWidth()
                     .heightIn(min = 360.dp),
                 verticalAlignment = Alignment.Top
@@ -2260,8 +2360,13 @@ internal fun EditProfileOverlay(
                 Column(
                     modifier = Modifier
                         .width(ProfileSelectionSpacing.EditorPreviewWidth)
-                        .padding(start = NuvioTheme.spacing.xl, top = NuvioTheme.spacing.xl + ProfileSelectionSpacing.EditorPreviewTopOffset, end = NuvioTheme.spacing.xl, bottom = NuvioTheme.spacing.xl),
-                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                        .padding(
+                            start = NuvioTheme.spacing.xl,
+                            top = if (low) NuvioTheme.spacing.none else NuvioTheme.spacing.xl + ProfileSelectionSpacing.EditorPreviewTopOffset,
+                            end = NuvioTheme.spacing.xl,
+                            bottom = if (low) NuvioTheme.spacing.none else NuvioTheme.spacing.xl
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(if (low) NuvioTheme.spacing.md else 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     ProfileAvatarCircle(
@@ -2297,9 +2402,8 @@ internal fun EditProfileOverlay(
                         value = profileName,
                         onValueChange = { if (it.length <= 20) profileName = it },
                         focusRequester = nameFocusRequester,
-                        rightFocusRequester = avatarFocusRequester.takeIf {
-                            selectedEditorTab == ProfileEditorTab.Avatar && avatarCatalog.isNotEmpty()
-                        },
+                        rightFocusRequester = rightPanelFocusRequester,
+                        pageHasFocus = { pageFocused[0] },
                         onFocused = { leftPanelFocusRequester = nameFocusRequester }
                     )
 
@@ -2310,9 +2414,7 @@ internal fun EditProfileOverlay(
                             .fillMaxWidth()
                             .focusRequester(cancelFocusRequester)
                             .focusProperties {
-                                if (selectedEditorTab == ProfileEditorTab.Avatar && avatarCatalog.isNotEmpty()) {
-                                    end = avatarFocusRequester
-                                }
+                                if (rightPanelFocusRequester != null) end = rightPanelFocusRequester
                             }
                             .onFocusChanged {
                                 if (it.isFocused) leftPanelFocusRequester = cancelFocusRequester
@@ -2375,7 +2477,7 @@ internal fun EditProfileOverlay(
                                     },
                                     entryFocusRequester = avatarFocusRequester,
                                     leftFocusRequester = leftPanelFocusRequester,
-                                    modifier = Modifier.heightIn(max = 280.dp)
+                                    modifier = Modifier.weight(1f, fill = false).heightIn(max = 280.dp)
                                 )
 
                                 Text(
@@ -2466,17 +2568,20 @@ internal fun EditProfileOverlay(
                         }
 
                         ProfileEditorTab.RatingLimit -> {
-                            com.nuvio.tv.ui.components.RatingLimitPicker(
+                            ScrollingRatingLimitPicker(
                                 selected = selectedRatingLimit,
                                 ownerName = ratingLimitOwner.orEmpty(),
-                                onSelected = { selectedRatingLimit = it }
+                                onSelected = { selectedRatingLimit = it },
+                                entryFocusRequester = limitFocusRequester,
+                                leftFocusRequester = leftPanelFocusRequester,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
+            if (!low) Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
         }
     }
 }
@@ -2488,7 +2593,8 @@ internal fun ProfilePinOverlay(
     errorMessage: String?,
     onClearError: () -> Unit,
     onDismiss: () -> Unit,
-    onSubmit: (String) -> Unit
+    onSubmit: (String) -> Unit,
+    workingText: String? = null
 ) {
     val keyboardState = rememberKeyboardVisibilityState()
     val focusRequester = remember(state) { FocusRequester() }
@@ -2655,6 +2761,7 @@ internal fun ProfilePinOverlay(
         }
         val supportText = when {
             !resolvedErrorMessage.isNullOrEmpty() -> resolvedErrorMessage
+            isWorking && workingText != null -> workingText
             isWorking && isSingleEntryMode -> stringResource(R.string.profile_pin_verifying)
             isWorking -> stringResource(R.string.action_saving)
             state is ProfilePinOverlayState.Ask -> state.support
@@ -2664,7 +2771,7 @@ internal fun ProfilePinOverlay(
                 state.warning ?: stringResource(R.string.profile_pin_overlay_remove_verify_support)
             state is ProfilePinOverlayState.VerifyCurrentForDelete -> stringResource(R.string.profile_pin_overlay_delete_verify_support)
             entryStage == ProfilePinEntryStage.Confirm -> stringResource(R.string.profile_pin_overlay_confirm_support)
-            else -> stringResource(R.string.profile_pin_overlay_set_support)
+            else -> (state as? ProfilePinOverlayState.Set)?.support ?: stringResource(R.string.profile_pin_overlay_set_support)
         }
         val supportTextColor = if (isErrorState) {
             NuvioTheme.colors.Error
@@ -2897,12 +3004,30 @@ private fun editorScrim(): Color = com.nuvio.tv.ui.v2.components.arcScrim(0.85f)
 
 private const val EDITOR_SCRIM = .5f
 
-/** The editor's panel in the look; Nuvio Original's Standard Look keeps its hairline. */
+/** The editor's panel in the look, with the look's own edge. */
 @Composable
-private fun Modifier.editorPanel(): Modifier {
-    val shape = RoundedCornerShape(20.dp)
-    val panel = arcSurface(SurfaceKind.POPUP, shape, NuvioTheme.colors.BackgroundElevated)
-    return if (arcLook() == ArcLook.STANDARD) panel.border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, shape) else panel
+private fun Modifier.editorPanel(): Modifier =
+    arcSurface(SurfaceKind.POPUP, RoundedCornerShape(20.dp), NuvioTheme.colors.BackgroundElevated)
+
+/**
+ * Closes the page when Back is let go, if it was pressed here as well: the press that left the PIN page before it
+ * ends on this one.
+ */
+@Composable
+private fun Modifier.closeOnBack(onDismiss: () -> Unit): Modifier {
+    val pressedHere = remember { booleanArrayOf(false) }
+    return onPreviewKeyEvent { event ->
+        val native = event.nativeKeyEvent
+        if (native.keyCode != AndroidKeyEvent.KEYCODE_BACK) return@onPreviewKeyEvent false
+        if (native.action == AndroidKeyEvent.ACTION_DOWN) {
+            if (native.repeatCount == 0) pressedHere[0] = true
+            false
+        } else {
+            if (pressedHere[0]) onDismiss()
+            pressedHere[0] = false
+            true
+        }
+    }
 }
 
 @Composable
@@ -2916,17 +3041,46 @@ private fun EditorSectionDivider() {
     )
 }
 
+/** A press counts only where it also began: the OK that closed the keyboard may be let go on the page. */
+internal class WholePress {
+    private var began = false
+
+    fun forget() { began = false }
+
+    /** True for the key going up after its own first key down. */
+    fun endsWith(action: Int, repeatCount: Int): Boolean {
+        if (action == AndroidKeyEvent.ACTION_DOWN) {
+            if (repeatCount == 0) began = true
+            return false
+        }
+        val whole = action == AndroidKeyEvent.ACTION_UP && began
+        began = false
+        return whole
+    }
+}
+
+/**
+ * Closing the keyboard can take the focus off the page altogether. The field's frame takes it then, without opening the
+ * keyboard again; OK does that.
+ */
 @Composable
 private fun ProfileNameField(
     value: String,
     onValueChange: (String) -> Unit,
     focusRequester: FocusRequester,
+    pageHasFocus: () -> Boolean,
     rightFocusRequester: FocusRequester? = null,
     onFocused: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val isV2 = LocalV2Appearance.current != null
-    var isFocused by remember { mutableStateOf(false) }
+    var isTyping by remember { mutableStateOf(false) }
+    val frameFocusRequester = remember { FocusRequester() }
+    var frameTakesFocus by remember { mutableStateOf(false) }
+    var frameFocused by remember { mutableStateOf(false) }
+    var timesLeft by remember { mutableIntStateOf(0) }
+    val framePress = remember { WholePress() }
+    val isFocused = isTyping || frameFocused
     val focusManager = LocalFocusManager.current
     val isRtl = isRtlLayout()
     val moveToAvatarsKey = if (isRtl) AndroidKeyEvent.KEYCODE_DPAD_LEFT else AndroidKeyEvent.KEYCODE_DPAD_RIGHT
@@ -2936,9 +3090,34 @@ private fun ProfileNameField(
         else NuvioTheme.colors.TextTertiary
     val paleCursor = isFocused && arcLook() == ArcLook.PURE_BLACK
 
+    LaunchedEffect(timesLeft) {
+        if (timesLeft == 0) return@LaunchedEffect
+        repeat(2) { withFrameNanos { } }
+        if (pageHasFocus()) return@LaunchedEffect
+        frameTakesFocus = true
+        if (!runCatching { frameFocusRequester.requestFocus() }.getOrDefault(false)) frameTakesFocus = false
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .focusRequester(frameFocusRequester)
+            .focusProperties {
+                canFocus = frameTakesFocus
+                if (rightFocusRequester != null) end = rightFocusRequester
+            }
+            .onFocusChanged {
+                frameFocused = it.isFocused
+                framePress.forget()
+                if (!it.isFocused) frameTakesFocus = false
+            }
+            .onPreviewKeyEvent { event ->
+                val native = event.nativeKeyEvent
+                if (!frameFocused || !isProfileSelectKey(native.keyCode)) return@onPreviewKeyEvent false
+                if (framePress.endsWith(native.action, native.repeatCount)) focusRequester.requestFocus()
+                true
+            }
+            .focusable()
             .arcControlSurface(
                 focused = isFocused,
                 shape = shape,
@@ -2983,7 +3162,8 @@ private fun ProfileNameField(
                     if (rightFocusRequester != null) end = rightFocusRequester
                 }
                 .onFocusChanged {
-                    isFocused = it.isFocused
+                    if (isTyping && !it.isFocused) timesLeft++
+                    isTyping = it.isFocused
                     if (it.isFocused) onFocused()
                 },
             textStyle = MaterialTheme.typography.bodyLarge.copy(
@@ -3008,6 +3188,7 @@ private fun OverlayButton(
     isPrimary: Boolean,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    wraps: Boolean = false,
     onClick: () -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
@@ -3064,7 +3245,7 @@ private fun OverlayButton(
                 onClick = onClick
             )
             .semantics { role = Role.Button }
-            .padding(horizontal = 28.dp, vertical = NuvioTheme.spacing.md),
+            .padding(horizontal = if (wraps) NuvioTheme.spacing.md else 28.dp, vertical = if (wraps) NuvioTheme.spacing.sm else NuvioTheme.spacing.md),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -3072,7 +3253,7 @@ private fun OverlayButton(
             color = textColor,
             fontSize = smallText(15.sp),
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
+            maxLines = if (wraps) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )

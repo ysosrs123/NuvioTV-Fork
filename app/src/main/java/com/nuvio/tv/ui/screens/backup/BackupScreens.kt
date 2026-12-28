@@ -242,7 +242,7 @@ internal fun BackupFlow(state: BackupUiState, viewModel: BackupViewModel) {
             }
             LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
         }
-        is BackupDialog.Restore -> RestoreDialog(dialog.document, viewModel)
+        is BackupDialog.Restore -> RestoreDialog(dialog.document, dialog.limitsStay, viewModel)
         BackupDialog.WhereFrom -> NuvioDialog(
             onDismiss = viewModel::dismissDialog,
             title = stringResource(R.string.backup_signin_button),
@@ -304,7 +304,7 @@ private fun SummaryRow(title: String, subtitle: String, subtitleLines: Int = 2) 
 }
 
 @Composable
-private fun RestoreDialog(document: BackupDocument, viewModel: BackupViewModel) {
+private fun RestoreDialog(document: BackupDocument, limitsStay: Boolean, viewModel: BackupViewModel) {
     val context = LocalContext.current
     val header = document.header
     val available = buildList {
@@ -355,7 +355,9 @@ private fun RestoreDialog(document: BackupDocument, viewModel: BackupViewModel) 
             available.forEachIndexed { index, part ->
                 if (part == BackupPart.DEVICE) sectionRows()
                 val subtitle = when (part) {
-                    BackupPart.PROFILES -> stringResource(R.string.backup_part_profiles_sub)
+                    BackupPart.PROFILES -> stringResource(
+                        if (limitsStay) R.string.backup_part_profiles_limits else R.string.backup_part_profiles_sub
+                    )
                     BackupPart.SETTINGS -> stringResource(R.string.backup_part_settings_sub)
                     BackupPart.SECRETS -> stringResource(R.string.backup_part_secrets_needs_pin)
                     BackupPart.HISTORY -> stringResource(

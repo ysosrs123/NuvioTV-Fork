@@ -122,6 +122,13 @@ class BackupStores @Inject constructor(
 
     val signedInUserId: String? get() = if (authManager.isAuthenticated) authManager.currentUserId else null
 
+    /** Whether a rating limit on this box is stricter than the one in [profiles], a backup's profiles part. */
+    fun keepsStricterLimit(profiles: List<BackupEntry>): Boolean = BackupRatingLimits.staysStricter(
+        current = context.getSharedPreferences(BackupRatingLimits.STORE, Context.MODE_PRIVATE).all,
+        saved = profiles.firstOrNull { it.kind == BackupStoreKind.PREFS && it.store == BackupRatingLimits.STORE }?.values.orEmpty(),
+        profileIds = profileManager.profiles.value.mapTo(HashSet()) { it.id }
+    )
+
     fun currentBoxId(): String? =
         BackupBox.idOf(runCatching { Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) }.getOrNull())
 

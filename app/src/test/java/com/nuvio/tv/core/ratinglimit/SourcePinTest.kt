@@ -186,6 +186,21 @@ class SourcePinTest {
     }
 
     @Test
+    fun `only the right PIN goes on, a wrong one says so`() = runTest(clock) {
+        coEvery { sync.verifyProfilePin(1, "1111") } returns answer(false)
+        coEvery { sync.verifyProfilePin(1, "2222") } returns answer(true)
+        val pages = SourcePinViewModel(mockk(relaxed = true) { every { getString(any()) } returns "wrong" }, gate(RatingLimit.PG, clock))
+        var went = 0
+        pages.submit(SourcePin.Ask(main, "Robin"), "1111", remember = false) { went++ }
+        runCurrent()
+        assertEquals(0, went)
+        assertEquals("wrong", pages.error.value)
+        pages.submit(SourcePin.Ask(main, "Robin"), "2222", remember = false) { went++ }
+        runCurrent()
+        assertEquals(1, went)
+    }
+
+    @Test
     fun `a profile without a limit starts open`() = runBlocking {
         assertEquals(SourcePin.Open, gate(null).startValue())
         assertFalse(gate(null).asks())

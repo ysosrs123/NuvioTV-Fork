@@ -182,12 +182,14 @@ class ProfileManager internal constructor(
         profileDataStore.setStartupSplashEnabled(enabled)
     }
 
+    /** With a [ratingLimit] the profile only comes into being once the limit is saved. Null when it was not made. */
     suspend fun createProfile(
         name: String,
         avatarColorHex: String,
         usesPrimaryAddons: Boolean = false,
         usesPrimaryPlugins: Boolean = false,
-        avatarId: String? = null
+        avatarId: String? = null,
+        ratingLimit: com.nuvio.tv.core.ratinglimit.RatingLimit? = null
     ): UserProfile? = snapshotStorage.lifecycleMutex.withLock {
         val current = profileDataStore.profilesList.first()
         if (current.size >= MAX_PROFILES) return@withLock null
@@ -205,13 +207,31 @@ class ProfileManager internal constructor(
         )
         // Once creation starts changing stores, complete the metadata/file-owner commit.
         withContext(NonCancellable) {
+            // A restored backup may have left a limit for a profile that is gone.
+            forgetLimit(nextId)
+            if (ratingLimit != null && !saveNewLimit(nextId, ratingLimit)) return@withContext null
             factory.markProfileCreated(nextId)
-            profileDataStore.upsertProfile(profile)
+            try {
+                profileDataStore.upsertProfile(profile)
+            } catch (error: Throwable) {
+                if (ratingLimit != null) forgetLimit(nextId)
+                throw error
+            }
             _localListChanges.update { it + 1 }
             snapshotStorage.activateProfile(nextId)
             profiles.first { entries -> entries.any { it.id == nextId } }
             profile
         }
+    }
+
+    private suspend fun forgetLimit(id: Int) = withContext(dispatcher) {
+        runCatching { com.nuvio.tv.core.ratinglimit.ratingLimitGate(context).forgetProfile(id) }
+    }
+
+    private suspend fun saveNewLimit(id: Int, limit: com.nuvio.tv.core.ratinglimit.RatingLimit): Boolean = withContext(dispatcher) {
+        runCatching { com.nuvio.tv.core.ratinglimit.ratingLimitGate(context).saveForNewProfile(id, limit) }
+            .onFailure { android.util.Log.w("ProfileManager", "Rating limit of a new profile not saved", it) }
+            .getOrDefault(false)
     }
 
     suspend fun deleteProfile(id: Int): Boolean = snapshotStorage.lifecycleMutex.withLock {
@@ -259,6 +279,7 @@ class ProfileManager internal constructor(
                     return@withContext false
                 }
                 (previousIds - remoteIds).forEach { id -> removeLocalProfileData(id) }
+                runCatching { com.nuvio.tv.core.ratinglimit.ratingLimitGate(context).forgetOthers(remoteIds) }
                 true
             }
         }

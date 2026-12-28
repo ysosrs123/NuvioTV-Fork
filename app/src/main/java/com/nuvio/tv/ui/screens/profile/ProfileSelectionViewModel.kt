@@ -284,6 +284,7 @@ class ProfileSelectionViewModel @Inject constructor(
         copyFromProfileId: Int? = null,
         copyProviderCredentials: Boolean = false,
         copyServerSignIns: Boolean = false,
+        ratingLimit: com.nuvio.tv.core.ratinglimit.RatingLimit? = null,
         onComplete: (CreateProfileResult) -> Unit = {}
     ) {
         if (_isCreating.value) return
@@ -294,13 +295,22 @@ class ProfileSelectionViewModel @Inject constructor(
                 val profile = profileManager.createProfile(
                     name = name,
                     avatarColorHex = avatarColorHex,
-                    avatarId = if (local != null) null else avatarId
+                    avatarId = if (local != null) null else avatarId,
+                    ratingLimit = ratingLimit
                 )
                 if (profile != null) {
-                    localAvatars.set(profile.id, local)
-                    profileSyncService.pushToRemote()
-                    val copyResult = copyFromProfileId?.let { sourceProfileId ->
-                        copySetup(sourceProfileId, profile.id, copyProviderCredentials, copyServerSignIns)
+                    // The profile is there from here on, so nothing below may answer that it could not be made.
+                    val copyResult = try {
+                        localAvatars.set(profile.id, local)
+                        profileSyncService.pushToRemote()
+                        copyFromProfileId?.let { sourceProfileId ->
+                            copySetup(sourceProfileId, profile.id, copyProviderCredentials, copyServerSignIns)
+                        }
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        Log.e("ProfileSelectionVM", "Failed to finish the new profile", error.forLog())
+                        copyFromProfileId?.let { Result.failure<Unit>(error) }
                     }
                     refreshProfilePinStates()
                     CreateProfileResult.Created(profile, copyResult)

@@ -107,6 +107,17 @@ class ProfileSnapshotLifecycleTest {
         assertFalse(File(f.dir,"plugin_code_p2").exists())
         verify(exactly=1) { f.credentials.removeProfile(2) };coVerify(exactly=1) { f.factory.clearProfile(2) };coVerify(exactly=1) { f.data.deleteProfile(2) }
     }
+    @Test fun `a new profile starts without a limit left on its number`() = actual { f ->
+        val limits=mockk<com.nuvio.tv.core.ratinglimit.RatingLimitGate>(relaxed=true)
+        mockkStatic("com.nuvio.tv.core.ratinglimit.RatingLimitKt")
+        try {
+            every { com.nuvio.tv.core.ratinglimit.ratingLimitGate(any()) } returns limits
+            f.entries.value=listOf(profile(1),profile(3))
+            assertEquals(2,f.manager.createProfile("new","#ffffff")!!.id)
+            coVerifyOrder { limits.forgetProfile(2);f.data.upsertProfile(match { it.id==2 }) }
+            verify(exactly=0) { limits.forgetProfile(3) }
+        } finally { unmockkStatic("com.nuvio.tv.core.ratinglimit.RatingLimitKt") }
+    }
     @Test fun `two admitted creates reserve different numeric IDs`() = actual { f ->
         val entered=CompletableDeferred<Unit>();val release=CompletableDeferred<Unit>()
         coEvery { f.data.upsertProfile(any()) } coAnswers {

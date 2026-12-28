@@ -100,6 +100,9 @@ class BackupManager @Inject constructor(
 
     fun read(id: String): BackupDocument? = files.read(id)?.let { runCatching { BackupFormat.decode(it) }.getOrNull() }
 
+    suspend fun keepsStricterLimit(document: BackupDocument): Boolean =
+        withContext(Dispatchers.IO) { stores.keepsStricterLimit(document.entries[BackupPart.PROFILES].orEmpty()) }
+
     /** Takes a file sent from a phone. Returns false when it is not an Arc backup. */
     fun receive(text: String): Boolean {
         val document = runCatching { BackupFormat.decode(text) }.getOrNull()

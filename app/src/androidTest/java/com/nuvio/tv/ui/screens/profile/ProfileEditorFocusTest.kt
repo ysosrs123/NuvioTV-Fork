@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
@@ -70,11 +71,13 @@ class ProfileEditorFocusTest {
                     )
                     if (showEditor) {
                         CreateProfileOverlay(
+                            draft = remember { CreateProfileDraft() },
+                            ratingLimitOwner = null,
                             profiles = listOf(profile),
                             avatarCatalog = avatars,
                             isCreating = false,
                             onDismiss = { showEditor = false },
-                            onCreateProfile = { _, _, _, _, _ -> }
+                            onCreateProfile = {}
                         )
                     }
                 }
@@ -211,11 +214,13 @@ class ProfileEditorFocusTest {
         composeRule.setContent {
             NuvioTheme {
                 CreateProfileOverlay(
+                    draft = remember { CreateProfileDraft() },
+                    ratingLimitOwner = null,
                     profiles = listOf(profile),
                     avatarCatalog = catalog,
                     isCreating = false,
                     onDismiss = {},
-                    onCreateProfile = { _, _, _, _, _ -> }
+                    onCreateProfile = {}
                 )
             }
         }
