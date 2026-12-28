@@ -235,6 +235,7 @@ data class PlayerUiState(
     val error: String? = null,
     val errorCard: PlayerErrorCard? = null,
     val errorCardBeforeSources: PlayerErrorCard? = null,
+    val certificateQuestion: CertificateQuestion? = null,
     val canPlayWithoutAudio: Boolean = false,
     val showSwitchToMpvErrorAction: Boolean = false,
     val playbackIssueReportStatus: PlaybackIssueReportStatus = PlaybackIssueReportStatus.Idle,
@@ -322,7 +323,9 @@ data class PlayerUiState(
     val aiSubtitles: AiSubtitleUi = AiSubtitleUi(),
     val speechSubtitles: SpeechSubtitlesUi = SpeechSubtitlesUi(),
     /** The pending seek waits for OK while the film may play on, so its thumbnail shows meanwhile. */
-    val seekWaitsForOk: Boolean = false
+    val seekWaitsForOk: Boolean = false,
+    /** Like [errorCardBeforeSources], for an error without a card. */
+    val errorBeforeSources: String? = null
 ) {
     /** Subtitle style to render with, after applying the HDR override for the current video. */
     val effectiveSubtitleStyle: SubtitleStyleSettings
@@ -345,6 +348,9 @@ internal fun PlayerUiState.clearFrameRateDetection(): PlayerUiState = copy(
     detectedFrameRate = 0f,
     detectedFrameRateSource = null
 )
+
+internal val PlayerUiState.subtitlesOn: Boolean
+    get() = selectedSubtitleTrackIndex >= 0 || selectedAddonSubtitle != null
 
 internal val PlayerUiState.showEpisodeAutoPlayLoadingOverlay: Boolean
     get() = isEpisodeAutoPlaySearching && loadingOverlayEnabled
@@ -490,6 +496,7 @@ sealed class PlayerEvent {
     data class OnSourceStreamSelected(val stream: Stream) : PlayerEvent()
     data object OnDismissTransientOverlay : PlayerEvent()
     data object OnRetry : PlayerEvent()
+    data class OnAnswerCertificateQuestion(val question: CertificateQuestion, val playAnyway: Boolean) : PlayerEvent()
     data object OnReportPlaybackIssue : PlayerEvent()
     data class OnSendPlaybackIssue(val choices: PlaybackIssueViewerChoices) : PlayerEvent()
     data object OnCloseReportPanel : PlayerEvent()

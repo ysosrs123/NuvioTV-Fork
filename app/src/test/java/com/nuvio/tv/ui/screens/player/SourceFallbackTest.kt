@@ -104,11 +104,27 @@ class SourceFallbackTest {
         assertEquals(low, next(streams, settings = ranked, triedKeys = setOf(high.sourceFallbackKey())))
     }
 
+    @Test
+    fun aFileOfAnotherTitleIsNotTheNextSource() {
+        fun named(file: String) = stream(name = "1080p", url = "https://example.com/$file").copy(description = file)
+        val right = named("Super.Why.S01E01.1080p.WEB-DL.x264-GRP.mkv")
+        val wrong = named("Key.and.Peele.S01E01.1080p.BluRay.x264-GRP.mkv")
+        val other = named("Super.Why.S01E01.720p.WEB-DL.x264-GRP.mkv")
+        val titles = com.nuvio.tv.core.streamrules.TitleNames(setOf("Super Why!"), originalKnown = true, othersKnown = false)
+        val rules = com.nuvio.tv.core.streamrules.StreamRules(titles = titles)
+        val tried = setOf(right.sourceFallbackKey())
+
+        assertEquals(other, next(listOf(right, wrong, other), triedKeys = tried, rules = rules))
+        assertNull(next(listOf(right, wrong), triedKeys = tried, rules = rules))
+        assertEquals(wrong, next(listOf(right, wrong), triedKeys = tried))
+    }
+
     private fun next(
         streams: List<Stream>,
         settings: PlayerSettings = this.settings,
         triedKeys: Set<String> = emptySet(),
-        failedInfoHash: String? = null
+        failedInfoHash: String? = null,
+        rules: com.nuvio.tv.core.streamrules.StreamRules? = null
     ) = nextSourceFallbackCandidate(
         streams = streams,
         settings = settings,
@@ -116,7 +132,8 @@ class SourceFallbackTest {
         triedKeys = triedKeys,
         failedAddonName = "Test",
         failedInfoHash = failedInfoHash,
-        runtimeMs = null
+        runtimeMs = null,
+        rules = rules
     )
 
     private companion object {

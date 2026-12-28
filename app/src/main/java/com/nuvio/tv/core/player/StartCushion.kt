@@ -22,12 +22,23 @@ class StartCushion(
     @Volatile
     private var lastGrowthAtMs = 0L
 
+    /** When this stream's start was first held back and when it was let go; 0 when that did not happen. */
+    @Volatile
+    var heldFromMs = 0L
+        private set
+
+    @Volatile
+    var heldToMs = 0L
+        private set
+
     /** Set for each stream before it is prepared. Returns the start threshold in ms, 0 when the cushion is off. */
     fun arm(heavy: Boolean): Int {
         val startMs = minOf(HEAVY_START_MS, maxBufferMs).takeIf { heavy && it > userStartMs } ?: 0
         cushionUs = startMs * 1000L
         pending = startMs > 0
         lastBufferedUs = -1L
+        heldFromMs = 0L
+        heldToMs = 0L
         return startMs
     }
 
@@ -53,7 +64,12 @@ class StartCushion(
         val stalled = now - lastGrowthAtMs >= STALLED_MS
         val full = targetBytes > 0L && allocatedBytes >= targetBytes - FULL_SLACK_BYTES
         val start = bufferedDurationUs >= cushionUs || full || stalled
-        if (start) pending = false
+        if (start) {
+            pending = false
+            if (heldFromMs > 0L) heldToMs = now
+        } else if (heldFromMs == 0L) {
+            heldFromMs = now
+        }
         return start
     }
 

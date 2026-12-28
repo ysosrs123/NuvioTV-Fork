@@ -11,8 +11,9 @@ import androidx.media3.extractor.mp4.BoxParser
 import androidx.media3.extractor.mp4.TrackSampleTable
 import com.nuvio.tv.core.network.NoDelaySocketFactory
 import com.nuvio.tv.core.network.ServerTrust
-import com.nuvio.tv.core.network.withServerTrust
+import com.nuvio.tv.core.network.StreamTrust
 import com.nuvio.tv.core.network.withStreamProxy
+import com.nuvio.tv.core.network.withStreamTrust
 import com.nuvio.tv.ui.screens.player.PlaybackRefusalLog
 import com.nuvio.tv.ui.screens.player.SubtitleSyncCue
 import kotlinx.coroutines.CancellationException
@@ -130,7 +131,7 @@ internal object EmbeddedSubtitleTimelineLoader {
     private val httpClient = OkHttpClient.Builder()
         .dns(IPv4FirstDns())
         .socketFactory(NoDelaySocketFactory)
-        .withServerTrust()
+        .withStreamTrust()
         .withStreamProxy()
         .addNetworkInterceptor(PlaybackRefusalLog())
         .connectTimeout(5, TimeUnit.SECONDS)
@@ -139,7 +140,10 @@ internal object EmbeddedSubtitleTimelineLoader {
         .followRedirects(true)
         .followSslRedirects(true)
         .build()
-        .also { ServerTrust.closeConnectionsOnWithdrawal(it.connectionPool) }
+        .also {
+            ServerTrust.closeConnectionsOnWithdrawal(it.connectionPool)
+            StreamTrust.closeConnectionsOnForget(it.connectionPool)
+        }
 
     /** Heap still free for this app, so a large index is skipped instead of running the box out of memory. */
     internal var freeHeapBytes: () -> Long = {

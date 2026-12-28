@@ -1411,6 +1411,7 @@ object FrameRateUtils {
             .followRedirects(true)
             .followSslRedirects(true)
             .retryOnConnectionFailure(true)
+            .apply { interceptors().add(0, NativeProbeGate.recorder) }
             .build()
     }
 
@@ -2387,7 +2388,7 @@ object FrameRateUtils {
         candidates.forEach { candidateUrl ->
             var mediaInfo: MediaInfo? = null
             try {
-                val uri = Uri.parse(candidateUrl)
+                val uri = Uri.parse(NativeProbeGate.addressForNextLib(candidateUrl) ?: return@forEach)
                 val builder = MediaInfoBuilder().from(context = context, uri = uri)
                 mediaInfo = builder.build() ?: return@forEach
 
@@ -2420,6 +2421,7 @@ object FrameRateUtils {
         allowTimestampSampling: Boolean = true,
         isCancelled: () -> Boolean = NEVER_CANCELLED
     ): FrameRateDetection? {
+        if (NativeProbeGate.checkedAddress(sourceUrl) == null) return null
         val safeHeaders = headers
         val extractor = MediaExtractor()
         // MediaExtractor.setDataSource() is a blocking native call

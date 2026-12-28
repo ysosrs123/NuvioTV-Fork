@@ -32,7 +32,8 @@ internal data class SurroundResolveResult(
     val downmixEnabled: Boolean,
     val audioOutputChannels: AudioOutputChannels,
     val deniedTranscodeMimes: Set<String>,
-    val forceAc3: Boolean = false
+    val forceAc3: Boolean = false,
+    val screenTakesOnlyPcm: Boolean = false
 )
 
 internal fun downmixStopsAutoTranscode(
@@ -46,6 +47,7 @@ internal fun resolveSurroundForRoute(
     inputs: SurroundResolveInputs
 ): SurroundResolveResult {
     val currentRouteKey = inputs.routeKey
+    var screenTakesOnlyPcm = false
     val surroundResolution = if (inputs.isBluetooth) {
         SurroundFormatResolver.Resolution.INERT
     } else {
@@ -54,8 +56,15 @@ internal fun resolveSurroundForRoute(
             currentRouteKey,
             playerSettings.audioRejectionsConfirmed
         )
+        val manualMode = playerSettings.surroundFormatMode == SurroundFormatMode.MANUAL
+        screenTakesOnlyPcm = !manualMode && !inputs.forceOpticalActive && inputs.softwareDecodersAvailable &&
+            AudioChainProbe.screenTakesOnlyPcm(
+                chainSnapshot.direct,
+                currentRouteKey,
+                AudioChainProbe.hdmiPlugSnapshot(context)
+            )
         SurroundFormatResolver.resolve(
-            manualMode = playerSettings.surroundFormatMode == SurroundFormatMode.MANUAL,
+            manualMode = manualMode,
             allowAc3 = playerSettings.allowAc3Passthrough,
             allowEac3 = playerSettings.allowEac3Passthrough,
             allowTrueHd = playerSettings.allowTruehdPassthrough,
@@ -69,7 +78,7 @@ internal fun resolveSurroundForRoute(
                 SurroundChannelTarget.CH_5_1 -> 6
                 SurroundChannelTarget.CH_7_1 -> 8
             },
-            direct = chainSnapshot.direct,
+            direct = if (screenTakesOnlyPcm) AudioChainProbe.NOTHING_DIRECT else chainSnapshot.direct,
             rawMaxPcmChannels = chainSnapshot.maxPcmChannels,
             routeIsBluetooth = false,
             routeIsHdmiArc = SurroundFormatResolver.routeKeyIsHdmiArc(currentRouteKey),
@@ -104,7 +113,8 @@ internal fun resolveSurroundForRoute(
         downmixEnabled = surroundDownmixEnabled,
         audioOutputChannels = surroundAudioOutputChannels,
         deniedTranscodeMimes = deniedTranscodeMimes,
-        forceAc3 = inputs.forceOpticalActive
+        forceAc3 = inputs.forceOpticalActive,
+        screenTakesOnlyPcm = screenTakesOnlyPcm
     )
 }
 
@@ -264,6 +274,7 @@ private suspend fun PlayerRuntimeController.commitSurroundResolution(
             "channelTarget=${surround.targetChannels} tvArcSoundbar=${settings.surroundTvArcSoundbar}"
     )
     if (SpeakerlessBoxRoute.hdmiSoundOff(routeKey)) logHdmiSoundOff(reason, routeKey)
+    if (changed && surround.screenTakesOnlyPcm) logScreenTakesOnlyPcm(reason)
     if (changed) {
         com.nuvio.tv.core.report.PlaybackRecorder.event(
             com.nuvio.tv.core.report.RecorderEvent.SURROUND,
@@ -320,6 +331,14 @@ internal fun surroundResolveNeedsReselect(
     previous: SurroundResolveResult?,
     next: SurroundResolveResult
 ): Boolean = previous != next
+
+internal fun logScreenTakesOnlyPcm(reason: String) {
+    Log.i(PlayerRuntimeController.TAG, "SURROUND_SCREEN_PCM_ONLY: reason=$reason; the box claims every format, decoding")
+    com.nuvio.tv.core.report.PlaybackRecorder.event(
+        com.nuvio.tv.core.report.RecorderEvent.SURROUND,
+        "reason=$reason screen_lists_only_pcm boxClaims=everything decoding"
+    )
+}
 
 internal fun PlayerRuntimeController.logHdmiSoundOff(reason: String, routeKey: String?) {
     Log.i(

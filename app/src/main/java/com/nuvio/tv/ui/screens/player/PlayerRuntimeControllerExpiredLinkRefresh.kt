@@ -147,7 +147,7 @@ private suspend fun PlayerRuntimeController.openedAgainWhenAnswering(
     errorRetryJob = null
     // Should it be refused at once again, the film must not go on from another entry of the list.
     freshLinkForReusedLinkTried = true
-    scheduleOwnedPlaybackRecovery(positionMs, 0L)
+    if (isUsingMpvEngine()) reopenMpvAt(positionMs) else scheduleOwnedPlaybackRecovery(positionMs, 0L)
     return true
 }
 

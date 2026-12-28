@@ -109,7 +109,7 @@ class PlaybackConnectProbeTest {
             assertTrue(outside.copy(host = "2001:db8::7").goesThroughProxy())
             assertTrue(outside.copy(host = "[2001:db8::7]").goesThroughProxy())
             assertFalse(home.copy(host = "fd00::20").goesThroughProxy())
-            assertTrue("a host nobody can read", outside.copy(host = "not_a_host").goesThroughProxy())
+            for (odd in listOf("not a host", "cdn_7.example.test")) assertTrue(odd, outside.copy(host = odd).goesThroughProxy())
             ArcProxy.setEnabled(false)
             assertFalse(outside.goesThroughProxy())
             assertFalse(outside.copy(host = "2001:db8::7").goesThroughProxy())

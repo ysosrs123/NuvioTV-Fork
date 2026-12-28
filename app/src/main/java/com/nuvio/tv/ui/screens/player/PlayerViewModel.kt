@@ -1122,6 +1122,8 @@ class PlayerViewModel @Inject constructor(
     internal fun getAudioRoutingSnapshot(): AudioRoutingSnapshot? = controller.getAudioRoutingSnapshot()
 
     fun stopAndRelease() {
+        // The next episode or a suggestion follows: nobody else is to be stopped by that.
+        controller.partyBridge?.leaves()
         postPlayRecommendationController.stop()
         controller.stopAndRelease()
     }
@@ -1322,6 +1324,8 @@ class PlayerViewModel @Inject constructor(
             val nextEpisodeSnapshot = controller.metaVideos.takeIf { it.isNotEmpty() }?.let {
                 externalPlaybackTracker.resolveNextEpisodeSnapshot(metadata, it)
             }
+            // A guest is away until something plays here again, also when the other app doesn't open.
+            if (controller.partyBridge?.hostsParty == false) controller.pausedFromOutside = true
             controller.stopAndRelease()
             val launched = try {
                 externalPlaybackTracker.launchPlayer(

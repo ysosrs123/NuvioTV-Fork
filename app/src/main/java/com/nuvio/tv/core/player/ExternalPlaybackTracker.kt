@@ -240,6 +240,8 @@ class ExternalPlaybackTracker @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var zidooMonitorJob: Job? = null
     private var awaitingExternalPlayerResult = false
+    /** The player was started without a way to report back, so coming back to Arc is the end of it. */
+    private var returnEndsPlayback = false
     @Volatile private var launchedSinceResume = false
 
     fun takeReturnFromPlayer(): Boolean {
@@ -352,6 +354,7 @@ class ExternalPlaybackTracker @Inject constructor(
         staleReturnWatchdogJob?.cancel()
         staleReturnWatchdogJob = null
         awaitingExternalPlayerResult = true
+        returnEndsPlayback = false
         pendingMetadata = metadata
         pendingCloudSessionToken = cloudSessionToken
         isAutoLaunch = autoLaunch
@@ -586,7 +589,8 @@ class ExternalPlaybackTracker @Inject constructor(
         // Always prefer ActivityResult, including on Zidoo hardware. A Zidoo may launch Vimu,
         // Just Player, or another third-party player that does return progress. Treating the
         // device itself as the player bypasses that contract and loses resume updates (#3269).
-        val launcher = activityLauncher
+        val ownTask = playerNeedsOwnTask(ExternalPlayerLauncher.playerPackage(context, url))
+        val launcher = activityLauncher.takeUnless { ownTask }
         if (launcher != null) {
             return try {
                 launcher.launch(input)
@@ -608,8 +612,8 @@ class ExternalPlaybackTracker @Inject constructor(
         }
 
         awaitingExternalPlayerResult = false
-        Log.w(TAG, "No activityLauncher registered, using fire-and-forget")
-        return ExternalPlayerLauncher.launch(
+        Log.i(TAG, if (ownTask) "VLC FEL gets a task of its own" else "No activityLauncher registered, using fire-and-forget")
+        val launched = ExternalPlayerLauncher.launch(
             context = context,
             url = url,
             title = title,
@@ -619,6 +623,11 @@ class ExternalPlaybackTracker @Inject constructor(
             subtitles = subtitles,
             skipSegmentsJson = skipSegmentsJson
         )
+        if (launched && ownTask) {
+            returnEndsPlayback = true
+            clearPersistedMetadata()
+        }
+        return launched
     }
 
     // ===================== External-player result handling =====================
@@ -1317,6 +1326,11 @@ class ExternalPlaybackTracker @Inject constructor(
      *  parsed and the window repaints) so there's no episode-list flash. No-op for non-episodes;
      *  idempotent. Kept for a completion, dismissed by onActivityResult otherwise. */
     fun raiseAutoNextOverlayOnReturn() {
+        if (returnEndsPlayback) {
+            returnEndsPlayback = false
+            onActivityResult(null)
+            return
+        }
         val recoveredFromDisk = pendingMetadata == null
         val metadata = pendingMetadata ?: loadPersistedMetadata() ?: return
         if (recoveredFromDisk) {

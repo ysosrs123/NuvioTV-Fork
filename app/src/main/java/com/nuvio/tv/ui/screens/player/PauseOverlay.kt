@@ -1,6 +1,9 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.v2.components.GlassRole
 import com.nuvio.tv.ui.v2.components.arcControl
+import com.nuvio.tv.ui.v2.components.nuvioGlass
+import com.nuvio.tv.ui.v2.components.readablePlayerControls
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.layout.Arrangement
@@ -89,6 +92,7 @@ fun PauseOverlay(
             top = 40.dp,
             bottom = 120.dp
         ),
+        textOnShade = true,
         topEndContent = {
             if (showClock) {
                 PauseOverlayClock()
@@ -288,13 +292,15 @@ private fun CastChip(
 ) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(NuvioTheme.radii.md)
+    val dense = readablePlayerControls()
     // Nuvio Original's Standard Look keeps its own light chip, which grows with the card; the other looks draw their control.
     val own = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current == null && com.nuvio.tv.ui.v2.components.arcLook() == com.nuvio.tv.ui.v2.components.ArcLook.STANDARD
     Card(
         onClick = onClick,
         modifier = Modifier
             .onFocusChanged { focused = it.isFocused }
-            .then(if (own) Modifier else Modifier.arcControl(focused, shape, Color.Transparent)),
+            .then(if (own) Modifier else if (dense) Modifier.nuvioGlass(GlassRole.CONTROL, focused, shape, overFilm = true)
+                else Modifier.arcControl(focused, shape, Color.Transparent)),
         colors = if (own) {
             val rest = Color.White.copy(alpha = 0.1f)
             val lit = Color.White.copy(alpha = 0.18f)

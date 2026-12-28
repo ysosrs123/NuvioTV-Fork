@@ -342,11 +342,13 @@ internal fun PlayerRuntimeController.rememberInternalSubtitleSelection(trackInde
 /**
  * A subtitle language picked in the player becomes the profile's subtitle preference for every title.
  * Turning subtitles off is kept for that title only and never changes this preference. A language the
- * settings do not offer changes nothing.
+ * settings do not offer changes nothing, and neither does the English subtitle a translation is made from.
  */
 private fun PlayerRuntimeController.rememberSubtitleLanguagePreference(language: String) {
     val chosen = playerSettingsDataStore.selectableSubtitleLanguage(language) ?: return
-    val after = subtitleLanguagesAfterPlayerChoice(_uiState.value.subtitleStyle, chosen) ?: return
+    val style = _uiState.value.subtitleStyle
+    if (isTranslationSource(chosen, style.preferredLanguage, agreedToTranslation = aiService().hasAnyConsent())) return
+    val after = subtitleLanguagesAfterPlayerChoice(style, chosen) ?: return
     lastSubtitlePreferredLanguage = after.first
     lastSubtitleSecondaryLanguage = after.second
     lastSubtitleTertiaryLanguage = after.third
@@ -747,6 +749,7 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle, for
                     selectedSubtitleTrackIndex = -1
                 )
             }
+            AddonSubtitleNote.note("pick", "sidecar", subtitle)
             startSidecarAddonSubtitle(subtitle)
             return@let
         }
@@ -762,6 +765,7 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle, for
                 "Switching ADDON subtitle without media reload addon=${subtitle.addonName} id=${subtitle.id} " +
                     "trackId=$addonTrackId"
             )
+            AddonSubtitleNote.note("pick", "attached", subtitle)
             stopSidecarAddonSubtitle(clearView = true)
             pendingAddonSubtitleLanguage = null
             pendingAddonSubtitleTrackId = null
@@ -792,6 +796,7 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle, for
                     selectedSubtitleTrackIndex = -1
                 )
             }
+            AddonSubtitleNote.note("pick", "libass", subtitle)
             startLibassAddonSubtitle(subtitle)
             return@let
         }
@@ -817,6 +822,7 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle, for
  */
 internal fun PlayerRuntimeController.attachAddonSubtitleViaMediaReload(subtitle: Subtitle) {
     val player = _exoPlayer ?: return
+    AddonSubtitleNote.note("pick", "reload", subtitle)
     stopSidecarAddonSubtitle(clearView = true)
     val normalizedLang = PlayerSubtitleUtils.normalizeLanguageCode(subtitle.lang)
     val addonTrackId = buildAddonSubtitleTrackId(subtitle)

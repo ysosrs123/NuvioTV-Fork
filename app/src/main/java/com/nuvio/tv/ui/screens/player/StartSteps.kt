@@ -34,6 +34,10 @@ internal class StartStepTrace(
         return (named.lastOrNull { it.endMs == OPEN } ?: named.lastOrNull())?.name
     }
 
+    /** How long [name] has been going at [nowMs], or took if it ended; null when it never began. */
+    fun lengthOf(name: String, nowMs: Long): Long? =
+        entries.lastOrNull { it.name == name }?.let { (if (it.endMs == OPEN) nowMs - t0Ms else it.endMs) - it.beginMs }
+
     fun stall(fromMs: Long, toMs: Long) = add(Entry(STALL, fromMs - t0Ms, toMs - t0Ms))
 
     private fun add(entry: Entry) {
@@ -62,6 +66,8 @@ internal class StartStepTrace(
         const val CAPACITY = 40
         const val OPEN = -1L
         const val STALL = "screen_stall"
+        /** From the old episode's last picture to the new one's first. */
+        const val NO_PICTURE = "no_picture"
         const val SLOW_MS = 8_000L
         const val KEEP_WITHIN_MS = 60_000L
         const val CLICK_WITHIN_MS = 120_000L
@@ -89,6 +95,8 @@ internal object StartSteps {
 
     private val lock = Any()
     private var trace: StartStepTrace? = null
+    private var run: FilmRun? = null
+    private var runClickMs: Long? = null
     private var usedClickMs: Long? = null
     private var watching = false
     private var lastBeatMs = 0L
@@ -114,7 +122,11 @@ internal object StartSteps {
     fun start(clickMs: Long?) {
         val now = SystemClock.elapsedRealtime()
         synchronized(lock) {
-            trace = StartStepTrace.next(trace, clickMs, usedClickMs, now)
+            val next = StartStepTrace.next(trace, clickMs, usedClickMs, now)
+            if (next !== trace) openRun(next)
+            trace = next
+            run?.playerBuilt()
+            runClickMs = clickMs
             if (watching) return
             watching = true
             lastBeatMs = now
@@ -127,15 +139,47 @@ internal object StartSteps {
     fun begin(name: String, opens: Boolean = false) {
         val now = SystemClock.elapsedRealtime()
         synchronized(lock) {
-            if (trace == null && opens) trace = StartStepTrace(now, null, now)
+            if (trace == null && opens) trace = StartStepTrace(now, null, now).also(::openRun)
             trace?.begin(name, now)
+            FilmRun.waitOf(name)?.let { run?.waitBegan(it, now) }
         }
     }
 
     fun end(name: String) {
         val now = SystemClock.elapsedRealtime()
-        synchronized(lock) { trace?.end(name, now) }
+        synchronized(lock) {
+            trace?.end(name, now)
+            FilmRun.waitOf(name)?.let { run?.waitEnded(it, now) }
+        }
     }
+
+    private fun openRun(trace: StartStepTrace) {
+        run = FilmRun(trace.t0Ms, fromClick = trace.clickMs == trace.t0Ms)
+    }
+
+    /** The first play is held back while a soundbar or receiver locks on. */
+    fun soundLeadIn(holds: Boolean) = synchronized(lock) {
+        val current = run ?: return@synchronized
+        val now = SystemClock.elapsedRealtime()
+        if (holds) current.waitBegan(FilmRun.SOUND, now) else current.waitEnded(FilmRun.SOUND, now)
+    }
+
+    fun runPending(): Boolean = synchronized(lock) { run != null }
+
+    fun runStoodStill() = synchronized(lock) { run?.stoodStill() ?: Unit }
+
+    fun dropRun() = synchronized(lock) { run = null }
+
+    /** The line to write once the film has both its first picture and a moving position. */
+    fun sampleRun(nowMs: Long, positionMs: Long, speed: Float, cushionFromMs: Long, cushionToMs: Long): String? =
+        synchronized(lock) {
+            val current = run ?: return null
+            current.sample(nowMs, positionMs, speed)
+            if (!current.done) return null
+            run = null
+            current.waited(FilmRun.CUSHION, cushionFromMs, cushionToMs)
+            current.line()
+        }
 
     /** The step still open, else the last one begun. */
     fun lastStep(): String? = synchronized(lock) { trace?.lastStep() }
@@ -153,10 +197,14 @@ internal object StartSteps {
     fun finish(outcome: String, failed: Boolean): String? {
         val now = SystemClock.elapsedRealtime()
         val line = synchronized(lock) {
+            if (failed) run = null else run?.picture(now)
             val current = trace ?: return null
             trace = null
             watching = false
             if (current.clickMs != null) usedClickMs = current.clickMs
+            current.lengthOf(StartStepTrace.NO_PICTURE, now)?.let {
+                android.util.Log.i("TTFF_STAGE", "EPISODE_GAP: noPictureMs=$it outcome=$outcome")
+            }
             current.line(outcome, now).takeIf { StartStepTrace.worthWriting(now - current.t0Ms, failed) }
         }
         main.removeCallbacks(beat)
@@ -166,6 +214,7 @@ internal object StartSteps {
     /** The player screen of [clickMs] closed before its start ended; a newer screen's start is left alone. */
     fun cancel(clickMs: Long?) {
         synchronized(lock) {
+            if (runClickMs == clickMs) run = null
             val current = trace ?: return
             if (current.clickMs != null && current.clickMs != clickMs) return
             if (clickMs != null) usedClickMs = clickMs
@@ -178,7 +227,9 @@ internal object StartSteps {
 
 /** Ends this start's step trace and puts its line in the playback log. */
 internal fun PlayerRuntimeController.finishStartSteps(outcome: String, failed: Boolean) {
-    val line = StartSteps.finish(outcome, failed) ?: return
+    val line = StartSteps.finish(outcome, failed)
+    if (userPausedManually || outcome.startsWith("mpv")) StartSteps.dropRun()
+    if (line == null) return
     playbackAnalyticsDiagnostics.recordRawEventLine(line)
     com.nuvio.tv.core.util.TtffTrace.mirror(line)
 }

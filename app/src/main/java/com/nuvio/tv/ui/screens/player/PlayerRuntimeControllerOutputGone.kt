@@ -98,7 +98,7 @@ private fun PlayerRuntimeController.goOnAfterOutputReturn() {
         return
     }
     // The frame rate gates start the film when they open.
-    if (afrTrackSwitchInFlight || afrSettleHolding) return
+    if (afrTrackSwitchInFlight || afrSettleHolding || hdrPictureHolding) return
     _exoPlayer?.play()
 }
 

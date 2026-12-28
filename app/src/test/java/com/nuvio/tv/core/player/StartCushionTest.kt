@@ -35,6 +35,9 @@ class StartCushionTest {
         assertFalse(cushion.start(bufferedMs = 5_000, allocatedMb = 52, targetMb = 108))
         now += 600
         assertTrue(cushion.start(bufferedMs = 5_000, allocatedMb = 52, targetMb = 108))
+        assertEquals("held from the first refusal to the start", listOf(1_000L, 2_600L), listOf(cushion.heldFromMs, cushion.heldToMs))
+        cushion.arm(heavy = false)
+        assertEquals(listOf(0L, 0L), listOf(cushion.heldFromMs, cushion.heldToMs))
     }
 
     @Test

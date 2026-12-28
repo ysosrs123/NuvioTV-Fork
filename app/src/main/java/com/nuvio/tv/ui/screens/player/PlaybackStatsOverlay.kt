@@ -5,6 +5,8 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.components.GlassRole
 import com.nuvio.tv.ui.v2.components.nuvioGlass
+import com.nuvio.tv.ui.v2.components.playerStatsLabel
+import com.nuvio.tv.ui.v2.components.readablePlayerControls
 
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
@@ -453,7 +455,7 @@ private fun StatsPanelLadder(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .then(if (isV2) Modifier.nuvioGlass(GlassRole.HUD) else Modifier.background(
+                        .then(if (isV2) Modifier.nuvioGlass(GlassRole.HUD, overFilm = true) else Modifier.background(
                             color = com.nuvio.tv.ui.v2.components.arcSurfaceColor(Color.Black.copy(alpha = 0.7f)),
                             shape = panelShape
                         ))
@@ -499,7 +501,7 @@ private fun StatsSectionHeader(group: StatsGroup, isV2: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)) {
         Text(
             text = group.header.uppercase(),
-            color = if (isV2) NuvioTheme.colors.TextSecondary else Color.White.copy(alpha = 0.5f),
+            color = if (readablePlayerControls()) Color.White else if (isV2) NuvioTheme.colors.TextSecondary else Color.White.copy(alpha = 0.5f),
             fontSize = 9.sp,
             fontWeight = FontWeight.Medium,
             letterSpacing = 1.5.sp
@@ -540,7 +542,7 @@ private fun StatsRowLine(row: StatsRow, strip: Boolean = false, labelWidth: Dp =
         }
         Text(
             text = row.label,
-            color = Color.White.copy(alpha = 0.6f),
+            color = playerStatsLabel(0.6f),
             fontSize = 10.sp,
             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.width(labelWidth)
@@ -617,7 +619,7 @@ private fun rememberStatsFirstLineHeight(): Dp {
 private fun StatsFooterLine(text: String) {
     Text(
         text = text,
-        color = Color.White.copy(alpha = 0.7f),
+        color = playerStatsLabel(0.7f),
         fontSize = 10.sp,
         style = LocalTextStyle.current.copy(textDirection = TextDirection.Content)
     )

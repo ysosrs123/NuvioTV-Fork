@@ -7,6 +7,7 @@ import androidx.media3.common.ByteBufferDataReader
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.HttpDataSource
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.IOException
@@ -30,7 +31,8 @@ internal class RedirectPinningDataSource private constructor(
     private val requestedUrl: String,
     private val requestedHttpUrl: HttpUrl?,
     private val hasSensitiveAuthHeaders: Boolean,
-    private val pinnedUri: AtomicReference<Uri?>
+    private val pinnedUri: AtomicReference<Uri?>,
+    private val askOnceWhenLimited: Boolean
 ) : DataSource by upstream, ByteBufferDataReader {
 
     // Interface delegation only covers DataSource, so forward ByteBufferDataReader explicitly
@@ -48,7 +50,7 @@ internal class RedirectPinningDataSource private constructor(
 
         val candidate = pinnedUri.get()
         if (candidate != null) {
-            val pinnedSpec = dataSpec.buildUpon().setUri(candidate).build()
+            val pinnedSpec = dataSpec.buildUpon().setUri(candidate).setCustomData(PINNED).build()
             try {
                 val length = upstream.open(pinnedSpec)
                 maybePinResolvedUri(upstream.uri)
@@ -56,6 +58,7 @@ internal class RedirectPinningDataSource private constructor(
             } catch (e: IOException) {
                 if (isOpenCancellation(e)) throw e
                 pinnedUri.compareAndSet(candidate, null)
+                if (askOnceWhenLimited && isLimit(e)) throw e
                 runCatching { upstream.close() }
                 Log.w(TAG, "Pinned redirect open failed (${e.javaClass.simpleName}); falling back to requested URL")
             }
@@ -74,19 +77,17 @@ internal class RedirectPinningDataSource private constructor(
     }
 
     private fun maybePinResolvedUri(resolvedUri: Uri?) {
-        if (resolvedUri == null) return
-        val resolvedHttpUrl = resolvedUri.toString().toHttpUrlOrNull() ?: return
-        val canonicalRequested = requestedHttpUrl?.toString()
-        if (canonicalRequested != null && resolvedHttpUrl.toString() == canonicalRequested) return
-        if (resolvedUri.toString() == requestedUrl) return
-        if (hasSensitiveAuthHeaders && !sameOrigin(requestedHttpUrl, resolvedHttpUrl)) return
-        pinnedUri.set(resolvedUri)
+        if (resolvedUri != null && mayPin(resolvedUri, requestedUrl, requestedHttpUrl, hasSensitiveAuthHeaders)) {
+            pinnedUri.set(resolvedUri)
+        }
     }
 
+    /** [askOnceWhenLimited]: a server that says "too many requests" isn't asked again at once through the link. */
     class Factory(
         private val upstream: DataSource.Factory,
         private val requestedUrl: String,
-        requestHeaders: Map<String, String> = emptyMap()
+        requestHeaders: Map<String, String> = emptyMap(),
+        private val askOnceWhenLimited: Boolean = false
     ) : DataSource.Factory {
         private val requestedHttpUrl: HttpUrl? = requestedUrl.toHttpUrlOrNull()
         private val hasSensitiveAuthHeaders: Boolean = requestHeaders.keys.any { key ->
@@ -94,18 +95,41 @@ internal class RedirectPinningDataSource private constructor(
         }
         private val pinnedUri = AtomicReference<Uri?>(null)
 
+        /** The address the early fetch was served from; an address found since then stays. */
+        fun startAt(servedFrom: Uri) {
+            if (mayPin(servedFrom, requestedUrl, requestedHttpUrl, hasSensitiveAuthHeaders)) {
+                pinnedUri.compareAndSet(null, servedFrom)
+            }
+        }
+
         override fun createDataSource(): DataSource =
             RedirectPinningDataSource(
                 upstream = upstream.createDataSource(),
                 requestedUrl = requestedUrl,
                 requestedHttpUrl = requestedHttpUrl,
                 hasSensitiveAuthHeaders = hasSensitiveAuthHeaders,
-                pinnedUri = pinnedUri
+                pinnedUri = pinnedUri,
+                askOnceWhenLimited = askOnceWhenLimited
             )
     }
 
     companion object {
         private const val TAG = "RedirectPinningDS"
+
+        /** Marks a request to a pinned address, which stays out of the log. */
+        val PINNED = Any()
+
+        private fun isLimit(e: IOException): Boolean =
+            generateSequence<Throwable>(e) { it.cause }.take(16)
+                .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
+                .any { it.responseCode == 429 || it.responseCode == 503 }
+
+        private fun mayPin(resolved: Uri, requestedUrl: String, requested: HttpUrl?, sensitive: Boolean): Boolean {
+            val target = resolved.toString().toHttpUrlOrNull() ?: return false
+            if (requested != null && target.toString() == requested.toString()) return false
+            if (resolved.toString() == requestedUrl) return false
+            return !sensitive || sameOrigin(requested, target)
+        }
 
         internal fun isHttpUrl(url: String): Boolean {
             val scheme = url.toHttpUrlOrNull()?.scheme ?: return false

@@ -86,7 +86,7 @@ internal class AutoSpeedupDataSource(
         current = source
         val startNs = System.nanoTime()
         val length = source.open(dataSpec)
-        if (!wantMulti) onFirstByte((System.nanoTime() - startNs) / 1_000_000L)
+        if (!wantMulti && source !is EarlyFetchDataSource) onFirstByte((System.nanoTime() - startNs) / 1_000_000L)
         onOpened(source.uri?.toString())
         setMulti(wantMulti)
         return length
@@ -119,7 +119,7 @@ internal class AutoSpeedupDataSource(
     private fun counted(read: Int): Int {
         if (read > 0) {
             readThisOpen += read
-            if (!multiActive) received.addAndGet(read.toLong())
+            if (!multiActive && (current as? EarlyFetchDataSource)?.lastReadFromMemory != true) received.addAndGet(read.toLong())
         }
         return read
     }

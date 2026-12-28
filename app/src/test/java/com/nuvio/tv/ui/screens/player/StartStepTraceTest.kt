@@ -36,6 +36,16 @@ class StartStepTraceTest {
         assertTrue(trace.line("x", 100L).contains("from=start"))
     }
 
+    @Test fun theTimeWithoutAPictureIsReadWhileItLastsAndAfter() {
+        val trace = StartStepTrace(t0Ms = 1_000L, clickMs = null, openedAtMs = 1_000L)
+        assertEquals(null, trace.lengthOf(StartStepTrace.NO_PICTURE, 2_000L))
+        trace.begin(StartStepTrace.NO_PICTURE, 4_000L)
+        trace.begin("picture_release", 4_500L)
+        trace.end("picture_release", 5_000L)
+        assertEquals(5_700L, trace.lengthOf(StartStepTrace.NO_PICTURE, 9_700L))
+        assertEquals(500L, trace.lengthOf("picture_release", 9_700L))
+    }
+
     @Test fun theRingKeepsTheNewestFortyAndCountsTheRest() {
         val trace = StartStepTrace(0L, null, 0L)
         repeat(45) { trace.begin("s$it", it.toLong()) }

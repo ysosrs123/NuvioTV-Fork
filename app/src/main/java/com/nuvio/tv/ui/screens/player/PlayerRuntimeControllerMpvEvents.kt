@@ -26,8 +26,11 @@ private const val MPV_RETRY_DELAY_MS = 1_500L
 private const val MPV_STABLE_PROGRESS_RESET_DELAY_MS = 5_000L
 private const val MPV_ERROR_LOG_LINES = 6
 private const val MPV_HTTP_ERROR_FRESH_MS = 10_000L
+/** Files that end a little before their stated length have still been seen to the end. */
+private const val MPV_CUT_SHORT_MS = 60_000L
 
 private val MPV_HTTP_ERROR_REGEX = Regex("HTTP error (\\d{3})(?:\\s+(.+))?", RegexOption.IGNORE_CASE)
+private val MPV_OPEN_FAILED_REGEX = Regex("^\\s*Failed to open (https?://\\S+)", RegexOption.IGNORE_CASE)
 private val MPV_URL_REGEX = Regex("https?://\\S+")
 private val MPV_FFMPEG_ADDR_REGEX = Regex("\\s*@\\s*0x[0-9a-fA-F]+")
 private val MPV_DIAGNOSTIC_LOG_REGEX = Regex(
@@ -135,6 +138,7 @@ internal fun PlayerRuntimeController.registerMpvEventRelay(view: NuvioMpvSurface
     mpvActivePlaylistEntryId = null
     mpvLastErrorLogLine = null
     mpvLastHttpErrorAtMs = 0L
+    mpvRefusals = MpvRefusals()
     mpvLastFileError = null
     resetMpvStartupWatchdog()
     // Changes that happened before the relay was attached are not replayed.
@@ -215,6 +219,7 @@ internal fun PlayerRuntimeController.onMpvLogLine(prefix: String, level: Int, te
     val line = if (prefix.isBlank()) body else "[${prefix.trim()}] $body"
     mpvLastErrorLogLine = rememberMpvErrorLog(mpvLastErrorLogLine, line)
     if (isHttp) mpvLastHttpErrorAtMs = SystemClock.elapsedRealtime()
+    mpvRefusals = mpvRefusals.after(text, currentStreamUrl)
     playbackAnalyticsDiagnostics.recordRawEventLine("MPV_LOG: $line".take(300))
 }
 
@@ -243,6 +248,10 @@ internal fun PlayerRuntimeController.handleMpvPlaybackError(
             mpvView?.currentPositionMs()?.coerceAtLeast(0L) ?: 0L
         }
         if (tryMpvFallbackUserAgentRetry(savedPosition = savedPosition)) return
+        if (httpCode == null && checksCertificateAfterMpvFailure {
+                handleMpvPlaybackError(source, mpvErrorCode, detailedErrorOverride, allowEngineFailover)
+            }
+        ) return
 
         val logLine = if (httpCode == null) {
             listOfNotNull(
@@ -357,7 +366,7 @@ internal fun PlayerRuntimeController.handleMpvPlaybackError(
                 loadingIssueElapsedMs = 0L,
                 playbackEnded = false,
                 postPlayMode = null
-            )
+            ).withCertificateQuestion(certificateQuestionAtEnd())
         }
     } finally {
         mpvErrorHandlingInProgress.set(false)
@@ -398,6 +407,49 @@ internal fun PlayerRuntimeController.tryMpvFallbackUserAgentRetry(
     autoSubtitleEvalGate.reset()
     view.setMedia(currentStreamUrl, fallbackHeaders, startPositionMs.coerceAtLeast(0L), startPercent)
     return true
+}
+
+/**
+ * How often the film itself was refused. The refusal's own line has no address, but a subtitle that is refused is
+ * followed at once by the line that its address could not be opened; a film refused in the middle is not.
+ */
+internal data class MpvRefusals(val film: Int = 0, private val justNow: Boolean = false) {
+    fun after(line: String, filmUrl: String): MpvRefusals {
+        if (MPV_HTTP_ERROR_REGEX.containsMatchIn(line)) return MpvRefusals(film + 1, justNow = true)
+        val failed = MPV_OPEN_FAILED_REGEX.find(line)?.groupValues?.get(1)?.removeSuffix(".")
+        val another = failed != null && failed != filmUrl.removeSuffix(".")
+        return MpvRefusals(if (justNow && another) film - 1 else film)
+    }
+}
+
+/**
+ * mpv plays what it has loaded and then reports the end of the file, also when the link was refused in the middle.
+ * That is not the end of the film: nothing is marked watched and no next episode starts.
+ */
+internal fun mpvFilmCutShort(positionMs: Long, durationMs: Long, linkRefused: Boolean): Boolean =
+    linkRefused && durationMs > 0L && durationMs - positionMs > MPV_CUT_SHORT_MS
+
+/** Asks the refused link again and goes on from the same spot with the same file, or shows the card for the refusal. */
+internal fun PlayerRuntimeController.onMpvFilmCutShort() {
+    val code = mpvHttpStatusCodeFromLog()
+    val message = listOfNotNull(mpvLastErrorLogLine, code?.let { httpStatusExplanation(context, it) })
+        .filter { it.isNotBlank() }
+        .joinToString("\n\n")
+        .ifBlank { context.getString(R.string.player_error_playback_fallback) }
+    Log.w(PlayerRuntimeController.TAG, "MPV_CUT_SHORT: the link was refused in the middle of the film (${code ?: "no status"})")
+    val asked = !PlayerMediaSourceFactory.isLoopbackUrl(currentStreamUrl) &&
+        tryRefreshExpiredLinkAfterError(message, linkError = true, refusedAfterPlaying = true)
+    if (!asked) surfaceSourceFailoverError(message)
+}
+
+/** Opens the current link again at [positionMs]. */
+internal fun PlayerRuntimeController.reopenMpvAt(positionMs: Long) {
+    val paused = userPausedManually
+    errorRetryJob = scope.launch {
+        releasePlayer(flushPlaybackState = false)
+        if (positionMs > 0L) _uiState.update { it.copy(pendingSeekPosition = positionMs) }
+        reinitializeCurrentStream(startPaused = paused)
+    }
 }
 
 private fun PlayerRuntimeController.attemptMpvAutoRetry(

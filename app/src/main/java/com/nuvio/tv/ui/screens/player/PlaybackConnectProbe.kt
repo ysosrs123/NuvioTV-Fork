@@ -6,7 +6,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
-import java.net.URI
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.Executor
 import java.util.concurrent.ThreadPoolExecutor
@@ -15,11 +14,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 
 /** A socket of its own would look the server up and reach it past the stream proxy. A host that can't be read counts as behind it. */
-internal fun PlaybackEndpoint.goesThroughProxy(): Boolean {
-    if (!ArcProxy.settings.value.active) return false
-    val address = "$scheme://${if (':' in host && !host.startsWith("[")) "[$host]" else host}:$port/"
-    return runCatching { URI(address).host }.getOrNull() == null || ArcProxy.routes(address)
-}
+internal fun PlaybackEndpoint.goesThroughProxy(): Boolean =
+    ArcProxy.routes("$scheme://${if (':' in host && !host.startsWith("[")) "[$host]" else host}:$port/")
 
 /** The "Server latency" row: null when there is no reading to show. */
 internal fun serverLatencyText(

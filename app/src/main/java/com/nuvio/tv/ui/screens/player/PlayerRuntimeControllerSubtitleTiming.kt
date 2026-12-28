@@ -8,7 +8,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.nuvio.tv.core.network.IPv4FirstDns
+import com.nuvio.tv.core.network.isCertificateFault
 import com.nuvio.tv.core.player.SubtitleArchiveException
 import com.nuvio.tv.core.player.SubtitleDownloadBody
 import com.nuvio.tv.core.player.SubtitleEpisode
@@ -18,6 +18,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
 import okhttp3.Request
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLException
 
@@ -31,8 +32,8 @@ private fun OkHttpClient.Builder.subtitleDownloadDefaults(): OkHttpClient.Builde
     .followSslRedirects(true)
     .addNetworkInterceptor(ForwardedStreamHeaderGuard)
 
-// Validating client. Interceptors are cleared so playbackHttpClient's trust-all SSL fallback can't
-// resend stream credentials; executeSubtitleRequest handles the fallback instead.
+// Interceptors are cleared so playbackHttpClient's TLS repeat can't resend stream credentials;
+// executeSubtitleRequest repeats without them instead.
 internal val subtitleHttpClient: OkHttpClient by lazy {
     PlayerPlaybackNetworking.playbackHttpClient.newBuilder()
         .apply { interceptors().clear() }
@@ -41,8 +42,8 @@ internal val subtitleHttpClient: OkHttpClient by lazy {
         .build()
 }
 
-internal val subtitleUnvalidatedTlsHttpClient: OkHttpClient by lazy {
-    PlayerPlaybackNetworking.trustAllPlaybackHttpClient.newBuilder()
+internal val subtitleRepeatHttpClient: OkHttpClient by lazy {
+    PlayerPlaybackNetworking.repeatPlaybackHttpClient.newBuilder()
         .addInterceptor(PlayerPlaybackNetworking.userAgentFallbackInterceptor)
         .subtitleDownloadDefaults()
         .build()
@@ -242,6 +243,8 @@ internal suspend fun PlayerRuntimeController.downloadSubtitleBody(
                 throw e
             } catch (e: SubtitleArchiveException) {
                 throw e
+            } catch (e: SubtitleCertificateException) {
+                throw e
             } catch (e: Exception) {
                 lastError = e
                 if (attempt < SUBTITLE_DOWNLOAD_MAX_ATTEMPTS - 1) {
@@ -339,7 +342,7 @@ internal object ForwardedStreamHeaderGuard : Interceptor {
     }
 }
 
-/** Removes the host-scoped stream and subtitle headers, for the permissive TLS retry. */
+/** Removes the host-scoped stream and subtitle headers, for the TLS repeat. */
 internal fun Request.withoutCredentialHeaders(): Request =
     withoutHeaders(
         tag(ForwardedStreamHeaders::class.java)?.names.orEmpty() +
@@ -407,19 +410,27 @@ internal fun buildSubtitleRequest(
     return requestBuilder.build()
 }
 
+/** A subtitle server's certificate was refused. Its own type, so the film's server is never blamed for it. */
+internal class SubtitleCertificateException(message: String = "subtitle certificate refused") : IOException(message)
+
 /**
- * Tries [validated] first. On any SSLException, reruns the whole redirect chain on [permissive] without
- * host-scoped stream or subtitle headers, so self-signed hosts still work.
+ * Runs [request] once more on [repeat] when the secure connection broke, over the whole redirect chain and without
+ * host-scoped stream or subtitle headers. A refused certificate is final.
  */
 internal fun executeSubtitleRequest(
     request: Request,
-    validated: OkHttpClient = subtitleHttpClient,
-    permissive: OkHttpClient = subtitleUnvalidatedTlsHttpClient
+    client: OkHttpClient = subtitleHttpClient,
+    repeat: OkHttpClient = subtitleRepeatHttpClient
 ): okhttp3.Response =
     try {
-        validated.newCall(request).execute()
+        try {
+            client.newCall(request).execute()
+        } catch (e: SSLException) {
+            if (isCertificateFault(e)) throw e
+            repeat.newCall(request.withoutCredentialHeaders()).execute()
+        }
     } catch (e: SSLException) {
-        permissive.newCall(request.withoutCredentialHeaders()).execute()
+        throw if (isCertificateFault(e)) SubtitleCertificateException() else e
     }
 
 private fun PlayerRuntimeController.executeSubtitleDownload(
@@ -438,7 +449,11 @@ private fun PlayerRuntimeController.executeSubtitleDownload(
         explicitHeaders = explicitHeaders
     )
 
-    val response = executeSubtitleRequest(request)
+    val response = try {
+        executeSubtitleRequest(request)
+    } catch (_: SubtitleCertificateException) {
+        throw SubtitleCertificateException(context.getString(R.string.certificate_subtitle_refused))
+    }
     response.use {
         if (!response.isSuccessful) {
             error(context.getString(com.nuvio.tv.R.string.subtitle_download_failed_http, response.code))

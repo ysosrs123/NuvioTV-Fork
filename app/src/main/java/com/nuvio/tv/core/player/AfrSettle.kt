@@ -51,7 +51,7 @@ object AfrSettle {
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
-    private fun hdmiPlugState(context: Context): Int? = runCatching {
+    internal fun hdmiPlugState(context: Context): Int? = runCatching {
         context.registerReceiver(null, IntentFilter(AudioManager.ACTION_HDMI_AUDIO_PLUG))
             ?.getIntExtra(AudioManager.EXTRA_AUDIO_PLUG_STATE, -1)
             ?.takeIf { it == 0 || it == 1 }

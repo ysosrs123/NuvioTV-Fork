@@ -8,12 +8,12 @@ package com.nuvio.tv.ui.screens.player
  */
 internal object AudioInitPcmRule {
 
-    /** Why a stream was moved to PCM. Only a refused output keeps the film on PCM for its later rebuilds. */
-    enum class Reason { REFUSED_OUTPUT, OUTPUT_BUSY, OTHER }
+    /** Why a stream was moved to PCM. A refused output or a missing decoder keeps the film on PCM for its later rebuilds. */
+    enum class Reason { REFUSED_OUTPUT, NO_DEVICE_DECODER, OUTPUT_BUSY, OTHER }
 
     fun reasonForInitFailure(outputBusy: Boolean): Reason = if (outputBusy) Reason.OUTPUT_BUSY else Reason.REFUSED_OUTPUT
 
-    fun keepsPcmForStream(reason: Reason): Boolean = reason == Reason.REFUSED_OUTPUT
+    fun keepsPcmForStream(reason: Reason): Boolean = reason == Reason.REFUSED_OUTPUT || reason == Reason.NO_DEVICE_DECODER
 
     /** Whether a new build of [url] starts on PCM. */
     fun startsAsPcm(url: String, iecDecodeUrls: Set<String>, keptPcmUrls: Set<String>): Boolean =

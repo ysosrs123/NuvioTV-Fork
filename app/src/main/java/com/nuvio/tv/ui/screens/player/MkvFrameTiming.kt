@@ -81,6 +81,7 @@ internal fun PlayerRuntimeController.startMkvFrameTiming(): (Float) -> Unit {
  */
 internal class MkvFrameTimingExtractorsFactory(
     private val delegate: ExtractorsFactory,
+    private val headerListener: () -> ((Format) -> Unit)? = { null },
     private val onMeasured: (Float) -> Unit
 ) : ExtractorsFactory {
     override fun createExtractors(): Array<Extractor> =
@@ -93,7 +94,7 @@ internal class MkvFrameTimingExtractorsFactory(
         if (extractor is DvMatroskaExtractor || extractor is HdrColorSignalingExtractor ||
             extractor.underlyingImplementation is TsExtractor
         ) {
-            MkvFrameTimingExtractor(extractor, onMeasured)
+            MkvFrameTimingExtractor(extractor, headerListener(), onMeasured)
         } else {
             extractor
         }
@@ -101,16 +102,20 @@ internal class MkvFrameTimingExtractorsFactory(
 
 private class MkvFrameTimingExtractor(
     private val delegate: Extractor,
+    private val onHeader: ((Format) -> Unit)?,
     private val onMeasured: (Float) -> Unit
 ) : RewrappableExtractor {
     private var timing: MkvFrameTimingTrackOutput? = null
+    private var videoTracks = 0
+    private var headerDone = false
 
     override val wrappedExtractor: Extractor get() = delegate
-    override fun rewrap(inner: Extractor): Extractor = MkvFrameTimingExtractor(inner, onMeasured)
+    override fun rewrap(inner: Extractor): Extractor = MkvFrameTimingExtractor(inner, onHeader, onMeasured)
 
     override fun init(output: ExtractorOutput) = delegate.init(object : ExtractorOutput {
         override fun track(id: Int, type: Int): TrackOutput {
             val track = output.track(id, type)
+            if (type == C.TRACK_TYPE_VIDEO) videoTracks++
             if (type != C.TRACK_TYPE_VIDEO || timing != null) return track
             return MkvFrameTimingTrackOutput(track, onMeasured).also { timing = it }
         }
@@ -123,7 +128,19 @@ private class MkvFrameTimingExtractor(
     override fun sniff(input: ExtractorInput): Boolean = delegate.sniff(input)
 
     @Throws(IOException::class)
-    override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int = delegate.read(input, seekPosition)
+    override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int {
+        val result = delegate.read(input, seekPosition)
+        reportHeader()
+        return result
+    }
+
+    /** The first read that ends with a video format has the whole track list; the jump to the index comes after it. */
+    private fun reportHeader() {
+        if (headerDone || onHeader == null) return
+        val format = timing?.firstFormat ?: return
+        headerDone = true
+        if (videoTracks == 1) onHeader.invoke(format)
+    }
 
     override fun seek(position: Long, timeUs: Long) {
         timing?.restart()
@@ -141,11 +158,14 @@ internal class MkvFrameTimingTrackOutput(
 ) : TrackOutput by delegate {
     private var timing = false
     private var reported = false
+    var firstFormat: Format? = null
+        private set
     private val times = ArrayList<Long>(MKV_FRAME_TIMING_SAMPLES)
     private var minUs = Long.MAX_VALUE
     private var maxUs = Long.MIN_VALUE
 
     override fun format(format: Format) {
+        if (firstFormat == null) firstFormat = format
         timing = !reported && needsProbeForUndeclaredRate(format.frameRate, format.containerMimeType)
         if (!timing) restart()
         delegate.format(format)

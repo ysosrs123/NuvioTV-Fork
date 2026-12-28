@@ -760,7 +760,7 @@ public class MatroskaExtractor implements Extractor {
   @Nullable private EstimatedSeekMap estimatedSeekMap;
   private boolean resyncAfterEstimatedSeek;
   @Nullable private SeekMap seekableMap;
-  // Where a seek has to start reading while the loader stands somewhere else, see jumpTarget().
+  // Where reading has to go on while the loader may stand somewhere else, see jumpTarget().
   private long pendingJumpPosition = C.INDEX_UNSET;
   private long estimateTargetUs = C.TIME_UNSET;
   private long estimateCorrectionPosition = C.INDEX_UNSET;
@@ -1091,6 +1091,16 @@ public class MatroskaExtractor implements Extractor {
 
   @Override
   public final int read(ExtractorInput input, PositionHolder seekPosition) throws IOException {
+    int result = readOrFinish(input, seekPosition);
+    if (result == Extractor.RESULT_SEEK && seekPosition.position != indexJumpTarget) {
+      // When the open at this place fails, Media3 goes on from where reading stopped before the jump:
+      // after the Cues that is the end of the file, and the film would count as loaded.
+      pendingJumpPosition = seekPosition.position;
+    }
+    return result;
+  }
+
+  private int readOrFinish(ExtractorInput input, PositionHolder seekPosition) throws IOException {
     ebmlFailurePosition = C.POSITION_UNSET;
     try {
       return readFromInput(input, seekPosition);

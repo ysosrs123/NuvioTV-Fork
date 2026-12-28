@@ -94,6 +94,13 @@ class NextEpisodeWarmupTest {
     }
 
     @Test
+    fun `auto-play always warms, a press only where the player joins the running fetch`() {
+        assertTrue(NextEpisodeWarmup.applies(pressed = false, warmsOnPress = false))
+        assertFalse(NextEpisodeWarmup.applies(pressed = true, warmsOnPress = false))
+        assertTrue(NextEpisodeWarmup.applies(pressed = true, warmsOnPress = true))
+    }
+
+    @Test
     fun `target url is trimmed`() {
         assertEquals("https://cdn.example.com/a.mkv", NextEpisodeWarmup.targetUrl(stream(url = " https://cdn.example.com/a.mkv ")))
         assertNull(NextEpisodeWarmup.targetUrl(stream(url = "ftp://example.com/a.mkv")))

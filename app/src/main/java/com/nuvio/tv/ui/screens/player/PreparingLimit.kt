@@ -74,7 +74,7 @@ internal fun PlayerRuntimeController.armPreparingLimit(generation: Long) {
         val fire = PreparingLimit.shouldFire(
             sameStart = generation == playbackRecoveryGate.generation,
             firstFrame = hasRenderedFirstFrame,
-            errorShown = state.error != null || state.errorCardBeforeSources != null,
+            errorShown = state.error != null || state.errorWaitsBehindSources,
             inBackground = isInBackground,
         )
         if (!fire || !preparingLimitMark.fire(generation)) return@launch

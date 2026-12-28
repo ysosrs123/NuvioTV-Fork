@@ -13,6 +13,18 @@ class HeldErrorCardTest {
         PlayerErrorCard(PlayerErrorCause.ServerSilent, "Silent", "no data message", null, fromWatchdog = true)
 
     @Test
+    fun `an error without a card also waits behind the source list and comes back`() {
+        val held = PlayerUiState(error = "it failed").withErrorHeldBehindSources()
+        assertNull(held.error)
+        assertFalse(held.startupWatchdogMayWrite())
+        assertEquals("it failed", held.withHeldErrorCardRestored(errorFromWatchdog = false).error)
+        assertNull(held.withHeldErrorCardDropped().withHeldErrorCardRestored(errorFromWatchdog = false).error)
+        val card = PlayerUiState(error = notice.message, errorCard = notice).withErrorHeldBehindSources()
+        assertEquals(notice, card.errorCardBeforeSources)
+        assertEquals(notice, card.withHeldErrorCardRestored(errorFromWatchdog = false).errorCard)
+    }
+
+    @Test
     fun `watchdog may write over an empty screen`() {
         assertTrue(PlayerUiState().startupWatchdogMayWrite())
     }

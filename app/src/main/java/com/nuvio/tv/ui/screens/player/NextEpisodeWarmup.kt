@@ -38,6 +38,9 @@ internal class NextEpisodeWarmup(
     }
 
     companion object {
+        /** After a press the player opens the link within a second, so it is only warmed where the player joins in. */
+        fun applies(pressed: Boolean, warmsOnPress: Boolean): Boolean = !pressed || warmsOnPress
+
         /** A plain web link only: engines on this box, media servers, Usenet, torrents and browser links open their own way. */
         fun targetUrl(stream: Stream): String? {
             if (stream.isUsenet() || stream.serverTarget != null || !stream.ytId.isNullOrBlank()) return null

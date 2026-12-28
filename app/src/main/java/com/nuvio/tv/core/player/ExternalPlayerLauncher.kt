@@ -2,11 +2,27 @@ package com.nuvio.tv.core.player
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.widget.Toast
 import com.nuvio.tv.R
 
+/**
+ * VLC FEL opens its player a second time in a task of its own. Started for a result it runs in Arc's task, so the
+ * second one closes the first and the film ends at once. In a task of its own it plays, but reports no position back.
+ * Regular VLC opens once and does report its position.
+ */
+internal fun playerNeedsOwnTask(packageName: String?): Boolean = packageName == "org.videolan.vlc.fel"
+
 object ExternalPlayerLauncher {
+
+    /** The app that opens [url] without asking; the system's own chooser when the viewer has set none. */
+    internal fun playerPackage(context: Context, url: String): String? = runCatching {
+        context.packageManager.resolveActivity(
+            Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(url), "video/*"),
+            PackageManager.MATCH_DEFAULT_ONLY
+        )?.activityInfo?.packageName
+    }.getOrNull()
 
     /**
      * Fire-and-forget launch of an external player.

@@ -1482,16 +1482,22 @@ private fun PlayerRuntimeController.nextFailoverSource(): Stream? {
         }
     }
     val request = currentSourceStreamsRequest()
-    return SourceFailoverSelection.selectNext(
+    fun next(leaveOut: Set<Stream>): Stream? = SourceFailoverSelection.selectNext(
         streams = streams,
         currentIndex = currentIdx,
         listRequestKey = sourceStreamsCacheRequestKey,
         currentRequestKey = currentSourceRequestKey(),
-        deadUrls = deadSourceStreamUrls,
+        deadUrls = deadSourceStreamUrls + leaveOut.mapNotNull(SourceFailoverSelection::failoverKey),
         season = request?.season,
         episode = request?.episode,
         busy = com.nuvio.tv.core.player.BusyHosts.app::isBusy
     )
+    val rules = streamRulesFor(currentVideoId, currentSeason, currentEpisode)
+    val otherTitles = com.nuvio.tv.core.streamrules.FileTitles.another(streams, rules.titles).keys
+    val foreign = com.nuvio.tv.core.streamrules.StreamChoice.foreign(streams, rules, contentLanguage, animeTitle())
+    val found = next(otherTitles + foreign) ?: if (foreign.isEmpty()) null else next(otherTitles)
+    if (found == null) noteOtherTitlesLeft { SourceFailoverSelection.failoverKey(it) !in deadSourceStreamUrls }
+    return found
 }
 
 private fun PlayerRuntimeController.showSourceFailoverOverlay(attemptNo: Int, savedPosition: Long, sourceName: String? = null) {
@@ -1535,7 +1541,7 @@ internal fun PlayerRuntimeController.surfaceSourceFailoverError(detailedError: S
             isBuffering = false,
             showLoadingOverlay = false,
             showPauseOverlay = false
-        )
+        ).withCertificateQuestion(certificateQuestionAtEnd())
     }
 }
 

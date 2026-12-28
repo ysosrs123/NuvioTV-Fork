@@ -8,8 +8,10 @@ import com.nuvio.tv.core.network.ArcProxy
 import com.nuvio.tv.core.network.IPv4FirstDns
 import com.nuvio.tv.core.network.PlaybackSocketFactory
 import com.nuvio.tv.core.network.ServerTrust
-import com.nuvio.tv.core.network.withServerTrust
+import com.nuvio.tv.core.network.StreamTrust
+import com.nuvio.tv.core.network.isCertificateFault
 import com.nuvio.tv.core.network.withStreamProxy
+import com.nuvio.tv.core.network.withStreamTrust
 import com.nuvio.tv.ui.screens.player.RedirectHeaders.keepHeadersOnRedirect
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
@@ -20,31 +22,14 @@ import okhttp3.Response
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
-import java.security.SecureRandom
-import java.security.cert.X509Certificate
 import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-import javax.net.ssl.HostnameVerifier
-import javax.net.ssl.HttpsURLConnection
-import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLException
-import javax.net.ssl.TrustManager
-import javax.net.ssl.X509TrustManager
 
 internal object PlayerPlaybackNetworking {
     private const val LOOPBACK_READ_TIMEOUT_SECONDS = 65L
-
-    private val trustAllManager = object : X509TrustManager {
-        override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
-
-        override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
-
-        override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
-    }
-
-    private val playbackHostnameVerifier: HostnameVerifier = ServerTrust.uncheckedClientVerifier
 
     internal const val FALLBACK_USER_AGENT = "NuvioPlayer/1.0"
     internal val UA_REJECTION_CODES = setOf(428, 403)
@@ -66,19 +51,13 @@ internal object PlayerPlaybackNetworking {
 
     internal val userAgentFallbackInterceptor: Interceptor = UserAgentFallbackInterceptor()
 
-    private val sslContext: SSLContext by lazy {
-        SSLContext.getInstance("TLS").apply {
-            init(null, arrayOf<TrustManager>(trustAllManager), SecureRandom())
-        }
-    }
-
     private val playbackRefusalLog = PlaybackRefusalLog()
 
     /**
-     * Fallback OkHttpClient equipped with trust-all SSL configuration for self-signed
-     * or untrusted local media servers (e.g. self-signed WebDAV / Plex / Jellyfin).
+     * Repeats a request whose secure connection broke, from a clean start: no TLS sessions and no connections shared
+     * with [playbackHttpClient]. It checks certificates just as strictly.
      */
-    internal val trustAllPlaybackHttpClient: OkHttpClient by lazy {
+    internal val repeatPlaybackHttpClient: OkHttpClient by lazy {
         val dispatcher = okhttp3.Dispatcher().apply {
             maxRequests = 64
             maxRequestsPerHost = 32
@@ -89,8 +68,7 @@ internal object PlayerPlaybackNetworking {
             .socketFactory(PlaybackSocketFactory)
             .eventListenerFactory(PlaybackConnectionEvents)
             .addNetworkInterceptor(playbackRefusalLog)
-            .sslSocketFactory(sslContext.socketFactory, trustAllManager)
-            .hostnameVerifier(playbackHostnameVerifier)
+            .withStreamTrust(StreamTrust.newSocketFactory())
             .withStreamProxy()
             .protocols(listOf(okhttp3.Protocol.HTTP_1_1))
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -100,22 +78,22 @@ internal object PlayerPlaybackNetworking {
             .followSslRedirects(true)
             .retryOnConnectionFailure(true)
             .build()
-            .also { ArcProxy.onChange(it.connectionPool::evictAll) }
+            .also {
+                ServerTrust.closeConnectionsOnWithdrawal(it.connectionPool)
+                StreamTrust.closeConnectionsOnForget(it.connectionPool)
+                ArcProxy.onChange(it.connectionPool::evictAll)
+            }
     }
 
-    /**
-     * Primary OkHttpClient using standard system SSL certificates and full SNI support.
-     * Includes an automatic fallback to [trustAllPlaybackHttpClient] if an [SSLException]
-     * occurs on self-signed local media servers.
-     */
-    private val playbackSslFallbackInterceptor = sslFallbackInterceptor { trustAllPlaybackHttpClient }
+    private val playbackTlsRepeatInterceptor = tlsRepeatInterceptor { repeatPlaybackHttpClient }
 
-    private fun sslFallbackInterceptor(fallback: () -> OkHttpClient) = okhttp3.Interceptor { chain ->
+    /** OkHttp doesn't try a broken TLS handshake again when the server has one address. A refused certificate is final. */
+    private fun tlsRepeatInterceptor(repeat: () -> OkHttpClient) = Interceptor { chain ->
         try {
             chain.proceed(chain.request())
         } catch (e: SSLException) {
-            if (ServerTrust.isServerHost(chain.request().url.host)) throw e
-            fallback().newCall(chain.request()).execute()
+            if (isCertificateFault(e) || ServerTrust.isServerHost(chain.request().url.host)) throw e
+            repeat().newCall(chain.request()).execute()
         }
     }
 
@@ -136,7 +114,7 @@ internal object PlayerPlaybackNetworking {
             // overwrites it. One attachment covers all three startup opens.
             .eventListenerFactory(PlaybackConnectionEvents)
             .addNetworkInterceptor(playbackRefusalLog)
-            .withServerTrust()
+            .withStreamTrust()
             .withStreamProxy()
             .protocols(listOf(okhttp3.Protocol.HTTP_1_1))
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -147,10 +125,11 @@ internal object PlayerPlaybackNetworking {
             .retryOnConnectionFailure(true)
             .addInterceptor(ServerLinkInterceptor())
             .addInterceptor(userAgentFallbackInterceptor)
-            .addInterceptor(playbackSslFallbackInterceptor)
+            .addInterceptor(playbackTlsRepeatInterceptor)
             .build()
             .also {
                 ServerTrust.closeConnectionsOnWithdrawal(it.connectionPool)
+                StreamTrust.closeConnectionsOnForget(it.connectionPool)
                 ArcProxy.onChange {
                     it.connectionPool.evictAll()
                     NuvioExoPlayerPerformanceHelper.sharedConnectionPool.evictAll()
@@ -176,8 +155,8 @@ internal object PlayerPlaybackNetworking {
         chain.proceed(chain.request())
     }
 
-    internal val sharedFilmSslFallback = sslFallbackInterceptor {
-        trustAllPlaybackHttpClient.newBuilder().outsidePlayerLog().build()
+    internal val sharedFilmTlsRepeat = tlsRepeatInterceptor {
+        repeatPlaybackHttpClient.newBuilder().outsidePlayerLog().build()
     }
 
     /** For a film handed on to another device: the player's way out, outside the player's own connection log. */
@@ -186,7 +165,7 @@ internal object PlayerPlaybackNetworking {
         val http1 = createHttpClient(
             sent, useLongReadTimeout = PlayerMediaSourceFactory.isLoopbackUrl(url), slowStart = SlowStartServer.matches(url)
         ).newBuilder().outsidePlayerLog().apply {
-            interceptors().replaceAll { if (it === playbackSslFallbackInterceptor) sharedFilmSslFallback else it }
+            interceptors().replaceAll { if (it === playbackTlsRepeatInterceptor) sharedFilmTlsRepeat else it }
             interceptors().add(0, Interceptor { chain ->
                 val request = chain.request()
                 chain.proceed(
@@ -198,15 +177,21 @@ internal object PlayerPlaybackNetworking {
         return if (sent.isEmpty()) withHttp2On426Fallback(http1) else withHttp2On403Fallback(http1)
     }
 
+    /** One attempt that ends within [seconds], the repeat of a broken handshake left out: that call would outlast the limit. */
+    internal fun oneAttemptClient(seconds: Long): OkHttpClient = playbackHttpClient.newBuilder()
+        .apply { interceptors().remove(playbackTlsRepeatInterceptor) }
+        .callTimeout(seconds, TimeUnit.SECONDS)
+        .build()
+
     /** Diagnostic owners never borrow playback's dispatcher, pool or event listener. */
     internal fun createContentLengthProbeCallFactory(
         primary: OkHttpClient = playbackHttpClient,
-        fallback: () -> OkHttpClient = { trustAllPlaybackHttpClient }
+        fallback: () -> OkHttpClient = { repeatPlaybackHttpClient }
     ): okhttp3.Call.Factory = createDiagnosticCallFactory(primary, fallback, 5_000, 2_000, "Nuvio-length-probe")
 
     internal fun createStreamSpeedTestCallFactory(
         primary: OkHttpClient = playbackHttpClient,
-        fallback: () -> OkHttpClient = { trustAllPlaybackHttpClient }
+        fallback: () -> OkHttpClient = { repeatPlaybackHttpClient }
     ): okhttp3.Call.Factory = createDiagnosticCallFactory(primary, fallback, 15_000, 3_000, "Nuvio-stream-test")
 
     private fun createDiagnosticCallFactory(
@@ -275,19 +260,30 @@ internal object PlayerPlaybackNetworking {
             // Keep the playback pool, DNS and event listener.
             val primary = playbackHttpClient.newBuilder()
                 // Warm-up owns its fallback call so cancellation also stops its body read.
-                .apply { interceptors().remove(playbackSslFallbackInterceptor) }
+                .apply { interceptors().remove(playbackTlsRepeatInterceptor) }
                 .let { NuvioExoPlayerPerformanceHelper.applyNetworkOptimizations(it) }
                 .callTimeout(15, TimeUnit.SECONDS)
                 .build()
                 .also { logPoolIdentity("prewarm", it) }
             PlaybackPrewarmCallFactory(primary, fallback = {
-                trustAllPlaybackHttpClient.newBuilder()
+                repeatPlaybackHttpClient.newBuilder()
                     .let { NuvioExoPlayerPerformanceHelper.applyNetworkOptimizations(it) }
                     .callTimeout(15, TimeUnit.SECONDS)
                     .build()
                     .also { logPoolIdentity("prewarm-tls-fallback", it) }
             })
         }
+    }
+
+    /** The player needs a piece the early fetch may still be loading, see [PlaybackPrewarmCoordinator.join]. */
+    internal fun joinPrewarm(identity: PlaybackPrewarmIdentity, head: Boolean) {
+        val waitedMs = try {
+            prewarmCoordinator.join(identity, head, EarlyFetchDataSource.JOIN_LIMIT_MS) ?: return
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw java.io.InterruptedIOException()
+        }
+        android.util.Log.i("PlaybackPrewarm", "PREWARM_JOIN head=$head waitedMs=$waitedMs")
     }
 
     fun cancelSelectedPlaybackPrewarm(url: String, headers: Map<String, String>) {

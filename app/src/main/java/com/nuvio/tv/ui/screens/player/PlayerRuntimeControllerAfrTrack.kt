@@ -168,12 +168,22 @@ internal fun PlayerRuntimeController.maybeRunTrackAfrForUndeclaredRate(format: F
  * resumePlaybackAfterTrackAfrIfHeld() starts playback if the first frame
  * arrived during the hold. The finally block releases the gate at the deadline.
  */
-internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, format: Format) {
+internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(
+    rawFps: Float,
+    format: Format,
+    from: RateFrom = RateFrom.TRACKS,
+    known: FrameRateUtils.FrameRateDetection? = null,
+    follows: Boolean = false
+) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
     if (currentInternalPlayerEngine != InternalPlayerEngine.EXOPLAYER) return
-    if (trackAfrAttemptedForCurrentStream) return
-    val interlaced = com.nuvio.tv.core.player.VideoInterlace.isInterlaced(format)
-    val dynamicRange = filmDynamicRange(format)
+    if (from == RateFrom.TRACKS) keepRateForNextEpisode(rawFps, format)
+    if (trackAfrAttemptedForCurrentStream) {
+        checkEarlyRate(rawFps, format, from)
+        return
+    }
+    val interlaced = known?.interlaced ?: com.nuvio.tv.core.player.VideoInterlace.isInterlaced(format)
+    val dynamicRange = known?.dynamicRange ?: filmDynamicRange(format)
     if (afrModeAppliedPreStart) {
         // Validate and correct: if the applied mode came from a provisional
         // head seed, check ExoPlayer's real reported rate against it. Match ->
@@ -258,7 +268,11 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
     // Decide first: when the display already shows the best mode there is nothing to hold or quiesce.
     // Unknown settings or an unreadable display hold as before.
     val settingsNow = lastAppliedPlayerSettings
-    val needsSwitch = settingsNow?.let {
+    // A start that follows a switch of this film too closely, a correction or a retry, waits for that one to settle.
+    val settling = follows || (from != RateFrom.TRACKS && FilmHeaderRate.stillSettling(
+        FrameRateUtils.lastSwitchRequestedAtElapsed, android.os.SystemClock.elapsedRealtime()
+    ))
+    val needsSwitch = settling || settingsNow?.let {
         FrameRateUtils.wouldSwitchDisplayMode(
             activity = activity,
             frameRate = FrameRateUtils.refineFrameRateForDisplay(
@@ -279,6 +293,7 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
     val userDelayMs = (settingsNow?.afrSettleDelaySeconds ?: 0) * 1000L
 
     trackAfrAttemptedForCurrentStream = true
+    if (from == RateFrom.HEADER) headerRateRaw = rawFps
     afrTrackSwitchInFlight = needsSwitch
     if (needsSwitch) StartSteps.begin("frame_rate_switch")
     // Engage the gate for real: playWhenReady is true from player build on
@@ -362,16 +377,15 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                 if (needsSwitch && !isAudioDisabledForCurrentPlayback && !playerSettings.effectiveTunnelingEnabled) {
                     audioQuiesced = withContext(Dispatchers.Main) {
                         if (afrTrackGeneration != startGeneration) return@withContext false
-                        _exoPlayer?.let { p ->
-                            p.trackSelectionParameters = p.trackSelectionParameters
-                                .buildUpon()
-                                .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
-                                .build()
-                        }
-                        afrAudioQuiesced = true
+                        takeSoundForSwitch()
                         true
                     }
                     switchStartElapsedMs = android.os.SystemClock.elapsedRealtime()
+                }
+                val soundWatch = if (audioQuiesced) switchSoundWatch(userDelayMs) else null
+                var modeReported = false
+                val soundJob = soundWatch?.let { watch ->
+                    launch { openSoundInsideHold(watch, startGeneration) { modeReported } }
                 }
 
                 val result = FrameRateUtils.matchFrameRateAndWait(
@@ -399,14 +413,14 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                             showDisplayModeInfo = true
                         )
                     }
-                    if (switchedDisplayMode) {
+                    if (switchedDisplayMode || settling) {
                         displayModeSwitched = true
+                        if (from != RateFrom.TRACKS && afrTrackGeneration == startGeneration) switchedEarly = true
                         Log.d(PlayerRuntimeController.TAG, "Track AFR: display mode switched; holding playback until the TV settles")
-                        com.nuvio.tv.core.player.AfrSettle.awaitSettled(
-                            context,
-                            FrameRateUtils.lastSwitchRequestedAtElapsed,
-                            playerSettings.afrSettleDelaySeconds * 1000L
-                        )
+                        modeReported = switchedDisplayMode
+                        settleOrCorrect(playerSettings.afrSettleDelaySeconds * 1000L)
+                        soundJob?.cancel()
+                        soundWatch?.let { rememberSwitchSound(it, watchedWhole = switchedDisplayMode && rateCorrection.value == null) }
                         val sinceSwitchMs = if (switchStartElapsedMs > 0L) {
                             android.os.SystemClock.elapsedRealtime() - switchStartElapsedMs
                         } else {
@@ -420,6 +434,7 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                         )
                     }
                 }
+                soundJob?.cancel()
             } ?: Log.w(
                 PlayerRuntimeController.TAG,
                 "Track AFR exceeded absolute deadline (${trackAfrDeadlineMs(userDelayMs)}ms); releasing start gate"
@@ -432,12 +447,13 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
             if (afrTrackGeneration == startGeneration) {
                 afrTrackSwitchInFlight = false
                 if (displayModeSwitched) noteOutputChangeForTunnelWatch()
-                // Symmetric re-enable. Only touch audio if we disabled
-                // it above; runs on every exit path (success, deadline, reset).
-                if (audioQuiesced) {
-                    withContext(Dispatchers.Main) { returnSoundAfterSwitch() }
+                val correction = rateCorrection.value
+                rateCorrection.value = null
+                if (correction == null || !correctRate(correction)) {
+                    // Asks the player's own mark: the deadline can fall between setting it and noting it here.
+                    withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { returnSoundAfterSwitch() }
+                    resumePlaybackAfterTrackAfrIfHeld()
                 }
-                resumePlaybackAfterTrackAfrIfHeld()
             }
         }
     }
@@ -456,6 +472,7 @@ internal fun PlayerRuntimeController.resumePlaybackAfterTrackAfrIfHeld() {
     if (userPausedManually) return
     if (isReleasingPlayer) return
     if (player.playWhenReady) return
+    if (holdFilmForHdrPicture(player)) return
     Log.d(PlayerRuntimeController.TAG, "Track AFR: settle complete; starting held playback")
     player.playWhenReady = true
     player.play()

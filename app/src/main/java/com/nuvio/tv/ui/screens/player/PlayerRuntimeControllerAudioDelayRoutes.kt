@@ -99,14 +99,30 @@ internal fun PlayerRuntimeController.persistAudioDelayForCurrentRoute(delayMs: I
     val route = AudioOutputRouteDetector.detect(context) ?: currentAudioOutputRoute ?: return
     currentAudioOutputRoute = route
     val formatClass = knownAudioDelayFormatClassFor(route)
-    scope.launch {
-        audioDelayRouteDataStore.saveDelayMs(
-            route.key,
-            delayMs,
-            classKey = formatClass?.let { audioDelayClassKey(route.key, it) },
-            otherClassKeys = formatClass?.others.orEmpty().associate { audioDelayClassKey(route.key, it) to sharedBitstreamKey(route.key, it) }
-        )
-    }
+    scope.launch { saveAudioDelay(route, formatClass, delayMs) }
+}
+
+private suspend fun PlayerRuntimeController.saveAudioDelay(route: AudioOutputRoute, formatClass: AudioDelayFormatClass?, delayMs: Int) {
+    audioDelayRouteDataStore.saveDelayMs(
+        route.key,
+        delayMs,
+        classKey = formatClass?.let { audioDelayClassKey(route.key, it) },
+        otherClassKeys = formatClass?.others.orEmpty().associate { audioDelayClassKey(route.key, it) to sharedBitstreamKey(route.key, it) }
+    )
+}
+
+/** The sync test: heard at once, kept only by [keepTriedAudioDelay]. */
+internal fun PlayerRuntimeController.tryAudioDelay(delayMs: Int) {
+    audioDelayParts = audioDelayParts.withManualTotal(delayMs)
+    applyEffectiveAudioDelay()
+}
+
+/** Done in the sync test: keeps the tried value for this output and kind of sound, and has films use the kept values. */
+internal suspend fun PlayerRuntimeController.keepTriedAudioDelay() {
+    val route = currentAudioOutputRoute ?: audioServiceRead { AudioOutputRouteDetector.detect(context) } ?: return
+    val formatClass = knownAudioDelayFormatClassFor(route) ?: return
+    playerSettingsDataStore.setRememberAudioDelayPerDevice(true)
+    saveAudioDelay(route, formatClass, audioDelayParts.totalMs)
 }
 
 /**
@@ -132,7 +148,8 @@ internal fun PlayerRuntimeController.refreshAudioDelayFormatClass(reason: String
     }
     val formatClass = resolvedClass ?: return
     audioDelayFormatReading = AudioDelayClassReading(route.key, formatClass)
-    if (!rememberAudioDelayPerDeviceEnabled) return
+    // The sync test starts from the kept value even when films don't use it.
+    if (!rememberAudioDelayPerDeviceEnabled && !com.nuvio.tv.core.synctest.SyncTest.active) return
     if (!shouldReapplyAudioDelayClass(audioDelayAppliedClass, formatClass)) return
     val stream = currentStreamUrl
     val partsBefore = audioDelayParts

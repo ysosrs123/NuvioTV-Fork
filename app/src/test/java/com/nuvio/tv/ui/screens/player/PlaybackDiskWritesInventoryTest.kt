@@ -234,6 +234,8 @@ class PlaybackDiskWritesInventoryTest {
 
         val EXPECTED_SHARED_PREFERENCES = listOf(
             "arc_display_hints",
+            "arc_last_episode_rate",
+            "arc_switch_sound",
             "auto_speedup_hosts",
             "cloud_library_playback_progress",
             "external_playback_pending",
@@ -342,6 +344,7 @@ class PlaybackDiskWritesInventoryTest {
             "data/repository/ReportOutbox.kt: writeBytes in save",
             "ui/screens/player/HostSpeeds.kt: edit() in noteLimit",
             "ui/screens/player/HostSpeeds.kt: edit() in put",
+            "ui/screens/player/LastEpisodeRate.kt: edit() in count",
             "ui/screens/player/MpvAddonSubtitleFile.kt: writeText in writeMpvAddonSubtitleFile",
             "ui/screens/player/MpvDirectDecoding.kt: edit() in recordRefusal",
             "ui/screens/player/MpvDirectDecoding.kt: edit() in recordWorked",
@@ -353,6 +356,7 @@ class PlaybackDiskWritesInventoryTest {
             "ui/screens/player/SubtitleFonts.kt: writeBytes in prepareMpvSubtitleFonts",
             "ui/screens/player/SubtitleFonts.kt: writeText in prepareMpvSubtitleFonts",
             "ui/screens/player/SubtitleFonts.kt: writeText in installMpvFallbackFont",
+            "ui/screens/player/SwitchSound.kt: edit() in remember",
             "ui/screens/player/audiosync/AudioSubtitleSyncController.kt: edit() in store",
             "ui/screens/player/audiosync/AudioSyncFallback.kt: edit() in initialize",
             "ui/screens/player/audiosync/AudioSyncFallback.kt: edit() in initialize",

@@ -325,7 +325,7 @@ class UserAgentFallbackTest {
             subtitleHttpClient.interceptors.any { it is PlayerPlaybackNetworking.UserAgentFallbackInterceptor }
         )
         assertTrue(
-            subtitleUnvalidatedTlsHttpClient.interceptors.any { it is PlayerPlaybackNetworking.UserAgentFallbackInterceptor }
+            subtitleRepeatHttpClient.interceptors.any { it is PlayerPlaybackNetworking.UserAgentFallbackInterceptor }
         )
     }
 

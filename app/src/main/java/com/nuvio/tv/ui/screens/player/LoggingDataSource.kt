@@ -26,7 +26,7 @@ class LoggingDataSource(
 
     override fun open(dataSpec: DataSpec): Long {
         val t0 = SystemClock.elapsedRealtime()
-        val uriName = dataSpec.uri.path?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
+        val uriName = if (dataSpec.customData === RedirectPinningDataSource.PINNED) "pinned" else dataSpec.uri.path?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
             ?.let { if (it.isSecretPathSegment()) "REDACTED" else it } ?: "stream"
         return try {
             val len = upstream.open(dataSpec)

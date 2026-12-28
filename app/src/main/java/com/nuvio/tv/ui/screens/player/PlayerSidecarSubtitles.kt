@@ -174,6 +174,7 @@ internal fun PlayerRuntimeController.startLibassAddonSubtitle(subtitle: Subtitle
             }
             if (appliedSize != null && isCurrent()) {
                 invalidateLibassOverlay()
+                AddonSubtitleNote.note("ready", "libass", subtitle, "bytes=$appliedSize")
                 Log.d(
                     PlayerRuntimeController.TAG,
                     "Libass addon subtitle ready id=${subtitle.id} bytes=$appliedSize (buffer preserved)"
@@ -188,6 +189,7 @@ internal fun PlayerRuntimeController.startLibassAddonSubtitle(subtitle: Subtitle
                 subtitleUrl = subtitle.url,
             )
             if (!reload) return@launch
+            AddonSubtitleNote.note("failed", "libass", subtitle, "error=${e.javaClass.simpleName}")
             Log.w(
                 PlayerRuntimeController.TAG,
                 "Libass addon subtitle failed id=${subtitle.id}: ${e.message} (falling back to media reload)"
@@ -311,6 +313,7 @@ internal fun PlayerRuntimeController.startSidecarAddonSubtitle(
             if (!isCurrent()) return@launch
 
             if (parseResult.cues.isEmpty()) {
+                AddonSubtitleNote.note("empty", "sidecar", subtitle, "chars=${rawBody.length}")
                 Log.w(
                     PlayerRuntimeController.TAG,
                     "Sidecar subtitle parse empty for id=${subtitle.id} " +
@@ -333,6 +336,7 @@ internal fun PlayerRuntimeController.startSidecarAddonSubtitle(
             sidecarOriginalTimedCues = parseResult.cues
             sidecarOriginalSubtitleKey = subtitleKey
             sidecarTimedCues = parseResult.cues
+            AddonSubtitleNote.note("ready", "sidecar", subtitle, "cues=${parseResult.cues.size}")
             Log.d(
                 PlayerRuntimeController.TAG,
                 "Sidecar subtitle ready id=${subtitle.id} cues=${parseResult.cues.size} " +
@@ -348,6 +352,7 @@ internal fun PlayerRuntimeController.startSidecarAddonSubtitle(
             throw e
         } catch (e: Exception) {
             if (!isCurrent()) return@launch
+            AddonSubtitleNote.note("failed", "sidecar", subtitle, "error=${e.javaClass.simpleName}")
             Log.w(
                 PlayerRuntimeController.TAG,
                 "Sidecar subtitle failed id=${subtitle.id}: ${e.message} " +

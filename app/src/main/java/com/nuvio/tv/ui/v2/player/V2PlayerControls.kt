@@ -89,6 +89,8 @@ fun V2PlayerControls(
 ) {
     val deck = LocalV2Appearance.current?.playerChromeStyle != PlayerChromeStyle.INVISIBLE
     val cinematicGlass = LocalV2Appearance.current?.visualStyle?.blursPage == true
+    val readable = readablePlayerControls()
+    val barTopPx = remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val view = LocalView.current
     val utilities = buildList {
@@ -114,7 +116,8 @@ fun V2PlayerControls(
             actions.report, enabled = !uiState.playbackIssueReportStatus.isReportBusyOrDone))
     }
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(240.dp)
+        if (readable) PlayerControlsShade(barTopPx, subtitles = uiState.subtitlesOn, upper = uiState.osdClockEnabled)
+        else Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(240.dp)
             .background(Brush.verticalGradient(listOf(Color.Transparent,
                 Color.Black.copy(alpha = if (cinematicGlass) .20f else if (deck) .55f else .78f)))))
         Column(Modifier.align(Alignment.BottomCenter)
@@ -127,7 +130,7 @@ fun V2PlayerControls(
                 if (!uiState.logo.isNullOrBlank() && !logoFailed && !com.nuvio.tv.ui.components.titlesAsText()) {
                     AsyncImage(uiState.logo, title, Modifier.padding(start = 12.dp).sizeIn(maxWidth = 240.dp, maxHeight = 54.dp),
                         contentScale = ContentScale.Fit, alignment = Alignment.CenterStart, onError = { logoFailed = true })
-                } else Text(title, color = Color.White, style = com.nuvio.tv.ui.components.titleStyle(MaterialTheme.typography.titleMedium),
+                } else Text(title, color = Color.White, style = com.nuvio.tv.ui.components.titleStyle(MaterialTheme.typography.titleMedium).copy(shadow = playerTitleShadow()),
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp))
                 PlayerSecondaryMetadata(uiState, Modifier.padding(start = 12.dp), rememberCurrentChapter(viewModel, uiState.chapters))
                 if (playerBadges.isNotEmpty()) PlayerBadges(playerBadges, Modifier.padding(start = 12.dp))
@@ -137,7 +140,9 @@ fun V2PlayerControls(
                 .padding(horizontal = 12.dp, vertical = if (deck) 14.dp else 8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Box(Modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
-                    onSkipAnchorChanged(with(density) { (view.height - coordinates.positionInRoot().y).toDp() } + 12.dp)
+                    val barTop = view.height - coordinates.positionInRoot().y
+                    barTopPx.intValue = barTop.toInt()
+                    onSkipAnchorChanged(with(density) { barTop.toDp() } + 12.dp)
                 }) {
                     PlayerControlsProgressBarHost(viewModel, progressFocus,
                         upFocusRequester = progressUpFocus ?: FocusRequester.Cancel,
@@ -192,7 +197,7 @@ internal fun V2StyledTransportButton(icon: ImageVector, label: String, requester
                 true
             } else false
         }.semantics { contentDescription = label }.nuvioV2Focus(focused, shape, hardwareShadow = false)
-        .nuvioGlass(GlassRole.CONTROL, focused, shape),
+        .nuvioGlass(GlassRole.CONTROL, focused, shape, overFilm = true),
         scale = ButtonDefaults.scale(focusedScale = 1f), shape = ButtonDefaults.shape(shape),
         colors = ButtonDefaults.colors(containerColor = if (solidPrimary) Color(0xE8E8F1FF) else Color.Transparent,
             focusedContainerColor = if (solidPrimary) Color(0xFFE8F1FF) else Color.Transparent,
@@ -259,7 +264,7 @@ internal fun V2StyledUtilityButton(icon: ImageVector, label: String, enabled: Bo
                 .then(if (up != null) Modifier.focusProperties { this.up = up } else Modifier)
                 .onFocusChanged { focused = it.isFocused; if (focused) onFocused() }
                 .semantics { contentDescription = label }
-                .nuvioV2Focus(focused, shape, hardwareShadow = false).nuvioGlass(GlassRole.CONTROL, focused, shape),
+                .nuvioV2Focus(focused, shape, hardwareShadow = false).nuvioGlass(GlassRole.CONTROL, focused, shape, overFilm = true),
             scale = ButtonDefaults.scale(focusedScale = 1f), shape = ButtonDefaults.shape(shape),
             colors = ButtonDefaults.colors(containerColor = Color.Transparent, focusedContainerColor = Color.Transparent,
                 contentColor = Color.White, focusedContentColor = Color.White),

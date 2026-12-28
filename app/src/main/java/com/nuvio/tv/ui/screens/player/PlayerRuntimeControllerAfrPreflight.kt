@@ -85,7 +85,8 @@ internal suspend fun PlayerRuntimeController.runAfrCachePreflightIfEnabled(
     headers: Map<String, String>,
     frameRateMatchingMode: FrameRateMatchingMode,
     resolutionMatchingEnabled: Boolean,
-    preflightToken: Long = afrPreflightGate.token()
+    preflightToken: Long = afrPreflightGate.token(),
+    openFilmFirst: Boolean = false
 ) {
     fun isStale() = !afrPreflightGate.isCurrent(preflightToken)
     if (isStale()) return
@@ -120,8 +121,17 @@ internal suspend fun PlayerRuntimeController.runAfrCachePreflightIfEnabled(
         afrSeededRateRaw = saved.raw
         afrSeededInterlaced = saved.interlaced
     }
-    val cached = saved
-        ?: seedFrameRateFromPrewarmedHead(url, headers)
+    fun mayOpenFirst(rate: FrameRateUtils.FrameRateDetection) = openFilmFirst && FilmHeaderRate.mayOpenFirst(
+        range = rate.dynamicRange,
+        waitsForRange = afrOtherSizes(rate.dynamicRange).enabled,
+        hasSize = rate.videoWidth != null && rate.videoHeight != null,
+        needsSize = resolutionMatchingEnabled
+    )
+    val ofThisFilm = saved ?: seedFrameRateFromPrewarmedHead(url, headers)
+    val fromServer = if (ofThisFilm == null) serverRate(serverPlayback.session(url))?.takeIf(::mayOpenFirst) else null
+    val cached = ofThisFilm
+        ?: fromServer
+        ?: lastEpisodeRate()?.takeIf(::mayOpenFirst)
         ?: run {
             Log.d(PlayerRuntimeController.TAG, "AFR cache preflight: miss; deferring to track-format AFR after prepare")
             return
@@ -134,6 +144,19 @@ internal suspend fun PlayerRuntimeController.runAfrCachePreflightIfEnabled(
             detectedFrameRate = cached.snapped,
             detectedFrameRateSource = FrameRateSource.PROBE
         )
+    }
+    if (mayOpenFirst(cached)) {
+        // The player is built and opens the film; it asks the TV right after, see askForKnownRate.
+        afrSeededRateRaw = 0f
+        afrSeededInterlaced = false
+        knownRate = cached
+        knownFrom = when {
+            saved != null -> KnownFrom.SAVED
+            ofThisFilm != null -> KnownFrom.HEAD
+            fromServer != null -> KnownFrom.SERVER
+            else -> KnownFrom.LAST_EPISODE
+        }
+        return
     }
     val prefer23976ProbeBias = FrameRateUtils.prefers23976(cached.raw)
     val targetFrameRate = FrameRateUtils.refineFrameRateForDisplay(

@@ -112,7 +112,7 @@ private fun SeekThumbnailLabel(chapters: List<PlayerChapter>, positionMs: Long, 
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .widthIn(max = 560.dp)
-            .thumbnailSurface(shape)
+            .thumbnailSurface(shape, text = true)
             .padding(horizontal = NuvioTheme.spacing.md, vertical = NuvioTheme.spacing.xs)
     )
 }
@@ -159,8 +159,8 @@ private fun AboveSeekBar(
 }
 
 @Composable
-private fun Modifier.thumbnailSurface(shape: Shape): Modifier =
-    if (LocalV2Appearance.current != null) clip(shape).nuvioGlass(GlassRole.HUD, shape = shape)
+private fun Modifier.thumbnailSurface(shape: Shape, text: Boolean = false): Modifier =
+    if (LocalV2Appearance.current != null) clip(shape).nuvioGlass(GlassRole.HUD, shape = shape, overFilm = text)
     else clip(shape).then(Modifier.arcSurface(SurfaceKind.PLAIN, shape, Color.Black.copy(alpha = 0.85f)))
 
 @Composable
@@ -411,7 +411,7 @@ fun SeekThumbnailProgressHint(
         Box(
             modifier = Modifier
                 .then(
-                    if (LocalV2Appearance.current != null) Modifier.clip(shape).nuvioGlass(GlassRole.HUD, shape = shape)
+                    if (LocalV2Appearance.current != null) Modifier.clip(shape).nuvioGlass(GlassRole.HUD, shape = shape, overFilm = true)
                     else Modifier.clip(shape).then(Modifier.arcSurface(SurfaceKind.PLAIN, shape, Color.Black.copy(alpha = 0.7f)))
                 )
                 .padding(horizontal = 10.dp, vertical = 4.dp)

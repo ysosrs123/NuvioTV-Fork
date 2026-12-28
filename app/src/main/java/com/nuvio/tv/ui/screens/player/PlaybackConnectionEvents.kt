@@ -2,6 +2,8 @@ package com.nuvio.tv.ui.screens.player
 
 import android.os.SystemClock
 import android.util.Log
+import com.nuvio.tv.core.network.ArcProxy
+import com.nuvio.tv.core.network.isCertificateFault
 import okhttp3.Call
 import okhttp3.Connection
 import okhttp3.EventListener
@@ -34,6 +36,9 @@ import java.util.concurrent.ConcurrentLinkedDeque
 internal class PlaybackConnectionEventListener(
     private val id: Long
 ) : EventListener() {
+    /** Off for what only goes along with the film: a thumbnail the proxy turns down says nothing about the film. */
+    @Volatile var blames = true
+
     // One terminal emission per call, ever.
     private val emitted = AtomicBoolean(false)
 
@@ -66,6 +71,8 @@ internal class PlaybackConnectionEventListener(
     private var proto: String? = null
     // The host being connected to on this hop; after a redirect it is not the host the call started with.
     private var hopHost: String? = null
+    private var certificateRefused = false
+    private val family = PlaybackConnectionEvents.ipv6.Connection()
     // How many playback calls were already in flight when this one started
     private var inflightAtStart = -1
     private var hostInflightAtStart = -1
@@ -98,6 +105,7 @@ internal class PlaybackConnectionEventListener(
         opens += 1
         hopOpens += 1
         connT0 = now()
+        if (proxy.type() == Proxy.Type.DIRECT) family.begins(inetSocketAddress.address, connT0)
     }
 
     override fun secureConnectStart(call: Call) {
@@ -114,10 +122,12 @@ internal class PlaybackConnectionEventListener(
         proxy: Proxy,
         protocol: Protocol?
     ) {
+        if (proxy.type() == Proxy.Type.DIRECT) family.stands(inetSocketAddress.address)
         connEndT = now()
         connMs = if (connT0 > 0L) (connEndT - connT0).coerceAtLeast(0L) else -1L
         if (protocol != null) proto = protocol.toString()
         PlaybackConnectionEvents.connects.onConnected(hopHost ?: inetSocketAddress.hostString)
+        if (proxy.type() != Proxy.Type.DIRECT) ArcProxy.answered()
     }
 
     override fun connectFailed(
@@ -128,11 +138,12 @@ internal class PlaybackConnectionEventListener(
         ioe: IOException
     ) {
         connMs = if (connT0 > 0L) (now() - connT0).coerceAtLeast(0L) else -1L
-        val currentHost = host ?: "unknown"
-        val msg = "NET_CONN id=$id connectFailed after ${connMs}ms host=$currentHost err=${ioe.message}"
+        if (isCertificateFault(ioe)) certificateRefused = true
+        val msg = "NET_CONN id=$id connectFailed after ${connMs}ms host=${hostForLog()} err=${ioe.message}"
         Log.w(TAG, msg)
         PlaybackConnectionEvents.recordEvent(msg)
         PlaybackConnectionEvents.connects.onConnectFailed(hopHost ?: inetSocketAddress.hostString)
+        if (blames && proxy.type() != Proxy.Type.DIRECT) ArcProxy.connectFailed(ioe)
     }
 
     override fun connectionAcquired(call: Call, connection: Connection) {
@@ -186,6 +197,9 @@ internal class PlaybackConnectionEventListener(
         emit("canceled")
     }
 
+    /** A refused certificate is told without the server it came from. */
+    private fun hostForLog(): String = if (certificateRefused) "withheld" else host ?: "unknown"
+
     private fun emit(outcome: String) {
         if (!emitted.compareAndSet(false, true)) return
 
@@ -211,7 +225,7 @@ internal class PlaybackConnectionEventListener(
             "headers=${headersMs}ms total=${totalMs}ms " +
             "preDns=${preDnsMs}ms route=${routeMs}ms ttfb=${ttfbMs}ms acqToHdr=${acqToHdrMs}ms " +
             "inflight=$inflightAtStart hostInflight=$hostInflightAtStart " +
-            "code=$code proto=$protoLabel range=$rangeLabel host=$currentHost" +
+            "code=$code proto=$protoLabel range=$rangeLabel host=${hostForLog()}" +
             (if (callT0 > 0L) " start=${PlaybackConnectionEvents.sinceSessionStart(callT0)}ms" else "")
         // Logcat stays the primary emission; log captures read NET_CONN from
         // logcat. The in-app ring buffer is additive (feeds the in-app
@@ -290,6 +304,9 @@ internal object PlaybackConnectionEvents : EventListener.Factory {
     val refusals = RefusalWatch()
 
     val connects = ConnectWatch()
+
+    /** Not cleared between films: the connection a film uses is often made before it begins. */
+    val ipv6 = Ipv6Watch()
 
     @Volatile var sessionStartMs = SystemClock.elapsedRealtime()
         private set

@@ -5,6 +5,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.InetAddress
@@ -252,7 +253,7 @@ class SubtitleCredentialScopeTest {
     }
 
     @Test
-    fun `a redirect to a host failing hostname verification is retried without credentials`() {
+    fun `a redirect to a host with another name on its certificate is refused, not repeated`() {
         val tls = testTls()
         // Cert only covers 127.0.0.1, so localhost fails verification. DNS is pinned to IPv4, otherwise
         // OkHttp reports the refused ::1 route instead.
@@ -269,33 +270,24 @@ class SubtitleCredentialScopeTest {
                 explicitHeaders = mapOf("X-Subtitle-Key" to "own")
             )
             // No connection retries, so request counts are exact.
-            val validated = subtitleHttpClient.newBuilder()
+            val client = subtitleHttpClient.newBuilder()
                 .dns(loopbackOnly)
                 .retryOnConnectionFailure(false)
                 .sslSocketFactory(tls.socketFactory, tls.trustManager)
+                .hostnameVerifier(okhttp3.internal.tls.OkHostnameVerifier)
                 .build()
-            val permissive = subtitleUnvalidatedTlsHttpClient.newBuilder()
+            val repeat = subtitleRepeatHttpClient.newBuilder()
                 .dns(loopbackOnly)
                 .retryOnConnectionFailure(false)
                 .build()
 
-            executeSubtitleRequest(request, validated, permissive).use { assertEquals(200, it.code) }
+            assertThrows(SubtitleCertificateException::class.java) { executeSubtitleRequest(request, client, repeat) }
 
-            // Validated attempt, with credentials.
             val redirectHops = server.requestsTo("/redirect.srt")
-            assertEquals(2, redirectHops.size)
+            assertEquals(1, redirectHops.size)
             assertEquals("secret", redirectHops[0]["x-api-key"])
             assertEquals("own", redirectHops[0]["x-subtitle-key"])
-            // Retry, without them.
-            assertNull(redirectHops[1]["x-api-key"])
-            assertNull(redirectHops[1]["cookie"])
-            assertNull(redirectHops[1]["x-subtitle-key"])
-            val landed = server.requestsTo("/landed.srt").single()
-            assertNull(landed["x-api-key"])
-            assertNull(landed["cookie"])
-            assertNull(landed["authorization"])
-            assertNull(landed["x-subtitle-key"])
-            assertEquals("https://addon.example/", landed["referer"])
+            assertTrue(server.requestsTo("/landed.srt").isEmpty())
         }
     }
 

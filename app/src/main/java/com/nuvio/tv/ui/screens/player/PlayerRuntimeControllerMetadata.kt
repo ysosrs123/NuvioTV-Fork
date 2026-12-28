@@ -545,7 +545,8 @@ internal fun PlayerRuntimeController.maybePrefetchNextEpisodeForBinge(
                 videoId = nextVideo.id,
                 originalLanguage = contentLanguage,
                 genres = metaGenres,
-                episodes = metaVideos
+                episodes = metaVideos,
+                name = contentName
             )
         }
     )

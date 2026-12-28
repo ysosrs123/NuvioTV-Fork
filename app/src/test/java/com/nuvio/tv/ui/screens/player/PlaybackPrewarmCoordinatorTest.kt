@@ -65,6 +65,50 @@ class PlaybackPrewarmCoordinatorTest {
         assertEquals(listOf("/a" to true, "/a" to false), h.published)
     }
 
+    private fun identityOf(request: Request) = PlaybackPrewarmIdentity.from(request.url.toString(), request.headers.toMap())!!
+
+    @Test fun `joining waits for the piece that is asked for and only for that one`() {
+        val h = Harness(); val asked = request(); h.start(asked)
+        val pool = Executors.newSingleThreadExecutor()
+        val waited = pool.submit<Long?> { h.coordinator.join(identityOf(asked), head = true, limitMs = 10_000L) }
+        Thread.sleep(50)
+        assertFalse(waited.isDone)
+        h.calls[0].respond(head = true)
+        assertNotNull(waited.get(5, TimeUnit.SECONDS))
+        assertEquals(1, h.published.size)
+        assertFalse(h.calls[1].cancelled)
+        assertNull("done, nothing to wait for", h.coordinator.join(identityOf(asked), head = true, limitMs = 10_000L))
+        pool.shutdown()
+    }
+
+    @Test fun `after the limit the running piece is cancelled and its late answer is not kept`() {
+        val h = Harness(); val asked = request(); h.start(asked)
+        assertNotNull(h.coordinator.join(identityOf(asked), head = false, limitMs = 20L))
+        assertTrue(h.calls[1].cancelled)
+        assertFalse(h.calls[0].cancelled)
+        h.calls[1].respond(head = false)
+        assertTrue(h.published.isEmpty())
+    }
+
+    @Test fun `another film's fetch is not waited for, and leaving wakes the one who waits`() {
+        val h = Harness(); val asked = request(); h.start(asked)
+        val other = Request.Builder().url("https://example.test/other").build()
+        assertNull(h.coordinator.join(identityOf(other), head = true, limitMs = 10_000L))
+        val pool = Executors.newSingleThreadExecutor()
+        val waited = pool.submit<Long?> { h.coordinator.join(identityOf(asked), head = true, limitMs = 10_000L) }
+        Thread.sleep(50)
+        h.coordinator.cancel(asked)
+        assertNotNull(waited.get(5, TimeUnit.SECONDS))
+        pool.shutdown()
+    }
+
+    @Test fun `an interrupted wait leaves the fetch running`() {
+        val h = Harness(); val asked = request(); h.start(asked)
+        Thread.currentThread().interrupt()
+        assertThrows(InterruptedException::class.java) { h.coordinator.join(identityOf(asked), head = true, limitMs = 10_000L) }
+        assertFalse(h.calls[0].cancelled)
+    }
+
     @Test fun `suffix finishing before head also uses one pair`() {
         val h = Harness(); h.start()
         h.calls[1].respond(head = false); h.start(); h.calls[0].respond(head = true)

@@ -5,6 +5,8 @@ import okhttp3.Callback
 import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** Owns the optional head/suffix pair for the currently selected playback. */
 internal class PlaybackPrewarmCoordinator(
@@ -29,6 +31,7 @@ internal class PlaybackPrewarmCoordinator(
     )
 
     private class Batch(val id: Long, val request: Request, val calls: List<Call>) {
+        val done = List(calls.size) { CountDownLatch(1) }
         val startedAt = System.nanoTime()
         val finished = BooleanArray(calls.size)
         var pending = calls.size
@@ -106,6 +109,24 @@ internal class PlaybackPrewarmCoordinator(
         }
     }
 
+    /**
+     * Waits for the running fetch of the file's start ([head]) or end, instead of asking the server for the same piece
+     * twice. After [limitMs] that fetch is cancelled, so the caller can ask itself with one request in flight. An
+     * interrupted wait leaves the fetch alone. Returns the time waited, or null when none was running.
+     */
+    fun join(identity: PlaybackPrewarmIdentity, head: Boolean, limitMs: Long): Long? {
+        val index = if (head) 0 else 1
+        val batch = synchronized(lock) {
+            current?.takeIf {
+                !it.finished[index] &&
+                    PlaybackPrewarmIdentity.from(it.request.url.toString(), it.request.headers.toMap()) == identity
+            }
+        } ?: return null
+        val startedAt = System.nanoTime()
+        if (!batch.done[index].await(limitMs, TimeUnit.MILLISECONDS)) batch.calls[index].cancel()
+        return (System.nanoTime() - startedAt) / 1_000_000L
+    }
+
     /** A departing player must not cancel a newer selection with a different request identity. */
     fun cancel(request: Request) = synchronized(lock) {
         val batch = current ?: return@synchronized
@@ -120,6 +141,7 @@ internal class PlaybackPrewarmCoordinator(
         batch.calls.forEachIndexed { index, call ->
             if (!batch.finished[index]) emit(batch, index, Outcome.CANCEL_REQUESTED)
             call.cancel()
+            batch.done[index].countDown()
         }
     }
 
@@ -131,6 +153,7 @@ internal class PlaybackPrewarmCoordinator(
             if (batch.finished[index]) return
             batch.finished[index] = true
             batch.pending--
+            batch.done[index].countDown()
             emit(batch, index, if (batch.cancellation != null && outcome != Outcome.STORED && outcome != Outcome.STORE_DECLINED) Outcome.CANCELLED else outcome,
                 status, rejection, validatedBytes)
         }

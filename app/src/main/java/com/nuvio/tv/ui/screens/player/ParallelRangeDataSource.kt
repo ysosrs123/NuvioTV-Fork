@@ -1562,9 +1562,16 @@ internal class ParallelRangeDataSource(
             // machinery (bootstrapChunk at an arbitrary start position)
             // replaces the bounded continuation GET (often 700-1,050 ms)
             // with a heap read. A miss takes the normal path.
-            val cachedTail = if (isolateSession) null else PrefetchWindowStore.peekTail(
+            fun heldTail() = if (isolateSession) null else PrefetchWindowStore.peekTail(
                 dataSpec.uri, position, prewarmIdentity, totalFileLength
             )
+            var cachedTail = heldTail()
+            if (cachedTail == null && prewarmIdentity != null && EarlyFetchDataSource.joins() &&
+                position >= totalFileLength - PrefetchWindowStore.TAIL_WINDOW_BYTES
+            ) {
+                PlayerPlaybackNetworking.joinPrewarm(prewarmIdentity, head = false)
+                cachedTail = heldTail()
+            }
             if (cachedTail != null) {
                 bootstrapChunk = DownloadedChunk(
                     PooledBuffer(null, ByteBuffer.wrap(cachedTail.bootstrapData)),
@@ -1586,6 +1593,10 @@ internal class ParallelRangeDataSource(
                     "file=${totalFileLength / 1024 / 1024}MB, held=${attachedSession.futures.size} chunk(s) (probe skipped)"
             )
             return bytesRemaining
+        }
+
+        if (prewarmIdentity != null && position == 0L && dataSpec.length == C.LENGTH_UNSET.toLong() && EarlyFetchDataSource.joins()) {
+            PlayerPlaybackNetworking.joinPrewarm(prewarmIdentity, head = true)
         }
 
         // The prefetch-time prewarm may have captured this exact
@@ -3471,6 +3482,48 @@ internal object PrefetchWindowStore {
         }
         Log.i(TAG, "PREFETCH_WINDOW put tail start=${entry.startPosition} bytes=${entry.bootstrapSize}")
         return true
+    }
+
+    /** Bytes [start] until [end] of a file of [total] bytes, which [servedFrom] sent. */
+    class Window(val start: Long, val bytes: ByteArray, size: Int, val total: Long, val servedFrom: Uri?) {
+        val end = start + size
+    }
+
+    /** The window that holds [position], left in place: the player reads the start twice, around the index. */
+    fun peek(uri: Uri, position: Long, identity: PlaybackPrewarmIdentity): Window? {
+        val now = SystemClock.uptimeMillis()
+        fun usable(entry: ParallelRangeDataSource.BootstrapCacheEntry?): Boolean =
+            entry != null && entry.prewarmIdentity == identity && now - entry.createdAtUptimeMs <= TTL_MS &&
+                PlayerPlaybackNetworking.canReusePrewarmFor(
+                    entry.requestUri.toString(), entry.resolvedUri?.toString() ?: entry.requestUri.toString()
+                )
+        // Kept under the address as OkHttp writes it, which can differ from the player's.
+        val key = uri.toString().toHttpUrlOrNull()?.toString()?.let(Uri::parse) ?: return null
+        val found = synchronized(headEntries) {
+            synchronized(tailEntries) {
+                val head = headEntries[key]?.takeIf(::usable)
+                val tail = tailEntries[key]?.takeIf(::usable)
+                val total = head?.totalFileLength ?: headTotals[key]
+                when {
+                    head != null && head.startPosition == 0L && position < head.bootstrapSize -> head
+                    tail != null && tail.totalFileLength == total && position >= tail.startPosition &&
+                        position < total && tail.startPosition + tail.bootstrapSize == total -> tail
+                    else -> null
+                }
+            }
+        } ?: return null
+        Log.i(TAG, "PREFETCH_WINDOW served pos=$position start=${found.startPosition} total=${found.totalFileLength}")
+        return Window(found.startPosition, found.bootstrapData, found.bootstrapSize, found.totalFileLength, found.resolvedUri)
+    }
+
+    /** The film of [url] shows its first picture: its windows have done their work. */
+    fun release(url: String) {
+        val key = url.toHttpUrlOrNull()?.toString()?.let(Uri::parse) ?: return
+        synchronized(headEntries) {
+            headEntries.remove(key)
+            headTotals.remove(key)
+        }
+        synchronized(tailEntries) { tailEntries.remove(key) }
     }
 
     fun consumeHead(dataSpec: DataSpec, identity: PlaybackPrewarmIdentity?): ParallelRangeDataSource.BootstrapCacheEntry? {

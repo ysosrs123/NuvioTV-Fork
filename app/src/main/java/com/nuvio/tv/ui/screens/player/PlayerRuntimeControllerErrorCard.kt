@@ -423,7 +423,7 @@ internal fun PlayerRuntimeController.openSourcesFromErrorCard() {
         return
     }
     cancelStartupWatchdog()
-    _uiState.update { it.copy(error = null, errorCard = null, errorCardBeforeSources = card) }
+    _uiState.update { it.copy(error = null, errorCard = null, errorCardBeforeSources = card, errorBeforeSources = null) }
     showSourcesPanel()
 }
 
@@ -441,18 +441,19 @@ internal fun PlayerUiState.showsStartupWatchdogCard(watchdogCardUrl: String?, st
     watchdogCardUrl != null && watchdogCardUrl == streamUrl && error != null
 
 /** The start-up watchdog writes only over an empty screen, never while a card waits behind the source list. */
-internal fun PlayerUiState.startupWatchdogMayWrite(): Boolean = error == null && errorCardBeforeSources == null
+internal fun PlayerUiState.startupWatchdogMayWrite(): Boolean = error == null && !errorWaitsBehindSources
 
 /** A new stream start ends the wait behind the source list: the held card belongs to the stream that failed. */
 internal fun PlayerUiState.withHeldErrorCardDropped(): PlayerUiState =
-    if (errorCardBeforeSources == null) this else copy(errorCardBeforeSources = null)
+    if (!errorWaitsBehindSources) this else copy(errorCardBeforeSources = null, errorBeforeSources = null)
 
 /** The held card comes back over an empty screen or a start-up watchdog message; any other error stays. */
 internal fun PlayerUiState.withHeldErrorCardRestored(errorFromWatchdog: Boolean): PlayerUiState {
-    val held = errorCardBeforeSources ?: return this
+    if (!errorWaitsBehindSources) return this
+    val held = errorCardBeforeSources
     return if (error == null || errorFromWatchdog) {
-        copy(error = held.message, errorCard = held, errorCardBeforeSources = null)
+        copy(error = held?.message ?: errorBeforeSources, errorCard = held, errorCardBeforeSources = null, errorBeforeSources = null)
     } else {
-        copy(errorCardBeforeSources = null)
+        copy(errorCardBeforeSources = null, errorBeforeSources = null)
     }
 }

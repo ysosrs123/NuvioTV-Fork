@@ -192,8 +192,8 @@ internal fun streamRowBadgePosition(
 
 /**
  * The badge row of a player source row, or the space it will take while badges are still being
- * matched. On a focused row in the Original look the row turns white, so the strip gets the
- * card colour behind it, as the badges have on the Sources page.
+ * matched. On a focused row in the Original look the row turns white, so the badges get a dark
+ * ground, no wider than they are: many imported ones are white with nothing behind.
  */
 @Composable
 private fun StreamRowBadgeStrip(
@@ -204,17 +204,17 @@ private fun StreamRowBadgeStrip(
 ) {
     val backed = focused && badges != null && LocalV2Appearance.current == null
     val shape = RoundedCornerShape(NuvioTheme.radii.sm)
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (backed) Modifier.background(com.nuvio.tv.ui.v2.components.arcControlFocusFill(NuvioTheme.colors.BackgroundElevated), shape) else Modifier)
-            .padding(horizontal = NuvioTheme.spacing.xxs, vertical = NuvioTheme.spacing.xxs),
-        contentAlignment = Alignment.CenterStart
-    ) {
-        if (badges == null) {
-            Spacer(modifier = Modifier.height(BADGE_STRIP_CHIP_HEIGHT))
-        } else {
-            StreamBadgeChips(badges = badges, animate = animate, focused = focused)
+    Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+        Box(
+            modifier = Modifier
+                .then(if (backed) Modifier.background(NuvioTheme.colors.Background, shape) else Modifier)
+                .padding(NuvioTheme.spacing.xxs)
+        ) {
+            if (badges == null) {
+                Spacer(modifier = Modifier.height(BADGE_STRIP_CHIP_HEIGHT))
+            } else {
+                StreamBadgeChips(badges = badges, animate = animate, focused = focused, fillWidth = false)
+            }
         }
     }
 }
@@ -540,6 +540,7 @@ internal fun AddonFilterChips(
                 onClick = button.onClick,
                 modifier = Modifier
                     .focusRequester(buttonRequesters[i])
+                    .then(button.focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
                     .onFocusChanged {
                         if (it.isFocused) {
                             focusedButton = i
@@ -602,7 +603,9 @@ internal data class TabRowButton(
     val label: String,
     val active: Boolean,
     val icon: androidx.compose.ui.graphics.vector.ImageVector,
-    val onClick: () -> Unit
+    val onClick: () -> Unit,
+    /** For a page that gives this button the focus itself. */
+    val focusRequester: FocusRequester? = null
 )
 
 @Composable

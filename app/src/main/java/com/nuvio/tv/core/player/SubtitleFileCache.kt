@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.util.Log
 import com.nuvio.tv.core.logging.redactedUrlForLog
+import com.nuvio.tv.core.network.withStreamTrust
 import androidx.core.content.FileProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -28,10 +29,11 @@ import javax.inject.Singleton
 @Singleton
 class SubtitleFileCache @Inject constructor(
     @ApplicationContext private val context: Context,
-    // Callers pass addon-provided subtitle URLs, so use the permissive addon client.
-    // Keep it that way: anything routed through here inherits permissive TLS.
-    @param:Named("addonPermissive") private val okHttpClient: OkHttpClient
+    @Named("addonPermissive") addonClient: OkHttpClient
 ) {
+    /** The add-ons' own client, but with the check their films get. */
+    private val okHttpClient: OkHttpClient by lazy { addonClient.newBuilder().withStreamTrust().build() }
+
     private val cacheDir: File
         get() = File(context.cacheDir, SUBTITLE_CACHE_DIR).also { it.mkdirs() }
 

@@ -51,13 +51,16 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.ui.components.LoadingIndicator
+import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.components.ArcLook
 import com.nuvio.tv.ui.v2.components.arcControlFocusContent
 import com.nuvio.tv.ui.v2.components.arcControlFocusFill
 import com.nuvio.tv.ui.v2.components.arcControlLine
 import com.nuvio.tv.ui.v2.components.arcControlRestFill
 import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.arcShowsPill
 import com.nuvio.tv.ui.v2.components.arcSurfaceColor
+import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 
@@ -348,13 +351,16 @@ private fun CueRow(
     onClick: () -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
-    val focusedContainer = com.nuvio.tv.ui.v2.components.arcControlFocusFill(MaterialTheme.colorScheme.secondary.copy(alpha = 0.9f))
-    val focusedTextColor = com.nuvio.tv.ui.v2.components.arcControlFocusContent(MaterialTheme.colorScheme.onSecondary)
+    val isV2 = LocalV2Appearance.current != null
+    val shape = RoundedCornerShape(NuvioTheme.radii.md)
+    val focusedContainer = arcControlFocusFill(MaterialTheme.colorScheme.secondary.copy(alpha = if (isV2) 0.2f else 0.9f))
+    val focusedTextColor = arcControlFocusContent(if (isV2) Color.White else MaterialTheme.colorScheme.onSecondary)
 
     Card(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (arcShowsPill(isFocused)) Modifier else Modifier.nuvioV2Focus(isFocused, shape, stationary = true))
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { isFocused = it.isFocused },
         colors = CardDefaults.colors(
@@ -365,18 +371,18 @@ private fun CueRow(
             },
             focusedContainerColor = focusedContainer
         ),
-        shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
+        shape = CardDefaults.shape(shape),
         border = CardDefaults.border(
             border = Border(
                 border = BorderStroke(NuvioTheme.spacing.hairline, arcControlLine(Color.Transparent)),
-                shape = RoundedCornerShape(NuvioTheme.radii.md)
+                shape = shape
             ),
             focusedBorder = Border(
                 border = BorderStroke(NuvioTheme.spacing.hairline, Color.Transparent),
-                shape = RoundedCornerShape(NuvioTheme.radii.md)
+                shape = shape
             )
         ),
-        scale = CardDefaults.scale(focusedScale = 1.015f, pressedScale = 1f)
+        scale = CardDefaults.scale(focusedScale = if (isV2) 1f else 1.015f, pressedScale = 1f)
     ) {
         Row(
             modifier = Modifier

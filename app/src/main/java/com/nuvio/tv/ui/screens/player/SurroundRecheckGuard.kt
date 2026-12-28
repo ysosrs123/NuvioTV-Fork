@@ -82,6 +82,11 @@ internal object SurroundRecheckGuard {
         AudioFormat.ENCODING_PCM_32BIT
     )
 
+    /** A list with nothing but PCM. The IEC 61937 entry is the box's own carrier and says nothing about the screen. */
+    @SuppressLint("InlinedApi")
+    fun listsOnlyPcm(encodings: Set<Int>?): Boolean =
+        !encodings.isNullOrEmpty() && (encodings - pcmEncodings - AudioFormat.ENCODING_IEC61937).isEmpty()
+
     /**
      * Whether the format list in Android's HDMI plug report, which comes from the TV or
      * receiver itself, lost a passthrough format since the formats in use were applied. A

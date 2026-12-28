@@ -10,6 +10,7 @@ import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Build
 import com.nuvio.tv.core.player.SurroundFormatResolver.DirectSupport
+import com.nuvio.tv.ui.screens.player.iec.IecOutputRoutePolicy
 
 object AudioChainProbe {
 
@@ -129,6 +130,20 @@ object AudioChainProbe {
     }
 
     data class HdmiPlugSnapshot(val unplugged: Boolean, val encodings: Set<Int>?)
+
+    /**
+     * Some boxes say they play every bitstream whatever is connected, so their answer says nothing about the screen.
+     * Where such a box sits on a screen that lists nothing but PCM over HDMI, the sound is decoded. A box that claims
+     * only some formats, or a screen that lists one bitstream, goes by the box's answer.
+     */
+    internal fun screenTakesOnlyPcm(direct: DirectSupport?, routeKey: String?, plug: HdmiPlugSnapshot): Boolean =
+        direct == EVERYTHING_DIRECT && IecOutputRoutePolicy.routeType(routeKey) == "hdmi" &&
+            !plug.unplugged && SurroundRecheckGuard.listsOnlyPcm(plug.encodings)
+
+    private val EVERYTHING_DIRECT =
+        DirectSupport(ac3 = true, eac3 = true, trueHd = true, dts = true, dtsHd = true)
+    internal val NOTHING_DIRECT =
+        DirectSupport(ac3 = false, eac3 = false, trueHd = false, dts = false, dtsHd = false)
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
     fun hdmiPlugSnapshot(context: Context): HdmiPlugSnapshot {

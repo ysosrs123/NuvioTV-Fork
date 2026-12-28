@@ -1055,7 +1055,7 @@ internal fun PlayerRuntimeController.scheduleStartupWatchdog() {
         while (isActive) {
             delay(PlayerRuntimeController.STARTUP_WATCHDOG_TIMEOUT_MS)
             if (hasRenderedFirstFrame) return@launch
-            if (_uiState.value.errorCardBeforeSources != null) return@launch
+            if (_uiState.value.errorWaitsBehindSources) return@launch
             // The film waits on purpose while thumbnails are made before play; time it from when that screen closes.
             // A film let go for the screen opens again from scratch, so it gets the slow-server allowance.
             if (SeekThumbnails.prepareUi.value !is SeekThumbnails.PrepareUi.Hidden) {

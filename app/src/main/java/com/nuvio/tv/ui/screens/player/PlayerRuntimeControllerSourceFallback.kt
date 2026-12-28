@@ -96,6 +96,7 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
         val compiledRules = streamRulesFor(videoId, season, episode)
 
         var polls = 0
+        var nothingLeft = false
         while (sourceFallbackAttempts < streamAutoPlayFallbackMaxSources) {
             val sources = _uiState.value
             val tried = sourceFallbackTriedKeys.toSet()
@@ -118,6 +119,7 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
             if (next == null) {
                 val searchDone = !sources.isLoadingSourceStreams &&
                     (sources.sourceAllStreams.isNotEmpty() || sources.sourceStreamsError != null)
+                nothingLeft = searchDone
                 if (searchDone || polls >= SOURCE_FALLBACK_POLL_COUNT) break
                 delay(SOURCE_FALLBACK_POLL_INTERVAL_MS)
                 polls++
@@ -137,7 +139,11 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
                 PlayerRuntimeController.TAG,
                 "Source failed to start, falling back to ${playable.name ?: playable.addonName} from ${playable.addonName}"
             )
+            val startedByItself = currentEpisodeAutoPlayed
+            val refusedFirst = certificateRefusedFirst
             switchToSourceStream(playable)
+            currentEpisodeAutoPlayed = startedByItself
+            certificateRefusedFirst = refusedFirst
             autoSelectedSourceUrl = currentStreamUrl
             sourceFallbackTriedKeys += "url:$currentStreamUrl"
             return@launch
@@ -145,13 +151,14 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
 
         // The last source that failed may have been saved for reuse.
         streamCacheKey?.let { streamLinkCacheDataStore.remove(it) }
+        if (nothingLeft) noteOtherTitlesLeft { it.sourceFallbackKey() !in sourceFallbackTriedKeys }
         _uiState.update {
             it.copy(
                 error = errorMessage,
                 isBuffering = false,
                 showLoadingOverlay = false,
                 showPauseOverlay = false
-            )
+            ).withCertificateQuestion(certificateQuestionAtEnd())
         }
     }
     return true
@@ -175,7 +182,8 @@ internal fun nextSourceFallbackCandidate(
     anime: Boolean = false,
     airingSeason: Int? = null
 ): Stream? {
-    val untried = streams.filterNot { stream ->
+    // Judged over the whole list: the right file may be the one that failed.
+    val untried = com.nuvio.tv.core.streamrules.FileTitles.right(streams, rules?.titles).filterNot { stream ->
         stream.sourceFallbackKey() in triedKeys ||
             (failedInfoHash != null && stream.addonName == failedAddonName &&
                 stream.getEffectiveInfoHash().equals(failedInfoHash, ignoreCase = true))

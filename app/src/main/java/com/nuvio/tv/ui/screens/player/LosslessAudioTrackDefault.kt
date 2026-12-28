@@ -239,6 +239,11 @@ internal fun PlayerRuntimeController.applyLosslessAudioDefaultIfUnset(
     )
     val selectedIndex = audioTracks.indexOfFirst { it.isSelected }
         .takeIf { it >= 0 } ?: _uiState.value.selectedAudioTrackIndex
+    if (losslessPick == null && selectedIndex < 0 && afrAudioQuiesced) {
+        // Sound is off for the display mode switch: the chosen track is only known once it is back.
+        losslessAudioDefaultAppliedForStream = false
+        return
+    }
     val pick = losslessPick ?: LosslessAudioTrackDefault.pickInsteadOfCommentary(
         tracks = audioTracks,
         selectedIndex = selectedIndex,

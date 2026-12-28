@@ -344,6 +344,17 @@ class PlayerMediaSourceFactoryTest {
         assertFalse(PlayerMediaSourceFactory.usesMp4Session(false, false, false, MimeTypes.VIDEO_MP4, "http://127.0.0.1:8090/x.mp4"))
     }
 
+    @Test
+    fun `a file on the box never gets extra connections`() {
+        val clip = "file:///data/user/0/com.nuvio.tv/cache/sync_test/dolby.mkv"
+        assertTrue(PlayerMediaSourceFactory.isDeviceFile(clip))
+        assertTrue(PlayerMediaSourceFactory.isDeviceFile("content://downloads/7"))
+        assertFalse(PlayerMediaSourceFactory.isDeviceFile("https://cdn.example.com/file:/Film.mkv"))
+        assertFalse(PlayerMediaSourceFactory.usesParallelConnections(setting = true, mediaServer = false, deviceFile = true))
+        assertFalse(PlayerMediaSourceFactory.usesAutoSpeedup(true, false, false, false, false, deviceFile = true))
+        assertFalse(PlayerMediaSourceFactory.usesMp4Session(false, false, false, MimeTypes.VIDEO_MP4, "file:///data/x.mp4"))
+    }
+
     private fun String.basicAuthHeader(): String =
         "Basic " + Base64.getEncoder().encodeToString(toByteArray(Charsets.UTF_8))
 

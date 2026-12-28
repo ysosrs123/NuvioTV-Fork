@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.player
 
 import android.view.KeyEvent
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.components.pauseShade
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -38,11 +39,14 @@ internal fun PlayerOverlayScaffold(
     dismissOnBackgroundClick: Boolean = false,
     overlayTint: Color = Color.Black.copy(alpha = 0.34f),
     contentPadding: PaddingValues = PaddingValues(),
+    /** Text straight on the shade, with no panel under it. */
+    textOnShade: Boolean = false,
     topEndContent: (@Composable () -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     val isV2 = LocalV2Appearance.current != null
     val scrim = com.nuvio.tv.ui.v2.components.arcScrim(.45f)
+    val readable = textOnShade && com.nuvio.tv.ui.v2.components.readablePlayerControls()
     AnimatedVisibility(
         visible = visible,
         enter = if (isV2 && !captureKeys) fadeIn(tween(180)) + slideInHorizontally(tween(220)) { it / 8 }
@@ -109,7 +113,7 @@ internal fun PlayerOverlayScaffold(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .drawWithCache {
+                    .then(if (readable) Modifier.pauseShade() else Modifier.drawWithCache {
                         // The scrim is darkest behind the content, which sits at the start edge:
                         // the left in LTR, the right in RTL (drawing is not mirrored automatically).
                         val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -140,7 +144,7 @@ internal fun PlayerOverlayScaffold(
                                 drawRect(brush = verticalGradient)
                             }
                         }
-                    }
+                    })
                     .padding(contentPadding)
             ) {
                 if (topEndContent != null) {

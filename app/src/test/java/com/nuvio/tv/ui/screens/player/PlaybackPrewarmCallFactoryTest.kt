@@ -42,7 +42,7 @@ class PlaybackPrewarmCallFactoryTest {
             override fun onFailure(call: Call, e: IOException) { failures++ }
             override fun onResponse(call: Call, response: Response) { response.use { onBody(call) } }
         })
-        fun sslFailure() = primary.single().let { it.callback.onFailure(it, SSLException("self-signed")) }
+        fun sslFailure() = primary.single().let { it.callback.onFailure(it, SSLException("connection closed")) }
     }
 
     @Test fun `TLS fallback gets only the remaining overall time`() {
@@ -61,6 +61,12 @@ class PlaybackPrewarmCallFactoryTest {
     @Test fun `non TLS failures never fall back or retry`() {
         val h = Harness(); h.start()
         h.primary.single().let { it.callback.onFailure(it, IOException("disconnected")) }
+        assertTrue(h.fallback.isEmpty()); assertEquals(1, h.failures)
+    }
+    @Test fun `a refused certificate is not asked again`() {
+        val h = Harness(); h.start()
+        val refused = SSLException("x", java.security.cert.CertificateException("x"))
+        h.primary.single().let { it.callback.onFailure(it, refused) }
         assertTrue(h.fallback.isEmpty()); assertEquals(1, h.failures)
     }
     @Test fun `rejected fallback body cancels the actual body owner`() {

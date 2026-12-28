@@ -36,6 +36,8 @@ enum class PlayerErrorCause(val key: String) {
     StorageFull("storage_full"),
     BoxTooSlow("box_software_slow"),
     ProxyFailed("proxy_failed"),
+    Certificate("certificate"),
+    BoxClock("box_clock"),
 }
 
 /**
@@ -124,7 +126,8 @@ internal class OutsideFailureStreak {
             PlayerErrorCause.TorrentDead,
             PlayerErrorCause.TorrentSlow,
             PlayerErrorCause.SlowDelivery,
-            PlayerErrorCause.SlowEverywhere -> true
+            PlayerErrorCause.SlowEverywhere,
+            PlayerErrorCause.Certificate -> true
             PlayerErrorCause.SourceSlow -> proven
             PlayerErrorCause.ServerSilent,
             PlayerErrorCause.ServerUnreachable -> true
@@ -139,6 +142,7 @@ internal class OutsideFailureStreak {
          */
         fun viewerSide(cause: PlayerErrorCause, proven: Boolean = false): Boolean = when (cause) {
             PlayerErrorCause.BoxTooSlow,
+            PlayerErrorCause.BoxClock,
             PlayerErrorCause.ProxyFailed -> true
             PlayerErrorCause.StorageFull,
             PlayerErrorCause.BoxCannotDecode -> proven

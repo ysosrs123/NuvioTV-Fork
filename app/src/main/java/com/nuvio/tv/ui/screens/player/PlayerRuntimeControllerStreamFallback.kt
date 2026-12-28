@@ -20,7 +20,9 @@ internal fun PlayerRuntimeController.beginStreamFallbackSession(stream: Stream, 
     streamFallbackSession = if (com.nuvio.tv.core.usenet.BuiltInUsenet.available && stream.isUsenet()) {
         val unplayable = UnplayableReleases.get(context)
         StreamFallbackSession(
-            stream, streams,
+            stream, com.nuvio.tv.core.streamrules.FileTitles.belowPick(
+                stream, streams, streamRulesFor(currentVideoId, currentSeason, currentEpisode).titles
+            ),
             maxAttempts = UsenetSettings.read(context).fallbackMaxAttempts,
             isEnabled = { UsenetSettings.read(context).fallbackEnabled },
             isUnplayable = { unplayable.contains(it) },

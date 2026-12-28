@@ -15,19 +15,19 @@ import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** One test cell owns these HTTP resources, including its established TLS fallback policy. */
+/** One test cell owns these HTTP resources, including its one TLS repeat. */
 internal class ParallelDiagnosticCalls(
     downloads: Int,
     primary: OkHttpClient = PlayerPlaybackNetworking.playbackHttpClient,
     private val payload: DiagnosticPayloadBudget? = null,
-    fallback: () -> OkHttpClient = { PlayerPlaybackNetworking.trustAllPlaybackHttpClient }
+    fallback: () -> OkHttpClient = { PlayerPlaybackNetworking.repeatPlaybackHttpClient }
 ) : Call.Factory, AutoCloseable {
     init { require(downloads in 1..ParallelRangeDataSource.MAX_DIAGNOSTIC_DOWNLOADS) }
     private val closed = AtomicBoolean(false)
     private val callLock = Any()
     private val ownedCalls = mutableListOf<Call>()
     // Keep raw calls through body consumption; Media3 returns from onResponse after headers.
-    // This also bounds retained call references and TLS fallback attempts per cell.
+    // This also bounds retained call references and TLS repeats per cell.
     private fun tracked(client: OkHttpClient) = Call.Factory { request ->
         synchronized(callLock) {
             check(!closed.get()) { "Diagnostic HTTP owner is closed" }

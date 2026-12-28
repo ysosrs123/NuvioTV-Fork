@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.core.network.isCertificateFault
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Request
@@ -9,7 +10,7 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLException
 
-/** Warm-up TLS fallback stays inside one cancellation owner and one elapsed-time budget. */
+/** Warm-up TLS repeat stays inside one cancellation owner and one elapsed-time budget. */
 internal class PlaybackPrewarmCallFactory(
     private val primary: Call.Factory,
     private val fallback: () -> Call.Factory,
@@ -74,7 +75,7 @@ internal class PlaybackPrewarmCallFactory(
                 try {
                     call.enqueue(object : Callback {
                         override fun onFailure(call: Call, e: IOException) {
-                            if (mayFallback && e is SSLException && !isCanceled() && remaining() > 0L) {
+                            if (mayFallback && e is SSLException && !isCertificateFault(e) && !isCanceled() && remaining() > 0L) {
                                 launch(fallback, false)
                             } else fail(e)
                         }
