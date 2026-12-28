@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Certificatul serverului acestei subtitrări nu e în regulă, așa că Arc nu a încărcat-o.</string>
+    <string name="certificate_card_title">Certificatul acestui server nu e în regulă</string>
+    <string name="certificate_card_expired">A expirat, așa că Arc nu a redat de pe acest server. Încearcă altă sursă.</string>
+    <string name="certificate_card_other_name">Aparține altei adrese, așa că Arc nu a redat de pe acest server. Încearcă altă sursă.</string>
+    <string name="certificate_card_unknown_issuer">L-a emis cineva pe care dispozitivul tău nu îl cunoaște, așa că Arc nu a redat de pe acest server. Încearcă altă sursă.</string>
+    <string name="certificate_card_needs_libmpv">Ai permis acest server, dar fișierul are nevoie de playerul Libmpv, iar acesta nu poate reda de pe acest server. Încearcă altă sursă.</string>
+    <string name="certificate_card_clock_title">Ceasul acestui dispozitiv este greșit</string>
+    <string name="certificate_card_clock">Arată %1$s, așa că Arc nu poate ști dacă un server este cel corect. Setează data și ora în setările dispozitivului, apoi încearcă din nou.</string>
+    <string name="certificate_question_source">Sursă</string>
+    <string name="certificate_question_expired">A expirat.</string>
+    <string name="certificate_question_other_name">Aparține altei adrese.</string>
+    <string name="certificate_question_unknown_issuer">L-a emis cineva pe care dispozitivul tău nu îl cunoaște.</string>
+    <string name="certificate_question_risk">Arc poate reda totuși de pe acest server. Dar atunci cineva de pe traseu ar putea să vadă ce se transmite sau să-ți trimită altceva.</string>
+    <string name="certificate_question_remembers">Arc îți ține minte răspunsul pentru %1$s. Dacă certificatul se schimbă sau îl prezintă alt server, te întreabă din nou.</string>
+    <string name="certificate_question_decline">Nu reda</string>
+    <string name="certificate_question_play">Redă oricum</string>
+    <string name="certificate_question_details">Detalii</string>
+    <string name="certificate_details_hint">Pentru verificare cu proprietarul serverului</string>
+    <string name="certificate_details_server">Server</string>
+    <string name="certificate_details_issued_to">Emis pentru</string>
+    <string name="certificate_details_issued_by">Emis de</string>
+    <string name="certificate_details_valid">Valabil</string>
+    <string name="certificate_details_from_to">%1$s până la %2$s</string>
+    <string name="certificate_details_fingerprint">Amprentă</string>
+    <string name="certificate_details_back">Înapoi</string>
+    <string name="certificate_pin_heading">E nevoie de PIN-ul profilului %1$s pentru redare de pe acest server</string>
+    <string name="certificate_allowed_title">Servere permise</string>
+    <string name="certificate_allowed_hint">Arc redă de pe ele, deși certificatul lor nu e în regulă</string>
+    <string name="certificate_allowed_expired">Permis pe %1$s, certificat expirat</string>
+    <string name="certificate_allowed_other_name">Permis pe %1$s, certificat pentru altă adresă</string>
+    <string name="certificate_allowed_unknown_issuer">Permis pe %1$s, emitent necunoscut</string>
+    <string name="certificate_allowed_forget">Uită</string>
+    <string name="licenses_attributions_issuers_title">Lista Mozilla cu emitenți de certificate</string>
+    <string name="licenses_attributions_issuers_body">Arc o folosește pentru a verifica serverele de pe care vin filmele când dispozitivul tău nu cunoaște un emitent. Lista provine de la Mozilla, convertită de proiectul curl, și este licențiată sub Mozilla Public License 2.0.</string>
+</resources>

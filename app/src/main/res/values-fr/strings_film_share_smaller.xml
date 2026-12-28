@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Fichier plus petit</string>
+    <string name="film_share_other_file">Autre fichier</string>
+    <string name="film_share_smaller_title">Fichier plus petit pour l’autre appareil</string>
+    <string name="film_share_smaller_subtitle">La TV garde son propre fichier.</string>
+    <string name="film_share_same_file">Même fichier que la TV</string>
+    <string name="film_share_gets">L’autre appareil reçoit %1$s.</string>
+    <string name="film_share_copy_failed">Impossible d’ouvrir ce fichier. Choisissez-en un autre.</string>
+    <string name="film_share_page_subtitles">Sous-titres : %1$s, comme sur la TV</string>
+    <string name="film_share_page_subtitles_chapter">Pour afficher les sous-titres de la TV, VLC démarre au début du chapitre, à %1$s.</string>
+    <string name="film_share_page_subtitles_start">VLC n’affiche les sous-titres de la TV que depuis le début du film. Infuse les affiche à partir de là où en est la TV.</string>
+    <string name="film_share_page_subtitles_not_here">Les sous-titres de la TV viennent d’un addon. VLC ne peut pas les afficher ici.</string>
+</resources>

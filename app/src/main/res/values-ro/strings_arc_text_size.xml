@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Mărimea textului</string>
+    <string name="arc_text_size_subtitle">Posterele și spațiile rămân la fel</string>
+    <string name="arc_text_size_normal">Normală</string>
+    <string name="arc_text_size_smaller">Mai mică</string>
+</resources>

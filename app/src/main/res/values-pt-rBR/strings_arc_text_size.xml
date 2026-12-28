@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Tamanho do texto</string>
+    <string name="arc_text_size_subtitle">Os pôsteres e os espaços ficam como estão</string>
+    <string name="arc_text_size_normal">Normal</string>
+    <string name="arc_text_size_smaller">Menor</string>
+</resources>

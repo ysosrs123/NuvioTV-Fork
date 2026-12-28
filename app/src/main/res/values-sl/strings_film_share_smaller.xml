@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Manjša datoteka</string>
+    <string name="film_share_other_file">Druga datoteka</string>
+    <string name="film_share_smaller_title">Manjša datoteka za drugo napravo</string>
+    <string name="film_share_smaller_subtitle">TV obdrži svojo datoteko.</string>
+    <string name="film_share_same_file">Ista datoteka kot na TV</string>
+    <string name="film_share_gets">Druga naprava dobi %1$s.</string>
+    <string name="film_share_copy_failed">Te datoteke ni bilo mogoče odpreti. Izberite drugo.</string>
+    <string name="film_share_page_subtitles">Podnapisi: %1$s, enako kot na TV</string>
+    <string name="film_share_page_subtitles_chapter">Za prikaz podnapisov s TV začne VLC na začetku poglavja, pri %1$s.</string>
+    <string name="film_share_page_subtitles_start">VLC prikaže podnapise s TV samo od začetka filma. Infuse jih prikaže od mesta, kjer je film na TV.</string>
+    <string name="film_share_page_subtitles_not_here">Podnapisi na TV so iz dodatka. VLC jih tukaj ne more prikazati.</string>
+</resources>

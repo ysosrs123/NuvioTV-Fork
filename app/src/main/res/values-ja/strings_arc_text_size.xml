@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">文字の大きさ</string>
+    <string name="arc_text_size_subtitle">ポスターと間隔は変わりません</string>
+    <string name="arc_text_size_normal">標準</string>
+    <string name="arc_text_size_smaller">小さめ</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_part_profiles_limits">名稱和頭像。如果此裝置上的分級限制更嚴格，則會保留。</string>
+</resources>

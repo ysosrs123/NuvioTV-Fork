@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Mindre fil</string>
+    <string name="film_share_other_file">Annan fil</string>
+    <string name="film_share_smaller_title">Mindre fil till den andra enheten</string>
+    <string name="film_share_smaller_subtitle">Tv:n behåller sin egen fil.</string>
+    <string name="film_share_same_file">Samma fil som på tv:n</string>
+    <string name="film_share_gets">Den andra enheten får %1$s.</string>
+    <string name="film_share_copy_failed">Det gick inte att öppna filen. Välj en annan.</string>
+    <string name="film_share_page_subtitles">Undertexter: %1$s, som på tv:n</string>
+    <string name="film_share_page_subtitles_chapter">För att visa tv:ns undertexter börjar VLC vid kapitlets början, vid %1$s.</string>
+    <string name="film_share_page_subtitles_start">VLC visar tv:ns undertexter bara från filmens början. Infuse visar dem från den plats där tv:n är nu.</string>
+    <string name="film_share_page_subtitles_not_here">Undertexterna på tv:n kommer från ett tillägg. VLC kan inte visa dem här.</string>
+</resources>

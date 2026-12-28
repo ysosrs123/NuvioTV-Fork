@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Metin boyutu</string>
+    <string name="arc_text_size_subtitle">Afişler ve boşluklar olduğu gibi kalır</string>
+    <string name="arc_text_size_normal">Normal</string>
+    <string name="arc_text_size_smaller">Daha küçük</string>
+</resources>

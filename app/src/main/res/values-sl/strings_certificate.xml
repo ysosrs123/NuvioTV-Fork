@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Potrdilo strežnika s temi podnapisi ni v redu, zato jih Arc ni naložil.</string>
+    <string name="certificate_card_title">Potrdilo tega strežnika ni v redu</string>
+    <string name="certificate_card_expired">Poteklo je, zato Arc s tega strežnika ni ničesar predvajal. Poskusite drug vir.</string>
+    <string name="certificate_card_other_name">Pripada drugemu naslovu, zato Arc s tega strežnika ni ničesar predvajal. Poskusite drug vir.</string>
+    <string name="certificate_card_unknown_issuer">Izdal ga je nekdo, ki ga vaša naprava ne pozna, zato Arc s tega strežnika ni ničesar predvajal. Poskusite drug vir.</string>
+    <string name="certificate_card_needs_libmpv">Ta strežnik ste dovolili, a datoteka potrebuje predvajalnik Libmpv, ta pa z njega ne more predvajati. Poskusite drug vir.</string>
+    <string name="certificate_card_clock_title">Ura te naprave je napačna</string>
+    <string name="certificate_card_clock">Kaže datum %1$s, zato Arc ne more preveriti, ali je strežnik pravi. V nastavitvah naprave nastavite datum in uro ter poskusite znova.</string>
+    <string name="certificate_question_source">Vir</string>
+    <string name="certificate_question_expired">Poteklo je.</string>
+    <string name="certificate_question_other_name">Pripada drugemu naslovu.</string>
+    <string name="certificate_question_unknown_issuer">Izdal ga je nekdo, ki ga vaša naprava ne pozna.</string>
+    <string name="certificate_question_risk">Arc lahko film vseeno predvaja. A potem bi lahko nekdo med vami in strežnikom pokukal v prenos ali vam poslal kaj drugega.</string>
+    <string name="certificate_question_remembers">Arc si zapomni vaš odgovor za %1$s. Znova vpraša, če se potrdilo spremeni ali ga pokaže drug strežnik.</string>
+    <string name="certificate_question_decline">Ne predvajaj</string>
+    <string name="certificate_question_play">Vseeno predvajaj</string>
+    <string name="certificate_question_details">Podrobnosti</string>
+    <string name="certificate_details_hint">Za preverjanje pri lastniku strežnika</string>
+    <string name="certificate_details_server">Strežnik</string>
+    <string name="certificate_details_issued_to">Izdano za</string>
+    <string name="certificate_details_issued_by">Izdajatelj</string>
+    <string name="certificate_details_valid">Veljavno</string>
+    <string name="certificate_details_from_to">od %1$s do %2$s</string>
+    <string name="certificate_details_fingerprint">Prstni odtis</string>
+    <string name="certificate_details_back">Nazaj</string>
+    <string name="certificate_pin_heading">Za predvajanje s tega strežnika je potrebna koda PIN profila %1$s</string>
+    <string name="certificate_allowed_title">Dovoljeni strežniki</string>
+    <string name="certificate_allowed_hint">Arc predvaja z njih, čeprav njihovo potrdilo ni v redu</string>
+    <string name="certificate_allowed_expired">Dovoljeno: %1$s, potrdilo je poteklo</string>
+    <string name="certificate_allowed_other_name">Dovoljeno: %1$s, potrdilo drugega naslova</string>
+    <string name="certificate_allowed_unknown_issuer">Dovoljeno: %1$s, neznan izdajatelj</string>
+    <string name="certificate_allowed_forget">Pozabi</string>
+    <string name="licenses_attributions_issuers_title">Seznam organizacije Mozilla z izdajatelji potrdil</string>
+    <string name="licenses_attributions_issuers_body">Arc ga uporablja za preverjanje strežnikov, s katerih prihajajo filmi, kadar vaša naprava izdajatelja ne pozna. Seznam, ki ga je pretvoril projekt curl, izvira od organizacije Mozilla in je licenciran pod licenco Mozilla Public License 2.0.</string>
+</resources>

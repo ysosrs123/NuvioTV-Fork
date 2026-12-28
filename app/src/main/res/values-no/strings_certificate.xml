@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Sertifikatet på serveren med denne underteksten er ikke i orden, så Arc lastet ikke inn underteksten.</string>
+    <string name="certificate_card_title">Serverens sertifikat er ikke i orden</string>
+    <string name="certificate_card_expired">Det har utløpt, så Arc spilte ikke av fra denne serveren. Prøv en annen kilde.</string>
+    <string name="certificate_card_other_name">Det hører til en annen adresse, så Arc spilte ikke av fra denne serveren. Prøv en annen kilde.</string>
+    <string name="certificate_card_unknown_issuer">Det er ikke utstedt av noen boksen din kjenner, så Arc spilte ikke av fra denne serveren. Prøv en annen kilde.</string>
+    <string name="certificate_card_needs_libmpv">Du har tillatt denne serveren, men filen trenger Libmpv-spilleren, og den kan ikke spille av fra serveren. Prøv en annen kilde.</string>
+    <string name="certificate_card_clock_title">Klokken på denne boksen går feil</string>
+    <string name="certificate_card_clock">Den viser %1$s, så Arc kan ikke vite om en server er den rette. Still inn dato og klokkeslett i innstillingene på boksen, og prøv igjen.</string>
+    <string name="certificate_question_source">Kilde</string>
+    <string name="certificate_question_expired">Det har utløpt.</string>
+    <string name="certificate_question_other_name">Det hører til en annen adresse.</string>
+    <string name="certificate_question_unknown_issuer">Det er ikke utstedt av noen boksen din kjenner.</string>
+    <string name="certificate_question_risk">Arc kan fortsatt spille av filmen. Men da kan noen underveis følge med eller sende deg noe annet.</string>
+    <string name="certificate_question_remembers">Arc husker svaret ditt for %1$s. Du blir spurt igjen hvis sertifikatet endres, eller hvis en annen server viser det.</string>
+    <string name="certificate_question_decline">Ikke spill av</string>
+    <string name="certificate_question_play">Spill av likevel</string>
+    <string name="certificate_question_details">Detaljer</string>
+    <string name="certificate_details_hint">For å sjekke med serverens eier</string>
+    <string name="certificate_details_server">Server</string>
+    <string name="certificate_details_issued_to">Utstedt til</string>
+    <string name="certificate_details_issued_by">Utstedt av</string>
+    <string name="certificate_details_valid">Gyldig</string>
+    <string name="certificate_details_from_to">%1$s til %2$s</string>
+    <string name="certificate_details_fingerprint">Fingeravtrykk</string>
+    <string name="certificate_details_back">Tilbake</string>
+    <string name="certificate_pin_heading">PIN for %1$s trengs for å spille av fra denne serveren</string>
+    <string name="certificate_allowed_title">Tillatte servere</string>
+    <string name="certificate_allowed_hint">Arc spiller av fra disse selv om sertifikatet deres ikke er i orden</string>
+    <string name="certificate_allowed_expired">Tillatt %1$s, utløpt sertifikat</string>
+    <string name="certificate_allowed_other_name">Tillatt %1$s, sertifikat for en annen adresse</string>
+    <string name="certificate_allowed_unknown_issuer">Tillatt %1$s, ukjent utsteder</string>
+    <string name="certificate_allowed_forget">Glem</string>
+    <string name="licenses_attributions_issuers_title">Mozillas liste over sertifikatutstedere</string>
+    <string name="licenses_attributions_issuers_body">Arc bruker den til å sjekke serverne filmer kommer fra, når boksen din ikke kjenner en utsteder. Listen kommer fra Mozilla, er konvertert av curl-prosjektet og er lisensiert under Mozilla Public License 2.0.</string>
+</resources>

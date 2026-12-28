@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Размер текста</string>
+    <string name="arc_text_size_subtitle">Постеры и отступы останутся прежними</string>
+    <string name="arc_text_size_normal">Обычный</string>
+    <string name="arc_text_size_smaller">Меньше</string>
+</resources>

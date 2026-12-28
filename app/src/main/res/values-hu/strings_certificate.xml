@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">A felirat szerverének tanúsítványa nincs rendben, ezért az Arc a feliratot nem töltötte be.</string>
+    <string name="certificate_card_title">A szerver tanúsítványa nincs rendben</string>
+    <string name="certificate_card_expired">Lejárt, ezért az Arc nem játszott le erről a szerverről. Próbálj másik forrást.</string>
+    <string name="certificate_card_other_name">Egy másik címhez tartozik, ezért az Arc nem játszott le erről a szerverről. Próbálj másik forrást.</string>
+    <string name="certificate_card_unknown_issuer">Nem olyan kiállító adta ki, akit az eszközöd ismer, ezért az Arc nem játszott le erről a szerverről. Próbálj másik forrást.</string>
+    <string name="certificate_card_needs_libmpv">Engedélyezted ezt a szervert, de ehhez a fájlhoz a Libmpv lejátszó kell, az pedig nem tud róla lejátszani. Próbálj másik forrást.</string>
+    <string name="certificate_card_clock_title">Rosszul jár az eszköz órája</string>
+    <string name="certificate_card_clock">Az órán ez a dátum áll: %1$s, ezért az Arc nem tudja megállapítani, hogy a megfelelő szerverről van-e szó. Állítsd be a dátumot és az időt az eszköz beállításaiban, majd próbáld újra.</string>
+    <string name="certificate_question_source">Forrás</string>
+    <string name="certificate_question_expired">Lejárt.</string>
+    <string name="certificate_question_other_name">Egy másik címhez tartozik.</string>
+    <string name="certificate_question_unknown_issuer">Nem olyan kiállító adta ki, akit az eszközöd ismer.</string>
+    <string name="certificate_question_risk">Az Arc így is le tudja játszani a filmet. De ekkor útközben valaki beleláthat, vagy mást küldhet neked.</string>
+    <string name="certificate_question_remembers">Az Arc megjegyzi a válaszodat ehhez: %1$s. Újra megkérdezi, ha a tanúsítvány megváltozik, vagy ha egy másik szerver mutatja be.</string>
+    <string name="certificate_question_decline">Ne játszd le</string>
+    <string name="certificate_question_play">Lejátszás így is</string>
+    <string name="certificate_question_details">Részletek</string>
+    <string name="certificate_details_hint">Egyeztetéshez a szerver tulajdonosával</string>
+    <string name="certificate_details_server">Szerver</string>
+    <string name="certificate_details_issued_to">Kiállítva ennek</string>
+    <string name="certificate_details_issued_by">Kiállító</string>
+    <string name="certificate_details_valid">Érvényes</string>
+    <string name="certificate_details_from_to">%1$s - %2$s</string>
+    <string name="certificate_details_fingerprint">Ujjlenyomat</string>
+    <string name="certificate_details_back">Vissza</string>
+    <string name="certificate_pin_heading">A szerverről való lejátszáshoz %1$s PIN-kódja kell</string>
+    <string name="certificate_allowed_title">Engedélyezett szerverek</string>
+    <string name="certificate_allowed_hint">Ezekről az Arc lejátszik, pedig a tanúsítványuk nincs rendben</string>
+    <string name="certificate_allowed_expired">Engedélyezve: %1$s, lejárt tanúsítvány</string>
+    <string name="certificate_allowed_other_name">Engedélyezve: %1$s, más cím tanúsítványa</string>
+    <string name="certificate_allowed_unknown_issuer">Engedélyezve: %1$s, ismeretlen kiállító</string>
+    <string name="certificate_allowed_forget">Elfelejtés</string>
+    <string name="licenses_attributions_issuers_title">A Mozilla listája a tanúsítványkiállítókról</string>
+    <string name="licenses_attributions_issuers_body">Az Arc ezzel ellenőrzi a filmeket küldő szervereket, ha az eszközöd nem ismer egy kiállítót. A lista a Mozillától származik, a curl projekt alakította át, és a Mozilla Public License 2.0 licenc alatt áll.</string>
+</resources>

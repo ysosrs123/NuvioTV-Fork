@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">小さいファイル</string>
+    <string name="film_share_other_file">別のファイル</string>
+    <string name="film_share_smaller_title">別のデバイス用の小さいファイル</string>
+    <string name="film_share_smaller_subtitle">テレビのファイルは変わりません。</string>
+    <string name="film_share_same_file">テレビと同じファイル</string>
+    <string name="film_share_gets">別のデバイスでは%1$sになります。</string>
+    <string name="film_share_copy_failed">このファイルを開けませんでした。別のファイルを選んでください。</string>
+    <string name="film_share_page_subtitles">字幕: %1$s（テレビと同じ）</string>
+    <string name="film_share_page_subtitles_chapter">テレビの字幕を表示するため、VLCはチャプターの先頭（%1$s）から再生します。</string>
+    <string name="film_share_page_subtitles_start">VLCでテレビの字幕が表示されるのは、作品を最初から見る場合だけです。Infuseではテレビで今見ている位置から表示されます。</string>
+    <string name="film_share_page_subtitles_not_here">テレビの字幕はアドオンのものです。VLCではここで表示できません。</string>
+</resources>

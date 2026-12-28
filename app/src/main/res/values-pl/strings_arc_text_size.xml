@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Rozmiar tekstu</string>
+    <string name="arc_text_size_subtitle">Plakaty i odstępy pozostają bez zmian</string>
+    <string name="arc_text_size_normal">Normalny</string>
+    <string name="arc_text_size_smaller">Mniejszy</string>
+</resources>

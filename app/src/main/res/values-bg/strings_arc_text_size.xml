@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Размер на текста</string>
+    <string name="arc_text_size_subtitle">Плакатите и разстоянията остават същите</string>
+    <string name="arc_text_size_normal">Нормален</string>
+    <string name="arc_text_size_smaller">По-малък</string>
+</resources>

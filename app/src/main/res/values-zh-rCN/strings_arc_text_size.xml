@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">文字大小</string>
+    <string name="arc_text_size_subtitle">海报和间距保持不变</string>
+    <string name="arc_text_size_normal">标准</string>
+    <string name="arc_text_size_smaller">较小</string>
+</resources>

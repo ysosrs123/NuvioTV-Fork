@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Tekstgrootte</string>
+    <string name="arc_text_size_subtitle">Posters en tussenruimte blijven zoals ze zijn</string>
+    <string name="arc_text_size_normal">Normaal</string>
+    <string name="arc_text_size_smaller">Kleiner</string>
+</resources>

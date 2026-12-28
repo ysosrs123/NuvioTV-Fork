@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Görüntü ve sesi eşitle</string>
+    <string name="sync_test_row_sub">Bir parlama izleyin, bir bip duyun ve ikisi çakışana kadar sesi kaydırın</string>
+    <string name="sync_test_choose">Ses sisteminiz her tür için farklı bir süreye ihtiyaç duyabilir. Denemek için birini seçin.</string>
+    <string name="sync_test_kind_hd">TrueHD ve DTS</string>
+    <string name="sync_test_kind_decoded">Arc’ın çözdüğü ses</string>
+    <string name="sync_test_kind_dolby_sub">Atmos ile ve Atmos olmadan</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC ve diğerleri</string>
+    <string name="sync_test_unchanged">Değiştirilmedi</string>
+    <string name="sync_test_later">%1$s sn daha geç</string>
+    <string name="sync_test_earlier">%1$s sn daha erken</string>
+    <string name="sync_test_this_device">Bu cihazda</string>
+    <string name="sync_test_sound_unchanged">Ses değiştirilmedi</string>
+    <string name="sync_test_sound_later">Ses %1$s sn daha geç</string>
+    <string name="sync_test_sound_earlier">Ses %1$s sn daha erken</string>
+    <string name="sync_test_hint">Parlama ile bip çakışana kadar sola veya sağa basın.</string>
+    <string name="sync_test_reset">Sıfırla</string>
+    <string name="sync_test_failed">Eşitleme testi açılamadı</string>
+</resources>

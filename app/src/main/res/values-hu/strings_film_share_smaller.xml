@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Kisebb fájl</string>
+    <string name="film_share_other_file">Másik fájl</string>
+    <string name="film_share_smaller_title">Kisebb fájl a másik eszközre</string>
+    <string name="film_share_smaller_subtitle">A tévén marad a saját fájlja.</string>
+    <string name="film_share_same_file">Ugyanaz a fájl, mint a tévén</string>
+    <string name="film_share_gets">A másik eszköz ezt kapja: %1$s.</string>
+    <string name="film_share_copy_failed">Ezt a fájlt nem sikerült megnyitni. Válassz másikat.</string>
+    <string name="film_share_page_subtitles">Felirat: %1$s, mint a tévén</string>
+    <string name="film_share_page_subtitles_chapter">A tévé feliratának megjelenítéséhez a VLC a fejezet elejéről indul, innen: %1$s.</string>
+    <string name="film_share_page_subtitles_start">A VLC a tévé feliratát csak a film elejétől jeleníti meg. Az Infuse onnan mutatja, ahol a tévén most tart a film.</string>
+    <string name="film_share_page_subtitles_not_here">A tévén látható felirat egy kiegészítőből származik. A VLC itt nem tudja megjeleníteni.</string>
+</resources>

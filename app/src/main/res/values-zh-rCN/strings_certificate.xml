@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">此字幕所在服务器的证书有问题，因此 Arc 没有加载字幕。</string>
+    <string name="certificate_card_title">此服务器的证书有问题</string>
+    <string name="certificate_card_expired">证书已过期，因此 Arc 没有从此服务器播放。请尝试其他来源。</string>
+    <string name="certificate_card_other_name">证书属于另一个地址，因此 Arc 没有从此服务器播放。请尝试其他来源。</string>
+    <string name="certificate_card_unknown_issuer">您的设备不认识证书的颁发者，因此 Arc 没有从此服务器播放。请尝试其他来源。</string>
+    <string name="certificate_card_needs_libmpv">您已允许此服务器，但此文件需要 Libmpv 播放器，而它无法从此服务器播放。请尝试其他来源。</string>
+    <string name="certificate_card_clock_title">此设备的时钟不准</string>
+    <string name="certificate_card_clock">时钟显示的日期是 %1$s，因此 Arc 无法确认服务器的身份。请在设备的设置中设定日期和时间，然后重试。</string>
+    <string name="certificate_question_source">来源</string>
+    <string name="certificate_question_expired">证书已过期。</string>
+    <string name="certificate_question_other_name">证书属于另一个地址。</string>
+    <string name="certificate_question_unknown_issuer">您的设备不认识证书的颁发者。</string>
+    <string name="certificate_question_risk">Arc 仍然可以播放。但这样一来，传输途中可能有人偷看，或向您发送别的内容。</string>
+    <string name="certificate_question_remembers">Arc 会记住您对 %1$s 的选择。如果证书有变更，或其他服务器出示此证书，会再次询问您。</string>
+    <string name="certificate_question_decline">不播放</string>
+    <string name="certificate_question_play">仍要播放</string>
+    <string name="certificate_question_details">详情</string>
+    <string name="certificate_details_hint">用于与服务器所有者核对</string>
+    <string name="certificate_details_server">服务器</string>
+    <string name="certificate_details_issued_to">颁发给</string>
+    <string name="certificate_details_issued_by">颁发者</string>
+    <string name="certificate_details_valid">有效期</string>
+    <string name="certificate_details_from_to">%1$s 至 %2$s</string>
+    <string name="certificate_details_fingerprint">指纹</string>
+    <string name="certificate_details_back">返回</string>
+    <string name="certificate_pin_heading">需要 %1$s 的 PIN 才能从此服务器播放</string>
+    <string name="certificate_allowed_title">已允许的服务器</string>
+    <string name="certificate_allowed_hint">这些服务器的证书有问题，但 Arc 仍会从中播放</string>
+    <string name="certificate_allowed_expired">允许日期：%1$s，证书已过期</string>
+    <string name="certificate_allowed_other_name">允许日期：%1$s，证书属于另一个地址</string>
+    <string name="certificate_allowed_unknown_issuer">允许日期：%1$s，颁发者未知</string>
+    <string name="certificate_allowed_forget">忘记</string>
+    <string name="licenses_attributions_issuers_title">Mozilla 的证书颁发机构列表</string>
+    <string name="licenses_attributions_issuers_body">当您的设备不认识某个颁发者时，Arc 会用它来检查提供影片的服务器。该列表来自 Mozilla，由 curl 项目转换，基于 Mozilla Public License 2.0 许可。</string>
+</resources>

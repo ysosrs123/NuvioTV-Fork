@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">File lebih kecil</string>
+    <string name="film_share_other_file">File lain</string>
+    <string name="film_share_smaller_title">File lebih kecil untuk perangkat lain</string>
+    <string name="film_share_smaller_subtitle">TV tetap memakai file-nya sendiri.</string>
+    <string name="film_share_same_file">File yang sama dengan TV</string>
+    <string name="film_share_gets">Perangkat lain mendapat %1$s.</string>
+    <string name="film_share_copy_failed">File ini tidak bisa dibuka. Pilih yang lain.</string>
+    <string name="film_share_page_subtitles">Subtitle: %1$s, seperti di TV</string>
+    <string name="film_share_page_subtitles_chapter">Untuk menampilkan subtitle TV, VLC mulai dari awal bab, di %1$s.</string>
+    <string name="film_share_page_subtitles_start">VLC hanya menampilkan subtitle TV dari awal film. Infuse menampilkannya dari posisi di TV saat ini.</string>
+    <string name="film_share_page_subtitles_not_here">Subtitle di TV berasal dari addon. VLC tidak bisa menampilkannya di sini.</string>
+</resources>

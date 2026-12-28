@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Μέγεθος κειμένου</string>
+    <string name="arc_text_size_subtitle">Οι αφίσες και τα κενά μένουν ως έχουν</string>
+    <string name="arc_text_size_normal">Κανονικό</string>
+    <string name="arc_text_size_smaller">Μικρότερο</string>
+</resources>

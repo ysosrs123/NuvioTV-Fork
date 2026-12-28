@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Synchronizacja obrazu i dźwięku</string>
+    <string name="sync_test_row_sub">Obserwuj błysk, słuchaj sygnału i przesuwaj dźwięk, aż się zgrają</string>
+    <string name="sync_test_choose">Twój zestaw audio może potrzebować innego czasu dla każdego rodzaju. Wybierz jeden do sprawdzenia.</string>
+    <string name="sync_test_kind_hd">TrueHD i DTS</string>
+    <string name="sync_test_kind_decoded">Dźwięk dekodowany przez Arc</string>
+    <string name="sync_test_kind_dolby_sub">Z Atmos i bez</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC i inne</string>
+    <string name="sync_test_unchanged">Bez zmian</string>
+    <string name="sync_test_later">%1$s s później</string>
+    <string name="sync_test_earlier">%1$s s wcześniej</string>
+    <string name="sync_test_this_device">Na tym urządzeniu</string>
+    <string name="sync_test_sound_unchanged">Dźwięk bez zmian</string>
+    <string name="sync_test_sound_later">Dźwięk %1$s s później</string>
+    <string name="sync_test_sound_earlier">Dźwięk %1$s s wcześniej</string>
+    <string name="sync_test_hint">Naciskaj w lewo lub w prawo, aż błysk i sygnał się zgrają.</string>
+    <string name="sync_test_reset">Resetuj</string>
+    <string name="sync_test_failed">Nie udało się otworzyć testu synchronizacji</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">ملف أصغر</string>
+    <string name="film_share_other_file">ملف آخر</string>
+    <string name="film_share_smaller_title">ملف أصغر للجهاز الآخر</string>
+    <string name="film_share_smaller_subtitle">يحتفظ التلفاز بملفه.</string>
+    <string name="film_share_same_file">الملف نفسه الذي على التلفاز</string>
+    <string name="film_share_gets">سيحصل الجهاز الآخر على %1$s.</string>
+    <string name="film_share_copy_failed">تعذّر فتح هذا الملف. اختر ملفًا آخر.</string>
+    <string name="film_share_page_subtitles">الترجمات: %1$s، كما على التلفاز</string>
+    <string name="film_share_page_subtitles_chapter">لعرض ترجمات التلفاز، يبدأ VLC من أول الفصل، عند %1$s.</string>
+    <string name="film_share_page_subtitles_start">لا يعرض VLC ترجمات التلفاز إلا من بداية الفيلم. أما Infuse فيعرضها من الموضع الحالي على التلفاز.</string>
+    <string name="film_share_page_subtitles_not_here">ترجمات التلفاز مصدرها إضافة. لا يستطيع VLC عرضها هنا.</string>
+</resources>

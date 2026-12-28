@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Bu altyazının sunucusunun sertifikasında sorun var, bu yüzden Arc altyazıyı yüklemedi.</string>
+    <string name="certificate_card_title">Bu sunucunun sertifikasında sorun var</string>
+    <string name="certificate_card_expired">Süresi dolmuş, bu yüzden Arc bu sunucudan oynatmadı. Başka bir kaynak deneyin.</string>
+    <string name="certificate_card_other_name">Başka bir adrese ait, bu yüzden Arc bu sunucudan oynatmadı. Başka bir kaynak deneyin.</string>
+    <string name="certificate_card_unknown_issuer">Cihazınız bu sertifikayı vereni tanımıyor, bu yüzden Arc bu sunucudan oynatmadı. Başka bir kaynak deneyin.</string>
+    <string name="certificate_card_needs_libmpv">Bu sunucuya izin verdiniz ama bu dosya için Libmpv oynatıcısı gerekiyor, o da bu sunucudan oynatamıyor. Başka bir kaynak deneyin.</string>
+    <string name="certificate_card_clock_title">Bu cihazın saati yanlış</string>
+    <string name="certificate_card_clock">Cihazda tarih %1$s görünüyor, bu yüzden Arc sunucunun doğru sunucu olup olmadığını anlayamıyor. Cihazınızın ayarlarından tarihi ve saati ayarlayıp tekrar deneyin.</string>
+    <string name="certificate_question_source">Kaynak</string>
+    <string name="certificate_question_expired">Süresi dolmuş.</string>
+    <string name="certificate_question_other_name">Başka bir adrese ait.</string>
+    <string name="certificate_question_unknown_issuer">Cihazınız bu sertifikayı vereni tanımıyor.</string>
+    <string name="certificate_question_risk">Arc yine de filmi oynatabilir. Ama o zaman araya giren biri gönderilenleri görebilir veya size başka bir şey gönderebilir.</string>
+    <string name="certificate_question_remembers">Arc, %1$s için verdiğiniz yanıtı hatırlar. Sertifika değişirse veya başka bir sunucu aynı sertifikayı gösterirse yeniden sorar.</string>
+    <string name="certificate_question_decline">Oynatılmasın</string>
+    <string name="certificate_question_play">Yine de oynat</string>
+    <string name="certificate_question_details">Ayrıntılar</string>
+    <string name="certificate_details_hint">Sunucu sahibiyle karşılaştırmak için</string>
+    <string name="certificate_details_server">Sunucu</string>
+    <string name="certificate_details_issued_to">Kime verildi</string>
+    <string name="certificate_details_issued_by">Veren</string>
+    <string name="certificate_details_valid">Geçerlilik</string>
+    <string name="certificate_details_from_to">%1$s - %2$s</string>
+    <string name="certificate_details_fingerprint">Parmak izi</string>
+    <string name="certificate_details_back">Geri</string>
+    <string name="certificate_pin_heading">Bu sunucudan oynatmak için %1$s profilinin PIN kodu gerekli</string>
+    <string name="certificate_allowed_title">İzin verilen sunucular</string>
+    <string name="certificate_allowed_hint">Sertifikalarında sorun olsa da Arc bunlardan oynatır</string>
+    <string name="certificate_allowed_expired">İzin verildi: %1$s, sertifikanın süresi dolmuş</string>
+    <string name="certificate_allowed_other_name">İzin verildi: %1$s, başka adresin sertifikası</string>
+    <string name="certificate_allowed_unknown_issuer">İzin verildi: %1$s, sertifikayı veren bilinmiyor</string>
+    <string name="certificate_allowed_forget">Unut</string>
+    <string name="licenses_attributions_issuers_title">Mozilla\'nın sertifika veren kuruluşlar listesi</string>
+    <string name="licenses_attributions_issuers_body">Arc, cihazınız sertifikayı vereni tanımadığında filmlerin geldiği sunucuları denetlemek için bunu kullanır. Liste Mozilla\'dan gelir, curl projesi tarafından dönüştürülmüştür ve Mozilla Public License 2.0 altında lisanslanmıştır.</string>
+</resources>

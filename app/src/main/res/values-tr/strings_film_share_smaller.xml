@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Daha küçük dosya</string>
+    <string name="film_share_other_file">Başka dosya</string>
+    <string name="film_share_smaller_title">Diğer cihaz için daha küçük dosya</string>
+    <string name="film_share_smaller_subtitle">TV kendi dosyasında kalır.</string>
+    <string name="film_share_same_file">TV ile aynı dosya</string>
+    <string name="film_share_gets">Diğer cihaza giden: %1$s.</string>
+    <string name="film_share_copy_failed">Bu dosya açılamadı. Başka bir dosya seçin.</string>
+    <string name="film_share_page_subtitles">Altyazı: %1$s, TV\'deki gibi</string>
+    <string name="film_share_page_subtitles_chapter">TV\'deki altyazıları göstermek için VLC sahnenin başından başlar (%1$s).</string>
+    <string name="film_share_page_subtitles_start">VLC, TV\'deki altyazıları yalnızca filmin başından itibaren gösterir. Infuse ise TV\'de kalınan yerden itibaren gösterir.</string>
+    <string name="film_share_page_subtitles_not_here">TV\'deki altyazılar bir eklentiden geliyor. VLC bunları burada gösteremiyor.</string>
+</resources>

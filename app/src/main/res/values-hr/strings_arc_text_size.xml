@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Veličina teksta</string>
+    <string name="arc_text_size_subtitle">Posteri i razmaci ostaju isti</string>
+    <string name="arc_text_size_normal">Normalna</string>
+    <string name="arc_text_size_smaller">Manja</string>
+</resources>

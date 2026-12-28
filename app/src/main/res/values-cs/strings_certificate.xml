@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Certifikát serveru s těmito titulky není v pořádku, takže je Arc nenačetl.</string>
+    <string name="certificate_card_title">Certifikát tohoto serveru není v pořádku</string>
+    <string name="certificate_card_expired">Jeho platnost vypršela, takže Arc z tohoto serveru nic nepřehrál. Zkuste jiný zdroj.</string>
+    <string name="certificate_card_other_name">Patří jiné adrese, takže Arc z tohoto serveru nic nepřehrál. Zkuste jiný zdroj.</string>
+    <string name="certificate_card_unknown_issuer">Vydal ho někdo, koho vaše zařízení nezná, takže Arc z tohoto serveru nic nepřehrál. Zkuste jiný zdroj.</string>
+    <string name="certificate_card_needs_libmpv">Tento server jste povolili, ale soubor potřebuje přehrávač Libmpv a ten z tohoto serveru přehrávat neumí. Zkuste jiný zdroj.</string>
+    <string name="certificate_card_clock_title">Hodiny tohoto zařízení jdou špatně</string>
+    <string name="certificate_card_clock">Ukazují datum %1$s, takže Arc nepozná, jestli je server ten pravý. Nastavte datum a čas v nastavení zařízení a zkuste to znovu.</string>
+    <string name="certificate_question_source">Zdroj</string>
+    <string name="certificate_question_expired">Jeho platnost vypršela.</string>
+    <string name="certificate_question_other_name">Patří jiné adrese.</string>
+    <string name="certificate_question_unknown_issuer">Vydal ho někdo, koho vaše zařízení nezná.</string>
+    <string name="certificate_question_risk">Arc může film i tak přehrát. Pak by ale někdo po cestě mohl nahlížet do přenosu nebo vám poslat něco jiného.</string>
+    <string name="certificate_question_remembers">Arc si vaši odpověď pro %1$s zapamatuje. Zeptá se znovu, když se certifikát změní nebo ho ukáže jiný server.</string>
+    <string name="certificate_question_decline">Nepřehrávat</string>
+    <string name="certificate_question_play">Přesto přehrát</string>
+    <string name="certificate_question_details">Podrobnosti</string>
+    <string name="certificate_details_hint">K ověření u vlastníka serveru</string>
+    <string name="certificate_details_server">Server</string>
+    <string name="certificate_details_issued_to">Vydáno pro</string>
+    <string name="certificate_details_issued_by">Vydal</string>
+    <string name="certificate_details_valid">Platnost</string>
+    <string name="certificate_details_from_to">%1$s až %2$s</string>
+    <string name="certificate_details_fingerprint">Otisk</string>
+    <string name="certificate_details_back">Zpět</string>
+    <string name="certificate_pin_heading">K přehrávání z tohoto serveru je potřeba PIN profilu %1$s</string>
+    <string name="certificate_allowed_title">Povolené servery</string>
+    <string name="certificate_allowed_hint">Arc z nich přehrává, i když jejich certifikát není v pořádku</string>
+    <string name="certificate_allowed_expired">Povoleno: %1$s, certifikát po platnosti</string>
+    <string name="certificate_allowed_other_name">Povoleno: %1$s, certifikát jiné adresy</string>
+    <string name="certificate_allowed_unknown_issuer">Povoleno: %1$s, neznámý vydavatel</string>
+    <string name="certificate_allowed_forget">Zapomenout</string>
+    <string name="licenses_attributions_issuers_title">Seznam vydavatelů certifikátů od organizace Mozilla</string>
+    <string name="licenses_attributions_issuers_body">Arc ho používá k ověření serverů, ze kterých jdou filmy, když vaše zařízení vydavatele nezná. Seznam pochází od organizace Mozilla, byl převeden projektem curl a je licencován pod Mozilla Public License 2.0.</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Chứng chỉ của máy chủ phụ đề này có vấn đề nên Arc không tải phụ đề.</string>
+    <string name="certificate_card_title">Chứng chỉ của máy chủ này có vấn đề</string>
+    <string name="certificate_card_expired">Chứng chỉ đã hết hạn nên Arc không phát từ máy chủ này. Hãy thử nguồn khác.</string>
+    <string name="certificate_card_other_name">Chứng chỉ thuộc về một địa chỉ khác nên Arc không phát từ máy chủ này. Hãy thử nguồn khác.</string>
+    <string name="certificate_card_unknown_issuer">Thiết bị của bạn không biết đơn vị đã cấp chứng chỉ nên Arc không phát từ máy chủ này. Hãy thử nguồn khác.</string>
+    <string name="certificate_card_needs_libmpv">Bạn đã cho phép máy chủ này, nhưng tệp này cần trình phát Libmpv, mà trình phát đó không phát được từ máy chủ này. Hãy thử nguồn khác.</string>
+    <string name="certificate_card_clock_title">Đồng hồ của thiết bị này bị sai</string>
+    <string name="certificate_card_clock">Đồng hồ đang để ngày %1$s, nên Arc không xác nhận được danh tính của máy chủ. Hãy đặt ngày giờ trong phần cài đặt của thiết bị rồi thử lại.</string>
+    <string name="certificate_question_source">Nguồn</string>
+    <string name="certificate_question_expired">Chứng chỉ đã hết hạn.</string>
+    <string name="certificate_question_other_name">Chứng chỉ thuộc về một địa chỉ khác.</string>
+    <string name="certificate_question_unknown_issuer">Thiết bị của bạn không biết đơn vị đã cấp chứng chỉ này.</string>
+    <string name="certificate_question_risk">Arc vẫn phát được. Nhưng khi đó, người khác trên đường truyền có thể xem trộm, hoặc gửi cho bạn nội dung khác.</string>
+    <string name="certificate_question_remembers">Arc ghi nhớ câu trả lời của bạn đối với %1$s. Arc sẽ hỏi lại nếu chứng chỉ thay đổi, hoặc nếu máy chủ khác đưa ra chứng chỉ này.</string>
+    <string name="certificate_question_decline">Không phát</string>
+    <string name="certificate_question_play">Vẫn phát</string>
+    <string name="certificate_question_details">Chi tiết</string>
+    <string name="certificate_details_hint">Để đối chiếu với chủ máy chủ</string>
+    <string name="certificate_details_server">Máy chủ</string>
+    <string name="certificate_details_issued_to">Cấp cho</string>
+    <string name="certificate_details_issued_by">Cấp bởi</string>
+    <string name="certificate_details_valid">Hiệu lực</string>
+    <string name="certificate_details_from_to">%1$s đến %2$s</string>
+    <string name="certificate_details_fingerprint">Dấu vân tay</string>
+    <string name="certificate_details_back">Quay lại</string>
+    <string name="certificate_pin_heading">Cần mã PIN của %1$s để phát từ máy chủ này</string>
+    <string name="certificate_allowed_title">Máy chủ được phép</string>
+    <string name="certificate_allowed_hint">Arc phát từ các máy chủ này dù chứng chỉ của chúng có vấn đề</string>
+    <string name="certificate_allowed_expired">Cho phép ngày %1$s, chứng chỉ hết hạn</string>
+    <string name="certificate_allowed_other_name">Cho phép ngày %1$s, chứng chỉ của địa chỉ khác</string>
+    <string name="certificate_allowed_unknown_issuer">Cho phép ngày %1$s, không rõ đơn vị cấp</string>
+    <string name="certificate_allowed_forget">Quên</string>
+    <string name="licenses_attributions_issuers_title">Danh sách đơn vị cấp chứng chỉ của Mozilla</string>
+    <string name="licenses_attributions_issuers_body">Arc dùng danh sách này để kiểm tra các máy chủ cung cấp phim khi thiết bị của bạn không biết một đơn vị cấp nào đó. Danh sách do Mozilla cung cấp, được dự án curl chuyển đổi và được cấp phép theo Mozilla Public License 2.0.</string>
+</resources>

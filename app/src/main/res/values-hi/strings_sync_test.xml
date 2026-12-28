@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">चित्र और ध्वनि मिलाएँ</string>
+    <string name="sync_test_row_sub">चमक देखें, बीप सुनें और ध्वनि को तब तक खिसकाएँ जब तक दोनों साथ न आ जाएँ</string>
+    <string name="sync_test_choose">आपके साउंड सिस्टम को हर प्रकार के लिए अलग समय लग सकता है। जाँचने के लिए एक चुनें।</string>
+    <string name="sync_test_kind_hd">TrueHD और DTS</string>
+    <string name="sync_test_kind_decoded">Arc द्वारा डिकोड की गई ध्वनि</string>
+    <string name="sync_test_kind_dolby_sub">Atmos के साथ और बिना</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC और अन्य</string>
+    <string name="sync_test_unchanged">कोई बदलाव नहीं</string>
+    <string name="sync_test_later">%1$s से. बाद में</string>
+    <string name="sync_test_earlier">%1$s से. पहले</string>
+    <string name="sync_test_this_device">इस डिवाइस पर</string>
+    <string name="sync_test_sound_unchanged">ध्वनि में कोई बदलाव नहीं</string>
+    <string name="sync_test_sound_later">ध्वनि %1$s से. बाद में</string>
+    <string name="sync_test_sound_earlier">ध्वनि %1$s से. पहले</string>
+    <string name="sync_test_hint">जब तक चमक और बीप साथ न आ जाएँ, बाएँ या दाएँ दबाएँ।</string>
+    <string name="sync_test_reset">रीसेट करें</string>
+    <string name="sync_test_failed">सिंक जाँच खोली नहीं जा सकी</string>
+</resources>

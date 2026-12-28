@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Teksto dydis</string>
+    <string name="arc_text_size_subtitle">Plakatai ir tarpai lieka tokie patys</string>
+    <string name="arc_text_size_normal">Įprastas</string>
+    <string name="arc_text_size_smaller">Mažesnis</string>
+</resources>

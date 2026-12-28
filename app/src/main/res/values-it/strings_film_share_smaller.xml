@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">File più piccolo</string>
+    <string name="film_share_other_file">Altro file</string>
+    <string name="film_share_smaller_title">File più piccolo per l’altro dispositivo</string>
+    <string name="film_share_smaller_subtitle">La TV tiene il suo file.</string>
+    <string name="film_share_same_file">Stesso file della TV</string>
+    <string name="film_share_gets">L’altro dispositivo riceve %1$s.</string>
+    <string name="film_share_copy_failed">Impossibile aprire questo file. Scegline un altro.</string>
+    <string name="film_share_page_subtitles">Sottotitoli: %1$s, come sulla TV</string>
+    <string name="film_share_page_subtitles_chapter">Per mostrare i sottotitoli della TV, VLC parte dall’inizio del capitolo, a %1$s.</string>
+    <string name="film_share_page_subtitles_start">VLC mostra i sottotitoli della TV solo dall’inizio del film. Infuse li mostra dal punto in cui è arrivata la TV.</string>
+    <string name="film_share_page_subtitles_not_here">I sottotitoli della TV vengono da un addon. VLC non può mostrarli qui.</string>
+</resources>

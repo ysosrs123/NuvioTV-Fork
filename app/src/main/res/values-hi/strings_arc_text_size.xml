@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">टेक्स्ट का आकार</string>
+    <string name="arc_text_size_subtitle">पोस्टर और बीच की जगह वैसी ही रहती है</string>
+    <string name="arc_text_size_normal">सामान्य</string>
+    <string name="arc_text_size_smaller">छोटा</string>
+</resources>

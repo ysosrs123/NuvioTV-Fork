@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_play_from">从 %1$s 播放</string>
+    <string name="stream_list_set_in">在“%1$s”中设置</string>
+</resources>

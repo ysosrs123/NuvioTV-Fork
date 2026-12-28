@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Afstem billede og lyd</string>
+    <string name="sync_test_row_sub">Se et glimt, hør et bip, og flyt lyden, til de falder sammen</string>
+    <string name="sync_test_choose">Dit lydanlæg kan have brug for forskellig tid til hver slags. Vælg en, du vil teste.</string>
+    <string name="sync_test_kind_hd">TrueHD og DTS</string>
+    <string name="sync_test_kind_decoded">Lyd, som Arc afkoder</string>
+    <string name="sync_test_kind_dolby_sub">Med og uden Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC og andre</string>
+    <string name="sync_test_unchanged">Ikke ændret</string>
+    <string name="sync_test_later">%1$s s senere</string>
+    <string name="sync_test_earlier">%1$s s tidligere</string>
+    <string name="sync_test_this_device">På denne enhed</string>
+    <string name="sync_test_sound_unchanged">Lyden er ikke ændret</string>
+    <string name="sync_test_sound_later">Lyd %1$s s senere</string>
+    <string name="sync_test_sound_earlier">Lyd %1$s s tidligere</string>
+    <string name="sync_test_hint">Tryk til venstre eller højre, til glimtet og bippet falder sammen.</string>
+    <string name="sync_test_reset">Nulstil</string>
+    <string name="sync_test_failed">Synkroniseringstesten kunne ikke åbnes</string>
+</resources>

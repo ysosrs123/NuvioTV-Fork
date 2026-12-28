@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Šių subtitrų serverio sertifikatas netinkamas, todėl Arc jų neįkėlė.</string>
+    <string name="certificate_card_title">Šio serverio sertifikatas netinkamas</string>
+    <string name="certificate_card_expired">Jis nebegalioja, todėl Arc nieko nepaleido iš šio serverio. Pabandykite kitą šaltinį.</string>
+    <string name="certificate_card_other_name">Jis priklauso kitam adresui, todėl Arc nieko nepaleido iš šio serverio. Pabandykite kitą šaltinį.</string>
+    <string name="certificate_card_unknown_issuer">Jūsų įrenginys nepažįsta jo išdavėjo, todėl Arc nieko nepaleido iš šio serverio. Pabandykite kitą šaltinį.</string>
+    <string name="certificate_card_needs_libmpv">Leidote naudoti šį serverį, bet šiam failui reikia Libmpv leistuvės, o ji negali nieko paleisti iš šio serverio. Pabandykite kitą šaltinį.</string>
+    <string name="certificate_card_clock_title">Šio įrenginio laikrodis rodo neteisingai</string>
+    <string name="certificate_card_clock">Jis rodo %1$s, todėl Arc negali nustatyti, ar serveris tikrai tas. Nustatykite datą ir laiką įrenginio nustatymuose ir bandykite dar kartą.</string>
+    <string name="certificate_question_source">Šaltinis</string>
+    <string name="certificate_question_expired">Jis nebegalioja.</string>
+    <string name="certificate_question_other_name">Jis priklauso kitam adresui.</string>
+    <string name="certificate_question_unknown_issuer">Jūsų įrenginys nepažįsta jo išdavėjo.</string>
+    <string name="certificate_question_risk">Arc vis tiek gali leisti filmą. Tačiau tada kas nors pakeliui galėtų jį stebėti arba atsiųsti jums ką nors kita.</string>
+    <string name="certificate_question_remembers">Arc įsimena jūsų atsakymą dėl %1$s. Bus klausiama dar kartą, jei sertifikatas pasikeis arba jį parodys kitas serveris.</string>
+    <string name="certificate_question_decline">Neleisti</string>
+    <string name="certificate_question_play">Vis tiek leisti</string>
+    <string name="certificate_question_details">Išsamiau</string>
+    <string name="certificate_details_hint">Pasitikrinti su serverio savininku</string>
+    <string name="certificate_details_server">Serveris</string>
+    <string name="certificate_details_issued_to">Kam išduotas</string>
+    <string name="certificate_details_issued_by">Išdavė</string>
+    <string name="certificate_details_valid">Galioja</string>
+    <string name="certificate_details_from_to">nuo %1$s iki %2$s</string>
+    <string name="certificate_details_fingerprint">Kontrolinis kodas</string>
+    <string name="certificate_details_back">Grįžti</string>
+    <string name="certificate_pin_heading">Norint leisti iš šio serverio, reikia profilio %1$s PIN</string>
+    <string name="certificate_allowed_title">Leidžiami serveriai</string>
+    <string name="certificate_allowed_hint">Arc leidžia iš jų filmus, nors jų sertifikatas netinkamas</string>
+    <string name="certificate_allowed_expired">Leista: %1$s, sertifikatas nebegalioja</string>
+    <string name="certificate_allowed_other_name">Leista: %1$s, kito adreso sertifikatas</string>
+    <string name="certificate_allowed_unknown_issuer">Leista: %1$s, išdavėjas nežinomas</string>
+    <string name="certificate_allowed_forget">Pamiršti</string>
+    <string name="licenses_attributions_issuers_title">„Mozilla“ sertifikatų išdavėjų sąrašas</string>
+    <string name="licenses_attributions_issuers_body">Arc jį naudoja serveriams, iš kurių gaunami filmai, tikrinti, kai jūsų įrenginys išdavėjo nežino. Sąrašą sudarė „Mozilla“, konvertavo curl projektas, jis licencijuotas pagal „Mozilla Public License 2.0“.</string>
+</resources>

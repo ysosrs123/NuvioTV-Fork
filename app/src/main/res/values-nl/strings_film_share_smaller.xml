@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Kleiner bestand</string>
+    <string name="film_share_other_file">Ander bestand</string>
+    <string name="film_share_smaller_title">Kleiner bestand voor het andere apparaat</string>
+    <string name="film_share_smaller_subtitle">De tv houdt zijn eigen bestand.</string>
+    <string name="film_share_same_file">Zelfde bestand als de tv</string>
+    <string name="film_share_gets">Het andere apparaat krijgt %1$s.</string>
+    <string name="film_share_copy_failed">Dit bestand kon niet worden geopend. Kies een ander.</string>
+    <string name="film_share_page_subtitles">Ondertiteling: %1$s, zoals op de tv</string>
+    <string name="film_share_page_subtitles_chapter">Om de ondertiteling van de tv te tonen, begint VLC aan het begin van het hoofdstuk, op %1$s.</string>
+    <string name="film_share_page_subtitles_start">VLC toont de ondertiteling van de tv alleen vanaf het begin van de film. Infuse toont die vanaf waar de tv nu is.</string>
+    <string name="film_share_page_subtitles_not_here">De ondertiteling op de tv komt van een add-on. VLC kan die hier niet tonen.</string>
+</resources>

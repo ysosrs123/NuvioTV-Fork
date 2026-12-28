@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">האישור של שרת הכתוביות האלה אינו תקין, ולכן Arc לא טען אותן.</string>
+    <string name="certificate_card_title">האישור של השרת הזה אינו תקין</string>
+    <string name="certificate_card_expired">פג התוקף שלו, ולכן Arc לא הפעיל את הווידאו מהשרת הזה. כדאי לנסות מקור אחר.</string>
+    <string name="certificate_card_other_name">הוא שייך לכתובת אחרת, ולכן Arc לא הפעיל את הווידאו מהשרת הזה. כדאי לנסות מקור אחר.</string>
+    <string name="certificate_card_unknown_issuer">מי שהנפיק אותו אינו מוכר למכשיר, ולכן Arc לא הפעיל את הווידאו מהשרת הזה. כדאי לנסות מקור אחר.</string>
+    <string name="certificate_card_needs_libmpv">נתתם הרשאה לשרת הזה, אבל הקובץ הזה צריך את נגן Libmpv, והנגן הזה לא יכול להפעיל וידאו מהשרת. כדאי לנסות מקור אחר.</string>
+    <string name="certificate_card_clock_title">השעון של המכשיר הזה שגוי</string>
+    <string name="certificate_card_clock">הוא מראה %1$s, ולכן Arc לא יכול לדעת אם זה השרת הנכון. יש להגדיר את התאריך והשעה בהגדרות המכשיר ולנסות שוב.</string>
+    <string name="certificate_question_source">מקור</string>
+    <string name="certificate_question_expired">פג התוקף שלו.</string>
+    <string name="certificate_question_other_name">הוא שייך לכתובת אחרת.</string>
+    <string name="certificate_question_unknown_issuer">מי שהנפיק אותו אינו מוכר למכשיר.</string>
+    <string name="certificate_question_risk">Arc עדיין יכול להפעיל את הסרט. אבל אז מישהו בדרך עלול להציץ, או לשלוח לכם משהו אחר.</string>
+    <string name="certificate_question_remembers">Arc זוכר את התשובה שלכם לגבי %1$s. הוא ישאל שוב אם האישור ישתנה, או אם שרת אחר יציג אותו.</string>
+    <string name="certificate_question_decline">לא להפעיל</string>
+    <string name="certificate_question_play">להפעיל בכל זאת</string>
+    <string name="certificate_question_details">פרטים</string>
+    <string name="certificate_details_hint">לבדיקה מול בעל השרת</string>
+    <string name="certificate_details_server">שרת</string>
+    <string name="certificate_details_issued_to">הונפק עבור</string>
+    <string name="certificate_details_issued_by">הונפק על ידי</string>
+    <string name="certificate_details_valid">תוקף</string>
+    <string name="certificate_details_from_to">%1$s עד %2$s</string>
+    <string name="certificate_details_fingerprint">טביעת אצבע</string>
+    <string name="certificate_details_back">חזרה</string>
+    <string name="certificate_pin_heading">נדרשת הסיסמה של %1$s כדי להפעיל וידאו מהשרת הזה</string>
+    <string name="certificate_allowed_title">שרתים מורשים</string>
+    <string name="certificate_allowed_hint">Arc מפעיל מהם וידאו אף שהאישור שלהם אינו תקין</string>
+    <string name="certificate_allowed_expired">הורשה בתאריך %1$s, פג תוקף האישור</string>
+    <string name="certificate_allowed_other_name">הורשה בתאריך %1$s, אישור של כתובת אחרת</string>
+    <string name="certificate_allowed_unknown_issuer">הורשה בתאריך %1$s, מנפיק לא ידוע</string>
+    <string name="certificate_allowed_forget">לשכוח</string>
+    <string name="licenses_attributions_issuers_title">רשימת מנפיקי האישורים של Mozilla</string>
+    <string name="licenses_attributions_issuers_body">Arc משתמש בה כדי לבדוק את השרתים שמהם מגיעים הסרטים, כשהמכשיר לא מכיר מנפיק. הרשימה מגיעה מ-Mozilla, הומרה על ידי פרויקט curl ומסופקת תחת רישיון Mozilla Public License 2.0.</string>
+</resources>

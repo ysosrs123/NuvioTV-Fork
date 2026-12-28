@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">映像と音声を合わせる</string>
+    <string name="sync_test_row_sub">光とビープ音を確認し、両方が重なるまで音声をずらします</string>
+    <string name="sync_test_choose">サウンドシステムは種類ごとに必要な時間が異なる場合があります。テストする種類を選んでください。</string>
+    <string name="sync_test_kind_hd">TrueHD と DTS</string>
+    <string name="sync_test_kind_decoded">Arc がデコードする音声</string>
+    <string name="sync_test_kind_dolby_sub">Atmos あり・なし</string>
+    <string name="sync_test_kind_decoded_sub">AAC、FLAC など</string>
+    <string name="sync_test_unchanged">変更なし</string>
+    <string name="sync_test_later">%1$s 秒遅く</string>
+    <string name="sync_test_earlier">%1$s 秒早く</string>
+    <string name="sync_test_this_device">このデバイス</string>
+    <string name="sync_test_sound_unchanged">音声は変更なし</string>
+    <string name="sync_test_sound_later">音声を %1$s 秒遅く</string>
+    <string name="sync_test_sound_earlier">音声を %1$s 秒早く</string>
+    <string name="sync_test_hint">光とビープ音が重なるまで左右を押してください。</string>
+    <string name="sync_test_reset">リセット</string>
+    <string name="sync_test_failed">同期テストを開けませんでした</string>
+</resources>

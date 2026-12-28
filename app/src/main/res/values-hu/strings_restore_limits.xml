@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_part_profiles_limits">Nevek és képek. Az eszközön lévő korhatárok megmaradnak, ha szigorúbbak.</string>
+</resources>

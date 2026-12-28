@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Сертификат сервера овог титла није у реду, па га Arc није учитао.</string>
+    <string name="certificate_card_title">Сертификат овог сервера није у реду</string>
+    <string name="certificate_card_expired">Истекао је, па Arc ништа није пустио са овог сервера. Пробајте други извор.</string>
+    <string name="certificate_card_other_name">Припада другој адреси, па Arc ништа није пустио са овог сервера. Пробајте други извор.</string>
+    <string name="certificate_card_unknown_issuer">Издао га је неко кога ваш уређај не познаје, па Arc ништа није пустио са овог сервера. Пробајте други извор.</string>
+    <string name="certificate_card_needs_libmpv">Дозволили сте овај сервер, али фајлу треба Libmpv плејер, а он не може да пушта са овог сервера. Пробајте други извор.</string>
+    <string name="certificate_card_clock_title">Сат овог уређаја није тачан</string>
+    <string name="certificate_card_clock">Показује датум %1$s, па Arc не може да провери да ли је сервер прави. Подесите датум и време у подешавањима уређаја и пробајте поново.</string>
+    <string name="certificate_question_source">Извор</string>
+    <string name="certificate_question_expired">Истекао је.</string>
+    <string name="certificate_question_other_name">Припада другој адреси.</string>
+    <string name="certificate_question_unknown_issuer">Издао га је неко кога ваш уређај не познаје.</string>
+    <string name="certificate_question_risk">Arc ипак може да пусти филм. Али тада неко између вас и сервера може да завири у пренос или да вам пошаље нешто друго.</string>
+    <string name="certificate_question_remembers">Arc памти ваш одговор за %1$s. Поново пита ако се сертификат промени или га покаже други сервер.</string>
+    <string name="certificate_question_decline">Не пуштај</string>
+    <string name="certificate_question_play">Ипак пусти</string>
+    <string name="certificate_question_details">Детаљи</string>
+    <string name="certificate_details_hint">За проверу са власником сервера</string>
+    <string name="certificate_details_server">Сервер</string>
+    <string name="certificate_details_issued_to">Издат за</string>
+    <string name="certificate_details_issued_by">Издао</string>
+    <string name="certificate_details_valid">Важи</string>
+    <string name="certificate_details_from_to">од %1$s до %2$s</string>
+    <string name="certificate_details_fingerprint">Отисак</string>
+    <string name="certificate_details_back">Назад</string>
+    <string name="certificate_pin_heading">За пуштање са овог сервера потребан је PIN профила %1$s</string>
+    <string name="certificate_allowed_title">Дозвољени сервери</string>
+    <string name="certificate_allowed_hint">Arc пушта са њих иако им сертификат није у реду</string>
+    <string name="certificate_allowed_expired">Дозвољено: %1$s, сертификат је истекао</string>
+    <string name="certificate_allowed_other_name">Дозвољено: %1$s, сертификат друге адресе</string>
+    <string name="certificate_allowed_unknown_issuer">Дозвољено: %1$s, непознат издавалац</string>
+    <string name="certificate_allowed_forget">Заборави</string>
+    <string name="licenses_attributions_issuers_title">Листа организације Mozilla са издаваоцима сертификата</string>
+    <string name="licenses_attributions_issuers_body">Arc је користи за проверу сервера са којих долазе филмови када ваш уређај не познаје издаваоца. Листа долази од организације Mozilla, конвертовао ју је пројекат curl, а лиценцирана је под лиценцом Mozilla Public License 2.0.</string>
+</resources>

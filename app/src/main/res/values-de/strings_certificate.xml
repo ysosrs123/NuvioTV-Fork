@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Das Zertifikat vom Server dieses Untertitels stimmt nicht, daher hat Arc den Untertitel nicht geladen.</string>
+    <string name="certificate_card_title">Das Zertifikat dieses Servers stimmt nicht</string>
+    <string name="certificate_card_expired">Es ist abgelaufen, daher hat Arc nicht von diesem Server abgespielt. Versuchen Sie eine andere Quelle.</string>
+    <string name="certificate_card_other_name">Es gehört zu einer anderen Adresse, daher hat Arc nicht von diesem Server abgespielt. Versuchen Sie eine andere Quelle.</string>
+    <string name="certificate_card_unknown_issuer">Niemand, den Ihre Box kennt, hat es ausgestellt, daher hat Arc nicht von diesem Server abgespielt. Versuchen Sie eine andere Quelle.</string>
+    <string name="certificate_card_needs_libmpv">Sie haben diesen Server zugelassen, aber diese Datei braucht den Libmpv-Player, und der kann nicht von ihm abspielen. Versuchen Sie eine andere Quelle.</string>
+    <string name="certificate_card_clock_title">Die Uhr dieser Box geht falsch</string>
+    <string name="certificate_card_clock">Sie zeigt den %1$s an, daher kann Arc nicht prüfen, ob ein Server der richtige ist. Stellen Sie Datum und Uhrzeit in den Einstellungen Ihrer Box ein und versuchen Sie es erneut.</string>
+    <string name="certificate_question_source">Quelle</string>
+    <string name="certificate_question_expired">Es ist abgelaufen.</string>
+    <string name="certificate_question_other_name">Es gehört zu einer anderen Adresse.</string>
+    <string name="certificate_question_unknown_issuer">Niemand, den Ihre Box kennt, hat es ausgestellt.</string>
+    <string name="certificate_question_risk">Arc kann den Film trotzdem abspielen. Dann könnte aber jemand zwischen Box und Server mitlesen oder Ihnen etwas anderes schicken.</string>
+    <string name="certificate_question_remembers">Arc merkt sich Ihre Antwort für %1$s. Arc fragt erneut, wenn sich das Zertifikat ändert oder ein anderer Server es vorzeigt.</string>
+    <string name="certificate_question_decline">Nicht abspielen</string>
+    <string name="certificate_question_play">Trotzdem abspielen</string>
+    <string name="certificate_question_details">Details</string>
+    <string name="certificate_details_hint">Zum Abgleich mit dem Besitzer des Servers</string>
+    <string name="certificate_details_server">Server</string>
+    <string name="certificate_details_issued_to">Ausgestellt für</string>
+    <string name="certificate_details_issued_by">Ausgestellt von</string>
+    <string name="certificate_details_valid">Gültig</string>
+    <string name="certificate_details_from_to">%1$s bis %2$s</string>
+    <string name="certificate_details_fingerprint">Fingerabdruck</string>
+    <string name="certificate_details_back">Zurück</string>
+    <string name="certificate_pin_heading">Zum Abspielen von diesem Server ist die PIN von %1$s nötig</string>
+    <string name="certificate_allowed_title">Zugelassene Server</string>
+    <string name="certificate_allowed_hint">Arc spielt von diesen Servern ab, obwohl ihr Zertifikat nicht stimmt</string>
+    <string name="certificate_allowed_expired">Zugelassen am %1$s, Zertifikat abgelaufen</string>
+    <string name="certificate_allowed_other_name">Zugelassen am %1$s, Zertifikat einer anderen Adresse</string>
+    <string name="certificate_allowed_unknown_issuer">Zugelassen am %1$s, Aussteller unbekannt</string>
+    <string name="certificate_allowed_forget">Vergessen</string>
+    <string name="licenses_attributions_issuers_title">Mozillas Liste der Zertifikatsaussteller</string>
+    <string name="licenses_attributions_issuers_body">Arc prüft damit die Server, von denen Filme kommen, wenn Ihre Box einen Aussteller nicht kennt. Die Liste stammt von Mozilla, wurde vom curl-Projekt umgewandelt und steht unter der Mozilla Public License 2.0.</string>
+</resources>

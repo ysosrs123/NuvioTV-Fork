@@ -11,7 +11,7 @@
         <item quantity="one">%d डिवाइस पर देखा जा रहा है</item>
         <item quantity="other">%d डिवाइस पर देखा जा रहा है</item>
     </plurals>
-    <string name="film_share_large">यह फ़ाइल Wi-Fi के लिए बड़ी है: %1$s। दूसरे डिवाइस पर यह लोड होने के लिए रुक सकती है।</string>
+    <string name="film_share_large">यह फ़ाइल Wi-Fi के लिए बड़ी है: %1$s। दूसरे डिवाइस पर प्लेबैक लोड होने के लिए बीच-बीच में रुक सकता है।</string>
     <string name="film_share_stay_open">यह फ़िल्म टीवी पर खुली रहनी चाहिए।</string>
     <string name="film_share_refused">सेवा ने दूसरा कनेक्शन अस्वीकार कर दिया। टीवी पर फ़िल्म बंद करें और फिर कोशिश करें।</string>
     <string name="film_share_keep">शेयरिंग जारी रखें</string>

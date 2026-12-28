@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Szövegméret</string>
+    <string name="arc_text_size_subtitle">A poszterek és a térközök nem változnak</string>
+    <string name="arc_text_size_normal">Normál</string>
+    <string name="arc_text_size_smaller">Kisebb</string>
+</resources>

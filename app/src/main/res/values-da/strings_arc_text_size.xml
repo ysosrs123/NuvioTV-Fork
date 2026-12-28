@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Tekststørrelse</string>
+    <string name="arc_text_size_subtitle">Plakater og afstande forbliver, som de er</string>
+    <string name="arc_text_size_normal">Normal</string>
+    <string name="arc_text_size_smaller">Mindre</string>
+</resources>

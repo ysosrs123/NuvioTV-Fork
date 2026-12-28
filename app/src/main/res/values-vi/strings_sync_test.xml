@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Đồng bộ hình và tiếng</string>
+    <string name="sync_test_row_sub">Xem ánh chớp, nghe tiếng bíp và dịch âm thanh cho đến khi khớp nhau</string>
+    <string name="sync_test_choose">Hệ thống âm thanh của bạn có thể cần thời gian khác nhau cho từng loại. Chọn một loại để thử.</string>
+    <string name="sync_test_kind_hd">TrueHD và DTS</string>
+    <string name="sync_test_kind_decoded">Âm thanh Arc giải mã</string>
+    <string name="sync_test_kind_dolby_sub">Có và không có Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC và loại khác</string>
+    <string name="sync_test_unchanged">Chưa thay đổi</string>
+    <string name="sync_test_later">trễ hơn %1$s giây</string>
+    <string name="sync_test_earlier">sớm hơn %1$s giây</string>
+    <string name="sync_test_this_device">Trên thiết bị này</string>
+    <string name="sync_test_sound_unchanged">Âm thanh chưa thay đổi</string>
+    <string name="sync_test_sound_later">Âm thanh trễ hơn %1$s giây</string>
+    <string name="sync_test_sound_earlier">Âm thanh sớm hơn %1$s giây</string>
+    <string name="sync_test_hint">Nhấn trái hoặc phải cho đến khi ánh chớp và tiếng bíp khớp nhau.</string>
+    <string name="sync_test_reset">Đặt lại</string>
+    <string name="sync_test_failed">Không thể mở bài thử đồng bộ</string>
+</resources>

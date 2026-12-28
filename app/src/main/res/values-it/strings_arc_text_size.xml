@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Dimensione del testo</string>
+    <string name="arc_text_size_subtitle">Locandine e spaziature restano come sono</string>
+    <string name="arc_text_size_normal">Normale</string>
+    <string name="arc_text_size_smaller">Più piccola</string>
+</resources>

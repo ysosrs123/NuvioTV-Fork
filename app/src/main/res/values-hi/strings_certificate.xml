@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">इस सबटाइटल के सर्वर का सर्टिफ़िकेट सही नहीं है, इसलिए Arc ने इसे लोड नहीं किया।</string>
+    <string name="certificate_card_title">इस सर्वर का सर्टिफ़िकेट सही नहीं है</string>
+    <string name="certificate_card_expired">इसकी अवधि खत्म हो चुकी है, इसलिए Arc ने इस सर्वर से वीडियो नहीं चलाया। कोई दूसरा सोर्स आज़माएँ।</string>
+    <string name="certificate_card_other_name">यह किसी दूसरे पते का है, इसलिए Arc ने इस सर्वर से वीडियो नहीं चलाया। कोई दूसरा सोर्स आज़माएँ।</string>
+    <string name="certificate_card_unknown_issuer">इसे जारी करने वाले को आपका बॉक्स नहीं जानता, इसलिए Arc ने इस सर्वर से वीडियो नहीं चलाया। कोई दूसरा सोर्स आज़माएँ।</string>
+    <string name="certificate_card_needs_libmpv">आपने इस सर्वर को अनुमति दी है, पर इस फ़ाइल को Libmpv प्लेयर चाहिए, और वह इस सर्वर से नहीं चला सकता। कोई दूसरा सोर्स आज़माएँ।</string>
+    <string name="certificate_card_clock_title">इस बॉक्स की घड़ी गलत है</string>
+    <string name="certificate_card_clock">घड़ी के हिसाब से आज %1$s है, इसलिए Arc सर्वर की पहचान की पुष्टि नहीं कर सकता। अपने बॉक्स की सेटिंग्स में तारीख और समय सेट करें, फिर दोबारा कोशिश करें।</string>
+    <string name="certificate_question_source">सोर्स</string>
+    <string name="certificate_question_expired">इसकी अवधि खत्म हो चुकी है।</string>
+    <string name="certificate_question_other_name">यह किसी दूसरे पते का है।</string>
+    <string name="certificate_question_unknown_issuer">इसे जारी करने वाले को आपका बॉक्स नहीं जानता।</string>
+    <string name="certificate_question_risk">Arc वीडियो फिर भी चला सकता है। पर तब कनेक्शन के बीच कोई ताक-झाँक कर सकता है, या आपको कुछ और भेज सकता है।</string>
+    <string name="certificate_question_remembers">Arc %1$s के लिए आपका जवाब याद रखता है। सर्टिफ़िकेट बदलने पर, या किसी दूसरे सर्वर के यही सर्टिफ़िकेट दिखाने पर, वह फिर पूछेगा।</string>
+    <string name="certificate_question_decline">न चलाएँ</string>
+    <string name="certificate_question_play">फिर भी चलाएँ</string>
+    <string name="certificate_question_details">विवरण</string>
+    <string name="certificate_details_hint">सर्वर के मालिक से मिलान करने के लिए</string>
+    <string name="certificate_details_server">सर्वर</string>
+    <string name="certificate_details_issued_to">इनके लिए जारी</string>
+    <string name="certificate_details_issued_by">जारीकर्ता</string>
+    <string name="certificate_details_valid">मान्य</string>
+    <string name="certificate_details_from_to">%1$s से %2$s</string>
+    <string name="certificate_details_fingerprint">फ़िंगरप्रिंट</string>
+    <string name="certificate_details_back">वापस</string>
+    <string name="certificate_pin_heading">इस सर्वर से चलाने के लिए %1$s का PIN चाहिए</string>
+    <string name="certificate_allowed_title">अनुमत सर्वर</string>
+    <string name="certificate_allowed_hint">इनका सर्टिफ़िकेट सही नहीं है, फिर भी Arc इनसे वीडियो चलाता है</string>
+    <string name="certificate_allowed_expired">अनुमति दी: %1$s, सर्टिफ़िकेट की अवधि खत्म</string>
+    <string name="certificate_allowed_other_name">अनुमति दी: %1$s, सर्टिफ़िकेट किसी दूसरे पते का</string>
+    <string name="certificate_allowed_unknown_issuer">अनुमति दी: %1$s, जारीकर्ता अज्ञात</string>
+    <string name="certificate_allowed_forget">भूल जाएँ</string>
+    <string name="licenses_attributions_issuers_title">Mozilla की सर्टिफ़िकेट जारीकर्ताओं की सूची</string>
+    <string name="licenses_attributions_issuers_body">जब कोई जारीकर्ता आपके बॉक्स के लिए अनजान हो, तब Arc उन सर्वरों की जाँच में इसका उपयोग करता है जिनसे फ़िल्में आती हैं। यह सूची Mozilla की है, इसे curl प्रोजेक्ट ने बदलकर तैयार किया है और यह Mozilla Public License 2.0 के तहत लाइसेंस प्राप्त है।</string>
+</resources>

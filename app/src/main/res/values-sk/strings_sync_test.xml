@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Zladiť obraz a zvuk</string>
+    <string name="sync_test_row_sub">Sledujte záblesk, počúvajte pípnutie a posúvajte zvuk, kým sa nezídu</string>
+    <string name="sync_test_choose">Vaša zvuková zostava môže pre každý druh potrebovať iný čas. Vyberte jeden na vyskúšanie.</string>
+    <string name="sync_test_kind_hd">TrueHD a DTS</string>
+    <string name="sync_test_kind_decoded">Zvuk, ktorý dekóduje Arc</string>
+    <string name="sync_test_kind_dolby_sub">S Atmos aj bez neho</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC a ďalšie</string>
+    <string name="sync_test_unchanged">Bez zmeny</string>
+    <string name="sync_test_later">o %1$s s neskôr</string>
+    <string name="sync_test_earlier">o %1$s s skôr</string>
+    <string name="sync_test_this_device">Na tomto zariadení</string>
+    <string name="sync_test_sound_unchanged">Zvuk bez zmeny</string>
+    <string name="sync_test_sound_later">Zvuk o %1$s s neskôr</string>
+    <string name="sync_test_sound_earlier">Zvuk o %1$s s skôr</string>
+    <string name="sync_test_hint">Stláčajte vľavo alebo vpravo, kým sa záblesk a pípnutie nezídu.</string>
+    <string name="sync_test_reset">Obnoviť</string>
+    <string name="sync_test_failed">Test synchronizácie sa nepodarilo otvoriť</string>
+</resources>

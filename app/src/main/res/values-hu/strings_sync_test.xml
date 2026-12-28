@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Kép és hang összehangolása</string>
+    <string name="sync_test_row_sub">Figyelje a villanást és a sípszót, és tolja el a hangot, amíg egybe nem esnek</string>
+    <string name="sync_test_choose">A hangrendszerének fajtánként más időre lehet szüksége. Válasszon egyet a próbához.</string>
+    <string name="sync_test_kind_hd">TrueHD és DTS</string>
+    <string name="sync_test_kind_decoded">Az Arc által dekódolt hang</string>
+    <string name="sync_test_kind_dolby_sub">Atmosszal és anélkül</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC és mások</string>
+    <string name="sync_test_unchanged">Nincs módosítva</string>
+    <string name="sync_test_later">%1$s mp-cel később</string>
+    <string name="sync_test_earlier">%1$s mp-cel korábban</string>
+    <string name="sync_test_this_device">Ezen az eszközön</string>
+    <string name="sync_test_sound_unchanged">A hang nincs módosítva</string>
+    <string name="sync_test_sound_later">Hang %1$s mp-cel később</string>
+    <string name="sync_test_sound_earlier">Hang %1$s mp-cel korábban</string>
+    <string name="sync_test_hint">Nyomja a balra vagy a jobbra gombot, amíg a villanás és a sípszó egybe nem esik.</string>
+    <string name="sync_test_reset">Visszaállítás</string>
+    <string name="sync_test_failed">A szinkronpróbát nem sikerült megnyitni</string>
+</resources>

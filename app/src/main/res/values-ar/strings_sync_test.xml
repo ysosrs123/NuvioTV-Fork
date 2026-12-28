@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">مزامنة الصورة والصوت</string>
+    <string name="sync_test_row_sub">شاهد وميضًا واسمع صفيرًا، ثم حرّك الصوت حتى يتزامنا</string>
+    <string name="sync_test_choose">قد يحتاج نظام الصوت لديك إلى وقت مختلف لكل نوع. اختر نوعًا لاختباره.</string>
+    <string name="sync_test_kind_hd">TrueHD وDTS</string>
+    <string name="sync_test_kind_decoded">الصوت الذي يفك Arc ترميزه</string>
+    <string name="sync_test_kind_dolby_sub">مع Atmos وبدونه</string>
+    <string name="sync_test_kind_decoded_sub">AAC وFLAC وغيرهما</string>
+    <string name="sync_test_unchanged">بدون تغيير</string>
+    <string name="sync_test_later">متأخر %1$s ث</string>
+    <string name="sync_test_earlier">أبكر %1$s ث</string>
+    <string name="sync_test_this_device">على هذا الجهاز</string>
+    <string name="sync_test_sound_unchanged">الصوت بدون تغيير</string>
+    <string name="sync_test_sound_later">الصوت متأخر %1$s ث</string>
+    <string name="sync_test_sound_earlier">الصوت أبكر %1$s ث</string>
+    <string name="sync_test_hint">اضغط يسارًا أو يمينًا حتى يتزامن الوميض مع الصفير.</string>
+    <string name="sync_test_reset">تصفير</string>
+    <string name="sync_test_failed">تعذّر فتح اختبار المزامنة</string>
+</resources>

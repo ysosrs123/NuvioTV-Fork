@@ -10,7 +10,7 @@
     <plurals name="film_share_watching">
         <item quantity="other">%d thiết bị đang xem</item>
     </plurals>
-    <string name="film_share_large">Tệp này lớn đối với Wi-Fi: %1$s. Phim có thể dừng để tải trên thiết bị kia.</string>
+    <string name="film_share_large">Tệp này lớn đối với Wi-Fi: %1$s. Trên thiết bị kia, phim có thể bị giật do phải tải.</string>
     <string name="film_share_stay_open">Cần để phim này luôn mở trên TV.</string>
     <string name="film_share_refused">Dịch vụ đã từ chối kết nối thứ hai. Đóng phim trên TV rồi thử lại.</string>
     <string name="film_share_keep">Tiếp tục chia sẻ</string>

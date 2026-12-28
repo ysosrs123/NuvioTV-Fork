@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Sertifikat server subtitle ini bermasalah, jadi Arc tidak memuatnya.</string>
+    <string name="certificate_card_title">Sertifikat server ini bermasalah</string>
+    <string name="certificate_card_expired">Sertifikatnya sudah kedaluwarsa, jadi Arc tidak memutar dari server ini. Coba sumber lain.</string>
+    <string name="certificate_card_other_name">Sertifikatnya milik alamat lain, jadi Arc tidak memutar dari server ini. Coba sumber lain.</string>
+    <string name="certificate_card_unknown_issuer">Penerbitnya tidak dikenal perangkat Anda, jadi Arc tidak memutar dari server ini. Coba sumber lain.</string>
+    <string name="certificate_card_needs_libmpv">Anda sudah mengizinkan server ini, tetapi file ini memerlukan pemutar Libmpv, yang tidak bisa memutar dari server ini. Coba sumber lain.</string>
+    <string name="certificate_card_clock_title">Jam perangkat ini salah</string>
+    <string name="certificate_card_clock">Jamnya menunjukkan tanggal %1$s, jadi Arc tidak bisa memastikan identitas server. Atur tanggal dan waktu di pengaturan perangkat Anda, lalu coba lagi.</string>
+    <string name="certificate_question_source">Sumber</string>
+    <string name="certificate_question_expired">Sertifikatnya sudah kedaluwarsa.</string>
+    <string name="certificate_question_other_name">Sertifikatnya milik alamat lain.</string>
+    <string name="certificate_question_unknown_issuer">Penerbitnya tidak dikenal perangkat Anda.</string>
+    <string name="certificate_question_risk">Arc masih bisa memutar videonya. Namun, seseorang di jalur koneksi jadi bisa mengintip, atau mengirimi Anda sesuatu yang lain.</string>
+    <string name="certificate_question_remembers">Arc mengingat jawaban Anda untuk %1$s. Arc akan bertanya lagi jika sertifikatnya berubah, atau jika server lain menunjukkannya.</string>
+    <string name="certificate_question_decline">Jangan putar</string>
+    <string name="certificate_question_play">Tetap putar</string>
+    <string name="certificate_question_details">Detail</string>
+    <string name="certificate_details_hint">Untuk diperiksa bersama pemilik server</string>
+    <string name="certificate_details_server">Server</string>
+    <string name="certificate_details_issued_to">Diterbitkan untuk</string>
+    <string name="certificate_details_issued_by">Diterbitkan oleh</string>
+    <string name="certificate_details_valid">Berlaku</string>
+    <string name="certificate_details_from_to">%1$s sampai %2$s</string>
+    <string name="certificate_details_fingerprint">Sidik jari</string>
+    <string name="certificate_details_back">Kembali</string>
+    <string name="certificate_pin_heading">Perlu PIN %1$s untuk memutar dari server ini</string>
+    <string name="certificate_allowed_title">Server yang diizinkan</string>
+    <string name="certificate_allowed_hint">Arc memutar dari server-server ini meski sertifikatnya bermasalah</string>
+    <string name="certificate_allowed_expired">Diizinkan pada %1$s, sertifikat kedaluwarsa</string>
+    <string name="certificate_allowed_other_name">Diizinkan pada %1$s, sertifikat alamat lain</string>
+    <string name="certificate_allowed_unknown_issuer">Diizinkan pada %1$s, penerbit tidak dikenal</string>
+    <string name="certificate_allowed_forget">Lupakan</string>
+    <string name="licenses_attributions_issuers_title">Daftar penerbit sertifikat Mozilla</string>
+    <string name="licenses_attributions_issuers_body">Arc menggunakannya untuk memeriksa server asal film ketika perangkat Anda tidak mengenal suatu penerbit. Daftar ini berasal dari Mozilla, dikonversi oleh proyek curl, dan dilisensikan di bawah Mozilla Public License 2.0.</string>
+</resources>

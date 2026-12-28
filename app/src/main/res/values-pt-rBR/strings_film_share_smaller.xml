@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Arquivo menor</string>
+    <string name="film_share_other_file">Outro arquivo</string>
+    <string name="film_share_smaller_title">Arquivo menor para o outro dispositivo</string>
+    <string name="film_share_smaller_subtitle">A TV mantém o próprio arquivo.</string>
+    <string name="film_share_same_file">Mesmo arquivo da TV</string>
+    <string name="film_share_gets">O outro dispositivo recebe %1$s.</string>
+    <string name="film_share_copy_failed">Não foi possível abrir este arquivo. Escolha outro.</string>
+    <string name="film_share_page_subtitles">Legendas: %1$s, como na TV</string>
+    <string name="film_share_page_subtitles_chapter">Para mostrar as legendas da TV, o VLC começa no início do capítulo, em %1$s.</string>
+    <string name="film_share_page_subtitles_start">O VLC só mostra as legendas da TV desde o início do filme. O Infuse as mostra a partir do ponto em que a TV está.</string>
+    <string name="film_share_page_subtitles_not_here">As legendas da TV vêm de um addon. O VLC não consegue mostrá-las aqui.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Cỡ chữ</string>
+    <string name="arc_text_size_subtitle">Áp phích và khoảng cách vẫn giữ nguyên</string>
+    <string name="arc_text_size_normal">Bình thường</string>
+    <string name="arc_text_size_smaller">Nhỏ hơn</string>
+</resources>

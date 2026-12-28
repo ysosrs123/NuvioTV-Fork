@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Sincronizează imaginea și sunetul</string>
+    <string name="sync_test_row_sub">Urmărește un flash, ascultă un bip și mută sunetul până coincid</string>
+    <string name="sync_test_choose">Sistemul tău audio poate avea nevoie de un timp diferit pentru fiecare tip. Alege unul de testat.</string>
+    <string name="sync_test_kind_hd">TrueHD și DTS</string>
+    <string name="sync_test_kind_decoded">Sunet decodat de Arc</string>
+    <string name="sync_test_kind_dolby_sub">Cu și fără Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC și altele</string>
+    <string name="sync_test_unchanged">Nemodificat</string>
+    <string name="sync_test_later">cu %1$s s mai târziu</string>
+    <string name="sync_test_earlier">cu %1$s s mai devreme</string>
+    <string name="sync_test_this_device">Pe acest dispozitiv</string>
+    <string name="sync_test_sound_unchanged">Sunet nemodificat</string>
+    <string name="sync_test_sound_later">Sunet cu %1$s s mai târziu</string>
+    <string name="sync_test_sound_earlier">Sunet cu %1$s s mai devreme</string>
+    <string name="sync_test_hint">Apasă stânga sau dreapta până când flashul și bipul coincid.</string>
+    <string name="sync_test_reset">Resetează</string>
+    <string name="sync_test_failed">Testul de sincronizare nu a putut fi deschis</string>
+</resources>

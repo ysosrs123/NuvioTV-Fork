@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Fișier mai mic</string>
+    <string name="film_share_other_file">Alt fișier</string>
+    <string name="film_share_smaller_title">Fișier mai mic pentru celălalt dispozitiv</string>
+    <string name="film_share_smaller_subtitle">TV-ul își păstrează fișierul.</string>
+    <string name="film_share_same_file">Același fișier ca pe TV</string>
+    <string name="film_share_gets">Celălalt dispozitiv primește %1$s.</string>
+    <string name="film_share_copy_failed">Acest fișier nu a putut fi deschis. Alege altul.</string>
+    <string name="film_share_page_subtitles">Subtitrări: %1$s, ca pe TV</string>
+    <string name="film_share_page_subtitles_chapter">Ca să afișeze subtitrările de pe TV, VLC pornește de la începutul capitolului, de la %1$s.</string>
+    <string name="film_share_page_subtitles_start">VLC afișează subtitrările de pe TV doar de la începutul filmului. Infuse le afișează de unde a ajuns filmul pe TV.</string>
+    <string name="film_share_page_subtitles_not_here">Subtitrările de pe TV vin dintr-un addon. VLC nu le poate afișa aici.</string>
+</resources>

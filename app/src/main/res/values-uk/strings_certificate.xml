@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Сертифікат сервера цих субтитрів не в порядку, тому Arc не завантажив їх.</string>
+    <string name="certificate_card_title">Сертифікат цього сервера не в порядку</string>
+    <string name="certificate_card_expired">Його термін дії минув, тому Arc не став відтворювати відео з цього сервера. Спробуйте інше джерело.</string>
+    <string name="certificate_card_other_name">Він виданий для іншої адреси, тому Arc не став відтворювати відео з цього сервера. Спробуйте інше джерело.</string>
+    <string name="certificate_card_unknown_issuer">Приставка не знає того, хто його видав, тому Arc не став відтворювати відео з цього сервера. Спробуйте інше джерело.</string>
+    <string name="certificate_card_needs_libmpv">Ви дозволили цей сервер, але для цього файлу потрібен плеєр Libmpv, а він не може відтворювати відео з цього сервера. Спробуйте інше джерело.</string>
+    <string name="certificate_card_clock_title">Годинник цієї приставки показує неправильний час</string>
+    <string name="certificate_card_clock">Годинник показує %1$s, тому Arc не може визначити, чи це той сервер. Установіть дату й час у налаштуваннях приставки та повторіть спробу.</string>
+    <string name="certificate_question_source">Джерело</string>
+    <string name="certificate_question_expired">Його термін дії минув.</string>
+    <string name="certificate_question_other_name">Він виданий для іншої адреси.</string>
+    <string name="certificate_question_unknown_issuer">Приставка не знає того, хто його видав.</string>
+    <string name="certificate_question_risk">Arc усе ж може відтворити фільм. Але тоді хтось на шляху зможе підглянути або надіслати вам щось інше.</string>
+    <string name="certificate_question_remembers">Arc запам’ятає вашу відповідь для %1$s. Він запитає знову, якщо сертифікат зміниться або його покаже інший сервер.</string>
+    <string name="certificate_question_decline">Не дивитися</string>
+    <string name="certificate_question_play">Усе одно дивитися</string>
+    <string name="certificate_question_details">Докладніше</string>
+    <string name="certificate_details_hint">Щоб звірити з власником сервера</string>
+    <string name="certificate_details_server">Сервер</string>
+    <string name="certificate_details_issued_to">Кому видано</string>
+    <string name="certificate_details_issued_by">Ким видано</string>
+    <string name="certificate_details_valid">Дійсний</string>
+    <string name="certificate_details_from_to">з %1$s до %2$s</string>
+    <string name="certificate_details_fingerprint">Відбиток</string>
+    <string name="certificate_details_back">Назад</string>
+    <string name="certificate_pin_heading">Для відтворення з цього сервера потрібен PIN-код профілю %1$s</string>
+    <string name="certificate_allowed_title">Дозволені сервери</string>
+    <string name="certificate_allowed_hint">Arc відтворює відео з них, хоча їхній сертифікат не в порядку</string>
+    <string name="certificate_allowed_expired">Дозволено: %1$s, термін дії сертифіката минув</string>
+    <string name="certificate_allowed_other_name">Дозволено: %1$s, сертифікат іншої адреси</string>
+    <string name="certificate_allowed_unknown_issuer">Дозволено: %1$s, видавець невідомий</string>
+    <string name="certificate_allowed_forget">Забути</string>
+    <string name="licenses_attributions_issuers_title">Список видавців сертифікатів від Mozilla</string>
+    <string name="licenses_attributions_issuers_body">Arc використовує його, щоб перевіряти сервери, з яких надходять фільми, коли приставка не знає видавця. Список складено Mozilla, перетворено проєктом curl і ліцензовано під Mozilla Public License 2.0.</string>
+</resources>

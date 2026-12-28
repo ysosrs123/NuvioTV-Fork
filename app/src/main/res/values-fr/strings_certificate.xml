@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Le certificat du serveur de ce sous-titre n\'est pas correct, Arc ne l\'a donc pas chargé.</string>
+    <string name="certificate_card_title">Le certificat de ce serveur n\'est pas correct</string>
+    <string name="certificate_card_expired">Il a expiré, Arc n\'a donc rien lu depuis ce serveur. Essayez une autre source.</string>
+    <string name="certificate_card_other_name">Il appartient à une autre adresse, Arc n\'a donc rien lu depuis ce serveur. Essayez une autre source.</string>
+    <string name="certificate_card_unknown_issuer">Il a été émis par quelqu\'un que votre boîtier ne connaît pas, Arc n\'a donc rien lu depuis ce serveur. Essayez une autre source.</string>
+    <string name="certificate_card_needs_libmpv">Vous avez autorisé ce serveur, mais ce fichier a besoin du lecteur Libmpv, qui ne peut pas lire depuis ce serveur. Essayez une autre source.</string>
+    <string name="certificate_card_clock_title">L\'horloge de ce boîtier est mal réglée</string>
+    <string name="certificate_card_clock">Elle indique le %1$s, Arc ne peut donc pas savoir si un serveur est le bon. Réglez la date et l\'heure dans les paramètres de votre boîtier, puis réessayez.</string>
+    <string name="certificate_question_source">Source</string>
+    <string name="certificate_question_expired">Il a expiré.</string>
+    <string name="certificate_question_other_name">Il appartient à une autre adresse.</string>
+    <string name="certificate_question_unknown_issuer">Il a été émis par quelqu\'un que votre boîtier ne connaît pas.</string>
+    <string name="certificate_question_risk">Arc peut quand même lire la vidéo. Mais quelqu\'un sur le trajet pourrait alors voir ce qui est transmis, ou vous envoyer autre chose.</string>
+    <string name="certificate_question_remembers">Arc retient votre réponse pour %1$s. La question revient si le certificat change ou si un autre serveur le présente.</string>
+    <string name="certificate_question_decline">Ne pas lire</string>
+    <string name="certificate_question_play">Lire quand même</string>
+    <string name="certificate_question_details">Détails</string>
+    <string name="certificate_details_hint">Pour vérifier avec le propriétaire du serveur</string>
+    <string name="certificate_details_server">Serveur</string>
+    <string name="certificate_details_issued_to">Émis pour</string>
+    <string name="certificate_details_issued_by">Émis par</string>
+    <string name="certificate_details_valid">Valide</string>
+    <string name="certificate_details_from_to">du %1$s au %2$s</string>
+    <string name="certificate_details_fingerprint">Empreinte</string>
+    <string name="certificate_details_back">Retour</string>
+    <string name="certificate_pin_heading">Le code PIN de %1$s est requis pour lire depuis ce serveur</string>
+    <string name="certificate_allowed_title">Serveurs autorisés</string>
+    <string name="certificate_allowed_hint">Arc lit depuis ces serveurs même si leur certificat n\'est pas correct</string>
+    <string name="certificate_allowed_expired">Autorisé le %1$s, certificat expiré</string>
+    <string name="certificate_allowed_other_name">Autorisé le %1$s, certificat d\'une autre adresse</string>
+    <string name="certificate_allowed_unknown_issuer">Autorisé le %1$s, émetteur inconnu</string>
+    <string name="certificate_allowed_forget">Oublier</string>
+    <string name="licenses_attributions_issuers_title">Liste Mozilla des émetteurs de certificats</string>
+    <string name="licenses_attributions_issuers_body">Arc l\'utilise pour vérifier les serveurs d\'où viennent les films quand votre boîtier ne connaît pas un émetteur. La liste provient de Mozilla, convertie par le projet curl, et est distribuée sous licence Mozilla Public License 2.0.</string>
+</resources>

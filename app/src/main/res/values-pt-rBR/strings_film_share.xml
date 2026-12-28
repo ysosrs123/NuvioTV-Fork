@@ -11,7 +11,7 @@
         <item quantity="one">%d dispositivo assistindo</item>
         <item quantity="other">%d dispositivos assistindo</item>
     </plurals>
-    <string name="film_share_large">Este arquivo é grande para Wi-Fi: %1$s. Ele pode parar para carregar no outro dispositivo.</string>
+    <string name="film_share_large">Este arquivo é grande para Wi-Fi: %1$s. A reprodução pode travar para carregar no outro dispositivo.</string>
     <string name="film_share_stay_open">Este filme precisa continuar aberto na TV.</string>
     <string name="film_share_refused">O serviço recusou uma segunda conexão. Feche o filme na TV e tente novamente.</string>
     <string name="film_share_keep">Continuar compartilhando</string>

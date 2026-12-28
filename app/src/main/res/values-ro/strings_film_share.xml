@@ -12,7 +12,7 @@
         <item quantity="few">%d dispozitive vizionează</item>
         <item quantity="other">%d de dispozitive vizionează</item>
     </plurals>
-    <string name="film_share_large">Fișier mare pentru Wi-Fi: %1$s. Pe celălalt dispozitiv se poate opri ca să se încarce.</string>
+    <string name="film_share_large">Fișier mare pentru Wi-Fi: %1$s. Pe celălalt dispozitiv, redarea se poate întrerupe pentru încărcare.</string>
     <string name="film_share_stay_open">Filmul trebuie să rămână deschis pe TV.</string>
     <string name="film_share_refused">Serviciul a refuzat a doua conexiune. Închide filmul pe TV și încearcă din nou.</string>
     <string name="film_share_keep">Continuă partajarea</string>

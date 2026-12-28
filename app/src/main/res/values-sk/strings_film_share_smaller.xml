@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Menší súbor</string>
+    <string name="film_share_other_file">Iný súbor</string>
+    <string name="film_share_smaller_title">Menší súbor pre druhé zariadenie</string>
+    <string name="film_share_smaller_subtitle">TV si ponechá svoj súbor.</string>
+    <string name="film_share_same_file">Rovnaký súbor ako na TV</string>
+    <string name="film_share_gets">Druhé zariadenie dostane %1$s.</string>
+    <string name="film_share_copy_failed">Tento súbor sa nepodarilo otvoriť. Vyberte iný.</string>
+    <string name="film_share_page_subtitles">Titulky: %1$s, rovnako ako na TV</string>
+    <string name="film_share_page_subtitles_chapter">Aby VLC zobrazil titulky z TV, začne na začiatku kapitoly, v čase %1$s.</string>
+    <string name="film_share_page_subtitles_start">VLC zobrazí titulky z TV len od začiatku filmu. Infuse ich zobrazí od miesta, kde je film na TV.</string>
+    <string name="film_share_page_subtitles_not_here">Titulky na TV pochádzajú z doplnku. VLC ich tu zobraziť nevie.</string>
+</resources>

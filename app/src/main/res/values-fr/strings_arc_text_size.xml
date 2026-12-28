@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Taille du texte</string>
+    <string name="arc_text_size_subtitle">Les affiches et les espacements ne changent pas</string>
+    <string name="arc_text_size_normal">Normale</string>
+    <string name="arc_text_size_smaller">Plus petite</string>
+</resources>

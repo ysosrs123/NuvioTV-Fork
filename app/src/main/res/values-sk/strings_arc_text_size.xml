@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Veľkosť textu</string>
+    <string name="arc_text_size_subtitle">Plagáty a medzery zostanú rovnaké</string>
+    <string name="arc_text_size_normal">Normálna</string>
+    <string name="arc_text_size_smaller">Menšia</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">この字幕のサーバーの証明書に問題があるため、Arcは字幕を読み込みませんでした。</string>
+    <string name="certificate_card_title">このサーバーの証明書に問題があります</string>
+    <string name="certificate_card_expired">期限が切れているため、Arcはこのサーバーから再生しませんでした。別のソースを試してください。</string>
+    <string name="certificate_card_other_name">証明書が別のアドレスのものであるため、Arcはこのサーバーから再生しませんでした。別のソースを試してください。</string>
+    <string name="certificate_card_unknown_issuer">このデバイスが証明書の発行元を認識できないため、Arcはこのサーバーから再生しませんでした。別のソースを試してください。</string>
+    <string name="certificate_card_needs_libmpv">このサーバーは許可されていますが、このファイルにはLibmpvプレーヤーが必要で、Libmpvはこのサーバーから再生できません。別のソースを試してください。</string>
+    <string name="certificate_card_clock_title">このデバイスの時計が正しくありません</string>
+    <string name="certificate_card_clock">時計が%1$sになっているため、Arcは正しいサーバーかどうかを判断できません。デバイスの設定で日付と時刻を合わせてから、もう一度お試しください。</string>
+    <string name="certificate_question_source">ソース</string>
+    <string name="certificate_question_expired">期限が切れています。</string>
+    <string name="certificate_question_other_name">別のアドレスの証明書です。</string>
+    <string name="certificate_question_unknown_issuer">このデバイスは証明書の発行元を認識できません。</string>
+    <string name="certificate_question_risk">それでもArcで再生できます。ただし、通信の途中で誰かに中身をのぞかれたり、別のものを送られたりするおそれがあります。</string>
+    <string name="certificate_question_remembers">Arcは%1$sについての回答を記憶します。証明書が変わった場合や、別のサーバーが同じ証明書を提示した場合は、もう一度確認します。</string>
+    <string name="certificate_question_decline">再生しない</string>
+    <string name="certificate_question_play">このまま再生</string>
+    <string name="certificate_question_details">詳細</string>
+    <string name="certificate_details_hint">サーバーの管理者との確認用</string>
+    <string name="certificate_details_server">サーバー</string>
+    <string name="certificate_details_issued_to">発行先</string>
+    <string name="certificate_details_issued_by">発行元</string>
+    <string name="certificate_details_valid">有効期間</string>
+    <string name="certificate_details_from_to">%1$s から %2$s</string>
+    <string name="certificate_details_fingerprint">フィンガープリント</string>
+    <string name="certificate_details_back">戻る</string>
+    <string name="certificate_pin_heading">このサーバーから再生するには%1$sのPINが必要です</string>
+    <string name="certificate_allowed_title">許可したサーバー</string>
+    <string name="certificate_allowed_hint">証明書に問題がありますが、Arcはこれらのサーバーから再生します</string>
+    <string name="certificate_allowed_expired">許可日: %1$s、証明書の期限切れ</string>
+    <string name="certificate_allowed_other_name">許可日: %1$s、別アドレスの証明書</string>
+    <string name="certificate_allowed_unknown_issuer">許可日: %1$s、発行元が不明</string>
+    <string name="certificate_allowed_forget">削除</string>
+    <string name="licenses_attributions_issuers_title">Mozillaの証明書発行元リスト</string>
+    <string name="licenses_attributions_issuers_body">デバイスが発行元を認識できない場合に、Arcが映画の配信元サーバーを確認するために使用します。このリストはMozillaのもので、curlプロジェクトが変換し、Mozilla Public License 2.0の下でライセンスされています。</string>
+</resources>

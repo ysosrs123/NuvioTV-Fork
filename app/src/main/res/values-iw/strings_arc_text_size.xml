@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">גודל הטקסט</string>
+    <string name="arc_text_size_subtitle">הפוסטרים והמרווחים נשארים כפי שהם</string>
+    <string name="arc_text_size_normal">רגיל</string>
+    <string name="arc_text_size_smaller">קטן יותר</string>
+</resources>

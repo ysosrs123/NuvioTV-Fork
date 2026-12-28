@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">较小文件</string>
+    <string name="film_share_other_file">其他文件</string>
+    <string name="film_share_smaller_title">供另一台设备使用的较小文件</string>
+    <string name="film_share_smaller_subtitle">电视仍使用原来的文件。</string>
+    <string name="film_share_same_file">与电视相同的文件</string>
+    <string name="film_share_gets">另一台设备获得的是 %1$s。</string>
+    <string name="film_share_copy_failed">无法打开此文件。请另选一个。</string>
+    <string name="film_share_page_subtitles">字幕：%1$s，与电视相同</string>
+    <string name="film_share_page_subtitles_chapter">为了显示电视上的字幕，VLC 会从本章节开头 %1$s 处开始播放。</string>
+    <string name="film_share_page_subtitles_start">VLC 只有从影片开头播放时才能显示电视上的字幕。Infuse 可以从电视当前的播放位置开始显示。</string>
+    <string name="film_share_page_subtitles_not_here">电视上的字幕来自扩展。VLC 在这里无法显示。</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Синхронизиране на картина и звук</string>
+    <string name="sync_test_row_sub">Гледайте проблясък, слушайте сигнал и измествайте звука, докато съвпаднат</string>
+    <string name="sync_test_choose">Звуковата ви система може да има нужда от различно време за всеки вид. Изберете един за проверка.</string>
+    <string name="sync_test_kind_hd">TrueHD и DTS</string>
+    <string name="sync_test_kind_decoded">Звук, който Arc декодира</string>
+    <string name="sync_test_kind_dolby_sub">Със и без Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC и други</string>
+    <string name="sync_test_unchanged">Без промяна</string>
+    <string name="sync_test_later">%1$s s по-късно</string>
+    <string name="sync_test_earlier">%1$s s по-рано</string>
+    <string name="sync_test_this_device">На това устройство</string>
+    <string name="sync_test_sound_unchanged">Звук без промяна</string>
+    <string name="sync_test_sound_later">Звук %1$s s по-късно</string>
+    <string name="sync_test_sound_earlier">Звук %1$s s по-рано</string>
+    <string name="sync_test_hint">Натискайте наляво или надясно, докато проблясъкът и сигналът съвпаднат.</string>
+    <string name="sync_test_reset">Нулиране</string>
+    <string name="sync_test_failed">Тестът за синхронизация не можа да се отвори</string>
+</resources>

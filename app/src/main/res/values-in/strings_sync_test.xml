@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Selaraskan gambar dan suara</string>
+    <string name="sync_test_row_sub">Lihat kilatan, dengar bunyi bip, lalu geser suara sampai keduanya bersamaan</string>
+    <string name="sync_test_choose">Sistem suara Anda mungkin perlu waktu berbeda untuk setiap jenis. Pilih satu untuk diuji.</string>
+    <string name="sync_test_kind_hd">TrueHD dan DTS</string>
+    <string name="sync_test_kind_decoded">Suara yang didekode Arc</string>
+    <string name="sync_test_kind_dolby_sub">Dengan dan tanpa Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC, dan lainnya</string>
+    <string name="sync_test_unchanged">Tidak diubah</string>
+    <string name="sync_test_later">%1$s dtk lebih lambat</string>
+    <string name="sync_test_earlier">%1$s dtk lebih awal</string>
+    <string name="sync_test_this_device">Di perangkat ini</string>
+    <string name="sync_test_sound_unchanged">Suara tidak diubah</string>
+    <string name="sync_test_sound_later">Suara %1$s dtk lebih lambat</string>
+    <string name="sync_test_sound_earlier">Suara %1$s dtk lebih awal</string>
+    <string name="sync_test_hint">Tekan kiri atau kanan sampai kilatan dan bunyi bip bersamaan.</string>
+    <string name="sync_test_reset">Atur Ulang</string>
+    <string name="sync_test_failed">Uji sinkronisasi tidak dapat dibuka</string>
+</resources>

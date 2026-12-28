@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Bild und Ton abgleichen</string>
+    <string name="sync_test_row_sub">Auf einen Blitz und einen Piepton achten und den Ton verschieben, bis beide zusammenfallen</string>
+    <string name="sync_test_choose">Ihre Tonanlage kann für jede Art unterschiedlich lange brauchen. Wählen Sie eine zum Testen.</string>
+    <string name="sync_test_kind_hd">TrueHD und DTS</string>
+    <string name="sync_test_kind_decoded">Von Arc dekodierter Ton</string>
+    <string name="sync_test_kind_dolby_sub">Mit und ohne Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC und andere</string>
+    <string name="sync_test_unchanged">Nicht verändert</string>
+    <string name="sync_test_later">%1$s s später</string>
+    <string name="sync_test_earlier">%1$s s früher</string>
+    <string name="sync_test_this_device">Auf diesem Gerät</string>
+    <string name="sync_test_sound_unchanged">Ton nicht verändert</string>
+    <string name="sync_test_sound_later">Ton %1$s s später</string>
+    <string name="sync_test_sound_earlier">Ton %1$s s früher</string>
+    <string name="sync_test_hint">Drücken Sie links oder rechts, bis Blitz und Piepton zusammenfallen.</string>
+    <string name="sync_test_reset">Zurücksetzen</string>
+    <string name="sync_test_failed">Der Abgleich konnte nicht geöffnet werden</string>
+</resources>

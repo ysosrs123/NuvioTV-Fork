@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Synchroniser l\'image et le son</string>
+    <string name="sync_test_row_sub">Regardez un flash, écoutez un bip et décalez le son jusqu\'à ce qu\'ils coïncident</string>
+    <string name="sync_test_choose">Votre système audio peut avoir besoin d\'un temps différent pour chaque type. Choisissez-en un à tester.</string>
+    <string name="sync_test_kind_hd">TrueHD et DTS</string>
+    <string name="sync_test_kind_decoded">Son décodé par Arc</string>
+    <string name="sync_test_kind_dolby_sub">Avec et sans Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC et autres</string>
+    <string name="sync_test_unchanged">Non modifié</string>
+    <string name="sync_test_later">%1$s s plus tard</string>
+    <string name="sync_test_earlier">%1$s s plus tôt</string>
+    <string name="sync_test_this_device">Sur cet appareil</string>
+    <string name="sync_test_sound_unchanged">Son non modifié</string>
+    <string name="sync_test_sound_later">Son %1$s s plus tard</string>
+    <string name="sync_test_sound_earlier">Son %1$s s plus tôt</string>
+    <string name="sync_test_hint">Appuyez à gauche ou à droite jusqu\'à ce que le flash et le bip coïncident.</string>
+    <string name="sync_test_reset">Réinitialiser</string>
+    <string name="sync_test_failed">Le test de synchronisation n\'a pas pu être ouvert</string>
+</resources>

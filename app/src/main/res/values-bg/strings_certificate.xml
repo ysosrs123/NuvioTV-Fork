@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Сертификатът на сървъра на тези субтитри не е наред, затова Arc не ги зареди.</string>
+    <string name="certificate_card_title">Сертификатът на този сървър не е наред</string>
+    <string name="certificate_card_expired">Срокът му е изтекъл, затова Arc не пусна видеото от този сървър. Опитайте друг източник.</string>
+    <string name="certificate_card_other_name">Той е за друг адрес, затова Arc не пусна видеото от този сървър. Опитайте друг източник.</string>
+    <string name="certificate_card_unknown_issuer">Устройството не познава този, който го е издал, затова Arc не пусна видеото от този сървър. Опитайте друг източник.</string>
+    <string name="certificate_card_needs_libmpv">Разрешихте този сървър, но за този файл е нужен плейърът Libmpv, а той не може да пуска видео от този сървър. Опитайте друг източник.</string>
+    <string name="certificate_card_clock_title">Часовникът на това устройство не е верен</string>
+    <string name="certificate_card_clock">Той показва %1$s, затова Arc не може да прецени дали сървърът е правилният. Задайте датата и часа в настройките на устройството и опитайте отново.</string>
+    <string name="certificate_question_source">Източник</string>
+    <string name="certificate_question_expired">Срокът му е изтекъл.</string>
+    <string name="certificate_question_other_name">Той е за друг адрес.</string>
+    <string name="certificate_question_unknown_issuer">Устройството не познава този, който го е издал.</string>
+    <string name="certificate_question_risk">Arc все пак може да пусне филма. Но тогава някой по пътя може да надникне или да ви изпрати нещо друго.</string>
+    <string name="certificate_question_remembers">Arc помни отговора ви за %1$s. Ще попита отново, ако сертификатът се промени или ако друг сървър го покаже.</string>
+    <string name="certificate_question_decline">Да не се пуска</string>
+    <string name="certificate_question_play">Пускане въпреки това</string>
+    <string name="certificate_question_details">Подробности</string>
+    <string name="certificate_details_hint">За проверка със собственика на сървъра</string>
+    <string name="certificate_details_server">Сървър</string>
+    <string name="certificate_details_issued_to">Издаден на</string>
+    <string name="certificate_details_issued_by">Издаден от</string>
+    <string name="certificate_details_valid">Валиден</string>
+    <string name="certificate_details_from_to">от %1$s до %2$s</string>
+    <string name="certificate_details_fingerprint">Отпечатък</string>
+    <string name="certificate_details_back">Назад</string>
+    <string name="certificate_pin_heading">За пускане от този сървър е нужен ПИН кодът на %1$s</string>
+    <string name="certificate_allowed_title">Разрешени сървъри</string>
+    <string name="certificate_allowed_hint">Arc пуска видео от тях, въпреки че сертификатът им не е наред</string>
+    <string name="certificate_allowed_expired">Разрешен на: %1$s, изтекъл сертификат</string>
+    <string name="certificate_allowed_other_name">Разрешен на: %1$s, сертификат за друг адрес</string>
+    <string name="certificate_allowed_unknown_issuer">Разрешен на: %1$s, непознат издател</string>
+    <string name="certificate_allowed_forget">Забрави</string>
+    <string name="licenses_attributions_issuers_title">Списъкът на Mozilla с издатели на сертификати</string>
+    <string name="licenses_attributions_issuers_body">Arc го използва, за да проверява сървърите, от които идват филмите, когато устройството не познава даден издател. Списъкът е от Mozilla, преобразуван от проекта curl, и е лицензиран под Mozilla Public License 2.0.</string>
+</resources>

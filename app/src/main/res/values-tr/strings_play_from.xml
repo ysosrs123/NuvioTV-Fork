@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_play_from">%1$s kaynağından oynat</string>
+    <string name="stream_list_set_in">%1$s ayarına göre</string>
+</resources>

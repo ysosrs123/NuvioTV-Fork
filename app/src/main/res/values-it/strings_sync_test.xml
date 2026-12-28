@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Sincronizza immagine e audio</string>
+    <string name="sync_test_row_sub">Guarda un lampo, ascolta un bip e sposta l\'audio finché coincidono</string>
+    <string name="sync_test_choose">Il tuo impianto audio può richiedere un tempo diverso per ogni tipo. Scegline uno da provare.</string>
+    <string name="sync_test_kind_hd">TrueHD e DTS</string>
+    <string name="sync_test_kind_decoded">Audio decodificato da Arc</string>
+    <string name="sync_test_kind_dolby_sub">Con e senza Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC e altri</string>
+    <string name="sync_test_unchanged">Non modificato</string>
+    <string name="sync_test_later">%1$s s dopo</string>
+    <string name="sync_test_earlier">%1$s s prima</string>
+    <string name="sync_test_this_device">Su questo dispositivo</string>
+    <string name="sync_test_sound_unchanged">Audio non modificato</string>
+    <string name="sync_test_sound_later">Audio %1$s s dopo</string>
+    <string name="sync_test_sound_earlier">Audio %1$s s prima</string>
+    <string name="sync_test_hint">Premi sinistra o destra finché il lampo e il bip coincidono.</string>
+    <string name="sync_test_reset">Ripristina</string>
+    <string name="sync_test_failed">Impossibile aprire il test di sincronizzazione</string>
+</resources>

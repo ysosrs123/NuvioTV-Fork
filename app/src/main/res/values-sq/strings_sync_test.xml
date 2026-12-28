@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Përputh figurën dhe zërin</string>
+    <string name="sync_test_row_sub">Shiko një shkrepje, dëgjo një bip dhe zhvendose zërin derisa të përputhen</string>
+    <string name="sync_test_choose">Sistemi yt i zërit mund të ketë nevojë për kohë të ndryshme për çdo lloj. Zgjidh një për ta provuar.</string>
+    <string name="sync_test_kind_hd">TrueHD dhe DTS</string>
+    <string name="sync_test_kind_decoded">Zëri që dekodon Arc</string>
+    <string name="sync_test_kind_dolby_sub">Me dhe pa Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC dhe të tjera</string>
+    <string name="sync_test_unchanged">Pa ndryshim</string>
+    <string name="sync_test_later">%1$s s më vonë</string>
+    <string name="sync_test_earlier">%1$s s më herët</string>
+    <string name="sync_test_this_device">Në këtë pajisje</string>
+    <string name="sync_test_sound_unchanged">Zëri pa ndryshim</string>
+    <string name="sync_test_sound_later">Zëri %1$s s më vonë</string>
+    <string name="sync_test_sound_earlier">Zëri %1$s s më herët</string>
+    <string name="sync_test_hint">Shtyp majtas ose djathtas derisa shkrepja dhe bipi të përputhen.</string>
+    <string name="sync_test_reset">Rivendos</string>
+    <string name="sync_test_failed">Prova e përputhjes nuk u hap dot</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Το πιστοποιητικό του διακομιστή αυτών των υποτίτλων δεν είναι σωστό, οπότε το Arc δεν τους φόρτωσε.</string>
+    <string name="certificate_card_title">Το πιστοποιητικό αυτού του διακομιστή δεν είναι σωστό</string>
+    <string name="certificate_card_expired">Έχει λήξει, οπότε το Arc δεν έκανε αναπαραγωγή από αυτόν τον διακομιστή. Δοκιμάστε άλλη πηγή.</string>
+    <string name="certificate_card_other_name">Ανήκει σε άλλη διεύθυνση, οπότε το Arc δεν έκανε αναπαραγωγή από αυτόν τον διακομιστή. Δοκιμάστε άλλη πηγή.</string>
+    <string name="certificate_card_unknown_issuer">Η συσκευή δεν γνωρίζει ποιος το εξέδωσε, οπότε το Arc δεν έκανε αναπαραγωγή από αυτόν τον διακομιστή. Δοκιμάστε άλλη πηγή.</string>
+    <string name="certificate_card_needs_libmpv">Επιτρέψατε αυτόν τον διακομιστή, αλλά το αρχείο χρειάζεται το πρόγραμμα αναπαραγωγής Libmpv, και αυτό δεν μπορεί να παίξει από αυτόν. Δοκιμάστε άλλη πηγή.</string>
+    <string name="certificate_card_clock_title">Το ρολόι αυτής της συσκευής είναι λάθος</string>
+    <string name="certificate_card_clock">Δείχνει %1$s, οπότε το Arc δεν μπορεί να καταλάβει αν ο διακομιστής είναι ο σωστός. Ορίστε ημερομηνία και ώρα στις ρυθμίσεις της συσκευής και δοκιμάστε ξανά.</string>
+    <string name="certificate_question_source">Πηγή</string>
+    <string name="certificate_question_expired">Έχει λήξει.</string>
+    <string name="certificate_question_other_name">Ανήκει σε άλλη διεύθυνση.</string>
+    <string name="certificate_question_unknown_issuer">Η συσκευή δεν γνωρίζει ποιος το εξέδωσε.</string>
+    <string name="certificate_question_risk">Το Arc μπορεί και πάλι να παίξει την ταινία. Τότε όμως κάποιος στη διαδρομή θα μπορούσε να κρυφοκοιτάξει ή να σας στείλει κάτι άλλο.</string>
+    <string name="certificate_question_remembers">Το Arc θυμάται την απάντησή σας για το %1$s. Θα ρωτήσει ξανά αν αλλάξει το πιστοποιητικό ή αν το εμφανίσει άλλος διακομιστής.</string>
+    <string name="certificate_question_decline">Να μην παίξει</string>
+    <string name="certificate_question_play">Αναπαραγωγή ούτως ή άλλως</string>
+    <string name="certificate_question_details">Λεπτομέρειες</string>
+    <string name="certificate_details_hint">Για έλεγχο με τον κάτοχο του διακομιστή</string>
+    <string name="certificate_details_server">Διακομιστής</string>
+    <string name="certificate_details_issued_to">Εκδόθηκε για</string>
+    <string name="certificate_details_issued_by">Εκδόθηκε από</string>
+    <string name="certificate_details_valid">Ισχύς</string>
+    <string name="certificate_details_from_to">%1$s έως %2$s</string>
+    <string name="certificate_details_fingerprint">Αποτύπωμα</string>
+    <string name="certificate_details_back">Πίσω</string>
+    <string name="certificate_pin_heading">Για αυτόν τον διακομιστή χρειάζεται το PIN του προφίλ %1$s</string>
+    <string name="certificate_allowed_title">Επιτρεπόμενοι διακομιστές</string>
+    <string name="certificate_allowed_hint">Το Arc παίζει από αυτούς, αν και το πιστοποιητικό τους δεν είναι σωστό</string>
+    <string name="certificate_allowed_expired">Επιτράπηκε: %1$s, ληγμένο πιστοποιητικό</string>
+    <string name="certificate_allowed_other_name">Επιτράπηκε: %1$s, πιστοποιητικό άλλης διεύθυνσης</string>
+    <string name="certificate_allowed_unknown_issuer">Επιτράπηκε: %1$s, άγνωστος εκδότης</string>
+    <string name="certificate_allowed_forget">Διαγραφή</string>
+    <string name="licenses_attributions_issuers_title">Η λίστα εκδοτών πιστοποιητικών της Mozilla</string>
+    <string name="licenses_attributions_issuers_body">Το Arc τη χρησιμοποιεί για να ελέγχει τους διακομιστές από τους οποίους έρχονται οι ταινίες, όταν η συσκευή δεν γνωρίζει έναν εκδότη. Η λίστα προέρχεται από τη Mozilla, έχει μετατραπεί από το έργο curl και διατίθεται υπό την άδεια Mozilla Public License 2.0.</string>
+</resources>

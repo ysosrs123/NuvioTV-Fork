@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Beeld en geluid gelijkzetten</string>
+    <string name="sync_test_row_sub">Kijk naar een flits, luister naar een piep en verschuif het geluid tot ze samenvallen</string>
+    <string name="sync_test_choose">Je geluidsinstallatie kan voor elke soort een andere tijd nodig hebben. Kies er een om te testen.</string>
+    <string name="sync_test_kind_hd">TrueHD en DTS</string>
+    <string name="sync_test_kind_decoded">Geluid dat Arc decodeert</string>
+    <string name="sync_test_kind_dolby_sub">Met en zonder Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC en andere</string>
+    <string name="sync_test_unchanged">Niet gewijzigd</string>
+    <string name="sync_test_later">%1$s s later</string>
+    <string name="sync_test_earlier">%1$s s eerder</string>
+    <string name="sync_test_this_device">Op dit apparaat</string>
+    <string name="sync_test_sound_unchanged">Geluid niet gewijzigd</string>
+    <string name="sync_test_sound_later">Geluid %1$s s later</string>
+    <string name="sync_test_sound_earlier">Geluid %1$s s eerder</string>
+    <string name="sync_test_hint">Druk op links of rechts tot de flits en de piep samenvallen.</string>
+    <string name="sync_test_reset">Herstellen</string>
+    <string name="sync_test_failed">De synchronisatietest kon niet worden geopend</string>
+</resources>

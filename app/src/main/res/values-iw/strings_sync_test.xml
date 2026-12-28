@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">סנכרון תמונה וצליל</string>
+    <string name="sync_test_row_sub">צפו בהבזק, האזינו לצפצוף והזיזו את הצליל עד שהם יתלכדו</string>
+    <string name="sync_test_choose">ייתכן שמערכת השמע שלכם זקוקה לזמן שונה לכל סוג. בחרו סוג לבדיקה.</string>
+    <string name="sync_test_kind_hd">TrueHD ו-DTS</string>
+    <string name="sync_test_kind_decoded">צליל ש-Arc מפענח</string>
+    <string name="sync_test_kind_dolby_sub">עם Atmos ובלעדיו</string>
+    <string name="sync_test_kind_decoded_sub">AAC,‏ FLAC ואחרים</string>
+    <string name="sync_test_unchanged">ללא שינוי</string>
+    <string name="sync_test_later">מאוחר ב-%1$s שנ׳</string>
+    <string name="sync_test_earlier">מוקדם ב-%1$s שנ׳</string>
+    <string name="sync_test_this_device">במכשיר הזה</string>
+    <string name="sync_test_sound_unchanged">הצליל ללא שינוי</string>
+    <string name="sync_test_sound_later">הצליל מאוחר ב-%1$s שנ׳</string>
+    <string name="sync_test_sound_earlier">הצליל מוקדם ב-%1$s שנ׳</string>
+    <string name="sync_test_hint">לחצו שמאלה או ימינה עד שההבזק והצפצוף יתלכדו.</string>
+    <string name="sync_test_reset">איפוס</string>
+    <string name="sync_test_failed">לא ניתן לפתוח את בדיקת הסנכרון</string>
+</resources>

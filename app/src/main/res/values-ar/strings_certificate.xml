@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">شهادة خادم ملف الترجمة هذا غير سليمة، لذا لم يحمّله Arc.</string>
+    <string name="certificate_card_title">شهادة هذا الخادم غير سليمة</string>
+    <string name="certificate_card_expired">انتهت صلاحيتها، لذا لم يشغّل Arc الفيديو من هذا الخادم. جرّب مصدرًا آخر.</string>
+    <string name="certificate_card_other_name">إنها تخص عنوانًا آخر، لذا لم يشغّل Arc الفيديو من هذا الخادم. جرّب مصدرًا آخر.</string>
+    <string name="certificate_card_unknown_issuer">لم تصدرها أي جهة يعرفها جهازك، لذا لم يشغّل Arc الفيديو من هذا الخادم. جرّب مصدرًا آخر.</string>
+    <string name="certificate_card_needs_libmpv">لقد سمحت بهذا الخادم، لكن هذا الملف يحتاج إلى مشغّل Libmpv، وهو لا يستطيع التشغيل منه. جرّب مصدرًا آخر.</string>
+    <string name="certificate_card_clock_title">ساعة هذا الجهاز غير صحيحة</string>
+    <string name="certificate_card_clock">تشير إلى %1$s، لذا لا يستطيع Arc معرفة ما إذا كان الخادم هو الصحيح. اضبط التاريخ والوقت في إعدادات جهازك ثم أعد المحاولة.</string>
+    <string name="certificate_question_source">المصدر</string>
+    <string name="certificate_question_expired">انتهت صلاحيتها.</string>
+    <string name="certificate_question_other_name">إنها تخص عنوانًا آخر.</string>
+    <string name="certificate_question_unknown_issuer">لم تصدرها أي جهة يعرفها جهازك.</string>
+    <string name="certificate_question_risk">لا يزال بإمكان Arc تشغيل الفيلم. لكن عندها قد يتمكن شخص ما بينك وبين الخادم من الاطلاع عليه أو إرسال شيء آخر إليك.</string>
+    <string name="certificate_question_remembers">يتذكر Arc إجابتك بشأن %1$s. وسيسأل مرة أخرى إذا تغيّرت الشهادة أو إذا قدّمها خادم آخر.</string>
+    <string name="certificate_question_decline">عدم التشغيل</string>
+    <string name="certificate_question_play">تشغيل على أي حال</string>
+    <string name="certificate_question_details">التفاصيل</string>
+    <string name="certificate_details_hint">للتحقق منها مع مالك الخادم</string>
+    <string name="certificate_details_server">الخادم</string>
+    <string name="certificate_details_issued_to">صادرة لـ</string>
+    <string name="certificate_details_issued_by">صادرة عن</string>
+    <string name="certificate_details_valid">صالحة</string>
+    <string name="certificate_details_from_to">من %1$s إلى %2$s</string>
+    <string name="certificate_details_fingerprint">البصمة</string>
+    <string name="certificate_details_back">رجوع</string>
+    <string name="certificate_pin_heading">يلزم رمز PIN الخاص بـ %1$s للتشغيل من هذا الخادم</string>
+    <string name="certificate_allowed_title">الخوادم المسموح بها</string>
+    <string name="certificate_allowed_hint">يشغّل Arc الفيديو منها رغم أن شهادتها غير سليمة</string>
+    <string name="certificate_allowed_expired">سُمح به: %1$s، الشهادة منتهية الصلاحية</string>
+    <string name="certificate_allowed_other_name">سُمح به: %1$s، الشهادة لعنوان آخر</string>
+    <string name="certificate_allowed_unknown_issuer">سُمح به: %1$s، جهة الإصدار غير معروفة</string>
+    <string name="certificate_allowed_forget">نسيان</string>
+    <string name="licenses_attributions_issuers_title">قائمة Mozilla لجهات إصدار الشهادات</string>
+    <string name="licenses_attributions_issuers_body">يستخدمها Arc للتحقق من الخوادم التي تأتي منها الأفلام عندما لا يعرف جهازك جهة الإصدار. القائمة من Mozilla، وقد حوّلها مشروع curl، وهي مرخّصة بموجب Mozilla Public License 2.0.</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Het certificaat van de server van deze ondertitel klopt niet, dus heeft Arc de ondertitel niet geladen.</string>
+    <string name="certificate_card_title">Het certificaat van deze server klopt niet</string>
+    <string name="certificate_card_expired">Het is verlopen, dus heeft Arc niet vanaf deze server afgespeeld. Probeer een andere bron.</string>
+    <string name="certificate_card_other_name">Het hoort bij een ander adres, dus heeft Arc niet vanaf deze server afgespeeld. Probeer een andere bron.</string>
+    <string name="certificate_card_unknown_issuer">Je box kent de uitgever ervan niet, dus heeft Arc niet vanaf deze server afgespeeld. Probeer een andere bron.</string>
+    <string name="certificate_card_needs_libmpv">Je hebt deze server toegestaan, maar dit bestand heeft de Libmpv-speler nodig en die kan er niet vanaf afspelen. Probeer een andere bron.</string>
+    <string name="certificate_card_clock_title">De klok van deze box staat verkeerd</string>
+    <string name="certificate_card_clock">Hij staat op %1$s, dus Arc kan niet nagaan of een server de juiste is. Stel de datum en tijd in bij de instellingen van je box en probeer het opnieuw.</string>
+    <string name="certificate_question_source">Bron</string>
+    <string name="certificate_question_expired">Het is verlopen.</string>
+    <string name="certificate_question_other_name">Het hoort bij een ander adres.</string>
+    <string name="certificate_question_unknown_issuer">Je box kent de uitgever ervan niet.</string>
+    <string name="certificate_question_risk">Arc kan de film toch afspelen. Maar dan kan iemand onderweg meekijken of je iets anders sturen.</string>
+    <string name="certificate_question_remembers">Arc onthoudt je antwoord voor %1$s. Arc vraagt het opnieuw als het certificaat verandert of als een andere server het toont.</string>
+    <string name="certificate_question_decline">Niet afspelen</string>
+    <string name="certificate_question_play">Toch afspelen</string>
+    <string name="certificate_question_details">Details</string>
+    <string name="certificate_details_hint">Om na te gaan bij de eigenaar van de server</string>
+    <string name="certificate_details_server">Server</string>
+    <string name="certificate_details_issued_to">Uitgegeven aan</string>
+    <string name="certificate_details_issued_by">Uitgegeven door</string>
+    <string name="certificate_details_valid">Geldig</string>
+    <string name="certificate_details_from_to">%1$s tot %2$s</string>
+    <string name="certificate_details_fingerprint">Vingerafdruk</string>
+    <string name="certificate_details_back">Terug</string>
+    <string name="certificate_pin_heading">De pincode van %1$s is nodig om vanaf deze server af te spelen</string>
+    <string name="certificate_allowed_title">Toegestane servers</string>
+    <string name="certificate_allowed_hint">Arc speelt vanaf deze servers af, ook al klopt hun certificaat niet</string>
+    <string name="certificate_allowed_expired">Toegestaan op %1$s, certificaat verlopen</string>
+    <string name="certificate_allowed_other_name">Toegestaan op %1$s, certificaat van ander adres</string>
+    <string name="certificate_allowed_unknown_issuer">Toegestaan op %1$s, uitgever onbekend</string>
+    <string name="certificate_allowed_forget">Vergeten</string>
+    <string name="licenses_attributions_issuers_title">Mozilla\'s lijst van certificaatuitgevers</string>
+    <string name="licenses_attributions_issuers_body">Arc gebruikt deze om de servers te controleren waar films vandaan komen, als je box een uitgever niet kent. De lijst komt van Mozilla, is omgezet door het curl-project en is gelicentieerd onder de Mozilla Public License 2.0.</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Il certificato del server di questo sottotitolo non è a posto, quindi Arc non l\'ha caricato.</string>
+    <string name="certificate_card_title">Il certificato di questo server non è a posto</string>
+    <string name="certificate_card_expired">È scaduto, quindi Arc non ha riprodotto da questo server. Prova un\'altra sorgente.</string>
+    <string name="certificate_card_other_name">Appartiene a un altro indirizzo, quindi Arc non ha riprodotto da questo server. Prova un\'altra sorgente.</string>
+    <string name="certificate_card_unknown_issuer">L\'ha emesso qualcuno che il tuo box non conosce, quindi Arc non ha riprodotto da questo server. Prova un\'altra sorgente.</string>
+    <string name="certificate_card_needs_libmpv">Hai consentito questo server, ma questo file richiede il player Libmpv, che non può riprodurre da questo server. Prova un\'altra sorgente.</string>
+    <string name="certificate_card_clock_title">L\'orologio di questo box è sbagliato</string>
+    <string name="certificate_card_clock">Indica come data %1$s, quindi Arc non può capire se un server è quello giusto. Imposta data e ora nelle impostazioni del box, poi riprova.</string>
+    <string name="certificate_question_source">Sorgente</string>
+    <string name="certificate_question_expired">È scaduto.</string>
+    <string name="certificate_question_other_name">Appartiene a un altro indirizzo.</string>
+    <string name="certificate_question_unknown_issuer">L\'ha emesso qualcuno che il tuo box non conosce.</string>
+    <string name="certificate_question_risk">Arc può comunque riprodurre il video. Ma allora qualcuno lungo il percorso potrebbe sbirciare o inviarti qualcos\'altro.</string>
+    <string name="certificate_question_remembers">Arc ricorda la tua risposta per %1$s. Te lo chiede di nuovo se il certificato cambia o se lo mostra un altro server.</string>
+    <string name="certificate_question_decline">Non riprodurre</string>
+    <string name="certificate_question_play">Riproduci comunque</string>
+    <string name="certificate_question_details">Dettagli</string>
+    <string name="certificate_details_hint">Per controllare con il proprietario del server</string>
+    <string name="certificate_details_server">Server</string>
+    <string name="certificate_details_issued_to">Emesso per</string>
+    <string name="certificate_details_issued_by">Emesso da</string>
+    <string name="certificate_details_valid">Valido</string>
+    <string name="certificate_details_from_to">%1$s - %2$s</string>
+    <string name="certificate_details_fingerprint">Impronta</string>
+    <string name="certificate_details_back">Indietro</string>
+    <string name="certificate_pin_heading">Serve il PIN di %1$s per riprodurre da questo server</string>
+    <string name="certificate_allowed_title">Server consentiti</string>
+    <string name="certificate_allowed_hint">Arc riproduce da questi server anche se il loro certificato non è a posto</string>
+    <string name="certificate_allowed_expired">Consentito: %1$s, certificato scaduto</string>
+    <string name="certificate_allowed_other_name">Consentito: %1$s, certificato di un altro indirizzo</string>
+    <string name="certificate_allowed_unknown_issuer">Consentito: %1$s, emittente sconosciuto</string>
+    <string name="certificate_allowed_forget">Dimentica</string>
+    <string name="licenses_attributions_issuers_title">Elenco Mozilla degli emittenti di certificati</string>
+    <string name="licenses_attributions_issuers_body">Arc lo usa per controllare i server da cui arrivano i film quando il tuo box non conosce un emittente. L\'elenco proviene da Mozilla, convertito dal progetto curl, ed è distribuito con licenza Mozilla Public License 2.0.</string>
+</resources>

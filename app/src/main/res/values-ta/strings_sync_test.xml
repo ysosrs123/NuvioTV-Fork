@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">படத்தையும் ஒலியையும் ஒத்திசைக்கவும்</string>
+    <string name="sync_test_row_sub">ஒளிர்வைப் பார்த்து, பீப் ஒலியைக் கேட்டு, இரண்டும் ஒன்றாக வரும் வரை ஒலியை நகர்த்தவும்</string>
+    <string name="sync_test_choose">உங்கள் ஒலி அமைப்புக்கு ஒவ்வொரு வகைக்கும் வேறு நேரம் தேவைப்படலாம். சோதிக்க ஒன்றைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="sync_test_kind_hd">TrueHD மற்றும் DTS</string>
+    <string name="sync_test_kind_decoded">Arc டிகோட் செய்யும் ஒலி</string>
+    <string name="sync_test_kind_dolby_sub">Atmos உடனும் இல்லாமலும்</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC மற்றும் பிற</string>
+    <string name="sync_test_unchanged">மாற்றப்படவில்லை</string>
+    <string name="sync_test_later">%1$s வி. தாமதமாக</string>
+    <string name="sync_test_earlier">%1$s வி. முன்னதாக</string>
+    <string name="sync_test_this_device">இந்தச் சாதனத்தில்</string>
+    <string name="sync_test_sound_unchanged">ஒலி மாற்றப்படவில்லை</string>
+    <string name="sync_test_sound_later">ஒலி %1$s வி. தாமதமாக</string>
+    <string name="sync_test_sound_earlier">ஒலி %1$s வி. முன்னதாக</string>
+    <string name="sync_test_hint">ஒளிர்வும் பீப் ஒலியும் ஒன்றாக வரும் வரை இடது அல்லது வலது அழுத்தவும்.</string>
+    <string name="sync_test_reset">மீட்டமை</string>
+    <string name="sync_test_failed">ஒத்திசைவுச் சோதனையைத் திறக்க முடியவில்லை</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="certificate_subtitle_refused">Certyfikat serwera tych napisów jest nieprawidłowy, więc Arc ich nie wczytał.</string>
+    <string name="certificate_card_title">Certyfikat tego serwera jest nieprawidłowy</string>
+    <string name="certificate_card_expired">Stracił ważność, więc Arc nie odtworzył niczego z tego serwera. Spróbuj innego źródła.</string>
+    <string name="certificate_card_other_name">Należy do innego adresu, więc Arc nie odtworzył niczego z tego serwera. Spróbuj innego źródła.</string>
+    <string name="certificate_card_unknown_issuer">Wystawił go ktoś, kogo twoje urządzenie nie zna, więc Arc nie odtworzył niczego z tego serwera. Spróbuj innego źródła.</string>
+    <string name="certificate_card_needs_libmpv">Ten serwer jest dozwolony, ale plik wymaga odtwarzacza Libmpv, który nie potrafi odtwarzać z tego serwera. Spróbuj innego źródła.</string>
+    <string name="certificate_card_clock_title">Zegar tego urządzenia źle chodzi</string>
+    <string name="certificate_card_clock">Wskazuje %1$s, więc Arc nie może sprawdzić, czy serwer jest właściwy. Ustaw datę i godzinę w ustawieniach urządzenia i spróbuj ponownie.</string>
+    <string name="certificate_question_source">Źródło</string>
+    <string name="certificate_question_expired">Stracił ważność.</string>
+    <string name="certificate_question_other_name">Należy do innego adresu.</string>
+    <string name="certificate_question_unknown_issuer">Wystawił go ktoś, kogo twoje urządzenie nie zna.</string>
+    <string name="certificate_question_risk">Arc może mimo to odtworzyć film. Ale wtedy ktoś po drodze może podglądać albo przesłać ci coś innego.</string>
+    <string name="certificate_question_remembers">Arc zapamięta twoją odpowiedź dla %1$s. Zapyta ponownie, jeśli certyfikat się zmieni albo pokaże go inny serwer.</string>
+    <string name="certificate_question_decline">Nie odtwarzaj</string>
+    <string name="certificate_question_play">Odtwórz mimo to</string>
+    <string name="certificate_question_details">Szczegóły</string>
+    <string name="certificate_details_hint">Do sprawdzenia u właściciela serwera</string>
+    <string name="certificate_details_server">Serwer</string>
+    <string name="certificate_details_issued_to">Wystawiony dla</string>
+    <string name="certificate_details_issued_by">Wystawiony przez</string>
+    <string name="certificate_details_valid">Ważny</string>
+    <string name="certificate_details_from_to">od %1$s do %2$s</string>
+    <string name="certificate_details_fingerprint">Odcisk</string>
+    <string name="certificate_details_back">Wstecz</string>
+    <string name="certificate_pin_heading">Do odtwarzania z tego serwera potrzebny jest PIN profilu %1$s</string>
+    <string name="certificate_allowed_title">Dozwolone serwery</string>
+    <string name="certificate_allowed_hint">Arc odtwarza z nich, choć ich certyfikat jest nieprawidłowy</string>
+    <string name="certificate_allowed_expired">Dozwolono: %1$s, certyfikat stracił ważność</string>
+    <string name="certificate_allowed_other_name">Dozwolono: %1$s, certyfikat innego adresu</string>
+    <string name="certificate_allowed_unknown_issuer">Dozwolono: %1$s, nieznany wystawca</string>
+    <string name="certificate_allowed_forget">Zapomnij</string>
+    <string name="licenses_attributions_issuers_title">Lista wystawców certyfikatów od organizacji Mozilla</string>
+    <string name="licenses_attributions_issuers_body">Arc używa jej do sprawdzania serwerów, z których pochodzą filmy, gdy twoje urządzenie nie zna wystawcy. Lista pochodzi od organizacji Mozilla, została przekonwertowana przez projekt curl i jest objęta licencją Mozilla Public License 2.0.</string>
+</resources>

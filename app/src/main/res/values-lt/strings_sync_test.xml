@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Suderinti vaizdą ir garsą</string>
+    <string name="sync_test_row_sub">Stebėkite blyksnį, klausykite pyptelėjimo ir stumkite garsą, kol jie sutaps</string>
+    <string name="sync_test_choose">Jūsų garso sistemai kiekvienai rūšiai gali reikėti skirtingo laiko. Pasirinkite, kurią išbandyti.</string>
+    <string name="sync_test_kind_hd">TrueHD ir DTS</string>
+    <string name="sync_test_kind_decoded">Garsas, kurį dekoduoja Arc</string>
+    <string name="sync_test_kind_dolby_sub">Su Atmos ir be jo</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC ir kiti</string>
+    <string name="sync_test_unchanged">Nepakeista</string>
+    <string name="sync_test_later">%1$s s vėliau</string>
+    <string name="sync_test_earlier">%1$s s anksčiau</string>
+    <string name="sync_test_this_device">Šiame įrenginyje</string>
+    <string name="sync_test_sound_unchanged">Garsas nepakeistas</string>
+    <string name="sync_test_sound_later">Garsas %1$s s vėliau</string>
+    <string name="sync_test_sound_earlier">Garsas %1$s s anksčiau</string>
+    <string name="sync_test_hint">Spauskite kairėn arba dešinėn, kol blyksnis ir pyptelėjimas sutaps.</string>
+    <string name="sync_test_reset">Atkurti</string>
+    <string name="sync_test_failed">Nepavyko atidaryti sinchronizavimo bandymo</string>
+</resources>

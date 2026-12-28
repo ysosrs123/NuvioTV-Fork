@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Μικρότερο αρχείο</string>
+    <string name="film_share_other_file">Άλλο αρχείο</string>
+    <string name="film_share_smaller_title">Μικρότερο αρχείο για την άλλη συσκευή</string>
+    <string name="film_share_smaller_subtitle">Η τηλεόραση κρατά το δικό της αρχείο.</string>
+    <string name="film_share_same_file">Ίδιο αρχείο με την τηλεόραση</string>
+    <string name="film_share_gets">Η άλλη συσκευή λαμβάνει %1$s.</string>
+    <string name="film_share_copy_failed">Δεν ήταν δυνατό το άνοιγμα αυτού του αρχείου. Επιλέξτε άλλο.</string>
+    <string name="film_share_page_subtitles">Υπότιτλοι: %1$s, όπως στην τηλεόραση</string>
+    <string name="film_share_page_subtitles_chapter">Για να εμφανίσει τους υπότιτλους της τηλεόρασης, το VLC ξεκινά από την αρχή του κεφαλαίου, στο %1$s.</string>
+    <string name="film_share_page_subtitles_start">Το VLC εμφανίζει τους υπότιτλους της τηλεόρασης μόνο από την αρχή της ταινίας. Το Infuse τους εμφανίζει από το σημείο όπου βρίσκεται τώρα η τηλεόραση.</string>
+    <string name="film_share_page_subtitles_not_here">Οι υπότιτλοι της τηλεόρασης προέρχονται από πρόσθετο. Το VLC δεν μπορεί να τους εμφανίσει εδώ.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Velikost besedila</string>
+    <string name="arc_text_size_subtitle">Plakati in razmiki ostanejo enaki</string>
+    <string name="arc_text_size_normal">Običajna</string>
+    <string name="arc_text_size_smaller">Manjša</string>
+</resources>

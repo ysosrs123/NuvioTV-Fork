@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Ukuran teks</string>
+    <string name="arc_text_size_subtitle">Poster dan jarak tetap seperti semula</string>
+    <string name="arc_text_size_normal">Normal</string>
+    <string name="arc_text_size_smaller">Lebih kecil</string>
+</resources>

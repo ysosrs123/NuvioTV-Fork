@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Συγχρονισμός εικόνας και ήχου</string>
+    <string name="sync_test_row_sub">Δείτε μια λάμψη, ακούστε ένα μπιπ και μετακινήστε τον ήχο μέχρι να συμπέσουν</string>
+    <string name="sync_test_choose">Το ηχοσύστημά σας μπορεί να χρειάζεται διαφορετικό χρόνο για κάθε είδος. Επιλέξτε ένα για δοκιμή.</string>
+    <string name="sync_test_kind_hd">TrueHD και DTS</string>
+    <string name="sync_test_kind_decoded">Ήχος που αποκωδικοποιεί το Arc</string>
+    <string name="sync_test_kind_dolby_sub">Με και χωρίς Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC και άλλα</string>
+    <string name="sync_test_unchanged">Χωρίς αλλαγή</string>
+    <string name="sync_test_later">%1$s s αργότερα</string>
+    <string name="sync_test_earlier">%1$s s νωρίτερα</string>
+    <string name="sync_test_this_device">Σε αυτή τη συσκευή</string>
+    <string name="sync_test_sound_unchanged">Ήχος χωρίς αλλαγή</string>
+    <string name="sync_test_sound_later">Ήχος %1$s s αργότερα</string>
+    <string name="sync_test_sound_earlier">Ήχος %1$s s νωρίτερα</string>
+    <string name="sync_test_hint">Πατήστε αριστερά ή δεξιά μέχρι η λάμψη και το μπιπ να συμπέσουν.</string>
+    <string name="sync_test_reset">Επαναφορά</string>
+    <string name="sync_test_failed">Δεν ήταν δυνατό το άνοιγμα της δοκιμής συγχρονισμού</string>
+</resources>

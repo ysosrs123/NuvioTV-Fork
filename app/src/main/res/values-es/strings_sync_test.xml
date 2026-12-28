@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Sincronizar imagen y sonido</string>
+    <string name="sync_test_row_sub">Mira un destello, escucha un pitido y mueve el sonido hasta que coincidan</string>
+    <string name="sync_test_choose">Tu equipo de sonido puede necesitar un tiempo distinto para cada tipo. Elige uno para probarlo.</string>
+    <string name="sync_test_kind_hd">TrueHD y DTS</string>
+    <string name="sync_test_kind_decoded">Sonido que Arc decodifica</string>
+    <string name="sync_test_kind_dolby_sub">Con y sin Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC y otros</string>
+    <string name="sync_test_unchanged">Sin cambios</string>
+    <string name="sync_test_later">%1$s s más tarde</string>
+    <string name="sync_test_earlier">%1$s s antes</string>
+    <string name="sync_test_this_device">En este dispositivo</string>
+    <string name="sync_test_sound_unchanged">Sonido sin cambios</string>
+    <string name="sync_test_sound_later">Sonido %1$s s más tarde</string>
+    <string name="sync_test_sound_earlier">Sonido %1$s s antes</string>
+    <string name="sync_test_hint">Pulsa izquierda o derecha hasta que coincidan el destello y el pitido.</string>
+    <string name="sync_test_reset">Restablecer</string>
+    <string name="sync_test_failed">No se pudo abrir la prueba de sincronización</string>
+</resources>

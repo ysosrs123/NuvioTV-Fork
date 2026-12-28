@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_part_profiles_limits">名前と画像。このデバイスの視聴制限のほうが厳しい場合は、そのまま残ります。</string>
+</resources>

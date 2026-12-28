@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Uskladi sliko in zvok</string>
+    <string name="sync_test_row_sub">Opazujte blisk, poslušajte pisk in premikajte zvok, dokler se ne ujameta</string>
+    <string name="sync_test_choose">Vaš zvočni sistem lahko za vsako vrsto potrebuje drugačen čas. Izberite eno za preizkus.</string>
+    <string name="sync_test_kind_hd">TrueHD in DTS</string>
+    <string name="sync_test_kind_decoded">Zvok, ki ga dekodira Arc</string>
+    <string name="sync_test_kind_dolby_sub">Z Atmosom in brez njega</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC in drugi</string>
+    <string name="sync_test_unchanged">Brez spremembe</string>
+    <string name="sync_test_later">%1$s s pozneje</string>
+    <string name="sync_test_earlier">%1$s s prej</string>
+    <string name="sync_test_this_device">V tej napravi</string>
+    <string name="sync_test_sound_unchanged">Zvok brez spremembe</string>
+    <string name="sync_test_sound_later">Zvok %1$s s pozneje</string>
+    <string name="sync_test_sound_earlier">Zvok %1$s s prej</string>
+    <string name="sync_test_hint">Pritiskajte levo ali desno, dokler se blisk in pisk ne ujameta.</string>
+    <string name="sync_test_reset">Ponastavi</string>
+    <string name="sync_test_failed">Preizkusa usklajenosti ni bilo mogoče odpreti</string>
+</resources>

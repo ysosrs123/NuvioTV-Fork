@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">同步畫面和聲音</string>
+    <string name="sync_test_row_sub">觀看閃光、聆聽提示音，並移動聲音直到兩者重合</string>
+    <string name="sync_test_choose">您的音響系統對每種聲音所需的時間可能不同。請選擇一種進行測試。</string>
+    <string name="sync_test_kind_hd">TrueHD 和 DTS</string>
+    <string name="sync_test_kind_decoded">由 Arc 解碼的聲音</string>
+    <string name="sync_test_kind_dolby_sub">包含和不含 Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC、FLAC 等</string>
+    <string name="sync_test_unchanged">未變更</string>
+    <string name="sync_test_later">延後 %1$s 秒</string>
+    <string name="sync_test_earlier">提前 %1$s 秒</string>
+    <string name="sync_test_this_device">在此裝置上</string>
+    <string name="sync_test_sound_unchanged">聲音未變更</string>
+    <string name="sync_test_sound_later">聲音延後 %1$s 秒</string>
+    <string name="sync_test_sound_earlier">聲音提前 %1$s 秒</string>
+    <string name="sync_test_hint">按左鍵或右鍵，直到閃光和提示音重合。</string>
+    <string name="sync_test_reset">重設</string>
+    <string name="sync_test_failed">無法開啟同步測試</string>
+</resources>

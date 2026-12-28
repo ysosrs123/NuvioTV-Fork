@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">По-малък файл</string>
+    <string name="film_share_other_file">Друг файл</string>
+    <string name="film_share_smaller_title">По-малък файл за другото устройство</string>
+    <string name="film_share_smaller_subtitle">Телевизорът запазва своя файл.</string>
+    <string name="film_share_same_file">Същият файл като на телевизора</string>
+    <string name="film_share_gets">Другото устройство получава %1$s.</string>
+    <string name="film_share_copy_failed">Този файл не можа да се отвори. Изберете друг.</string>
+    <string name="film_share_page_subtitles">Субтитри: %1$s, както на телевизора</string>
+    <string name="film_share_page_subtitles_chapter">За да покаже субтитрите от телевизора, VLC започва от началото на главата, на %1$s.</string>
+    <string name="film_share_page_subtitles_start">VLC показва субтитрите от телевизора само от началото на филма. Infuse ги показва оттам, докъдето е стигнал телевизорът.</string>
+    <string name="film_share_page_subtitles_not_here">Субтитрите на телевизора са от добавка. VLC не може да ги покаже тук.</string>
+</resources>

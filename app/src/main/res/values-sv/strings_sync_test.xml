@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Synka bild och ljud</string>
+    <string name="sync_test_row_sub">Se en blixt, hör ett pip och flytta ljudet tills de sammanfaller</string>
+    <string name="sync_test_choose">Din ljudanläggning kan behöva olika lång tid för varje typ. Välj en att testa.</string>
+    <string name="sync_test_kind_hd">TrueHD och DTS</string>
+    <string name="sync_test_kind_decoded">Ljud som Arc avkodar</string>
+    <string name="sync_test_kind_dolby_sub">Med och utan Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC och andra</string>
+    <string name="sync_test_unchanged">Inte ändrat</string>
+    <string name="sync_test_later">%1$s s senare</string>
+    <string name="sync_test_earlier">%1$s s tidigare</string>
+    <string name="sync_test_this_device">På den här enheten</string>
+    <string name="sync_test_sound_unchanged">Ljudet är inte ändrat</string>
+    <string name="sync_test_sound_later">Ljud %1$s s senare</string>
+    <string name="sync_test_sound_earlier">Ljud %1$s s tidigare</string>
+    <string name="sync_test_hint">Tryck vänster eller höger tills blixten och pipet sammanfaller.</string>
+    <string name="sync_test_reset">Återställ</string>
+    <string name="sync_test_failed">Synktestet kunde inte öppnas</string>
+</resources>

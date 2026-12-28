@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">छोटी फ़ाइल</string>
+    <string name="film_share_other_file">दूसरी फ़ाइल</string>
+    <string name="film_share_smaller_title">दूसरे डिवाइस के लिए छोटी फ़ाइल</string>
+    <string name="film_share_smaller_subtitle">टीवी पर उसकी अपनी फ़ाइल रहती है।</string>
+    <string name="film_share_same_file">टीवी वाली ही फ़ाइल</string>
+    <string name="film_share_gets">दूसरे डिवाइस को %1$s मिलेगा।</string>
+    <string name="film_share_copy_failed">यह फ़ाइल नहीं खुल सकी। कोई दूसरी चुनें।</string>
+    <string name="film_share_page_subtitles">सबटाइटल: %1$s, टीवी की तरह</string>
+    <string name="film_share_page_subtitles_chapter">टीवी के सबटाइटल दिखाने के लिए VLC चैप्टर की शुरुआत से चलता है: %1$s।</string>
+    <string name="film_share_page_subtitles_start">VLC टीवी के सबटाइटल सिर्फ़ फ़िल्म की शुरुआत से चलाने पर दिखाता है। Infuse इन्हें वहीं से दिखाता है जहाँ टीवी पर फ़िल्म अभी है।</string>
+    <string name="film_share_page_subtitles_not_here">टीवी के सबटाइटल एक ऐडऑन से आते हैं। VLC इन्हें यहाँ नहीं दिखा सकता।</string>
+</resources>

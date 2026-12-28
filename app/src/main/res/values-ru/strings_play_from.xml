@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_play_from">Смотреть из: %1$s</string>
+    <string name="stream_list_set_in">Задано в разделе «%1$s»</string>
+</resources>

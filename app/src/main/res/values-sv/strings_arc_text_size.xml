@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arc_text_size_title">Textstorlek</string>
+    <string name="arc_text_size_subtitle">Affischer och avstånd förblir som de är</string>
+    <string name="arc_text_size_normal">Normal</string>
+    <string name="arc_text_size_smaller">Mindre</string>
+</resources>

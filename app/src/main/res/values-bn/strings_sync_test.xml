@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">ছবি ও শব্দ মেলান</string>
+    <string name="sync_test_row_sub">একটি ঝলক দেখুন, একটি বিপ শুনুন এবং দুটি না মেলা পর্যন্ত শব্দ সরান</string>
+    <string name="sync_test_choose">আপনার সাউন্ড সিস্টেমের প্রতিটি ধরনের জন্য আলাদা সময় লাগতে পারে। পরীক্ষার জন্য একটি বেছে নিন।</string>
+    <string name="sync_test_kind_hd">TrueHD ও DTS</string>
+    <string name="sync_test_kind_decoded">Arc যে শব্দ ডিকোড করে</string>
+    <string name="sync_test_kind_dolby_sub">Atmos সহ ও ছাড়া</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC ও অন্যান্য</string>
+    <string name="sync_test_unchanged">পরিবর্তন করা হয়নি</string>
+    <string name="sync_test_later">%1$s সে. পরে</string>
+    <string name="sync_test_earlier">%1$s সে. আগে</string>
+    <string name="sync_test_this_device">এই ডিভাইসে</string>
+    <string name="sync_test_sound_unchanged">শব্দ পরিবর্তন করা হয়নি</string>
+    <string name="sync_test_sound_later">শব্দ %1$s সে. পরে</string>
+    <string name="sync_test_sound_earlier">শব্দ %1$s সে. আগে</string>
+    <string name="sync_test_hint">ঝলক ও বিপ না মেলা পর্যন্ত বাঁ বা ডান চাপুন।</string>
+    <string name="sync_test_reset">রিসেট</string>
+    <string name="sync_test_failed">সিঙ্ক পরীক্ষা খোলা যায়নি</string>
+</resources>

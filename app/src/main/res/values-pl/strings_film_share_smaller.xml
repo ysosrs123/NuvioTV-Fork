@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Mniejszy plik</string>
+    <string name="film_share_other_file">Inny plik</string>
+    <string name="film_share_smaller_title">Mniejszy plik dla drugiego urządzenia</string>
+    <string name="film_share_smaller_subtitle">TV zostaje przy swoim pliku.</string>
+    <string name="film_share_same_file">Ten sam plik co na TV</string>
+    <string name="film_share_gets">Drugie urządzenie dostanie: %1$s.</string>
+    <string name="film_share_copy_failed">Nie udało się otworzyć tego pliku. Wybierz inny.</string>
+    <string name="film_share_page_subtitles">Napisy: %1$s, tak jak na TV</string>
+    <string name="film_share_page_subtitles_chapter">Aby pokazać napisy z TV, VLC zaczyna od początku rozdziału: %1$s.</string>
+    <string name="film_share_page_subtitles_start">VLC pokazuje napisy z TV tylko od początku filmu. Infuse pokazuje je od miejsca, w którym film jest teraz na TV.</string>
+    <string name="film_share_page_subtitles_not_here">Napisy na TV pochodzą z dodatku. VLC nie może ich tu wyświetlić.</string>
+</resources>

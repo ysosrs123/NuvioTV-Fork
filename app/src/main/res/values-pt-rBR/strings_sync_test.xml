@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_test_title">Sincronizar imagem e som</string>
+    <string name="sync_test_row_sub">Veja um flash, ouça um bipe e desloque o som até que coincidam</string>
+    <string name="sync_test_choose">Seu sistema de som pode precisar de um tempo diferente para cada tipo. Escolha um para testar.</string>
+    <string name="sync_test_kind_hd">TrueHD e DTS</string>
+    <string name="sync_test_kind_decoded">Som que o Arc decodifica</string>
+    <string name="sync_test_kind_dolby_sub">Com e sem Atmos</string>
+    <string name="sync_test_kind_decoded_sub">AAC, FLAC e outros</string>
+    <string name="sync_test_unchanged">Sem alteração</string>
+    <string name="sync_test_later">%1$s s mais tarde</string>
+    <string name="sync_test_earlier">%1$s s mais cedo</string>
+    <string name="sync_test_this_device">Neste dispositivo</string>
+    <string name="sync_test_sound_unchanged">Som sem alteração</string>
+    <string name="sync_test_sound_later">Som %1$s s mais tarde</string>
+    <string name="sync_test_sound_earlier">Som %1$s s mais cedo</string>
+    <string name="sync_test_hint">Pressione esquerda ou direita até que o flash e o bipe coincidam.</string>
+    <string name="sync_test_reset">Redefinir</string>
+    <string name="sync_test_failed">Não foi possível abrir o teste de sincronização</string>
+</resources>

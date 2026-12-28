@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Tệp nhỏ hơn</string>
+    <string name="film_share_other_file">Tệp khác</string>
+    <string name="film_share_smaller_title">Tệp nhỏ hơn cho thiết bị kia</string>
+    <string name="film_share_smaller_subtitle">TV vẫn dùng tệp của mình.</string>
+    <string name="film_share_same_file">Cùng tệp với TV</string>
+    <string name="film_share_gets">Thiết bị kia nhận %1$s.</string>
+    <string name="film_share_copy_failed">Không mở được tệp này. Hãy chọn tệp khác.</string>
+    <string name="film_share_page_subtitles">Phụ đề: %1$s, giống trên TV</string>
+    <string name="film_share_page_subtitles_chapter">Để hiển thị phụ đề của TV, VLC phát từ đầu chương, tại %1$s.</string>
+    <string name="film_share_page_subtitles_start">VLC chỉ hiển thị phụ đề của TV khi xem từ đầu phim. Infuse hiển thị được từ đoạn TV đang phát.</string>
+    <string name="film_share_page_subtitles_not_here">Phụ đề trên TV lấy từ một tiện ích. VLC không hiển thị được ở đây.</string>
+</resources>

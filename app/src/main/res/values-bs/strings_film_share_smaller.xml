@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="film_share_smaller">Manji fajl</string>
+    <string name="film_share_other_file">Drugi fajl</string>
+    <string name="film_share_smaller_title">Manji fajl za drugi uređaj</string>
+    <string name="film_share_smaller_subtitle">Televizor zadržava svoj fajl.</string>
+    <string name="film_share_same_file">Isti fajl kao na televizoru</string>
+    <string name="film_share_gets">Drugi uređaj dobija %1$s.</string>
+    <string name="film_share_copy_failed">Ovaj fajl se nije mogao otvoriti. Odaberi drugi.</string>
+    <string name="film_share_page_subtitles">Titlovi: %1$s, kao na televizoru</string>
+    <string name="film_share_page_subtitles_chapter">Za prikaz titlova s televizora VLC kreće od početka poglavlja, na %1$s.</string>
+    <string name="film_share_page_subtitles_start">VLC prikazuje titlove s televizora samo od početka filma. Infuse ih prikazuje od mjesta do kojeg se stiglo na televizoru.</string>
+    <string name="film_share_page_subtitles_not_here">Titlovi na televizoru dolaze iz addona. VLC ih ovdje ne može prikazati.</string>
+</resources>
