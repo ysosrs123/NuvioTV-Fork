@@ -21,6 +21,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import java.time.Clock
+import java.util.concurrent.TimeUnit
 import javax.inject.Named
 import javax.inject.Singleton
 import okhttp3.OkHttpClient
@@ -61,10 +62,21 @@ abstract class CalendarModule {
         @Singleton
         fun provideTvMazeApi(@Named("tvmaze") retrofit: Retrofit): TvMazeApi = retrofit.create(TvMazeApi::class.java)
 
+        // Dedicated TVDb HTTP client (no logging / permissive TLS interceptors), mirrors ReSeq TvdbModule.
         @Provides
         @Singleton
         @Named("tvdb")
-        fun provideTvdbRetrofit(@Named("validated") okHttpClient: OkHttpClient, moshi: Moshi): Retrofit =
+        fun provideTvdbHttpClient(): OkHttpClient = OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(45, TimeUnit.SECONDS)
+            .followRedirects(false)
+            .build()
+
+        @Provides
+        @Singleton
+        @Named("tvdb")
+        fun provideTvdbRetrofit(@Named("tvdb") okHttpClient: OkHttpClient, moshi: Moshi): Retrofit =
             Retrofit.Builder()
                 .baseUrl("https://api4.thetvdb.com/v4/")
                 .client(okHttpClient)
