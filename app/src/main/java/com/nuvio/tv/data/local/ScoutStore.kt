@@ -59,6 +59,7 @@ class ScoutStore @Inject constructor(
     private val useTrackerRatings = booleanPreferencesKey("use_tracker_ratings")
     private val menuVisible = booleanPreferencesKey("menu_visible")
     private val countryShelf = booleanPreferencesKey("country_shelf")
+    private val regionKey = stringPreferencesKey("region")
     private val addonArtwork = booleanPreferencesKey("addon_artwork")
     private val minRating = androidx.datastore.preferences.core.floatPreferencesKey("min_rating")
     private val dismissed = stringSetPreferencesKey("import_dismissed")
@@ -70,6 +71,16 @@ class ScoutStore @Inject constructor(
     val profile: Flow<ScoutProfile> = profileManager.activeProfileId.flatMapLatest { id ->
         factory.get(id, FEATURE).data.map { readProfile(id, it) }
     }.distinctUntilChanged().flowOn(Dispatchers.Default)
+
+    val region: Flow<String> = profile.map {
+        com.nuvio.tv.core.scout.scoutRegion(
+            it.settings.region,
+            com.nuvio.tv.core.scout.scoutBoxRegion(),
+            java.util.Locale.getDefault()
+        )
+    }.distinctUntilChanged()
+
+    suspend fun region(): String = region.first()
 
     fun offerAsk(target: ScoutAskTarget) {
         _pendingAsk.value = target
@@ -238,6 +249,10 @@ class ScoutStore @Inject constructor(
             it[countryShelf] = next.countryShelf
             it[addonArtwork] = next.addonArtwork
             it[minRating] = next.minRating
+            it[regionKey] = com.nuvio.tv.core.scout.scoutRegionOverride(next.region).orEmpty()
+            if (profileId == activeProfileId) {
+                com.nuvio.tv.core.scout.setScoutRegionOverride(next.region)
+            }
         }
     }
 
@@ -263,7 +278,8 @@ class ScoutStore @Inject constructor(
         menuVisible = p[menuVisible] ?: true,
         countryShelf = p[countryShelf] ?: true,
         addonArtwork = p[addonArtwork] ?: false,
-        minRating = p[minRating] ?: com.nuvio.tv.domain.model.SCOUT_MIN_RATING
+        minRating = p[minRating] ?: com.nuvio.tv.domain.model.SCOUT_MIN_RATING,
+        region = com.nuvio.tv.core.scout.scoutRegionOverride(p[regionKey]).orEmpty()
     )
 
     private fun readProfile(profileId: Int, p: Preferences): ScoutProfile {
@@ -272,7 +288,11 @@ class ScoutStore @Inject constructor(
             val id = key.name.removePrefix(RATING_PREFIX)
             decodeScoutRating(id, value)?.let { id to it }
         }.toMap()
-        return ScoutProfile(profileId, readSettings(p), ratings, p[asked].orEmpty(), p[dismissed].orEmpty())
+        val settings = readSettings(p)
+        if (profileId == activeProfileId) {
+            com.nuvio.tv.core.scout.setScoutRegionOverride(settings.region)
+        }
+        return ScoutProfile(profileId, settings, ratings, p[asked].orEmpty(), p[dismissed].orEmpty())
     }
 }
 

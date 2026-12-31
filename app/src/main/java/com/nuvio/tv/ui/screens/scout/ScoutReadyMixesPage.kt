@@ -102,7 +102,8 @@ data class ScoutReadyState(
     val savedIds: Set<String> = emptySet(),
     val hiddenSeasons: Set<String> = emptySet(),
     /** Home has a Mixes row, which is where the holiday in season shows itself. */
-    val mixesOnHome: Boolean = false
+    val mixesOnHome: Boolean = false,
+    val country: String = scoutRegion()
 ) {
     val focusedTile: ScoutReadyTileState? get() = tiles.firstOrNull { it.mix.id == focused } ?: tiles.firstOrNull()
 }
@@ -132,6 +133,15 @@ class ScoutReadyMixesViewModel @Inject constructor(
                 hidden to (profile.settings.mixesRow && builder.anyShown(mixes))
             }.distinctUntilChanged().collect { (hidden, onHome) ->
                 _state.update { it.copy(hiddenSeasons = hidden, mixesOnHome = onHome) }
+            }
+        }
+        viewModelScope.launch {
+            scout.region.collect { region ->
+                if (region != _state.value.country) {
+                    _state.update { it.copy(country = region) }
+                    loaded.clear()
+                    showTab(_state.value.tab)
+                }
             }
         }
     }
@@ -178,7 +188,7 @@ class ScoutReadyMixesViewModel @Inject constructor(
     }
 
     private fun showTab(tab: ScoutReadyTab) {
-        val mixes = ScoutReadyMixes.tab(tab, family, LocalDate.now(), scoutRegion(), taste)
+        val mixes = ScoutReadyMixes.tab(tab, family, LocalDate.now(), _state.value.country, taste)
         _state.update { now ->
             ScoutReadyState(
                 tab = tab,
@@ -186,7 +196,8 @@ class ScoutReadyMixesViewModel @Inject constructor(
                 focused = mixes.firstOrNull()?.id,
                 savedIds = now.savedIds,
                 hiddenSeasons = now.hiddenSeasons,
-                mixesOnHome = now.mixesOnHome
+                mixesOnHome = now.mixesOnHome,
+                country = now.country
             )
         }
         loadJob?.cancel()

@@ -21,6 +21,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -200,6 +201,20 @@ data class ScoutKeptFile(
     val titlesAt: Long = 0L
 )
 
+internal fun ScoutKeptFile.withoutDetails(): ScoutKeptFile = copy(details = emptyMap())
+
+internal fun dropKeptDetailsOnDisk(
+    file: File,
+    adapter: com.squareup.moshi.JsonAdapter<ScoutKeptFile>
+) {
+    val saved = runCatching { adapter.fromJson(file.readText()) }.getOrNull() ?: return
+    if (saved.details.isEmpty()) return
+    runCatching {
+        file.parentFile?.mkdirs()
+        file.writeText(adapter.toJson(saved.withoutDetails()))
+    }
+}
+
 @Singleton
 class ScoutPicksFinder @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -225,6 +240,12 @@ class ScoutPicksFinder @Inject constructor(
     private val restoring = Mutex()
     @Volatile private var restored = false
     @Volatile private var titlesAt = 0L
+
+    init {
+        background.launch {
+            store.region.drop(1).collect { clearKeptDetails() }
+        }
+    }
 
     private suspend fun restoreKept() {
         if (restored) return
@@ -253,6 +274,15 @@ class ScoutPicksFinder @Inject constructor(
             keptFile.writeText(keptAdapter.toJson(ScoutKeptFile(keptRows.all(), keptDetails.all(), keptLogos.all(), titlesAt)))
         }
         Unit
+    }
+
+    internal suspend fun clearKeptDetails() {
+        if (restored) {
+            keptDetails.clear()
+            saveKept()
+        } else {
+            withContext(Dispatchers.IO) { dropKeptDetailsOnDisk(keptFile, keptAdapter) }
+        }
     }
 
     private fun expireTitles() {
@@ -431,7 +461,7 @@ class ScoutPicksFinder @Inject constructor(
     }
 
     private suspend fun certification(pick: ScoutPick): String? = runCatching {
-        val country = scoutRegion()
+        val country = store.region()
         val key = BuildConfig.TMDB_API_KEY
         if (pick.tv) {
             val results = tmdbApi.getTvContentRatings(pick.tmdbId, key).body()?.results.orEmpty()

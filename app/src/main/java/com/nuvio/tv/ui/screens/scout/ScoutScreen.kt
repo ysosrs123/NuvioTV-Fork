@@ -133,7 +133,6 @@ import com.nuvio.tv.core.scout.ScoutTune
 import com.nuvio.tv.core.scout.ScoutWatch
 import com.nuvio.tv.core.scout.ScoutWhy
 import com.nuvio.tv.core.scout.scoutWhy
-import com.nuvio.tv.core.scout.scoutRegion
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PosterShape
@@ -612,7 +611,7 @@ private fun scoutTabItems(state: ScoutScreenState): List<ScoutTabItem> {
                 add(
                     ScoutTabItem(
                         TAB_TUNE + ScoutTune.FROM_COUNTRY.code,
-                        stringResource(R.string.scout_tune_from_country, scoutCountryName(scoutRegion())),
+                        stringResource(R.string.scout_tune_from_country, scoutCountryName(state.country)),
                         ScoutTune.FROM_COUNTRY in answers.tunes
                     )
                 )

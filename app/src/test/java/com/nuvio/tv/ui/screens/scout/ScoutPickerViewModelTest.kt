@@ -30,7 +30,11 @@ class ScoutPickerViewModelTest {
             every { bundledCover(any()) } returns "cover"
         }
 
-        val state = ScoutPickerViewModel(context, provider, mockk(relaxed = true)).state.value
+        val scoutStore = mockk<com.nuvio.tv.data.local.ScoutStore>(relaxed = true) {
+            every { region } returns flowOf("US")
+        }
+
+        val state = ScoutPickerViewModel(context, provider, mockk(relaxed = true), scoutStore).state.value
 
         assertEquals(ScoutSliceGroup.MOOD, state.group)
         assertEquals(ScoutSlices.inGroup(ScoutSliceGroup.MOOD).map { it.id }, state.tiles.map { it.id })

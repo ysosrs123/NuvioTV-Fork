@@ -54,6 +54,8 @@ data class ScoutSettings(
     val useTrackerRatings: Boolean = true,
     val menuVisible: Boolean = true,
     val countryShelf: Boolean = true,
+    /** The region chosen in Scout settings; empty follows the box. */
+    val region: String = "",
     /** Titles and artwork from the viewer's add-ons first, TMDB where they have none. */
     val addonArtwork: Boolean = false,
     /** Titles rated lower on TMDB are left out; 0 for no minimum. */

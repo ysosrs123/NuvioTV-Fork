@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Insights
@@ -90,8 +91,24 @@ internal fun ScoutSettingsContent(
     var showLeaveOutLanguages by remember { mutableStateOf(false) }
     var showArtSource by remember { mutableStateOf(false) }
     var showMinRating by remember { mutableStateOf(false) }
+    var showRegion by remember { mutableStateOf(false) }
     var genres by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
     LaunchedEffect(Unit) { genres = viewModel.genres() }
+    val appLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val detectedRegion = com.nuvio.tv.core.scout.scoutAutoRegion(appLocale)
+    val automaticRegionLabel = if (detectedRegion.isNotBlank()) {
+        stringResource(
+            R.string.scout_region_automatic_detected,
+            com.nuvio.tv.core.scout.scoutRegionName(detectedRegion, appLocale)
+        )
+    } else {
+        stringResource(R.string.scout_region_automatic)
+    }
+    val currentRegionLabel = if (settings.region.isBlank()) {
+        automaticRegionLabel
+    } else {
+        com.nuvio.tv.core.scout.scoutRegionName(settings.region, appLocale)
+    }
 
     BackHandler(enabled = showThumbs) { showThumbs = false }
 
@@ -164,6 +181,25 @@ internal fun ScoutSettingsContent(
                 viewModel.updateSettings { it.copy(minRating = rating) }
             },
             onDismiss = { showMinRating = false }
+        )
+    }
+
+    if (showRegion) {
+        SettingsSingleChoiceDialog(
+            title = stringResource(R.string.scout_region_dialog_title),
+            options = remember(appLocale, automaticRegionLabel) {
+                listOf(SettingsPickerOption("", automaticRegionLabel)) +
+                    com.nuvio.tv.core.scout.scoutRegionChoices(appLocale).map { (code, name) ->
+                        SettingsPickerOption(code, name)
+                    }
+            },
+            selectedValue = settings.region,
+            width = 560.dp,
+            onOptionSelected = { code ->
+                showRegion = false
+                viewModel.updateSettings { it.copy(region = code) }
+            },
+            onDismiss = { showRegion = false }
         )
     }
 
@@ -250,6 +286,13 @@ internal fun ScoutSettingsContent(
                     subtitle = stringResource(R.string.scout_country_setting_sub),
                     checked = settings.countryShelf,
                     onToggle = { viewModel.updateSettings { it.copy(countryShelf = !it.countryShelf) } }
+                )
+                SettingsActionRow(
+                    title = stringResource(R.string.scout_region_setting),
+                    leadingIcon = Icons.Default.Language,
+                    subtitle = stringResource(R.string.scout_region_setting_sub),
+                    value = currentRegionLabel,
+                    onClick = { showRegion = true }
                 )
             }
         }

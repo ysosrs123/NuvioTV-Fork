@@ -42,7 +42,8 @@ private const val TMDB_ORIGINAL = "https://image.tmdb.org/t/p/original"
 class ScoutPickerViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val provider: ScoutCatalogProvider,
-    private val resolver: TmdbCollectionSourceResolver
+    private val resolver: TmdbCollectionSourceResolver,
+    private val scoutStore: com.nuvio.tv.data.local.ScoutStore
 ) : ViewModel() {
     private val covers = HashMap<String, String?>()
     private val _state = MutableStateFlow(ScoutPickerState())
@@ -53,6 +54,7 @@ class ScoutPickerViewModel @Inject constructor(
     var openedTile: String? = null
     private val gate = Semaphore(COVER_REQUESTS_AT_ONCE)
     private var leftOut: ScoutLeaveOut? = null
+    private var region: String = com.nuvio.tv.core.scout.scoutRegion()
 
     // Declared before init: the first Leave out value can arrive inside init and build the tiles at once.
     // One locale context and one title per tile for each group shown, not a new configuration context
@@ -62,6 +64,14 @@ class ScoutPickerViewModel @Inject constructor(
     private val titles = HashMap<String, String>()
 
     init {
+        viewModelScope.launch {
+            scoutStore.region.collect { next ->
+                if (next != region) {
+                    region = next
+                    if (_state.value.group == ScoutSliceGroup.ACCLAIM) show(ScoutSliceGroup.ACCLAIM)
+                }
+            }
+        }
         viewModelScope.launch {
             provider.leaveOutNow.collect { now ->
                 if (now != leftOut) {
@@ -83,7 +93,7 @@ class ScoutPickerViewModel @Inject constructor(
 
     private fun show(group: ScoutSliceGroup) {
         val offered = ScoutSlices.inGroup(group).filter { provider.offered(it, leftOut) }
-        val slices = if (group == ScoutSliceGroup.ACCLAIM) com.nuvio.tv.core.scout.scoutAcclaimOrder(offered, com.nuvio.tv.core.scout.scoutRegion()) else offered
+        val slices = if (group == ScoutSliceGroup.ACCLAIM) com.nuvio.tv.core.scout.scoutAcclaimOrder(offered, region) else offered
         if (openedTile != null && slices.none { it.id == openedTile }) openedTile = null
         localized = context.withAppLocale()
         localizedTag = com.nuvio.tv.LocaleCache.localeTag
