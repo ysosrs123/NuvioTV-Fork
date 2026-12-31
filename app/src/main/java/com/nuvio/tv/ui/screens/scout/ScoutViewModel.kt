@@ -94,6 +94,7 @@ data class ScoutScreenState(
     val details: Map<String, ScoutPickDetail> = emptyMap(),
     val heroLogo: String? = null,
     val fromCountryOffered: Boolean = false,
+    val country: String = scoutRegion(),
     val pinFor: UserProfile? = null,
     val pinWrong: Boolean = false,
     val pinChecking: Boolean = false,
@@ -175,7 +176,6 @@ class ScoutViewModel @Inject constructor(
                 picture?.let { profile.id to it }
             }.toMap()
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-    val country: String = scoutRegion()
 
     /** Where focus was, so a trip to a title page comes back to the same spot. */
     internal val focusSpot = ScoutFocusSpot(SCOUT_FOCUS_FOR_YOU)
@@ -210,7 +210,20 @@ class ScoutViewModel @Inject constructor(
             store.profile.map { it.settings.pickChoices() }.distinctUntilChanged().drop(1).collect { reloadForChoices() }
         }
         viewModelScope.launch { artwork.changes.collect { redressRow() } }
-        viewModelScope.launch { _state.update { it.copy(fromCountryOffered = finder.fromCountryOffered(country)) } }
+        viewModelScope.launch {
+            var first = true
+            store.region.collect { region ->
+                val changed = region != _state.value.country
+                val offered = finder.fromCountryOffered(region)
+                _state.update { it.copy(country = region, fromCountryOffered = offered) }
+                if (!first || changed) {
+                    details.clear()
+                    _state.update { it.copy(details = emptyMap()) }
+                    if (!first) reloadForChoices()
+                }
+                first = false
+            }
+        }
     }
 
     /** The same titles in the same order with the art that has come in since. */

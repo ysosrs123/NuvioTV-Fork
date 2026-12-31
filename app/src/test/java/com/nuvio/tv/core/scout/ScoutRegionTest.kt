@@ -1,7 +1,9 @@
 package com.nuvio.tv.core.scout
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.util.Locale
@@ -16,6 +18,39 @@ class ScoutRegionTest {
         assertEquals("PT", scoutRegion(scoutBoxRegion(Locale.forLanguageTag("pt-PT")), Locale.forLanguageTag("pt-BR")))
         assertEquals("AU", scoutRegion(null, Locale.forLanguageTag("en-AU")))
         assertEquals("", scoutRegion(null, Locale.forLanguageTag("en")))
+    }
+
+    @Test
+    fun `a chosen region overrides the box and invalid choices are ignored`() {
+        assertEquals("US", scoutRegion("US", "AU", english))
+        assertEquals("US", scoutRegion("us", "AU", english))
+        assertEquals("US", scoutRegion(" us ", "AU", english))
+        assertEquals("AU", scoutRegion(null, "AU", english))
+        assertEquals("AU", scoutRegion("", "AU", english))
+        assertEquals("AU", scoutRegion("USA", "AU", english))
+        assertEquals("AU", scoutRegion("1A", "AU", english))
+        assertEquals("AU", scoutRegion("U1", "AU", english))
+        assertNull(scoutRegionOverride(""))
+        assertNull(scoutRegionOverride("USA"))
+        assertNull(scoutRegionOverride("1A"))
+        assertNull(scoutRegionOverride("U1"))
+        assertEquals("US", scoutRegionOverride("us"))
+        assertEquals("US", scoutRegionOverride(" us "))
+    }
+
+    @Test
+    fun `active region override flows through scoutRegion() for country page and indirect callers`() {
+        val before = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("en-AU"))
+            setScoutRegionOverride("us")
+            assertEquals("US", scoutRegion())
+            setScoutRegionOverride("")
+            assertEquals("AU", scoutRegion())
+        } finally {
+            setScoutRegionOverride(null)
+            Locale.setDefault(before)
+        }
     }
 
     @Test
@@ -65,5 +100,38 @@ class ScoutRegionTest {
         assertNull(ScoutReadyMixes.inSeason(today, scoutRegion("AU", english)))
         val world = ScoutReadyMixes.tab(ScoutReadyTab.WORLD, false, today, scoutRegion("NZ", english))
         assertEquals(ScoutMixFrom.AUSTRALIA_NZ, world.first().recipe?.from)
+    }
+
+    @Test
+    fun `a US override on an Australian box makes Thanksgiving local`() {
+        val region = scoutRegion("US", "AU", english)
+        assertEquals("US", region)
+        assertEquals(ScoutOccasion.THANKSGIVING, ScoutReadyMixes.inSeason(today, region)?.occasion)
+    }
+
+    @Test
+    fun `a US override on an Australian box keeps AACTA out of local awards and acclaim`() {
+        val region = scoutRegion("US", "AU", english)
+        assertTrue(scoutRelevantAwards(region, emptyMap()).none { it.sliceId == "award_aacta" })
+        assertTrue(scoutRelevantAwards("AU", emptyMap()).any { it.sliceId == "award_aacta" })
+
+        val slices = ScoutSlices.inGroup(ScoutSliceGroup.ACCLAIM)
+        val aacta = slices.firstOrNull { it.id == "award_aacta" }
+        val other = slices.firstOrNull { it.id != "award_aacta" }
+        assertNotNull(aacta)
+        assertNotNull(other)
+        val orderedUs = scoutAcclaimOrder(listOf(other!!, aacta!!), region)
+        assertEquals(listOf(other.id, aacta.id), orderedUs.map { it.id })
+        val orderedAu = scoutAcclaimOrder(listOf(other, aacta), "AU")
+        assertEquals(listOf(aacta.id, other.id), orderedAu.map { it.id })
+    }
+
+    @Test
+    fun `region choices are ISO countries with display names sorted by name`() {
+        val choices = scoutRegionChoices(Locale.US)
+        assertTrue(choices.isNotEmpty())
+        assertEquals("United States", choices.toMap()["US"])
+        val labels = choices.map { it.second }
+        assertEquals(labels.sortedBy { it.lowercase(Locale.ROOT) }, labels)
     }
 }

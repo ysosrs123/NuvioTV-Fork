@@ -9,10 +9,35 @@ internal fun scoutBoxRegion(system: Locale?): String? =
 internal fun scoutBoxRegion(): String? =
     scoutBoxRegion(runCatching { android.content.res.Resources.getSystem().configuration.locales[0] }.getOrNull())
 
-/** Where the viewer lives: the box's region, or the app language's country when the box has none. */
-internal fun scoutRegion(box: String?, app: Locale): String = box ?: app.country
+/** A region the viewer picked; two letters or nothing. */
+internal fun scoutRegionOverride(raw: String?): String? =
+    raw?.trim()?.uppercase(Locale.ROOT)?.takeIf { it.length == 2 && it.all { c -> c in 'A'..'Z' } }
 
-internal fun scoutRegion(): String = scoutRegion(scoutBoxRegion(), Locale.getDefault())
+@Volatile
+private var activeRegionOverride: String? = null
+
+internal fun setScoutRegionOverride(raw: String?) {
+    activeRegionOverride = scoutRegionOverride(raw)
+}
+
+/** Where the viewer lives: the viewer's chosen region, else the box's region, else the app language's country. */
+internal fun scoutRegion(override: String?, box: String?, app: Locale): String =
+    scoutRegionOverride(override) ?: box ?: app.country
+
+/** Where the viewer lives: the box's region, or the app language's country when the box has none. */
+internal fun scoutRegion(box: String?, app: Locale): String = scoutRegion(null, box, app)
+
+internal fun scoutRegion(): String = scoutRegion(activeRegionOverride, scoutBoxRegion(), Locale.getDefault())
+
+/** Automatic: the box's region, or the app language's country when the box has none. */
+internal fun scoutAutoRegion(app: Locale = Locale.getDefault()): String =
+    scoutRegion(null, scoutBoxRegion(), app)
+
+/** Every ISO country with its display name in the app's language, sorted by display name. */
+internal fun scoutRegionChoices(app: Locale): List<Pair<String, String>> =
+    Locale.getISOCountries()
+        .map { code -> code to scoutRegionName(code, app) }
+        .sortedBy { it.second.lowercase(Locale.ROOT) }
 
 /** A region's name in the app's language. */
 internal fun scoutRegionName(country: String, app: Locale): String =

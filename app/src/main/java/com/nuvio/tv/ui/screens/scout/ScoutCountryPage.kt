@@ -41,7 +41,7 @@ import com.nuvio.tv.core.scout.ScoutCountryShelfSource
 import com.nuvio.tv.core.scout.ScoutCountryTitle
 import com.nuvio.tv.core.scout.ScoutPickDetail
 import com.nuvio.tv.core.scout.ScoutPicksFinder
-import com.nuvio.tv.core.scout.scoutBoxRegion
+import com.nuvio.tv.core.scout.scoutRegion
 import com.nuvio.tv.core.scout.scoutCountryNextRows
 import com.nuvio.tv.core.scout.scoutRegionName
 import com.nuvio.tv.data.local.ScoutStore
@@ -93,9 +93,9 @@ class ScoutCountryViewModel @Inject constructor(
     private val source: ScoutCountryShelfSource,
     private val finder: ScoutPicksFinder,
     private val artwork: com.nuvio.tv.core.scout.ScoutArtwork,
-    store: ScoutStore
+    private val store: ScoutStore
 ) : ViewModel() {
-    private val _state = MutableStateFlow(ScoutCountryState(country = scoutBoxRegion().orEmpty()))
+    private val _state = MutableStateFlow(ScoutCountryState(country = scoutRegion()))
     val state: StateFlow<ScoutCountryState> = _state.asStateFlow()
     private var family: Boolean? = null
     private var kids = false
@@ -118,9 +118,24 @@ class ScoutCountryViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            store.profile.map { it.settings.countryShelf }.distinctUntilChanged().collect { on ->
-                _state.update { it.copy(on = on) }
-                if (on) family?.let { load(it) }
+            kotlinx.coroutines.flow.combine(
+                store.profile.map { it.settings.countryShelf }.distinctUntilChanged(),
+                store.region.distinctUntilChanged()
+            ) { on, country -> on to country }.collect { (on, country) ->
+                _state.update {
+                    if (on) {
+                        it.copy(on = true, country = country)
+                    } else {
+                        it.copy(
+                            on = false,
+                            country = country,
+                            rows = emptyMap(),
+                            details = emptyMap(),
+                            logos = emptyMap()
+                        )
+                    }
+                }
+                if (on) family?.let { load(it, country) }
             }
         }
     }
@@ -141,11 +156,10 @@ class ScoutCountryViewModel @Inject constructor(
         family?.takeIf { _state.value.on }?.let(::load)
     }
 
-    private fun load(family: Boolean) {
+    private fun load(family: Boolean, country: String = _state.value.country) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             kids = family || com.nuvio.tv.core.scout.scoutLimit(context) != null
-            val country = scoutBoxRegion().orEmpty()
             val result = try {
                 source.shelf(country, kids)
             } catch (e: kotlinx.coroutines.CancellationException) {

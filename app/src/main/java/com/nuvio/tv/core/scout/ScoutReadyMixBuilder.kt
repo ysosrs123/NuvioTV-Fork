@@ -114,7 +114,8 @@ class ScoutReadyMixBuilder @Inject constructor(
     private val finder: ScoutPicksFinder,
     private val tmdbService: TmdbService,
     private val store: ScoutMixStore,
-    private val moodAi: ScoutMoodAiStore
+    private val moodAi: ScoutMoodAiStore,
+    private val scoutStore: com.nuvio.tv.data.local.ScoutStore
 ) {
     private val previews = HashMap<String, Pair<LocalDate, ScoutMixPreview>>()
     private val previewLock = Mutex()
@@ -123,12 +124,12 @@ class ScoutReadyMixBuilder @Inject constructor(
     private val requests = Semaphore(AT_ONCE)
     @Volatile private var occasions: Map<String, List<ScoutOccasionEpisode>>? = null
 
-    private fun country(): String = scoutRegion()
+    private suspend fun country(): String = scoutStore.region()
 
     /** The shows a recipe finds, in the order the blend asks for, loosened step by step when too few are left. */
     suspend fun preview(recipe: ScoutMixRecipe, years: IntRange? = null, pages: Int = PREVIEW_PAGES): ScoutMixPreview {
         val today = LocalDate.now()
-        val cacheKey = recipe.encode() + years + pages + (scoutLimit(context)?.code ?: "")
+        val cacheKey = recipe.encode() + years + pages + (scoutLimit(context)?.code ?: "") + country()
         previewLock.withLock { previews[cacheKey]?.takeIf { it.first == today }?.let { return it.second } }
         val steps = listOf(
             ScoutWidened.NONE to recipe,

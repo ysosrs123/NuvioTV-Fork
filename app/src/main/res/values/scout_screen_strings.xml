@@ -189,5 +189,10 @@
     <string name="scout_country_since">Since %1$s</string>
     <string name="scout_country_setting">Show my country in Scout</string>
     <string name="scout_country_setting_sub">A Top 10 to stream, what\'s in cinemas and what\'s made in the country your Android TV is set to</string>
+    <string name="scout_region_setting">Region</string>
+    <string name="scout_region_setting_sub">Country used for Scout\'s country tab, ratings, and local mixes</string>
+    <string name="scout_region_dialog_title">Scout region</string>
+    <string name="scout_region_automatic">Automatic</string>
+    <string name="scout_region_automatic_detected">Automatic (%1$s)</string>
     <string name="licenses_attributions_justwatch_body">Streaming availability data from JustWatch.</string>
 </resources>
