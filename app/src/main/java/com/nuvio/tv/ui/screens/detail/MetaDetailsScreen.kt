@@ -2775,7 +2775,9 @@ private fun MetaDetailsContent(
         }
     }
     val commentsNonEmpty = commentState.value.comments.isNotEmpty()
-    val commentsRowEntryAttached = shouldShowCommentsSection && (canToggleEpisodeComments || commentsNonEmpty)
+    val commentsInError = !commentState.value.loading && !commentState.value.error.isNullOrBlank()
+    val commentsRowEntryAttached =
+        shouldShowCommentsSection && (canToggleEpisodeComments || commentsNonEmpty || commentsInError)
     val rowDownFocusRequester: (DetailRow) -> FocusRequester? = { row ->
         when (
             resolveDetailRowDownTarget(
@@ -2784,12 +2786,14 @@ private fun MetaDetailsContent(
                 commentsVisible = shouldShowCommentsSection,
                 canToggleEpisodeComments = canToggleEpisodeComments,
                 commentsNonEmpty = commentsNonEmpty,
+                commentsError = commentsInError,
                 studiosVisible = studiosSectionFocusRequester != null
             )
         ) {
             DetailDownTarget.SPLIT_COLLECTION -> collectionSectionFocusRequester
             DetailDownTarget.COMMENTS_MODE_BUTTON -> commentsSelectedModeFocusRequester
             DetailDownTarget.COMMENTS_ROW_ENTRY -> commentsRowEntryFocusRequester
+            DetailDownTarget.COMMENTS_RETRY -> commentsRowEntryFocusRequester
             DetailDownTarget.STUDIOS -> studiosSectionFocusRequester
             DetailDownTarget.NONE -> null
         }

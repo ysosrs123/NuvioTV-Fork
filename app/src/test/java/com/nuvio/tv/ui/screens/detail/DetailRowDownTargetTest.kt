@@ -263,12 +263,140 @@ class DetailRowDownTargetTest {
         )
     }
 
+    @Test
+    fun `tabbed rows target comments retry on error without episode toggle`() {
+        tabbedRows.forEach { row ->
+            listOf(true, false).forEach { studiosVisible ->
+                assertEquals(
+                    DetailDownTarget.COMMENTS_RETRY,
+                    resolve(
+                        row = row,
+                        splitCollectionVisible = false,
+                        commentsVisible = true,
+                        canToggleEpisodeComments = false,
+                        commentsNonEmpty = false,
+                        commentsError = true,
+                        studiosVisible = studiosVisible
+                    )
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `split collection takes priority over comments retry`() {
+        tabbedRows.forEach { row ->
+            assertEquals(
+                DetailDownTarget.SPLIT_COLLECTION,
+                resolve(
+                    row = row,
+                    splitCollectionVisible = true,
+                    commentsVisible = true,
+                    canToggleEpisodeComments = false,
+                    commentsNonEmpty = false,
+                    commentsError = true
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `collection split targets comments retry on error without episode toggle`() {
+        assertEquals(
+            DetailDownTarget.COMMENTS_RETRY,
+            resolve(
+                row = DetailRow.COLLECTION_SPLIT,
+                splitCollectionVisible = true,
+                commentsVisible = true,
+                canToggleEpisodeComments = false,
+                commentsNonEmpty = false,
+                commentsError = true
+            )
+        )
+    }
+
+    @Test
+    fun `series with episodes on error keeps comments mode button and respects split collection`() {
+        tabbedRows.forEach { row ->
+            assertEquals(
+                DetailDownTarget.COMMENTS_MODE_BUTTON,
+                resolve(
+                    row = row,
+                    splitCollectionVisible = false,
+                    commentsVisible = true,
+                    canToggleEpisodeComments = true,
+                    commentsNonEmpty = false,
+                    commentsError = true
+                )
+            )
+            assertEquals(
+                DetailDownTarget.SPLIT_COLLECTION,
+                resolve(
+                    row = row,
+                    splitCollectionVisible = true,
+                    commentsVisible = true,
+                    canToggleEpisodeComments = true,
+                    commentsNonEmpty = false,
+                    commentsError = true
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `comments retry takes priority over studios`() {
+        tabbedRows.forEach { row ->
+            assertEquals(
+                DetailDownTarget.COMMENTS_RETRY,
+                resolve(
+                    row = row,
+                    splitCollectionVisible = false,
+                    commentsVisible = true,
+                    canToggleEpisodeComments = false,
+                    commentsNonEmpty = false,
+                    commentsError = true,
+                    studiosVisible = true
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `tabbed rows ignore retry target when comments are loading or empty`() {
+        tabbedRows.forEach { row ->
+            assertEquals(
+                DetailDownTarget.STUDIOS,
+                resolve(
+                    row = row,
+                    splitCollectionVisible = false,
+                    commentsVisible = true,
+                    canToggleEpisodeComments = false,
+                    commentsNonEmpty = false,
+                    commentsError = false,
+                    studiosVisible = true
+                )
+            )
+            assertEquals(
+                DetailDownTarget.NONE,
+                resolve(
+                    row = row,
+                    splitCollectionVisible = false,
+                    commentsVisible = true,
+                    canToggleEpisodeComments = false,
+                    commentsNonEmpty = false,
+                    commentsError = false
+                )
+            )
+        }
+    }
+
     private fun resolve(
         row: DetailRow,
         splitCollectionVisible: Boolean,
         commentsVisible: Boolean,
         canToggleEpisodeComments: Boolean,
         commentsNonEmpty: Boolean,
+        commentsError: Boolean = false,
         studiosVisible: Boolean = false
     ): DetailDownTarget = resolveDetailRowDownTarget(
         row = row,
@@ -276,6 +404,7 @@ class DetailRowDownTargetTest {
         commentsVisible = commentsVisible,
         canToggleEpisodeComments = canToggleEpisodeComments,
         commentsNonEmpty = commentsNonEmpty,
+        commentsError = commentsError,
         studiosVisible = studiosVisible
     )
 }
