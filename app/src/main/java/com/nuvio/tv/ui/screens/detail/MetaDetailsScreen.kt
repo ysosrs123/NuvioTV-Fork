@@ -2760,6 +2760,44 @@ private fun MetaDetailsContent(
     val canToggleEpisodeComments = isSeries && episodesForSeason.isNotEmpty()
     val commentsSelectedModeFocusRequester =
         if (commentsMode == CommentsMode.EPISODE) commentsEpisodeModeFocusRequester else commentsTitleModeFocusRequester
+    val splitCollectionVisible = shouldSplitCollection && collection.isNotEmpty()
+    val studiosSectionFocusRequester: FocusRequester? = if (isTvShow) {
+        when {
+            people.networks.isNotEmpty() -> networkSectionFocusRequester
+            people.companies.isNotEmpty() -> productionSectionFocusRequester
+            else -> null
+        }
+    } else {
+        when {
+            people.companies.isNotEmpty() -> productionSectionFocusRequester
+            people.networks.isNotEmpty() -> networkSectionFocusRequester
+            else -> null
+        }
+    }
+    val commentsNonEmpty = commentState.value.comments.isNotEmpty()
+    val commentsInError = !commentState.value.loading && !commentState.value.error.isNullOrBlank()
+    val commentsRowEntryAttached =
+        shouldShowCommentsSection && (canToggleEpisodeComments || commentsNonEmpty || commentsInError)
+    val rowDownFocusRequester: (DetailRow) -> FocusRequester? = { row ->
+        when (
+            resolveDetailRowDownTarget(
+                row = row,
+                splitCollectionVisible = splitCollectionVisible,
+                commentsVisible = shouldShowCommentsSection,
+                canToggleEpisodeComments = canToggleEpisodeComments,
+                commentsNonEmpty = commentsNonEmpty,
+                commentsError = commentsInError,
+                studiosVisible = studiosSectionFocusRequester != null
+            )
+        ) {
+            DetailDownTarget.SPLIT_COLLECTION -> collectionSectionFocusRequester
+            DetailDownTarget.COMMENTS_MODE_BUTTON -> commentsSelectedModeFocusRequester
+            DetailDownTarget.COMMENTS_ROW_ENTRY -> commentsRowEntryFocusRequester
+            DetailDownTarget.COMMENTS_RETRY -> commentsRowEntryFocusRequester
+            DetailDownTarget.STUDIOS -> studiosSectionFocusRequester
+            DetailDownTarget.NONE -> null
+        }
+    }
 
     val visiblePeopleTabsList = visiblePeopleTabItems.map { it.tab }
     LaunchedEffect(visiblePeopleTabsList, pendingRestoreType, shouldSplitCollection) {
@@ -3610,7 +3648,7 @@ private fun MetaDetailsContent(
                                         title = if (hasVisiblePeopleTabs) "" else strTabCast,
                                         leadingCast = directorWriterMembers,
                                         upFocusRequester = if (hasVisiblePeopleTabs) castTabFocusRequester else seasonDownFocusRequester ?: heroPlayFocusRequester,
-                                        downFocusRequester = if (shouldShowCommentsSection && canToggleEpisodeComments) commentsSelectedModeFocusRequester else null,
+                                        downFocusRequester = rowDownFocusRequester(DetailRow.CAST),
                                         sectionFocusRequester = castSectionFocusRequester,
                                         restorePersonId = if (!childOverlayVisible && pendingRestoreType == RestoreTarget.CAST_MEMBER) pendingRestoreCastPersonId else null,
                                         restoreFocusToken = if (pendingRestoreType == RestoreTarget.CAST_MEMBER) restoreFocusToken else 0,
@@ -3644,7 +3682,7 @@ private fun MetaDetailsContent(
                                         sourceLabel = moreLikeThisSourceLabel,
                                         posterCardCornerRadius = posterCardCornerRadiusDp.dp,
                                         upFocusRequester = if (hasVisiblePeopleTabs) moreLikeTabFocusRequester else seasonDownFocusRequester ?: heroPlayFocusRequester,
-                                        downFocusRequester = if (shouldShowCommentsSection && canToggleEpisodeComments) commentsSelectedModeFocusRequester else null,
+                                        downFocusRequester = rowDownFocusRequester(DetailRow.MORE_LIKE_THIS),
                                         sectionFocusRequester = moreLikeSectionFocusRequester,
                                         restoreItemId = if (!childOverlayVisible && pendingRestoreType == RestoreTarget.MORE_LIKE_THIS) pendingRestoreMoreLikeItemId else null,
                                         restoreFocusToken = if (pendingRestoreType == RestoreTarget.MORE_LIKE_THIS) restoreFocusToken else 0,
@@ -3676,11 +3714,7 @@ private fun MetaDetailsContent(
                                         fallbackThumbnail = meta.backdropUrl,
                                         posterCardCornerRadius = posterCardCornerRadiusDp.dp,
                                         upFocusRequester = if (hasVisiblePeopleTabs) trailerTabFocusRequester else seasonDownFocusRequester ?: heroPlayFocusRequester,
-                                        downFocusRequester = when {
-                                            shouldSplitCollection && collection.isNotEmpty() -> collectionSectionFocusRequester
-                                            shouldShowCommentsSection && canToggleEpisodeComments -> commentsSelectedModeFocusRequester
-                                            else -> null
-                                        },
+                                        downFocusRequester = rowDownFocusRequester(DetailRow.TRAILER),
                                         sectionFocusRequester = trailerSectionFocusRequester,
                                         restoreTrailerId = if (restoreSharedTrailerFocusToken > 0) selectedSharedTrailer?.playbackKey else null,
                                         restoreFocusToken = restoreSharedTrailerFocusToken,
@@ -3700,7 +3734,7 @@ private fun MetaDetailsContent(
                                         listState = collectionListState,
                                         posterCardCornerRadius = posterCardCornerRadiusDp.dp,
                                         upFocusRequester = if (hasVisiblePeopleTabs) collectionTabFocusRequester else seasonDownFocusRequester ?: heroPlayFocusRequester,
-                                        downFocusRequester = if (shouldShowCommentsSection && canToggleEpisodeComments) commentsSelectedModeFocusRequester else null,
+                                        downFocusRequester = rowDownFocusRequester(DetailRow.COLLECTION_TAB),
                                         sectionFocusRequester = collectionSectionFocusRequester,
                                         restoreItemId = if (!childOverlayVisible && pendingRestoreType == RestoreTarget.COLLECTION) pendingRestoreCollectionItemId else null,
                                         restoreFocusToken = if (pendingRestoreType == RestoreTarget.COLLECTION) restoreFocusToken else 0,
@@ -3737,7 +3771,7 @@ private fun MetaDetailsContent(
                                         } else {
                                             seasonDownFocusRequester ?: heroPlayFocusRequester
                                         },
-                                        downFocusRequester = if (shouldShowCommentsSection && canToggleEpisodeComments) commentsSelectedModeFocusRequester else null,
+                                        downFocusRequester = rowDownFocusRequester(DetailRow.RATINGS),
                                         firstItemFocusRequester = ratingsContentFocusRequester,
                                         ratingsGridFocusRequester = ratingsGridFocusRequester,
                                         modifier = Modifier.heightIn(min = if (!hasItemsBelow) castSectionHeight else NuvioTheme.spacing.none)
@@ -3767,6 +3801,7 @@ private fun MetaDetailsContent(
                             } else {
                                 seasonDownFocusRequester ?: heroPlayFocusRequester
                             },
+                            downFocusRequester = rowDownFocusRequester(DetailRow.COLLECTION_SPLIT),
                             sectionFocusRequester = collectionSectionFocusRequester,
                             restoreItemId = if (!childOverlayVisible && pendingRestoreType == RestoreTarget.COLLECTION) pendingRestoreCollectionItemId else null,
                             restoreFocusToken = if (pendingRestoreType == RestoreTarget.COLLECTION) restoreFocusToken else 0,
@@ -3840,7 +3875,7 @@ private fun MetaDetailsContent(
                                 onLastFocusedCompanyIdChange = { lastFocusedNetworkCompanyId = it },
                                 onRestoreFocusHandled = { clearPendingRestore() },
                                 onCompanyFocused = { overflow -> onCompanyRowFocused(overflow) },
-                                upFocusRequester = if (shouldShowCommentsSection) {
+                                upFocusRequester = if (commentsRowEntryAttached) {
                                     commentsRowEntryFocusRequester
                                 } else {
                                     commentsUpFocusRequester
@@ -3871,7 +3906,7 @@ private fun MetaDetailsContent(
                                 onRestoreFocusHandled = { clearPendingRestore() },
                                 onCompanyFocused = { overflow -> onCompanyRowFocused(overflow) },
                                 upFocusRequester = when {
-                                    shouldShowCommentsSection && people.networks.isEmpty() -> commentsRowEntryFocusRequester
+                                    commentsRowEntryAttached && people.networks.isEmpty() -> commentsRowEntryFocusRequester
                                     people.networks.isEmpty() -> commentsUpFocusRequester
                                     else -> null
                                 },
@@ -3900,7 +3935,7 @@ private fun MetaDetailsContent(
                                 onLastFocusedCompanyIdChange = { lastFocusedProductionCompanyId = it },
                                 onRestoreFocusHandled = { clearPendingRestore() },
                                 onCompanyFocused = { overflow -> onCompanyRowFocused(overflow) },
-                                upFocusRequester = if (shouldShowCommentsSection) {
+                                upFocusRequester = if (commentsRowEntryAttached) {
                                     commentsRowEntryFocusRequester
                                 } else {
                                     commentsUpFocusRequester
@@ -3931,7 +3966,7 @@ private fun MetaDetailsContent(
                                 onRestoreFocusHandled = { clearPendingRestore() },
                                 onCompanyFocused = { overflow -> onCompanyRowFocused(overflow) },
                                 upFocusRequester = when {
-                                    shouldShowCommentsSection && people.companies.isEmpty() -> commentsRowEntryFocusRequester
+                                    commentsRowEntryAttached && people.companies.isEmpty() -> commentsRowEntryFocusRequester
                                     people.companies.isEmpty() -> commentsUpFocusRequester
                                     else -> null
                                 },
