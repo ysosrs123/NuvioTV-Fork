@@ -13,6 +13,7 @@ internal sealed interface DetailDownTarget {
     object SPLIT_COLLECTION : DetailDownTarget
     object COMMENTS_MODE_BUTTON : DetailDownTarget
     object COMMENTS_ROW_ENTRY : DetailDownTarget
+    object STUDIOS : DetailDownTarget
     object NONE : DetailDownTarget
 }
 
@@ -21,13 +22,16 @@ internal fun resolveDetailRowDownTarget(
     splitCollectionVisible: Boolean,
     commentsVisible: Boolean,
     canToggleEpisodeComments: Boolean,
-    commentsNonEmpty: Boolean
+    commentsNonEmpty: Boolean,
+    studiosVisible: Boolean = false
 ): DetailDownTarget {
     if (row != DetailRow.COLLECTION_SPLIT && splitCollectionVisible) {
         return DetailDownTarget.SPLIT_COLLECTION
     }
-    if (!commentsVisible) return DetailDownTarget.NONE
-    if (canToggleEpisodeComments) return DetailDownTarget.COMMENTS_MODE_BUTTON
-    if (commentsNonEmpty) return DetailDownTarget.COMMENTS_ROW_ENTRY
+    if (commentsVisible) {
+        if (canToggleEpisodeComments) return DetailDownTarget.COMMENTS_MODE_BUTTON
+        if (commentsNonEmpty) return DetailDownTarget.COMMENTS_ROW_ENTRY
+    }
+    if (studiosVisible) return DetailDownTarget.STUDIOS
     return DetailDownTarget.NONE
 }

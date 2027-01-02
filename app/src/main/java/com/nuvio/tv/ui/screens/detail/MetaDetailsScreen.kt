@@ -2761,7 +2761,21 @@ private fun MetaDetailsContent(
     val commentsSelectedModeFocusRequester =
         if (commentsMode == CommentsMode.EPISODE) commentsEpisodeModeFocusRequester else commentsTitleModeFocusRequester
     val splitCollectionVisible = shouldSplitCollection && collection.isNotEmpty()
+    val studiosSectionFocusRequester: FocusRequester? = if (isTvShow) {
+        when {
+            people.networks.isNotEmpty() -> networkSectionFocusRequester
+            people.companies.isNotEmpty() -> productionSectionFocusRequester
+            else -> null
+        }
+    } else {
+        when {
+            people.companies.isNotEmpty() -> productionSectionFocusRequester
+            people.networks.isNotEmpty() -> networkSectionFocusRequester
+            else -> null
+        }
+    }
     val commentsNonEmpty = commentState.value.comments.isNotEmpty()
+    val commentsRowEntryAttached = shouldShowCommentsSection && (canToggleEpisodeComments || commentsNonEmpty)
     val rowDownFocusRequester: (DetailRow) -> FocusRequester? = { row ->
         when (
             resolveDetailRowDownTarget(
@@ -2769,12 +2783,14 @@ private fun MetaDetailsContent(
                 splitCollectionVisible = splitCollectionVisible,
                 commentsVisible = shouldShowCommentsSection,
                 canToggleEpisodeComments = canToggleEpisodeComments,
-                commentsNonEmpty = commentsNonEmpty
+                commentsNonEmpty = commentsNonEmpty,
+                studiosVisible = studiosSectionFocusRequester != null
             )
         ) {
             DetailDownTarget.SPLIT_COLLECTION -> collectionSectionFocusRequester
             DetailDownTarget.COMMENTS_MODE_BUTTON -> commentsSelectedModeFocusRequester
             DetailDownTarget.COMMENTS_ROW_ENTRY -> commentsRowEntryFocusRequester
+            DetailDownTarget.STUDIOS -> studiosSectionFocusRequester
             DetailDownTarget.NONE -> null
         }
     }
@@ -3855,7 +3871,7 @@ private fun MetaDetailsContent(
                                 onLastFocusedCompanyIdChange = { lastFocusedNetworkCompanyId = it },
                                 onRestoreFocusHandled = { clearPendingRestore() },
                                 onCompanyFocused = { overflow -> onCompanyRowFocused(overflow) },
-                                upFocusRequester = if (shouldShowCommentsSection) {
+                                upFocusRequester = if (commentsRowEntryAttached) {
                                     commentsRowEntryFocusRequester
                                 } else {
                                     commentsUpFocusRequester
@@ -3886,7 +3902,7 @@ private fun MetaDetailsContent(
                                 onRestoreFocusHandled = { clearPendingRestore() },
                                 onCompanyFocused = { overflow -> onCompanyRowFocused(overflow) },
                                 upFocusRequester = when {
-                                    shouldShowCommentsSection && people.networks.isEmpty() -> commentsRowEntryFocusRequester
+                                    commentsRowEntryAttached && people.networks.isEmpty() -> commentsRowEntryFocusRequester
                                     people.networks.isEmpty() -> commentsUpFocusRequester
                                     else -> null
                                 },
@@ -3915,7 +3931,7 @@ private fun MetaDetailsContent(
                                 onLastFocusedCompanyIdChange = { lastFocusedProductionCompanyId = it },
                                 onRestoreFocusHandled = { clearPendingRestore() },
                                 onCompanyFocused = { overflow -> onCompanyRowFocused(overflow) },
-                                upFocusRequester = if (shouldShowCommentsSection) {
+                                upFocusRequester = if (commentsRowEntryAttached) {
                                     commentsRowEntryFocusRequester
                                 } else {
                                     commentsUpFocusRequester
@@ -3946,7 +3962,7 @@ private fun MetaDetailsContent(
                                 onRestoreFocusHandled = { clearPendingRestore() },
                                 onCompanyFocused = { overflow -> onCompanyRowFocused(overflow) },
                                 upFocusRequester = when {
-                                    shouldShowCommentsSection && people.companies.isEmpty() -> commentsRowEntryFocusRequester
+                                    commentsRowEntryAttached && people.companies.isEmpty() -> commentsRowEntryFocusRequester
                                     people.companies.isEmpty() -> commentsUpFocusRequester
                                     else -> null
                                 },

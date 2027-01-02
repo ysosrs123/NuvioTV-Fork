@@ -150,17 +150,132 @@ class DetailRowDownTargetTest {
         )
     }
 
+    @Test
+    fun `tabbed rows target studios when nothing else is below`() {
+        tabbedRows.forEach { row ->
+            listOf(true, false).forEach { canToggle ->
+                assertEquals(
+                    DetailDownTarget.STUDIOS,
+                    resolve(
+                        row = row,
+                        splitCollectionVisible = false,
+                        commentsVisible = false,
+                        canToggleEpisodeComments = canToggle,
+                        commentsNonEmpty = true,
+                        studiosVisible = true
+                    )
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `tabbed rows target studios when comments section is shown but empty`() {
+        tabbedRows.forEach { row ->
+            assertEquals(
+                DetailDownTarget.STUDIOS,
+                resolve(
+                    row = row,
+                    splitCollectionVisible = false,
+                    commentsVisible = true,
+                    canToggleEpisodeComments = false,
+                    commentsNonEmpty = false,
+                    studiosVisible = true
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `comments take priority over studios`() {
+        tabbedRows.forEach { row ->
+            assertEquals(
+                DetailDownTarget.COMMENTS_MODE_BUTTON,
+                resolve(
+                    row = row,
+                    splitCollectionVisible = false,
+                    commentsVisible = true,
+                    canToggleEpisodeComments = true,
+                    commentsNonEmpty = false,
+                    studiosVisible = true
+                )
+            )
+            assertEquals(
+                DetailDownTarget.COMMENTS_ROW_ENTRY,
+                resolve(
+                    row = row,
+                    splitCollectionVisible = false,
+                    commentsVisible = true,
+                    canToggleEpisodeComments = false,
+                    commentsNonEmpty = true,
+                    studiosVisible = true
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `split collection takes priority over studios`() {
+        tabbedRows.forEach { row ->
+            assertEquals(
+                DetailDownTarget.SPLIT_COLLECTION,
+                resolve(
+                    row = row,
+                    splitCollectionVisible = true,
+                    commentsVisible = false,
+                    canToggleEpisodeComments = false,
+                    commentsNonEmpty = false,
+                    studiosVisible = true
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `tabbed rows target nothing when nothing is below`() {
+        tabbedRows.forEach { row ->
+            assertEquals(
+                DetailDownTarget.NONE,
+                resolve(
+                    row = row,
+                    splitCollectionVisible = false,
+                    commentsVisible = false,
+                    canToggleEpisodeComments = false,
+                    commentsNonEmpty = false,
+                    studiosVisible = false
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `collection split targets studios when comments are empty`() {
+        assertEquals(
+            DetailDownTarget.STUDIOS,
+            resolve(
+                row = DetailRow.COLLECTION_SPLIT,
+                splitCollectionVisible = true,
+                commentsVisible = true,
+                canToggleEpisodeComments = false,
+                commentsNonEmpty = false,
+                studiosVisible = true
+            )
+        )
+    }
+
     private fun resolve(
         row: DetailRow,
         splitCollectionVisible: Boolean,
         commentsVisible: Boolean,
         canToggleEpisodeComments: Boolean,
-        commentsNonEmpty: Boolean
+        commentsNonEmpty: Boolean,
+        studiosVisible: Boolean = false
     ): DetailDownTarget = resolveDetailRowDownTarget(
         row = row,
         splitCollectionVisible = splitCollectionVisible,
         commentsVisible = commentsVisible,
         canToggleEpisodeComments = canToggleEpisodeComments,
-        commentsNonEmpty = commentsNonEmpty
+        commentsNonEmpty = commentsNonEmpty,
+        studiosVisible = studiosVisible
     )
 }
